@@ -9,7 +9,7 @@ export class Vehicle {
     this.car = new Car(config);
     this.car.cageBreakSpeed = config.CAGE_BREAK_SPEED;
     this.particles = particles;
-    this.burnT = 0; this.exploded = false;
+    this.burnT = 0; this.exploded = false; this.sunk = false;
   }
   async load(scene) {
     await this.car.load(this.cfg, this.spec);
@@ -19,7 +19,7 @@ export class Vehicle {
   }
   place(x, z, yaw) {
     this.car.place(x, z, yaw); this.car.engineOff = false;
-    this.damage.repair(); this.damage.exploded = false; this.burnT = 0; this.exploded = false;
+    this.damage.repair(); this.damage.exploded = false; this.burnT = 0; this.exploded = false; this.sunk = false;
   }
   // returns true the moment it blows up
   update(dt) {

@@ -6,7 +6,11 @@ import { buildPerson } from './shapes.js';
 // Push a round walker (player, neighbor, dog...) out of houses, cages, trees and cars.
 export function resolveCircle(e, world, cars) {
   for (let pass = 0; pass < 2; pass++) {
-    for (const b of world.boxes) { if (b.disabled) continue; const h = circleVsObb(e.x, e.z, e.r, b); if (h) { e.x += h.nx * h.depth; e.z += h.nz * h.depth; } }
+    for (const b of world.boxes) {
+      if (b.disabled) continue;
+      if (b.walls) { for (const w of b.walls) { const h = circleVsObb(e.x, e.z, e.r, w); if (h) { e.x += h.nx * h.depth; e.z += h.nz * h.depth; } } continue; }   // pool cage: walls with a door gap
+      const h = circleVsObb(e.x, e.z, e.r, b); if (h) { e.x += h.nx * h.depth; e.z += h.nz * h.depth; }
+    }
     for (const c of world.circles) { const dx = e.x - c.x, dz = e.z - c.z, d = Math.hypot(dx, dz), m = e.r + c.r; if (d < m && d > 1e-4) { e.x += dx / d * (m - d); e.z += dz / d * (m - d); } }
     if (cars) for (const car of cars) { const h = circleVsObb(e.x, e.z, e.r, car); if (h) { e.x += h.nx * h.depth; e.z += h.nz * h.depth; } }
   }
@@ -26,15 +30,16 @@ async function loadPersonModel(url, height, forwardYaw) {
   const hand = new THREE.Group(); hand.position.set(-0.3, 1.0, 0.2); root.add(hand);
   const mixer = new THREE.AnimationMixer(model);
   const find = (re) => gltf.animations.find((a) => re.test(a.name));
-  const clips = { idle: find(/idle|stand/i), walk: find(/walk/i), run: find(/run|jog/i) };
+  const clips = { idle: find(/idle|stand/i), walk: find(/walk/i), run: find(/run|jog/i), swim: find(/swim/i) };   // a clip named "swim" is used in the water
   const actions = {};
   for (const k in clips) if (clips[k]) { actions[k] = mixer.clipAction(clips[k]); actions[k].play(); actions[k].setEffectiveWeight(0); }
   let lastT = 0;
   return {
     group: root, armR: hand, handOffset: [0, 0, 0],
-    animate(phase, amount, t, swing = -1, speed = 0) {
+    animate(phase, amount, t, swing = -1, speed = 0, swim = 0) {
       const dt = Math.max(0, t - lastT); lastT = t;
-      const w = { idle: 1 - amount, walk: amount * (speed > 3.5 ? 0 : 1), run: amount * (speed > 3.5 ? 1 : 0) };
+      const sw = actions.swim ? swim : 0;
+      const w = { idle: (1 - amount) * (1 - sw), walk: amount * (speed > 3.5 ? 0 : 1) * (1 - sw), run: amount * (speed > 3.5 ? 1 : 0) * (1 - sw), swim: sw };
       if (!actions.run) w.walk += w.run; if (!actions.walk) w.run += w.walk;
       for (const k in actions) actions[k].setEffectiveWeight(w[k]);
       mixer.update(dt);
@@ -50,6 +55,8 @@ export class Character {
     this.health = 100; this.dead = false; this.hurtT = 9;
     this.weapon = null; this.weaponMesh = null; this.swingT = -1; this.onSwingHit = null;
     this.kx = 0; this.kz = 0;
+    this.swimming = false; this.swimBlend = 0; this.waterY = 0; this.onWater = null;
+    this.clipPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 100);   // cuts the body off at the water line
   }
   async load() {
     let built = null;
@@ -59,6 +66,7 @@ export class Character {
     }
     this.look = built || buildPerson();
     this.group = this.look.group;
+    this.group.traverse((o) => { if (o.isMesh && o.material) { for (const m of [].concat(o.material)) m.clippingPlanes = [this.clipPlane]; } });
     return this.group;
   }
   place(x, z, yaw) { this.x = x; this.z = z; this.yaw = yaw; this.speed = 0; this.kx = this.kz = 0; this.sync(); }
@@ -69,9 +77,9 @@ export class Character {
     this.weapon = spec; this.weaponMesh = mesh;
     if (mesh) { mesh.position.set(0, -0.6, 0.02); mesh.rotation.set(Math.PI / 2, 0, 0); this.look.armR.add(mesh); }
   }
-  attack() { if (this.swingT < 0 && !this.dead) { this.swingT = 0; this._hitDone = false; return true; } return false; }
+  attack() { if (this.swingT < 0 && !this.dead && !this.swimming) { this.swingT = 0; this._hitDone = false; return true; } return false; }
   hurt(amount, fromX, fromZ, push = 3) {
-    if (this.dead) return;
+    if (this.dead || this.swimming) return;
     this.health = Math.max(0, this.health - amount); this.hurtT = 0;
     const dx = this.x - fromX, dz = this.z - fromZ, l = Math.hypot(dx, dz) || 1;
     this.kx += dx / l * push; this.kz += dz / l * push;
@@ -87,7 +95,7 @@ export class Character {
       const fx = Math.sin(camYaw), fz = Math.cos(camYaw), rx = -Math.cos(camYaw), rz = Math.sin(camYaw);
       dx = fx * move.y + rx * move.x; dz = fz * move.y + rz * move.x;
       const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
-      want = move.len > 0.75 ? this.cfg.RUN_SPEED : this.cfg.WALK_SPEED * Math.max(0.4, move.len / 0.75);
+      want = this.swimming ? this.cfg.SWIM_SPEED * Math.max(0.45, Math.min(1, move.len / 0.75)) : move.len > 0.75 ? this.cfg.RUN_SPEED : this.cfg.WALK_SPEED * Math.max(0.4, move.len / 0.75);
       if (this.swingT >= 0) want *= 0.5;
       const target = Math.atan2(dx, dz);
       let d = target - this.yaw; d = Math.atan2(Math.sin(d), Math.cos(d));
@@ -96,8 +104,15 @@ export class Character {
     this.speed += (want - this.speed) * Math.min(1, 10 * dt);
     const nx = this.x + (dx * this.speed + this.kx) * dt, nz = this.z + (dz * this.speed + this.kz) * dt;
     this.kx *= Math.exp(-6 * dt); this.kz *= Math.exp(-6 * dt);
-    if (!(world.inWater && world.inWater(nx, nz))) { this.x = nx; this.z = nz; } else this.speed *= 0.5;
+    this.x = nx; this.z = nz;
     resolveCircle(this, world, cars);
+    // water: lakes and backyard pools are swimmable
+    const lvl = world.waterAt ? world.waterAt(this.x, this.z) : null;
+    const sw = lvl !== null;
+    if (sw) this.waterY = lvl;
+    if (sw !== this.swimming) { this.swimming = sw; if (this.weaponMesh) this.weaponMesh.visible = !sw; if (this.onWater) this.onWater(sw, this.x, this.z, this.waterY); }
+    this.swimBlend += ((sw ? 1 : 0) - this.swimBlend) * Math.min(1, 7 * dt);
+    if (this.swimming && this.swingT >= 0) this.swingT = -1;
     // swinging
     if (this.swingT >= 0) {
       this.swingT += dt / (this.weapon ? this.weapon.swing : 0.35);
@@ -107,14 +122,20 @@ export class Character {
     // heal slowly when not hurt for a while
     this.hurtT += dt;
     if (!this.dead && this.hurtT > 5 && this.health < 100) this.health = Math.min(100, this.health + 4 * dt);
-    this.phase += this.speed * dt * 2.7;
+    this.phase += (this.speed * 2.7 + (this.swimming ? 2.4 : 0)) * dt;
     this.amount += (Math.min(1, this.speed / 2.5) - this.amount) * Math.min(1, 10 * dt);
     this.sync();
   }
   sync() {
     if (!this.group) return;
-    this.group.position.set(this.x, 0, this.z); this.group.rotation.set(this.dead ? -Math.PI / 2 : 0, this.yaw, 0, 'YXZ');
-    if (this.dead) this.group.position.y = 0.25;
-    this.look.animate(this.phase, this.amount, this.t, this.swingT, this.speed);
+    const b = this.swimBlend, th = b * 1.2;
+    // swimming: lie forward on the water with the hips at the surface
+    const sy = b * (this.waterY - 0.95 * Math.cos(1.2) - 0.1), back = 0.8 * b;
+    this.group.position.set(this.x - Math.sin(this.yaw) * back, sy, this.z - Math.cos(this.yaw) * back);
+    this.group.rotation.set(this.dead ? -Math.PI / 2 : th, this.yaw, 0, 'YXZ');
+    if (this.dead) this.group.position.y = Math.max(0.25, b * (this.waterY + 0.1));
+    const k = Math.min(1, b * 3);
+    this.clipPlane.constant = -((1 - k) * -50 + k * this.waterY);
+    this.look.animate(this.phase, this.amount, this.t, this.swingT, this.speed, this.dead ? 0 : b);
   }
 }

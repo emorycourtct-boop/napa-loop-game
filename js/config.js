@@ -25,6 +25,7 @@ export const CONFIG = {
 
   // ---- Walking ----
   WALK_SPEED: 2.3,                // m/s with the joystick pushed a little
+  SWIM_SPEED: 1.8,                // m/s while swimming (walking is 2.3)
   RUN_SPEED: 6.0,                 // m/s with the joystick pushed all the way
   ENTER_CAR_DISTANCE: 3.6,        // how close you must be to get in
 
@@ -98,10 +99,9 @@ export const CONFIG = {
   NPC_TYPES: {
     neighbor: { build: 'person', ai: 'neighbor', health: 50, radius: 0.35, walk: 1.3, run: 5.2, reach: 1.2, damage: 7, attackEvery: 1.0, fightBack: 0.35, roam: 14, chase: 0, leash: 99 },
     dog:      { build: 'dog', ai: 'hunter', health: 35, radius: 0.35, walk: 1.6, run: 6.8, reach: 1.1, damage: 6, attackEvery: 0.8, roam: 8, chase: 16, leash: 40 },
-    gator:    { build: 'gator', ai: 'hunter', health: 90, radius: 0.5, walk: 0.8, run: 4.0, reach: 1.7, damage: 16, attackEvery: 1.4, roam: 5, chase: 8, leash: 14, swims: true },
     monster:  { build: 'monster', ai: 'hunter', health: 220, radius: 0.6, walk: 1.0, run: 2.6, reach: 2.0, damage: 24, attackEvery: 1.6, push: 9, roam: 10, chase: 22, leash: 45 },
   },
-  NPCS: [ { type: 'neighbor', count: 6 }, { type: 'dog', count: 2 }, { type: 'gator', count: 2 }, { type: 'monster', count: 1 } ],
+  NPCS: [ { type: 'neighbor', count: 6 }, { type: 'dog', count: 2 }, { type: 'monster', count: 1 } ],
   NPC_RESPAWN_SECONDS: 15,
   MONSTER_SPOTS: [ { x: ROAD(-75, -30), z: -75 }, { x: ROAD(150, 25), z: 150 } ],
 

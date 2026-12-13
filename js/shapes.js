@@ -80,7 +80,7 @@ export function buildPerson(o = {}) {
   if (o.scale) root.scale.setScalar(o.scale);
   return {
     group: root, mat, armR, hips,
-    animate(phase, amount, t, swing = -1) {
+    animate(phase, amount, t, swing = -1, speed = 0, swim = 0) {
       const s = Math.sin(phase);
       legL.rotation.x = s * 0.8 * amount; legR.rotation.x = -s * 0.8 * amount;
       armL.rotation.x = -s * 0.7 * amount; armL.rotation.z = 0.06; armR.rotation.z = -0.06;
@@ -89,6 +89,13 @@ export function buildPerson(o = {}) {
       else armR.rotation.x = s * 0.7 * amount;
       hips.position.y = 0.95 + Math.abs(Math.cos(phase)) * 0.05 * amount;
       torso.rotation.x = amount * 0.12;
+      // swimming: front crawl (arms go round, legs kick, body rolls a little)
+      if (swim > 0.02) {
+        const a = phase * 0.7, k = Math.min(1, swim * 1.5);
+        armL.rotation.x += (-a - armL.rotation.x) * k; armR.rotation.x += (-a - Math.PI - armR.rotation.x) * k;
+        legL.rotation.x += (Math.sin(phase * 2.4) * 0.35 - legL.rotation.x) * k; legR.rotation.x += (-Math.sin(phase * 2.4) * 0.35 - legR.rotation.x) * k;
+        hips.rotation.z = Math.sin(a) * 0.22 * swim; torso.rotation.x = 0;
+      } else hips.rotation.z = 0;
     },
   };
 }
@@ -116,14 +123,6 @@ export const buildDog = () => quadruped({
     { g: B(0.12, 0.1, 0.16), c: 0x3a2a1a, p: [0, 0.25, 0.6] }, { g: B(0.06, 0.1, 0.04), c: 0x5a3a1b, p: [0.08, 0.45, 0.36] },
     { g: B(0.06, 0.1, 0.04), c: 0x5a3a1b, p: [-0.08, 0.45, 0.36] }, { g: B(0.05, 0.05, 0.3), c: 0x8b5a2b, p: [0, 0.2, -0.45], r: [-0.6, 0, 0] }],
 });
-export const buildGator = () => quadruped({
-  legH: 0.16, legW: 0.1, legC: 0x2f4a22,
-  legs: [[0.25, 0.5], [-0.25, 0.5], [0.25, -0.4], [-0.25, -0.4]],
-  parts: [{ g: B(0.5, 0.22, 1.5), c: 0x3b5a2a, p: [0, 0.05, 0] }, { g: B(0.36, 0.16, 0.7), c: 0x3b5a2a, p: [0, 0.04, 1.05] },
-    { g: B(0.28, 0.06, 0.6), c: 0xd8d2a0, p: [0, -0.04, 1.1] }, { g: B(0.3, 0.14, 1.1), c: 0x2f4a22, p: [0, 0.0, -1.25] },
-    { g: B(0.06, 0.06, 0.06), c: 0xffee55, p: [0.12, 0.15, 0.85] }, { g: B(0.06, 0.06, 0.06), c: 0xffee55, p: [-0.12, 0.15, 0.85] }],
-});
-
 // ---------- things you can hold (grip at 0,0,0, the long side points up +y) ----------
 const wood = 0x8a6236, steel = 0x9aa2a8, darkSteel = 0x50565c;
 export const WEAPON_SHAPES = {

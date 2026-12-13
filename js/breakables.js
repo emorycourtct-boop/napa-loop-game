@@ -38,7 +38,20 @@ export class Cages {
       cg.start = pos.length / 3;
       const c = [P(-HX, 0, -HZ), P(HX, 0, -HZ), P(HX, 0, HZ), P(-HX, 0, HZ)];
       const t = [P(-HX, WALL_TOP, -HZ), P(HX, WALL_TOP, -HZ), P(HX, WALL_TOP, HZ), P(-HX, WALL_TOP, HZ)];
-      for (let i = 0; i < 4; i++) quad(c[i], c[(i + 1) % 4], t[(i + 1) % 4], t[i]);
+      for (let i = 0; i < 4; i++) {
+        const p = c[i], q = c[(i + 1) % 4], tq = t[(i + 1) % 4], tp = t[i], d = b.door;
+        if (d) {   // the wall with the doorway: left piece, right piece, and a bar over the door
+          const wx = q[0] - p[0], wz = q[2] - p[2], L2 = wx * wx + wz * wz, s = ((d.x - p[0]) * wx + (d.z - p[2]) * wz) / L2;
+          const mx = p[0] + wx * s, mz = p[2] + wz * s;
+          if (s > 0 && s < 1 && Math.hypot(d.x - mx, d.z - mz) < 1.0) {
+            const hw = 0.95 / Math.sqrt(L2), At = (u, y) => [p[0] + wx * u, y, p[2] + wz * u];
+            quad(p, At(s - hw, 0), At(s - hw, WALL_TOP), tp); quad(At(s + hw, 0), q, tq, At(s + hw, WALL_TOP));
+            quad(At(s - hw, 2.3), At(s + hw, 2.3), At(s + hw, WALL_TOP), At(s - hw, WALL_TOP));
+            continue;
+          }
+        }
+        quad(p, q, tq, tp);
+      }
       const r1 = P(-ridge, ROOF_TOP, 0), r2 = P(ridge, ROOF_TOP, 0);
       quad(t[0], t[1], r2, r1); quad(t[2], t[3], r1, r2); tri(t[1], t[2], r2); tri(t[3], t[0], r1);
       cg.count = pos.length / 3 - cg.start;

@@ -92,7 +92,7 @@ export class Car {
 
   place(x, z, yaw) {
     this.x = x; this.z = z; this.yaw = yaw; this.vx = 0; this.vz = 0; this.spin = 0; this.steer = 0;
-    this.pitch = 0; this.roll = 0; this.inWater = 0;
+    this.pitch = 0; this.roll = 0; this.inWater = 0; this.sinkY = 0; this.waterLevel = null;
     this._axes(); this.syncMesh();
   }
 
@@ -183,7 +183,8 @@ export class Car {
     this._axes();
 
     // water
-    if (world.inWater && world.inWater(this.x, this.z)) { if (!this.inWater) { this.inWater = 0.001; if (this.onSplash) this.onSplash(); } this.inWater += dt; }
+    this.waterLevel = world.waterAt ? world.waterAt(this.x, this.z) : null;
+    if (this.waterLevel !== null) { if (!this.inWater) { this.inWater = 0.001; if (this.onSplash) this.onSplash(); } this.inWater += dt; }
     else if (!this.inWater) this.inWater = 0;
 
     // look: body leans
@@ -227,7 +228,7 @@ export class Car {
 
   syncMesh() {
     if (!this.group) return;
-    this.group.position.set(this.x, 0, this.z);
+    this.group.position.set(this.x, this.sinkY || 0, this.z);
     this.group.rotation.set(0, this.yaw, 0);
     this.body.rotation.set(this.pitch, 0, this.roll);
     for (const w of this.wheels) {

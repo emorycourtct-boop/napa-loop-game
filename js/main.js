@@ -11,6 +11,7 @@ import { circleVsObb } from './collision.js';
 import { Vehicle, Explosions } from './vehicles.js';
 import { Pickups, Props } from './combat.js';
 import { Crowd } from './npcs.js';
+import { buildPools, Ripples } from './water.js';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -47,7 +48,7 @@ function layout(world) {
     .sort((a, b) => Math.hypot(a.x - S.x, a.z - S.z) - Math.hypot(b.x - S.x, b.z - S.z));
   // point in a house's front yard: lx = sideways, out = meters out from the front wall
   const yard = (h, lx, out) => ({ x: h.x + h.bx * (h.hz + out) + h.ax * lx, z: h.z + h.bz * (h.hz + out) + h.az * lx });
-  const L = { parked: [], mailbox: [], flamingo: [], trashcan: [], pickups: [], neighbor: [], dog: [], gator: [], monster: [] };
+  const L = { parked: [], mailbox: [], flamingo: [], trashcan: [], pickups: [], neighbor: [], dog: [], monster: [] };
   // driveways (these house styles have the driveway on the same side)
   for (const h of houses) {
     if (L.parked.length >= CONFIG.PARKED_CARS.length) break;
@@ -69,27 +70,18 @@ function layout(world) {
   // put the first rake right next to the start, so it's easy to find
   if (L.pickups.length) { L.pickups[0].x = S.x + Math.cos(S.heading) * 3.3 - Math.sin(S.heading) * 2; L.pickups[0].z = S.z - Math.sin(S.heading) * 3.3 - Math.cos(S.heading) * 2; }
   for (let z = -80; z <= 130; z += 21) for (const side of [-6.3, 6.3]) L.neighbor.push({ x: roadX(z) + side, z });
-  // lake edges near the street for gators
-  const edges = [];
-  for (let z = -150; z <= 200; z += 6) for (let x = roadX(z) - 150; x <= roadX(z) + 150; x += 6) {
-    if (world.inWater(x, z)) continue;
-    let wet = false; for (let a = 0; a < 6.28; a += 0.785) if (world.inWater(x + Math.cos(a) * 5, z + Math.sin(a) * 5)) { wet = true; break; }
-    if (wet && free(x, z)) edges.push({ x, z, d: Math.hypot(x - S.x, z - S.z) });
-  }
-  edges.sort((a, b) => a.d - b.d);
-  for (const e of edges) if (L.gator.length < 4 && L.gator.every((g) => Math.hypot(g.x - e.x, g.z - e.z) > 40)) L.gator.push(e);
   for (const m of CONFIG.MONSTER_SPOTS) {   // move the spot a bit if it lands in a house or a lake
     let best = m;
     for (let r = 0; r < 30 && !free(best.x, best.z, 1); r += 2) for (let a = 0; a < 6.28; a += 0.5) { const p = { x: m.x + Math.cos(a) * r, z: m.z + Math.sin(a) * r }; if (free(p.x, p.z, 1)) { best = p; break; } }
     L.monster.push(best);
   }
-  if (!L.gator.length) L.gator = L.monster.slice();
   return L;
 }
 
 async function main() {
   const canvas = $('game');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+  renderer.localClippingEnabled = true;   // the swimmer is cut off at the water line
   let pixelRatio = Math.min(window.devicePixelRatio || 1, CONFIG.MAX_PIXEL_RATIO);
   renderer.setPixelRatio(pixelRatio);
   renderer.shadowMap.enabled = false;
@@ -135,6 +127,8 @@ async function main() {
   const spots = layout(world);
   const parkedSpots = spots.parked;
   for (let i = parkedV.length - 1; i >= parkedSpots.length; i--) { scene.remove(parkedV[i].car.group); vehicles.splice(vehicles.indexOf(parkedV[i]), 1); world.cars.splice(world.cars.indexOf(parkedV[i].car), 1); parkedV.splice(i, 1); }
+  buildPools(scene, world.pools);
+  const ripples = new Ripples(scene);
   const cages = new Cages(scene, world, debris);
   const marks = new HouseMarks(scene, debris, particles);
   const explosions = new Explosions(scene, particles, debris);
@@ -176,12 +170,20 @@ async function main() {
   }
   pallets.onBreak = () => { shake.add(0.35); sfx.woodBreak(); toast('SMASH!'); };
 
+  // ---------- swimming ----------
+  hero.onWater = (inWater, x, z, y) => {
+    sfx.splash(); particles.dust(x, y + 0.2, z, 8);
+    ripples.spawn(x, y, z, 1.3); setTimeout(() => ripples.spawn(x, y, z, 0.9), 140);
+    if (inWater) { toast('SWIMMING!'); shake.add(0.1); }
+  };
+  let rippleT = 0, noFightT = 0;
+
   // ---------- player getting hurt / dying ----------
   hero.onHurt = (amount) => { flash('hurtFlash', 150); sfx.hurt(); shake.add(0.2); if (hero.health <= 0) die(); };
   const playerCtx = {
-    get x() { return playerPos().x; }, get z() { return playerPos().z; },
+    get x() { return playerPos().x; }, get z() { return playerPos().z; }, get swimming() { return mode === 'foot' && hero.swimming; },
     get onFoot() { return mode === 'foot'; }, get dead() { return dead; },
-    hurt(dmg, fx, fz, push, who) { if (mode !== 'foot' || dead) return; if (who && who.spec.build === 'dog') sfx.bite(); hero.hurt(dmg, fx, fz, push); },
+    hurt(dmg, fx, fz, push, who) { if (mode !== 'foot' || dead || hero.swimming) return; if (who && who.spec.build === 'dog') sfx.bite(); hero.hurt(dmg, fx, fz, push); },
   };
   function die() {
     if (dead) return;
@@ -203,6 +205,7 @@ async function main() {
     game.explosions++;
     // the player
     if (mode === 'car' && cur === v) die();
+    else if (mode === 'foot' && hero.swimming) { /* swimmers are safe from blasts for now */ }
     else if (mode === 'foot' && Math.hypot(hero.x - x, hero.z - z) < R) die();
     else if (mode === 'foot' && Math.hypot(hero.x - x, hero.z - z) < R2) hero.hurt(40, x, z, 10);
     // people, animals, monsters
@@ -247,7 +250,7 @@ async function main() {
   }
   const nearestCar = () => {
     let best = null, bd = CONFIG.ENTER_CAR_DISTANCE + 1.2;
-    for (const v of vehicles) { if (v.exploded) continue; const d = Math.hypot(hero.x - v.car.x, hero.z - v.car.z) - v.car.hx * 0.5; if (d < bd) { bd = d; best = v; } }
+    for (const v of vehicles) { if (v.exploded || v.sunk) continue; const d = Math.hypot(hero.x - v.car.x, hero.z - v.car.z) - v.car.hx * 0.5; if (d < bd) { bd = d; best = v; } }
     return best;
   };
   function enterCar(v) { cur = v; lastCar = v; setMode('car'); camYaw = v.car.yaw; if (v !== mine && !v.stolen) { v.stolen = true; toast('CAR STOLEN!'); } }
@@ -315,6 +318,7 @@ async function main() {
     mine.place(s.x, s.z, s.heading);
     parkedV.forEach((v, i) => { v.place(parkedSpots[i].x, parkedSpots[i].z, parkedSpots[i].yaw); v.stolen = false; });
     pallets.spawn(palletList());
+    ripples.clear(); hero.swimming = false; hero.swimBlend = 0;
     cages.reset(); marks.reset(); debris.clear(); particles.clear(); props.reset(); crowd.reset();
     hero.hold(null, null); hero.weaponId = null; pickups.spawn(spots.pickups);
     hero.health = CONFIG.PLAYER_HEALTH; hero.dead = false; dead = false;
@@ -335,7 +339,7 @@ async function main() {
   let camYaw = 0, snapCamera = true, camFov = 62, lookHold = 0;
   const camPos = new THREE.Vector3(), lookAt = new THREE.Vector3(), sh = new THREE.Vector3();
   const game = { THREE, renderer, scene, camera, hero, pallets, world, input, stats, cages, marks, debris, vehicles, mine, crowd, props, pickups, explosions,
-    freeCam: null, config: CONFIG, paused: false, mode, action, reset, pickOrDrop, deaths: 0, explosions: 0, hits: 0,
+    ripples, setCamYaw: (v) => { camYaw = v; snapCamera = true; }, freeCam: null, config: CONFIG, paused: false, mode, action, reset, pickOrDrop, deaths: 0, explosions: 0, hits: 0,
     get cur() { return cur; }, get dead() { return dead; }, get car() { return (cur || lastCar).car; }, get damage() { return (cur || lastCar).damage; } };
   game.explosionsFx = explosions; game.explosions = 0;
   window.__game = game;
@@ -366,7 +370,8 @@ async function main() {
       lookHold -= dt;
       if (lookHold <= 0 && hero.speed > 0.5 && input.move.y > 0.3) { let d = hero.yaw - camYaw; d = Math.atan2(Math.sin(d), Math.cos(d)); camYaw += d * (1 - Math.exp(-1.6 * dt)); }
       tx = hero.x; tz = hero.z; speed = hero.speed;
-      back = dead ? 7 : 4.6; up = dead ? 5 : 2.5; lookY = dead ? 0.3 : 1.4; ahead = dead ? 0 : 1.5;
+      const sb = hero.swimBlend;
+      back = dead ? 7 : 4.6 - 0.7 * sb; up = dead ? 5 : 2.5 - 1.15 * sb; lookY = dead ? 0.3 : 1.4 - 0.95 * sb; ahead = dead ? 0 : 1.5;
     }
     const fx = Math.sin(camYaw), fz = Math.cos(camYaw);
     back = clearDistance(tx, tz, fx, fz, back);
@@ -409,7 +414,18 @@ async function main() {
       // run over the player
       if (mode === 'foot' && !dead && v !== cur && circleVsObb(hero.x, hero.z, hero.r, c) && c.speed > 4) hero.hurt(c.speed * 4, c.x - c.vx, c.z - c.vz, c.speed);
     }
-    if (mode === 'car' && cur && cur.car.inWater > 1.3) { const v = cur; exitCar(); v.place(v.car.x, v.car.z, v.car.yaw); toast('SPLASH!'); }
+    // a car in the water sinks; the driver pops out swimming
+    for (const v of vehicles) {
+      const c = v.car;
+      if (!v.sunk && c.inWater > 1.2 && c.waterLevel !== null) {
+        v.sunk = true; c.engineOff = true; ripples.spawn(c.x, c.waterLevel, c.z, 2.5); ripples.spawn(c.x, c.waterLevel, c.z, 1.6);
+        if (near(c.x, c.z, 40)) sfx.splash();
+        if (v === cur) { exitCar(); toast('SWIM FOR IT!'); }
+      }
+      if (v.sunk) { const lim = c.waterLevel !== null && c.waterLevel > 0 ? -0.3 : -1.0; c.sinkY = Math.max(lim, (c.sinkY || 0) - 0.8 * STEP); c.vx *= 0.97; c.vz *= 0.97; }
+    }
+    // swimming: ripples while moving
+    if (mode === 'foot' && hero.swimming && !dead) { rippleT -= STEP; if (rippleT <= 0) { rippleT = hero.speed > 0.6 ? 0.45 : 1.1; ripples.spawn(hero.x, hero.waterY, hero.z, 0.8); } }
   }
   function frame(now) {
     requestAnimationFrame(frame);
@@ -417,7 +433,8 @@ async function main() {
     if (!game.paused) {
       acc += dt;
       while (acc >= STEP) { step(); acc -= STEP; }
-      if (input.attack && mode === 'foot' && !dead) hero.attack();
+      if (input.attack && mode === 'foot' && !dead) { if (hero.swimming) { noFightT -= dt; if (noFightT <= 0) { noFightT = 1.2; toast("CAN'T FIGHT IN WATER"); } } else hero.attack(); }
+      ripples.update(dt);
       crowd.update(dt, playerCtx, world, world.cars);
       for (const v of vehicles) if (v.update(dt)) explode(v);
       debris.update(dt); particles.update(dt); explosions.update(dt); pickups.update(dt);

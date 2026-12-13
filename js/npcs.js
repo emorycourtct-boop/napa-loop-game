@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { buildPerson, buildDog, buildGator } from './shapes.js';
+import { buildPerson, buildDog } from './shapes.js';
 import { resolveCircle } from './character.js';
 
 // Builders for each kind of stand-in character
@@ -10,7 +10,6 @@ const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const BUILDERS = {
   person: () => buildPerson({ shirt: pick(SHIRTS), pants: pick(PANTS), skin: pick(SKINS), hair: pick([0x3b2a1e, 0x111111, 0xb5651d, 0xd8c078, 0x888888]) }),
   dog: buildDog,
-  gator: buildGator,
   monster: () => buildPerson({ shirt: 0x4a2a6a, pants: 0x2a1a3a, skin: 0x5fae4a, hair: 0x2f5a20, eyes: 0xff2020, scale: 1.65 }),
 };
 
@@ -59,7 +58,7 @@ export class NPC {
       this._sync(); return;
     }
     const pdx = player.x - this.x, pdz = player.z - this.z, pd = Math.hypot(pdx, pdz);
-    const canSee = player.onFoot && !player.dead;
+    const canSee = player.onFoot && !player.dead && !player.swimming;   // nobody bothers a swimmer
     this.stateT -= dt; this.attackCD -= dt;
     // choose what to do
     if (s.ai === 'neighbor') {
@@ -98,7 +97,7 @@ export class NPC {
     const nx = this.x + (fx * this.speed + this.kx) * dt, nz = this.z + (fz * this.speed + this.kz) * dt;
     this.kx *= Math.exp(-6 * dt); this.kz *= Math.exp(-6 * dt);
     const wet = world.inWater(nx, nz);
-    if (!wet || s.swims) { this.x = nx; this.z = nz; } else if (this.target) this.target = null;
+    if (!wet) { this.x = nx; this.z = nz; } else if (this.target) this.target = null;
     resolveCircle(this, world, cars);
     this.phase += this.speed * dt * 2.7;
     this._sync();
@@ -106,7 +105,7 @@ export class NPC {
   _sync() {
     const g = this.group;
     g.position.set(this.x, this.y, this.z);
-    const quad = this.spec.build === 'dog' || this.spec.build === 'gator';
+    const quad = this.spec.build === 'dog';
     g.rotation.set(quad ? 0 : -this.fall * Math.PI / 2, this.yaw, quad ? this.fall * Math.PI / 2 : 0, 'YXZ');
     if (this.fall > 0 && !quad && this.y >= 0) g.position.y = this.y + this.fall * 0.2;
     this.look.animate(this.phase, this.dead ? 0 : Math.min(1, this.speed / 2.2), this.t, this.swingT);

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { makeBox, pointInTri } from './collision.js';
+import { POOL_LEVEL } from './water.js';
 
 // Replace the fancy (heavy) materials with cheap ones that look fine on phones.
 function cheapMaterial(old, cache) {
@@ -48,6 +49,8 @@ export async function loadWorld(config, scene, onProgress) {
   const root = gltf.scene;
   const cache = new Map();
   const waterTris = [];
+  const pools = [];
+  let lakeY = -0.3, lakeYn = 0, lakeYsum = 0;
   root.updateMatrixWorld(true);
   const meshes = [];
   root.traverse((o) => { if (o.isMesh) meshes.push(o); });
@@ -59,11 +62,23 @@ export async function loadWorld(config, scene, onProgress) {
     // lake triangles (flat, top-down) so we know when something is in the water
     if (mat.name === 'lake_water') {
       const pos = o.geometry.attributes.position, idx = o.geometry.index, v = new THREE.Vector3();
-      const get = (i) => { v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld); return [v.x, v.z]; };
+      const get = (i) => { v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld); lakeYsum += v.y; lakeYn++; return [v.x, v.z]; };
       const n = idx ? idx.count : pos.count;
       for (let i = 0; i < n; i += 3) {
         const a = get(idx ? idx.getX(i) : i), b = get(idx ? idx.getX(i + 1) : i + 1), c = get(idx ? idx.getX(i + 2) : i + 2);
         waterTris.push({ a, b, c, minX: Math.min(a[0], b[0], c[0]), maxX: Math.max(a[0], b[0], c[0]), minZ: Math.min(a[1], b[1], c[1]), maxZ: Math.max(a[1], b[1], c[1]) });
+      }
+    }
+    // the paver deck of a pool cage: put a pool in the middle of it (the model has no backyard water)
+    if (mat.name === 'pavers_warm' && isCage(o)) {
+      o.geometry.computeBoundingBox();
+      const bb = o.geometry.boundingBox, M = o.matrixWorld, e = M.elements;
+      if (bb.max.x - bb.min.x > 6 && bb.max.x - bb.min.x < 20) {
+        const lcx = (bb.min.x + bb.max.x) / 2, lcz = (bb.min.z + bb.max.z) / 2;
+        const c = new THREE.Vector3(lcx, 0, lcz).applyMatrix4(M), d = new THREE.Vector3(lcx, 0, bb.min.z).applyMatrix4(M);
+        pools.push({ M: M.clone(), lcx, lcz, hx: Math.min(3.1, (bb.max.x - bb.min.x) / 2 - 2.4), hz: Math.min(2.4, (bb.max.z - bb.min.z) / 2 - 1.6),
+          x: c.x, z: c.z, ax: e[0], az: e[2], bx: e[8], bz: e[10], yaw: Math.atan2(-e[2], e[0]),
+          door: { lx: lcx, lz: bb.min.z + 0.02, x: d.x, z: d.z } });
       }
     }
     // pool cage frames stay separate (one instanced mesh) so a broken one can disappear
@@ -98,13 +113,32 @@ export async function loadWorld(config, scene, onProgress) {
     return box;
   });
   const circles = colliderData.circles.map((c) => ({ x: c.x, z: c.z, r: c.r }));
+  if (lakeYn) lakeY = lakeYsum / lakeYn;
+  // walkers can go through the cage by the door: the cage becomes 4 wall pieces (2 ends + the back wall with a gap)
+  for (const p of pools) {
+    let best = null, bd = 5;
+    for (const b of boxes) if (b.kind === 'cage') { const dd = Math.hypot(b.x - p.x, b.z - p.z); if (dd < bd) { bd = dd; best = b; } }
+    p.cage = best;
+    if (!best) continue;
+    const W = (lx, lz, hx, hz) => { const q = new THREE.Vector3(lx, 0, lz).applyMatrix4(p.M); return makeBox(q.x, q.z, hx, hz, p.yaw, 'wall', 3); };
+    best.walls = [W(-6.2, p.lcz + 0.5, 0.2, 6.4), W(6.2, p.lcz + 0.5, 0.2, 6.4), W(-3.65, p.door.lz, 2.75, 0.2), W(3.65, p.door.lz, 2.75, 0.2)];
+    best.door = { x: p.door.x, z: p.door.z };
+  }
   const bounds = { minX: -235, maxX: 475, minZ: -295, maxZ: 210 };
-  const inWater = (x, z) => {
+  // water height here (lake or backyard pool), or null if it is dry land
+  const waterAt = (x, z) => {
+    for (const p of pools) {
+      const dx = x - p.x, dz = z - p.z;
+      if (dx * dx + dz * dz > 30) continue;
+      const lx = dx * p.ax + dz * p.az, lz = dx * p.bx + dz * p.bz;
+      if (Math.abs(lx) < p.hx && Math.abs(lz) < p.hz) return POOL_LEVEL;
+    }
     for (const t of waterTris) {
       if (x < t.minX || x > t.maxX || z < t.minZ || z > t.maxZ) continue;
-      if (pointInTri(x, z, t.a, t.b, t.c)) return true;
+      if (pointInTri(x, z, t.a, t.b, t.c)) return lakeY;
     }
-    return false;
+    return null;
   };
-  return { root: town, boxes, circles, bounds, inWater, cageFrames };
+  const inWater = (x, z) => waterAt(x, z) !== null;
+  return { root: town, boxes, circles, bounds, inWater, waterAt, pools, cageFrames };
 }
