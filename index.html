@@ -19,12 +19,14 @@
 <div id="hud">
   <div id="speed"><span id="speedNum">0</span><small> km/h</small></div>
   <div id="health"><span>CAR</span><div class="hbar"><div id="healthFill"></div></div></div>
+  <div id="phealth"><span>&#10084;</span><div class="hbar"><div id="pHealthFill"></div></div><span id="weaponName">Fists</span></div>
+  <div id="hurtFlash"></div><div id="boomFlash"></div>
   <div id="topButtons">
     <button id="btnReset" class="small" aria-label="Reset car">&#8634;</button>
     <button id="btnSound" class="small" aria-label="Sound on/off">&#128266;</button>
     <button id="btnFull" class="small" aria-label="Fullscreen">&#9974;</button>
   </div>
-  <div id="hint">Walk to the car and tap ENTER CAR. Smash pallets, pool cages and houses!</div>
+  <div id="hint">Grab stuff, fight, steal cars and smash everything!</div>
   <div id="crashFlash"></div>
   <div id="toast"></div>
   <div id="fps"></div>
@@ -32,6 +34,11 @@
 
 <div id="joyZone"><div id="joyBase"><div id="joyKnob"></div></div><div id="joyHint">MOVE</div></div>
 <button id="btnAction" aria-label="Enter or exit the car"></button>
+<div id="footPad">
+  <button id="btnPick" aria-label="Pick up or drop"></button>
+  <button id="btnAttack" class="pad" data-key="attack" aria-label="Attack">ATTACK</button>
+</div>
+<div id="wasted"><div>WASTED</div></div>
 
 <div id="controls">
   <div id="steerPad">

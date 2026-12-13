@@ -1,40 +1,16 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { circleVsObb } from './collision.js';
+import { buildPerson } from './shapes.js';
 
-// ---------- Simple low-poly person built in code (used until a real character model exists) ----------
-function buildSimplePerson() {
-  const root = new THREE.Group();
-  const lam = (c) => new THREE.MeshLambertMaterial({ color: c });
-  const skin = lam(0xd9a47c), shirt = lam(0x2f6fd0), pants = lam(0x2b2f3a), shoe = lam(0x1a1a1a), hair = lam(0x3b2a1e);
-  const hips = new THREE.Group(); hips.position.y = 0.95; root.add(hips);
-  const add = (parent, geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); parent.add(m); return m; };
-  const torso = add(hips, new THREE.BoxGeometry(0.44, 0.58, 0.24), shirt, 0, 0.31, 0);
-  const head = add(hips, new THREE.SphereGeometry(0.125, 10, 8), skin, 0, 0.75, 0);
-  add(head, new THREE.SphereGeometry(0.13, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), hair, 0, 0.02, -0.01);
-  add(head, new THREE.BoxGeometry(0.06, 0.03, 0.02), lam(0x222222), 0, 0.01, 0.12);   // eyes, so you can see where he looks
-  const limb = (w, h, d, mat, px, py) => {
-    const pivot = new THREE.Group(); pivot.position.set(px, py, 0); hips.add(pivot);
-    add(pivot, new THREE.BoxGeometry(w, h, d), mat, 0, -h / 2, 0);
-    return pivot;
-  };
-  const armL = limb(0.1, 0.56, 0.11, shirt, 0.28, 0.57), armR = limb(0.1, 0.56, 0.11, shirt, -0.28, 0.57);
-  for (const a of [armL, armR]) add(a, new THREE.BoxGeometry(0.09, 0.1, 0.1), skin, 0, -0.6, 0);
-  const legL = limb(0.15, 0.86, 0.16, pants, 0.11, 0.02), legR = limb(0.15, 0.86, 0.16, pants, -0.11, 0.02);
-  for (const l of [legL, legR]) add(l, new THREE.BoxGeometry(0.15, 0.09, 0.26), shoe, 0, -0.9, 0.05);
-  return {
-    group: root,
-    animate(phase, amount, idleT) {
-      const s = Math.sin(phase);
-      legL.rotation.x = s * 0.8 * amount; legR.rotation.x = -s * 0.8 * amount;
-      armL.rotation.x = -s * 0.7 * amount; armR.rotation.x = s * 0.7 * amount;
-      armL.rotation.z = 0.06; armR.rotation.z = -0.06;
-      hips.position.y = 0.95 + Math.abs(Math.cos(phase)) * 0.05 * amount;
-      torso.rotation.x = amount * 0.12;
-      const breathe = 1 + Math.sin(idleT * 2.2) * 0.012 * (1 - amount);
-      torso.scale.set(breathe, 1, breathe);
-    },
-  };
+// Push a round walker (player, neighbor, dog...) out of houses, cages, trees and cars.
+export function resolveCircle(e, world, cars) {
+  for (let pass = 0; pass < 2; pass++) {
+    for (const b of world.boxes) { if (b.disabled) continue; const h = circleVsObb(e.x, e.z, e.r, b); if (h) { e.x += h.nx * h.depth; e.z += h.nz * h.depth; } }
+    for (const c of world.circles) { const dx = e.x - c.x, dz = e.z - c.z, d = Math.hypot(dx, dz), m = e.r + c.r; if (d < m && d > 1e-4) { e.x += dx / d * (m - d); e.z += dz / d * (m - d); } }
+    if (cars) for (const car of cars) { const h = circleVsObb(e.x, e.z, e.r, car); if (h) { e.x += h.nx * h.depth; e.z += h.nz * h.depth; } }
+  }
+  const B = world.bounds; e.x = Math.max(B.minX, Math.min(B.maxX, e.x)); e.z = Math.max(B.minZ, Math.min(B.maxZ, e.z));
 }
 
 // A rigged .glb (with idle/walk/run animations if it has them)
@@ -47,6 +23,7 @@ async function loadPersonModel(url, height, forwardYaw) {
   model.position.y -= box.min.y;
   const holder = new THREE.Group(); holder.rotation.y = forwardYaw; holder.add(model);
   const root = new THREE.Group(); root.add(holder);
+  const hand = new THREE.Group(); hand.position.set(-0.3, 1.0, 0.2); root.add(hand);
   const mixer = new THREE.AnimationMixer(model);
   const find = (re) => gltf.animations.find((a) => re.test(a.name));
   const clips = { idle: find(/idle|stand/i), walk: find(/walk/i), run: find(/run|jog/i) };
@@ -54,13 +31,14 @@ async function loadPersonModel(url, height, forwardYaw) {
   for (const k in clips) if (clips[k]) { actions[k] = mixer.clipAction(clips[k]); actions[k].play(); actions[k].setEffectiveWeight(0); }
   let lastT = 0;
   return {
-    group: root,
-    animate(phase, amount, idleT, speed) {
-      const dt = Math.max(0, idleT - lastT); lastT = idleT;
+    group: root, armR: hand, handOffset: [0, 0, 0],
+    animate(phase, amount, t, swing = -1, speed = 0) {
+      const dt = Math.max(0, t - lastT); lastT = t;
       const w = { idle: 1 - amount, walk: amount * (speed > 3.5 ? 0 : 1), run: amount * (speed > 3.5 ? 1 : 0) };
       if (!actions.run) w.walk += w.run; if (!actions.walk) w.run += w.walk;
       for (const k in actions) actions[k].setEffectiveWeight(w[k]);
       mixer.update(dt);
+      hand.rotation.x = swing >= 0 ? (swing < 0.35 ? -2.6 * swing / 0.35 : -2.6 + 3.3 * (swing - 0.35) / 0.65) : 0;
     },
   };
 }
@@ -69,6 +47,9 @@ export class Character {
   constructor(config) {
     this.cfg = config; this.r = 0.35;
     this.x = 0; this.z = 0; this.yaw = 0; this.speed = 0; this.phase = 0; this.t = 0; this.amount = 0;
+    this.health = 100; this.dead = false; this.hurtT = 9;
+    this.weapon = null; this.weaponMesh = null; this.swingT = -1; this.onSwingHit = null;
+    this.kx = 0; this.kz = 0;
   }
   async load() {
     let built = null;
@@ -76,44 +57,64 @@ export class Character {
       try { built = await loadPersonModel(this.cfg.CHARACTER_MODEL, this.cfg.CHARACTER_HEIGHT, this.cfg.CHARACTER_FORWARD_YAW); }
       catch (e) { console.warn('Character model failed, using the simple person instead:', e); }
     }
-    this.look = built || buildSimplePerson();
+    this.look = built || buildPerson();
     this.group = this.look.group;
     return this.group;
   }
-  place(x, z, yaw) { this.x = x; this.z = z; this.yaw = yaw; this.speed = 0; this.sync(); }
+  place(x, z, yaw) { this.x = x; this.z = z; this.yaw = yaw; this.speed = 0; this.kx = this.kz = 0; this.sync(); }
+
+  // hold a weapon (spec from CONFIG.WEAPONS) with its 3D model (or null for fists)
+  hold(spec, mesh) {
+    if (this.weaponMesh) this.look.armR.remove(this.weaponMesh);
+    this.weapon = spec; this.weaponMesh = mesh;
+    if (mesh) { mesh.position.set(0, -0.6, 0.02); mesh.rotation.set(Math.PI / 2, 0, 0); this.look.armR.add(mesh); }
+  }
+  attack() { if (this.swingT < 0 && !this.dead) { this.swingT = 0; this._hitDone = false; return true; } return false; }
+  hurt(amount, fromX, fromZ, push = 3) {
+    if (this.dead) return;
+    this.health = Math.max(0, this.health - amount); this.hurtT = 0;
+    const dx = this.x - fromX, dz = this.z - fromZ, l = Math.hypot(dx, dz) || 1;
+    this.kx += dx / l * push; this.kz += dz / l * push;
+    if (this.onHurt) this.onHurt(amount);
+  }
 
   // move = {x,y,len} from the joystick; camYaw = which way the camera looks
-  step(dt, move, camYaw, world, car) {
+  step(dt, move, camYaw, world, cars) {
     this.t += dt;
     let want = 0, dx = 0, dz = 0;
-    if (move.len > 0.08) {
+    if (move.len > 0.08 && !this.dead) {
       // camera forward = (sin, cos), camera right = (-cos, sin)
       const fx = Math.sin(camYaw), fz = Math.cos(camYaw), rx = -Math.cos(camYaw), rz = Math.sin(camYaw);
       dx = fx * move.y + rx * move.x; dz = fz * move.y + rz * move.x;
       const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
       want = move.len > 0.75 ? this.cfg.RUN_SPEED : this.cfg.WALK_SPEED * Math.max(0.4, move.len / 0.75);
+      if (this.swingT >= 0) want *= 0.5;
       const target = Math.atan2(dx, dz);
       let d = target - this.yaw; d = Math.atan2(Math.sin(d), Math.cos(d));
       this.yaw += d * Math.min(1, 12 * dt);
     }
     this.speed += (want - this.speed) * Math.min(1, 10 * dt);
-    const nx = this.x + dx * this.speed * dt, nz = this.z + dz * this.speed * dt;
-    if (!(world.inWater && world.inWater(nx, nz))) { this.x = nx; this.z = nz; }   // no swimming (yet)
-    else this.speed *= 0.5;
-    // bump into houses, cages, trees and the car
-    for (let pass = 0; pass < 2; pass++) {
-      for (const b of world.boxes) { if (b.disabled) continue; const h = circleVsObb(this.x, this.z, this.r, b); if (h) { this.x += h.nx * h.depth; this.z += h.nz * h.depth; } }
-      for (const c of world.circles) { const ddx = this.x - c.x, ddz = this.z - c.z, d = Math.hypot(ddx, ddz), m = this.r + c.r; if (d < m && d > 1e-4) { this.x += ddx / d * (m - d); this.z += ddz / d * (m - d); } }
-      if (car) { const h = circleVsObb(this.x, this.z, this.r, car); if (h) { this.x += h.nx * h.depth; this.z += h.nz * h.depth; } }
+    const nx = this.x + (dx * this.speed + this.kx) * dt, nz = this.z + (dz * this.speed + this.kz) * dt;
+    this.kx *= Math.exp(-6 * dt); this.kz *= Math.exp(-6 * dt);
+    if (!(world.inWater && world.inWater(nx, nz))) { this.x = nx; this.z = nz; } else this.speed *= 0.5;
+    resolveCircle(this, world, cars);
+    // swinging
+    if (this.swingT >= 0) {
+      this.swingT += dt / (this.weapon ? this.weapon.swing : 0.35);
+      if (!this._hitDone && this.swingT >= 0.55) { this._hitDone = true; if (this.onSwingHit) this.onSwingHit(this.weapon); }
+      if (this.swingT >= 1) this.swingT = -1;
     }
-    const B = world.bounds; this.x = Math.max(B.minX, Math.min(B.maxX, this.x)); this.z = Math.max(B.minZ, Math.min(B.maxZ, this.z));
+    // heal slowly when not hurt for a while
+    this.hurtT += dt;
+    if (!this.dead && this.hurtT > 5 && this.health < 100) this.health = Math.min(100, this.health + 4 * dt);
     this.phase += this.speed * dt * 2.7;
     this.amount += (Math.min(1, this.speed / 2.5) - this.amount) * Math.min(1, 10 * dt);
     this.sync();
   }
   sync() {
     if (!this.group) return;
-    this.group.position.set(this.x, 0, this.z); this.group.rotation.y = this.yaw;
-    this.look.animate(this.phase, this.amount, this.t, this.speed);
+    this.group.position.set(this.x, 0, this.z); this.group.rotation.set(this.dead ? -Math.PI / 2 : 0, this.yaw, 0, 'YXZ');
+    if (this.dead) this.group.position.y = 0.25;
+    this.look.animate(this.phase, this.amount, this.t, this.swingT, this.speed);
   }
 }

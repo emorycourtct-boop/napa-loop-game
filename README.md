@@ -1,54 +1,30 @@
-# Napa Loop Drive
+# Napa Loop – GTA-style phone game (round 3)
 
-A simple GTA-style sandbox that runs in a phone browser (Android Chrome, iPhone Safari) and on desktop.
-Plain files only: no build step, no install. Three.js is included in `lib/` so it also works offline and on GitHub Pages.
-
-## Run it on a computer
-```
-cd /home/box/shared/gta-game/web
-python3 -m http.server 8000
-```
-Then open http://localhost:8000/ in a browser. (Double-clicking index.html does NOT work; use the server or host the folder.)
+Open `index.html` through any static web server (example: `python3 -m http.server 8137` in this folder, then visit http://localhost:8137 or http://<box-ip>:8137 on your phone). Needs iOS 16.4+ or a recent Android Chrome. Nothing is published.
 
 ## Controls
-**On foot** (you start standing next to the red car)
-- Phone: put your left thumb anywhere in the lower-left area and slide it: a little = walk, all the way = run.
-  Swipe on the open screen with your other thumb to turn the camera.
-- ENTER CAR (big orange button) shows up when you are next to the car.
-- Keyboard: W A S D / arrow keys to walk (they run), F or E = get in the car.
+**On foot:** MOVE joystick (left thumb). Big red ATTACK (right thumb). PICK UP / DROP (blue). ENTER CAR (orange, when near any car). Drag on the screen to look around.
+**Driving:** ◀ ▶ steer, GAS, BRAKE (hold to reverse). EXIT CAR.
+**Keyboard:** WASD/arrows move or drive, Space or J attack (Space brakes in a car), G pick up/drop, F or E enter/exit, R reset.
 
-**Driving**
-- Phone: left / right on the left side, BRAKE (also reverse) and GAS on the right. Several fingers at once work.
-- EXIT CAR (orange button, top right) gets you out beside the car.
-- Keyboard: arrow keys or W A S D, Space = brake, F or E = get out.
+## What's in it
+- Your red car and 8 parked cars in driveways (sedan, SUV, pickup). Any car can be stolen, driven, dented, set on fire, and blown up. Cars stay where you leave them.
+- When a car's health hits 0 it burns for 4 seconds, then explodes (fireball, flash, flying parts, a burnt wreck, shaking, and a boom). Anyone within 6 m dies, including you, inside or outside the car → WASTED → you come back on foot at the start with a fresh car (the whole street resets).
+- Player health (heart bar). It slowly refills after 5 seconds without being hurt.
+- Melee: fists, plus rake, shovel, leaf blower, hedge trimmer, hose reel, push mower, baseball bat, golf club, trash can lid lying around the yards.
+- People and creatures: 6 neighbors (wander, run away, sometimes fight back), 2 dogs (chase and bite), 2 gators near the lakes, 1 monster. They can be beaten or run over, fall down, and come back after 15 seconds.
+- Breakable stuff: mailboxes, lawn flamingos, trash cans, wooden pallets, pool cage glass, and marks on house walls.
 
-**Always:** top-right buttons = reset everything (fixes the car, rebuilds cages/pallets/houses), sound on/off, fullscreen. R = reset.
-Add `?debug` to the address to see the frame rate.
+## Changing things (js/config.js)
+- `WEAPONS`: one line per item: name, shape, damage, reach, swing time, knockback. Add a line plus a `PICKUPS` entry to place it.
+- `PARKED_CARS`: type (sedan/suv/pickup) and color. `CAR_MODEL`: set to a GLB path to use a real model (for example, a Tesla) later.
+- `NPC_TYPES` / `NPCS`: health, speed, damage, and how many of each.
+- `EXPLODE_DELAY`, `BLAST_RADIUS`, `PLAYER_HEALTH`, `PROPS` counts.
 
-## What can happen
-- Wooden pallets on the street burst into planks when you hit them (about 7 km/h or more).
-- Pool cages behind the houses: hit one at about 14 km/h or more and the screen panels shatter into flying glass and
-  metal bars; then you can drive through. Slower than that, they stop you.
-- Houses stay solid, but a crash at about 22 km/h or more blasts a hole/crack into the wall that stays, with flying wall
-  chunks, window glass and dust.
-- The car gets dented where it was hit, gets darker, the health bar (top left) drops, it smokes, then black smoke,
-  then catches fire and the engine dies ("WRECKED"). Reset fixes it.
-- Drive into a lake and you splash and get put back on the road. You cannot walk into the lakes.
+## Files
+index.html, css/style.css, lib/ (Three.js, vendored), models/ (street + pallet GLB), data/colliders.json,
+js/: main (game loop and layout), config, world, car, damage, vehicles (explosions), character, npcs, combat (weapons, pickups, props), shapes (code-built cars, people, animals, props), breakables, pallets, effects, fx (sound and shake), input, collision.
+screenshots-dev/ is for testing only and is not part of the site package.
 
-## Easy settings (js/config.js)
-- `CAR_MODEL`: path to a car .glb (Tesla later). Dents/smoke/fire work on any model.
-- `CHARACTER_MODEL`: path to a person .glb (with idle/walk/run animations if it has them). null = built-in person.
-- `START_ON_FOOT`, `WALK_SPEED`, `RUN_SPEED`, `CAGE_BREAK_SPEED`, `HOUSE_MARK_SPEED`, `CAR_DAMAGE_PER_HIT`, pallet spots, start spot.
-
-## Where things are
-- `index.html`, `css/style.css`: page, buttons, joystick, health bar
-- `js/main.js` game loop, camera, getting in/out; `js/car.js` car + driving; `js/character.js` the person + walking;
-  `js/damage.js` car damage; `js/breakables.js` pool cages + house marks; `js/effects.js` flying bits, smoke, fire;
-  `js/pallets.js`; `js/world.js` street + collision boxes; `js/collision.js`; `js/input.js`; `js/fx.js` sounds + shake
-- `models/`: phone-sized copies of the street and pallet from `../assets/` (originals untouched)
-- `data/colliders.json`: simple collision boxes for houses, cages, palms, clubhouse
-- `lib/`: Three.js (MIT license, see THREE_LICENSE.txt)
-- `screenshots-dev/`: test screenshots (not part of the website)
-
-## Needs
-A browser with ES modules + import maps: iPhone iOS 16.4 or newer, Android Chrome 89+.
+## Hosting (later, only with the owner's OK)
+The folder is plain static files: it works on GitHub Pages or Vercel as is.

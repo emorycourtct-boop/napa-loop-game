@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { carVsBox, carVsCircle } from './collision.js';
+import { buildCarShape } from './shapes.js';
 
 // ---------- The car's 3D look ----------
 
@@ -70,13 +71,18 @@ export class Car {
     this._axes();
   }
 
-  async load(config) {
+  // spec = { type: 'sedan' | 'suv' | 'pickup', color, model: optional .glb path }
+  async load(config, spec = {}) {
     let built = null;
-    if (config.CAR_MODEL) {
-      try { built = await loadCarModel(config.CAR_MODEL, config.CAR_MODEL_LENGTH, config.CAR_MODEL_FORWARD_YAW); }
+    const model = spec.model !== undefined ? spec.model : config.CAR_MODEL;
+    if (model) {
+      try { built = await loadCarModel(model, config.CAR_MODEL_LENGTH, config.CAR_MODEL_FORWARD_YAW); }
       catch (e) { console.warn('Car model failed, using the simple car instead:', e); }
     }
-    if (!built) built = buildSimpleCar();
+    if (!built) {
+      built = buildCarShape(spec.type || 'sedan', spec.color ?? 0xd8262b);
+      this.hx = built.hw; this.hz = built.hl; this.r = Math.hypot(this.hx, this.hz);
+    }
     this.group = built.group; this.body = built.body; this.wheels = built.wheels;
     // cheap round blob shadow under the car
     const sh = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 5.8), new THREE.MeshBasicMaterial({ map: blobTexture(), transparent: true, depthWrite: false, opacity: 0.55 }));
@@ -145,6 +151,26 @@ export class Car {
         // pool cages: smash through them when fast enough
         if (b.kind === 'cage' && this.speed >= (this.cageBreakSpeed || 4) && this.onSmashCage && this.onSmashCage(b)) { this.vx *= 0.82; this.vz *= 0.82; continue; }
         this._bounce(hit, b);
+      }
+      // other cars: push both apart
+      if (world.cars) for (const o of world.cars) {
+        if (o === this) continue;
+        const hit = carVsBox(this, o);
+        if (!hit) continue;
+        const vn = (this.vx - o.vx) * hit.nx + (this.vz - o.vz) * hit.nz;
+        this.x += hit.nx * hit.depth * 0.5; this.z += hit.nz * hit.depth * 0.5;
+        o.x -= hit.nx * hit.depth * 0.5; o.z -= hit.nz * hit.depth * 0.5; o._axes();
+        if (vn < 0) {
+          const j = -vn * 0.6;
+          this.vx += hit.nx * j; this.vz += hit.nz * j; o.vx -= hit.nx * j; o.vz -= hit.nz * j;
+          o.spin += (Math.random() - 0.5) * j * 0.3;
+          if (-vn > 2.5 && this.onCrash) {
+            this.crashes++;
+            const local = { x: -hit.nx * this.hz * this.ax - hit.nz * this.hz * this.az, z: -hit.nx * this.hz * this.bx - hit.nz * this.hz * this.bz, nx: hit.nx * this.ax + hit.nz * this.az, nz: hit.nx * this.bx + hit.nz * this.bz };
+            local.x = Math.max(-this.hx, Math.min(this.hx, local.x)); local.z = Math.max(-this.hz, Math.min(this.hz, local.z));
+            this.onCrash(-vn, hit, o, local);
+          }
+        }
       }
       for (const c of world.circles) { const hit = carVsCircle(this, c); if (hit) this._bounce(hit); }
     }

@@ -121,8 +121,8 @@ class PointCloud {
 export class Particles {
   constructor(scene) {
     const tex = softDot();
-    this.smoke = new PointCloud(scene, 160, 2.4, false, tex);
-    this.fire = new PointCloud(scene, 90, 1.3, true, tex);
+    this.smoke = new PointCloud(scene, 240, 2.4, false, tex);
+    this.fire = new PointCloud(scene, 180, 1.3, true, tex);
   }
   smokePuff(x, y, z, dark) {
     const c = dark ? 0.12 : 0.55;

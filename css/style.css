@@ -50,7 +50,7 @@ button.small:active { background: rgba(255,255,255,.35); }
 #health { position: absolute; top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; text-shadow: 0 1px 3px #000; }
 .hbar { width: 110px; height: 12px; border-radius: 6px; background: rgba(0,0,0,.45); border: 2px solid rgba(255,255,255,.6); overflow: hidden; }
 #healthFill { height: 100%; width: 100%; background: #5be37d; transition: width .2s; }
-#fps { top: 34px; }
+#fps { top: 64px; }
 
 /* ---- on foot vs driving ---- */
 body.foot #controls { display: none; }
@@ -71,4 +71,31 @@ body.car #btnAction { right: max(12px, env(safe-area-inset-right)); top: calc(ma
   #health { top: calc(max(12px, env(safe-area-inset-top)) + 38px); }
   body.car #btnAction { top: calc(max(10px, env(safe-area-inset-top)) + 96px); }
   #joyZone { width: 60vw; height: 45vh; }
+}
+
+/* ---- round 3: player health, fighting buttons, WASTED ---- */
+#phealth { position: absolute; top: calc(max(12px, env(safe-area-inset-top)) + 22px); left: max(12px, env(safe-area-inset-left)); display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; text-shadow: 0 1px 3px #000; }
+#phealth > span:first-child { color: #ff4a5a; font-size: 15px; }
+#pHealthFill { height: 100%; width: 100%; background: #ff4a5a; transition: width .2s; }
+#weaponName { font-size: 12px; opacity: .9; }
+body.car #phealth #weaponName { display: none; }
+#hurtFlash { position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(255,0,0,0) 50%, rgba(200,0,0,.6) 100%); opacity: 0; transition: opacity .3s; }
+#hurtFlash.on { opacity: 1; transition: opacity .02s; }
+#boomFlash { position: absolute; inset: 0; background: #fff6d0; opacity: 0; transition: opacity .6s; }
+#boomFlash.on { opacity: .85; transition: opacity .02s; }
+#footPad { position: fixed; right: max(18px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); display: flex; align-items: flex-end; gap: 12px; }
+body.car #footPad { display: none; }
+#btnAttack { width: 26vmin; height: 26vmin; max-width: 150px; max-height: 150px; min-width: 92px; min-height: 92px; border-radius: 50%; background: rgba(220,40,40,.55); font-size: 20px; }
+#btnAttack.down { background: rgba(255,80,80,.85); }
+#btnPick { display: none; width: 96px; height: 56px; border-radius: 16px; font-size: 15px; font-weight: 900; background: rgba(40,120,220,.75); border: 3px solid rgba(255,255,255,.75); margin-bottom: 8px; }
+#btnPick.show { display: block; }
+body.foot #btnAction { right: max(24px, env(safe-area-inset-right)); bottom: calc(max(18px, env(safe-area-inset-bottom)) + min(26vmin, 150px) + 16px); width: 140px; height: 64px; font-size: 18px; }
+#wasted { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,.35); z-index: 8; pointer-events: none; }
+#wasted.show { display: flex; }
+#wasted div { font-size: 64px; font-weight: 900; color: #e8322e; letter-spacing: 4px; text-shadow: 0 4px 0 #000, 0 0 20px rgba(0,0,0,.8); font-family: Impact, 'Arial Black', sans-serif; }
+body.dead #game { filter: grayscale(1) brightness(.7); }
+@media (orientation: portrait) {
+  #phealth { top: calc(max(12px, env(safe-area-inset-top)) + 58px); }
+  #btnAttack { width: 24vw; height: 24vw; min-width: 0; min-height: 0; }
+  body.foot #btnAction { bottom: calc(max(18px, env(safe-area-inset-bottom)) + 24vw + 16px); }
 }

@@ -59,6 +59,52 @@ export const CONFIG = {
     sideGrip: 6.5,       // higher = grippier, lower = more drifty
   },
 
+  // ---- Explosions ----
+  EXPLODE_DELAY: 4,               // seconds a wrecked (burning) car burns before it blows up
+  BLAST_RADIUS: 6,                // meters: the player dies inside this; things nearby get hurt/broken
+  PLAYER_HEALTH: 100,
+
+  // ---- Parked cars to steal (put in house driveways near the start). type: sedan / suv / pickup.
+  // add model: 'models/xyz.glb' to use a 3D model instead of the built-in shape
+  PLAYER_CAR: { type: 'sedan', color: 0xd8262b },
+  PARKED_CARS: [
+    { type: 'suv', color: 0x2c3e50 }, { type: 'pickup', color: 0xf0f0f0 }, { type: 'sedan', color: 0x2980b9 },
+    { type: 'suv', color: 0xc0392b }, { type: 'pickup', color: 0x1e5631 }, { type: 'sedan', color: 0xf1c40f },
+    { type: 'suv', color: 0xbdc3c7 }, { type: 'sedan', color: 0x111111 },
+  ],
+
+  // ---- Things to hold and hit with. Add a new one with ONE line:
+  // id: { name, shape (built-in: rake shovel blower trimmer hose mower bat golf lid) or model: 'models/x.glb',
+  //       damage, reach (m), swing (seconds per swing), knock (push) }
+  WEAPONS: {
+    fists:   { name: 'Fists', shape: 'fists', damage: 8, reach: 1.1, swing: 0.32, knock: 2 },
+    rake:    { name: 'Rake', shape: 'rake', damage: 22, reach: 2.0, swing: 0.6, knock: 3 },
+    shovel:  { name: 'Shovel', shape: 'shovel', damage: 30, reach: 1.8, swing: 0.6, knock: 4 },
+    blower:  { name: 'Leaf blower', shape: 'blower', damage: 14, reach: 1.6, swing: 0.45, knock: 9 },
+    trimmer: { name: 'Hedge trimmer', shape: 'trimmer', damage: 26, reach: 1.6, swing: 0.4, knock: 2 },
+    hose:    { name: 'Hose reel', shape: 'hose', damage: 28, reach: 1.4, swing: 0.75, knock: 6 },
+    mower:   { name: 'Lawnmower', shape: 'mower', damage: 45, reach: 1.7, swing: 1.0, knock: 8 },
+    bat:     { name: 'Baseball bat', shape: 'bat', damage: 34, reach: 1.6, swing: 0.45, knock: 5 },
+    golf:    { name: 'Golf club', shape: 'golf', damage: 26, reach: 1.9, swing: 0.4, knock: 4 },
+    lid:     { name: 'Trash can lid', shape: 'lid', damage: 12, reach: 1.3, swing: 0.35, knock: 7 },
+  },
+  // what lies around in the front yards (each id from WEAPONS, placed near the start)
+  PICKUPS: ['rake', 'bat', 'shovel', 'golf', 'blower', 'trimmer', 'hose', 'lid', 'mower', 'rake', 'bat'],
+  // breakable yard props: one mailbox per house near the start, plus some flamingos and trash cans
+  PROPS: { mailbox: 16, flamingo: 10, trashcan: 10 },
+
+  // ---- People, animals, monsters (kept low for phones) ----
+  // ai: neighbor = walks around, runs away or fights back when hit; hunter = chases you when close
+  NPC_TYPES: {
+    neighbor: { build: 'person', ai: 'neighbor', health: 50, radius: 0.35, walk: 1.3, run: 5.2, reach: 1.2, damage: 7, attackEvery: 1.0, fightBack: 0.35, roam: 14, chase: 0, leash: 99 },
+    dog:      { build: 'dog', ai: 'hunter', health: 35, radius: 0.35, walk: 1.6, run: 6.8, reach: 1.1, damage: 6, attackEvery: 0.8, roam: 8, chase: 16, leash: 40 },
+    gator:    { build: 'gator', ai: 'hunter', health: 90, radius: 0.5, walk: 0.8, run: 4.0, reach: 1.7, damage: 16, attackEvery: 1.4, roam: 5, chase: 8, leash: 14, swims: true },
+    monster:  { build: 'monster', ai: 'hunter', health: 220, radius: 0.6, walk: 1.0, run: 2.6, reach: 2.0, damage: 24, attackEvery: 1.6, push: 9, roam: 10, chase: 22, leash: 45 },
+  },
+  NPCS: [ { type: 'neighbor', count: 6 }, { type: 'dog', count: 2 }, { type: 'gator', count: 2 }, { type: 'monster', count: 1 } ],
+  NPC_RESPAWN_SECONDS: 15,
+  MONSTER_SPOTS: [ { x: ROAD(-75, -30), z: -75 }, { x: ROAD(150, 25), z: 150 } ],
+
   PALLET_SCALE: 1.5,        // 1 = real size; a bit bigger so they are easy to see from the chase camera
   PALLET_BREAK_SPEED: 2.0, // car speed (m/s) needed to smash a pallet
   MAX_PIXEL_RATIO: 1.5,

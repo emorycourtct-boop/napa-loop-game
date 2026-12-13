@@ -93,7 +93,9 @@ export async function loadWorld(config, scene, onProgress) {
   // houses: the boxes were made a little small; grow them so the car stops at the wall
   const boxes = colliderData.boxes.map((b) => {
     const grow = b.kind === 'house' ? 0.2 : 0;
-    return makeBox(b.x, b.z, b.hx + grow, b.hz + grow, b.yaw, b.kind, b.h);
+    const box = makeBox(b.x, b.z, b.hx + grow, b.hz + grow, b.yaw, b.kind, b.h);
+    if (b.variant) { box.variant = b.variant; box.address = b.address; }
+    return box;
   });
   const circles = colliderData.circles.map((c) => ({ x: c.x, z: c.z, r: c.r }));
   const bounds = { minX: -235, maxX: 475, minZ: -295, maxZ: 210 };

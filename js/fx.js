@@ -35,6 +35,18 @@ export class Sfx {
     o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.3);
   }
   fire() { this._burst(600, 0.9, 0.5); setTimeout(() => this._burst(200, 1.2, 0.6), 80); }
+  hit(power = 0.6) { this._burst(700, 0.12, 0.5 * power + 0.2); }
+  whoosh() { this._burst(2400, 0.12, 0.12, 'bandpass'); }
+  bite() { this._burst(1500, 0.08, 0.35, 'bandpass'); }
+  hurt() { this._burst(400, 0.15, 0.3); }
+  boom(power = 1) {
+    if (!this.ctx || !this.on) return;
+    this._burst(180, 1.6, 0.9 * power); this._burst(900, 0.5, 0.6 * power);
+    const c = this.ctx, t = c.currentTime, o = c.createOscillator(), g = c.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(28, t + 1.2);
+    g.gain.setValueAtTime(0.7 * power, t); g.gain.exponentialRampToValueAtTime(0.001, t + 1.3);
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 1.4);
+  }
   splash() { this._burst(1200, 0.6, 0.35, 'highpass'); }
 }
 

@@ -3,7 +3,9 @@
 
 export class Input {
   constructor() {
-    this.touch = { left: new Set(), right: new Set(), gas: new Set(), brake: new Set() };
+    this.touch = { left: new Set(), right: new Set(), gas: new Set(), brake: new Set(), attack: new Set() };
+    this.codes = new Set(); this.mode = 'foot';
+    this.onPick = null;
     this.keys = new Set();
     this.joy = { x: 0, y: 0, id: null };
     this.lookDx = 0; this.lookId = null; this.lookLast = 0;
@@ -58,13 +60,15 @@ export class Input {
     const lookUp = (e) => { if (e.pointerId === this.lookId) this.lookId = null; };
     canvas.addEventListener('pointerup', lookUp); canvas.addEventListener('pointercancel', lookUp); canvas.addEventListener('lostpointercapture', lookUp);
 
-    const map = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'gas', KeyW: 'gas', ArrowDown: 'brake', KeyS: 'brake', Space: 'brake' };
+    const map = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'gas', KeyW: 'gas', ArrowDown: 'brake', KeyS: 'brake' };
     window.addEventListener('keydown', (e) => {
       if (map[e.code]) { this.keys.add(map[e.code]); e.preventDefault(); this._first(); }
+      if (e.code === 'Space' || e.code === 'KeyJ') { this.codes.add(e.code); e.preventDefault(); this._first(); }
+      if (e.code === 'KeyG' && !e.repeat && this.onPick) { this._first(); this.onPick(); }
       if (e.code === 'KeyR' && !e.repeat && this.onReset) this.onReset();
       if ((e.code === 'KeyF' || e.code === 'KeyE') && !e.repeat && this.onAction) { this._first(); this.onAction(); }
     });
-    window.addEventListener('keyup', (e) => { if (map[e.code]) this.keys.delete(map[e.code]); });
+    window.addEventListener('keyup', (e) => { if (map[e.code]) this.keys.delete(map[e.code]); this.codes.delete(e.code); });
     window.addEventListener('blur', () => { this.keys.clear(); for (const k in this.touch) this.touch[k].clear(); this.joy.x = this.joy.y = 0; });
   }
   _first() { if (this.onFirstInput) this.onFirstInput(); }
@@ -72,7 +76,8 @@ export class Input {
   get left() { return this.is('left'); }
   get right() { return this.is('right'); }
   get gas() { return this.is('gas'); }
-  get brake() { return this.is('brake'); }
+  get brake() { return this.is('brake') || (this.mode === 'car' && this.codes.has('Space')); }
+  get attack() { return this.touch.attack.size > 0 || this.codes.has('KeyJ') || (this.mode === 'foot' && this.codes.has('Space')); }
   // -1 (right) ... +1 (left): left turns the car toward +x in this world
   get steer() { return (this.left ? 1 : 0) - (this.right ? 1 : 0); }
   // walking: x = right, y = forward, length 0..1

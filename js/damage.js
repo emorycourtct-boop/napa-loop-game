@@ -60,7 +60,7 @@ export class CarDamage {
       }
       if (changed) { a.needsUpdate = true; part.mesh.geometry.computeVertexNormals(); }
     }
-    this._paint();
+    if (!this.exploded) this._paint();
     if (this.health <= 0 && !this.wrecked) { this.wrecked = true; if (this.onWrecked) this.onWrecked(); }
   }
 
@@ -70,7 +70,14 @@ export class CarDamage {
     for (const { m, color } of this.mats) if (color && m.color) m.color.copy(color).lerp(soot, k);
   }
 
+  // after the explosion: a black burnt shell
+  burnOut() {
+    this.health = 0; this.wrecked = true; this.burntT = 0;
+    for (const { m } of this.mats) if (m.color) m.color.setHex(0x161616);
+  }
+
   repair() {
+    this.exploded = false; this.burntT = 0;
     this.health = 100; this.wrecked = false;
     for (const part of this.parts) { const a = part.mesh.geometry.attributes.position; a.array.set(part.orig); a.needsUpdate = true; part.mesh.geometry.computeVertexNormals(); }
     this._paint();
@@ -83,9 +90,12 @@ export class CarDamage {
     const hx = c.x + c.bx * c.hz * 0.6, hz = c.z + c.bz * c.hz * 0.6;
     this.smokeT -= dt;
     if (this.smokeT <= 0) {
-      this.smokeT = this.wrecked ? 0.05 : this.health < 30 ? 0.08 : 0.22;
+      this.smokeT = this.exploded ? (this.burntT > 12 ? 0.6 : 0.12) : this.wrecked ? 0.05 : this.health < 30 ? 0.08 : 0.22;
       this.particles.smokePuff(hx, 1.2, hz, this.health < 30);
     }
-    if (this.wrecked) for (let i = 0; i < 2; i++) this.particles.flame(hx - c.bx * 0.6, 0.9, hz - c.bz * 0.6);
+    if (this.exploded) {
+      this.burntT += dt;
+      if (this.burntT < 7) this.particles.flame(c.x + (Math.random() - .5) * 2, 0.8, c.z + (Math.random() - .5) * 3);
+    } else if (this.wrecked) for (let i = 0; i < 2; i++) this.particles.flame(hx - c.bx * 0.6, 0.9, hz - c.bz * 0.6);
   }
 }
