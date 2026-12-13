@@ -1,0 +1,47 @@
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #87b5e0; overscroll-behavior: none; touch-action: none; position: fixed; inset: 0; font-family: -apple-system, system-ui, Roboto, Arial, sans-serif; color: #fff; }
+#game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+#hud { position: fixed; inset: 0; pointer-events: none; }
+#speed { position: absolute; top: max(10px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); font-size: 30px; font-weight: 800; text-shadow: 0 2px 6px rgba(0,0,0,.6); }
+#speed small { font-size: 14px; font-weight: 600; }
+#topButtons { position: absolute; top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); display: flex; gap: 10px; pointer-events: auto; }
+button { font: inherit; color: #fff; border: 0; outline: 0; touch-action: none; cursor: pointer; }
+button.small { width: 48px; height: 48px; border-radius: 24px; font-size: 24px; background: rgba(0,0,0,.45); border: 2px solid rgba(255,255,255,.5); }
+button.small:active { background: rgba(255,255,255,.35); }
+#hint { position: absolute; top: 62px; left: 0; right: 0; text-align: center; font-size: 16px; text-shadow: 0 2px 6px rgba(0,0,0,.7); transition: opacity 1.5s; padding: 0 70px; }
+#hint.hide { opacity: 0; }
+#toast { position: absolute; top: 28%; left: 0; right: 0; text-align: center; font-size: 34px; font-weight: 900; letter-spacing: 1px; text-shadow: 0 3px 8px rgba(0,0,0,.8); opacity: 0; transition: opacity .25s; }
+#toast.show { opacity: 1; }
+#crashFlash { position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(255,0,0,0) 40%, rgba(255,0,0,.55) 100%); opacity: 0; transition: opacity .35s; }
+#crashFlash.on { opacity: 1; transition: opacity .03s; }
+#fps { position: absolute; left: 8px; top: 8px; font-size: 12px; font-family: monospace; text-shadow: 0 1px 2px #000; }
+
+#controls { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; align-items: flex-end; padding: 0 max(18px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left)); pointer-events: none; }
+#steerPad, #pedalPad { display: flex; gap: 16px; align-items: flex-end; pointer-events: auto; }
+.pad { width: 22vmin; height: 22vmin; max-width: 130px; max-height: 130px; min-width: 76px; min-height: 76px; border-radius: 26px; background: rgba(20,20,20,.38); border: 3px solid rgba(255,255,255,.55); font-size: 40px; font-weight: 800; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); }
+.pad.gas { width: 26vmin; height: 30vmin; max-width: 155px; max-height: 175px; min-width: 90px; min-height: 100px; background: rgba(40,170,70,.5); font-size: 26px; }
+.pad.brake { background: rgba(200,50,40,.5); font-size: 20px; }
+.pad.down { background: rgba(255,255,255,.55); transform: scale(.94); }
+.pad.gas.down { background: rgba(80,255,110,.75); }
+.pad.brake.down { background: rgba(255,90,70,.8); }
+
+#loading { position: fixed; inset: 0; background: linear-gradient(#2a4a73, #0e1c30); display: flex; align-items: center; justify-content: center; z-index: 10; transition: opacity .6s; }
+#loading.done { opacity: 0; pointer-events: none; }
+#loading .box { width: min(84vw, 420px); text-align: center; }
+#loading h1 { margin: 0 0 24px; font-size: 30px; letter-spacing: 1px; }
+.bar { height: 16px; border-radius: 8px; background: rgba(255,255,255,.2); overflow: hidden; }
+#barFill { height: 100%; width: 0%; background: #5be37d; border-radius: 8px; transition: width .15s; }
+#loadText { margin: 14px 0 0; font-size: 15px; opacity: .85; }
+#loadError { margin: 10px 0 0; color: #ff9a8a; font-size: 14px; }
+#rotate { position: fixed; bottom: 6px; left: 0; right: 0; text-align: center; font-size: 12px; opacity: 0; pointer-events: none; display: none; }
+@media (orientation: portrait) {
+  #rotate { display: block; animation: tip 6s forwards; }
+  #steerPad, #pedalPad { gap: 8px; }
+  .pad, .pad.gas { min-width: 0; min-height: 0; font-size: 22px; }
+  .pad { width: 19vw; height: 19vw; }
+  .pad.gas { width: 22vw; height: 26vw; font-size: 20px; }
+  .pad.brake { font-size: 14px; }
+  #controls { padding-left: 10px; padding-right: 10px; }
+  #speed { left: 14px; transform: none; }
+}
+@keyframes tip { 0% { opacity: 0; } 10% { opacity: .9; } 85% { opacity: .9; } 100% { opacity: 0; } }

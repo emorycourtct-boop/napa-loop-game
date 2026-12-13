@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Napa Loop Drive</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#87b5e0">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">
+{ "imports": { "three": "./lib/three.module.js", "three/addons/": "./lib/addons/" } }
+</script>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="hud">
+  <div id="speed"><span id="speedNum">0</span><small> km/h</small></div>
+  <div id="topButtons">
+    <button id="btnReset" class="small" aria-label="Reset car">&#8634;</button>
+    <button id="btnSound" class="small" aria-label="Sound on/off">&#128266;</button>
+    <button id="btnFull" class="small" aria-label="Fullscreen">&#9974;</button>
+  </div>
+  <div id="hint">Drive! Hit the wooden pallets and crash into houses.</div>
+  <div id="crashFlash"></div>
+  <div id="toast"></div>
+  <div id="fps"></div>
+</div>
+
+<div id="controls">
+  <div id="steerPad">
+    <button class="pad" data-key="left" aria-label="Steer left">&#9664;</button>
+    <button class="pad" data-key="right" aria-label="Steer right">&#9654;</button>
+  </div>
+  <div id="pedalPad">
+    <button class="pad brake" data-key="brake" aria-label="Brake and reverse">BRAKE</button>
+    <button class="pad gas" data-key="gas" aria-label="Gas">GAS</button>
+  </div>
+</div>
+
+<div id="loading">
+  <div class="box">
+    <h1>Napa Loop Drive</h1>
+    <div class="bar"><div id="barFill"></div></div>
+    <p id="loadText">Starting...</p>
+    <p id="loadError"></p>
+  </div>
+</div>
+
+<div id="rotate">Tip: turn your phone sideways for the best view</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
