@@ -9,9 +9,10 @@ import { Debris, Particles } from './effects.js';
 import { Cages, HouseMarks } from './breakables.js';
 import { circleVsObb } from './collision.js';
 import { Vehicle, Explosions } from './vehicles.js';
-import { Pickups, Props } from './combat.js';
+import { Pickups, Props, weaponMesh } from './combat.js';
 import { Crowd } from './npcs.js';
-import { buildPools, Ripples } from './water.js';
+import { buildPools, Ripples, buildLakeBottom } from './water.js';
+import { ScubaSpots } from './scuba.js';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -48,7 +49,7 @@ function layout(world) {
     .sort((a, b) => Math.hypot(a.x - S.x, a.z - S.z) - Math.hypot(b.x - S.x, b.z - S.z));
   // point in a house's front yard: lx = sideways, out = meters out from the front wall
   const yard = (h, lx, out) => ({ x: h.x + h.bx * (h.hz + out) + h.ax * lx, z: h.z + h.bz * (h.hz + out) + h.az * lx });
-  const L = { parked: [], mailbox: [], flamingo: [], trashcan: [], pickups: [], neighbor: [], dog: [], monster: [] };
+  const L = { parked: [], mailbox: [], flamingo: [], trashcan: [], pickups: [], neighbor: [], dog: [], monster: [], critter: [], deer: [], bear: [], scuba: [] };
   // driveways (these house styles have the driveway on the same side)
   for (const h of houses) {
     if (L.parked.length >= CONFIG.PARKED_CARS.length) break;
@@ -70,11 +71,34 @@ function layout(world) {
   // put the first rake right next to the start, so it's easy to find
   if (L.pickups.length) { L.pickups[0].x = S.x + Math.cos(S.heading) * 3.3 - Math.sin(S.heading) * 2; L.pickups[0].z = S.z - Math.sin(S.heading) * 3.3 - Math.cos(S.heading) * 2; }
   for (let z = -80; z <= 130; z += 21) for (const side of [-6.3, 6.3]) L.neighbor.push({ x: roadX(z) + side, z });
+  // small critters in the yards; big animals at the lake edges
+  houses.slice(1, 14).forEach((h, i) => { const p = yard(h, i % 2 ? 6 : -6.5, 7.5); if (free(p.x, p.z, 0.6)) L.critter.push(p); });
+  if (!L.critter.length) L.critter.push({ x: S.x + 8, z: S.z + 8 });
+  const edges = [];
+  for (let z = -150; z <= 200; z += 6) for (let x = roadX(z) - 150; x <= roadX(z) + 150; x += 6) {
+    if (world.inWater(x, z)) continue;
+    let wet = false; for (let a = 0; a < 6.28; a += 0.785) if (world.inWater(x + Math.cos(a) * 5, z + Math.sin(a) * 5)) { wet = true; break; }
+    if (wet && free(x, z, 1)) edges.push({ x, z, d: Math.hypot(x - S.x, z - S.z) });
+  }
+  edges.sort((a, b) => a.d - b.d);
+  for (const e of edges) if (L.deer.length < 3 && L.deer.every((g) => Math.hypot(g.x - e.x, g.z - e.z) > 60)) L.deer.push(e);
+  for (const e of edges.slice(8)) if (L.bear.length < 3 && L.deer.every((g) => Math.hypot(g.x - e.x, g.z - e.z) > 25) && L.bear.every((g) => Math.hypot(g.x - e.x, g.z - e.z) > 60)) L.bear.push(e);
+  // scuba gear: one near the start, two on the lake shore, two at backyard pools
+  { const sx = S.x + Math.cos(S.heading) * 3.3 + Math.sin(S.heading) * 2.2, sz = S.z - Math.sin(S.heading) * 3.3 + Math.cos(S.heading) * 2.2; L.scuba.push({ x: sx, z: sz }); }
+  if (edges[0]) L.scuba.push({ x: edges[0].x, z: edges[0].z });
+  const far = edges.slice(0, 80).find((e) => edges[0] && Math.hypot(e.x - edges[0].x, e.z - edges[0].z) > 45);
+  if (far) L.scuba.push({ x: far.x, z: far.z });
+  world.pools.slice().sort((a, b) => Math.hypot(a.x - S.x, a.z - S.z) - Math.hypot(b.x - S.x, b.z - S.z)).slice(0, 2).forEach((p) => {
+    const q = new THREE.Vector3(p.lcx + p.hx + 1.3, 0, p.lcz).applyMatrix4(p.M); L.scuba.push({ x: q.x, z: q.z });
+  });
   for (const m of CONFIG.MONSTER_SPOTS) {   // move the spot a bit if it lands in a house or a lake
     let best = m;
     for (let r = 0; r < 30 && !free(best.x, best.z, 1); r += 2) for (let a = 0; a < 6.28; a += 0.5) { const p = { x: m.x + Math.cos(a) * r, z: m.z + Math.sin(a) * r }; if (free(p.x, p.z, 1)) { best = p; break; } }
     L.monster.push(best);
   }
+  if (!L.deer.length) L.deer = L.monster.slice();
+  if (!L.bear.length) L.bear = L.monster.slice();
+  L.raccoon = L.squirrel = L.critter;
   return L;
 }
 
@@ -128,6 +152,7 @@ async function main() {
   const parkedSpots = spots.parked;
   for (let i = parkedV.length - 1; i >= parkedSpots.length; i--) { scene.remove(parkedV[i].car.group); vehicles.splice(vehicles.indexOf(parkedV[i]), 1); world.cars.splice(world.cars.indexOf(parkedV[i].car), 1); parkedV.splice(i, 1); }
   buildPools(scene, world.pools);
+  buildLakeBottom(scene, world.lakeTris, CONFIG.SPAWN);
   const ripples = new Ripples(scene);
   const cages = new Cages(scene, world, debris);
   const marks = new HouseMarks(scene, debris, particles);
@@ -135,6 +160,8 @@ async function main() {
   const props = new Props(scene, debris, particles, [...spots.mailbox.map((p) => ({ type: 'mailbox', ...p })), ...spots.flamingo.map((p) => ({ type: 'flamingo', ...p })), ...spots.trashcan.map((p) => ({ type: 'trashcan', ...p }))]);
   const pickups = new Pickups(scene, CONFIG);
   const crowd = new Crowd(scene, CONFIG, spots);
+  const scubaSpots = new ScubaSpots(scene, spots.scuba);
+  for (const n of crowd.list) n.onBlood = (x, y, z, k) => particles.bloodBurst(x, y, z, k);
 
   // ---------- messages ----------
   let toastTimer = 0;
@@ -263,14 +290,40 @@ async function main() {
   $('btnAction').addEventListener('pointerdown', (e) => { e.preventDefault(); sfx.unlock(); action(); });
 
   // ---------- grabbing things and fighting ----------
+  // PICK UP: the closest of a lying item, scuba gear, or a fallen body (TAKE PART)
+  function takePart(n) {
+    const d = n.spec.drop || {};
+    if (d.armor !== undefined) {
+      if (!hero.addArmor(d.armor)) { toast('ARMOR FULL (3)'); return; }
+      toast('PELT ARMOR ' + hero.armor + '/' + CONFIG.ARMOR_MAX);
+    } else {
+      const id = d.weapons[Math.floor(Math.random() * d.weapons.length)], spec = CONFIG.WEAPONS[id];
+      if (hero.weapon) dropHeld();
+      hero.hold(spec, weaponMesh(spec)); hero.weaponId = id; toast(spec.name.toUpperCase());
+    }
+    n.taken = true; n.stump.visible = true; particles.bloodBurst(n.x, 0.5, n.z, 14); sfx.hit(0.7); shake.add(0.1); game.parts++;
+  }
+  function equipScuba(it) { scubaSpots.take(it); hero.setScuba(true); toast('SCUBA GEAR ON!'); sfx.hit(0.3); }
+  function takeOffScuba() {
+    hero.setScuba(false);
+    const fl = hero.swimming ? world.floorAt(hero.x, hero.z) : null;
+    scubaSpots.drop(hero.x + (hero.swimming ? 0 : Math.sin(hero.yaw) * 0.8), hero.z + (hero.swimming ? 0 : Math.cos(hero.yaw) * 0.8), fl);
+    toast('GEAR OFF');
+  }
   function pickOrDrop() {
     if (dead || mode !== 'foot') return;
-    const it = pickups.nearest(hero.x, hero.z);
-    if (it) {
+    const it = pickups.nearest(hero.x, hero.z), sg = scubaSpots.nearest(hero.x, hero.z, 1.8), body = hero.swimming ? null : crowd.nearestBody(hero.x, hero.z);
+    const dist = (o) => Math.hypot(o.x - hero.x, o.z - hero.z) - (o === body ? 1.0 : 0);   // a fresh body beats a dropped item lying next to it
+    const cands = [[it, 'item'], [sg && !hero.scuba ? sg : null, 'gear'], [body, 'body']].filter((c) => c[0]).sort((a, b) => dist(a[0]) - dist(b[0]));
+    if (cands.length) {
+      const [o, kind] = cands[0];
+      if (kind === 'gear') return equipScuba(o);
+      if (kind === 'body') return takePart(o);
       if (hero.weapon) dropHeld();
-      pickups.take(it); hero.hold(it.spec, it.mesh); hero.weaponId = it.id;
-      toast(it.spec.name.toUpperCase());
+      pickups.take(o); hero.hold(o.spec, o.mesh); hero.weaponId = o.id;
+      toast(o.spec.name.toUpperCase());
     } else if (hero.weapon) dropHeld();
+    else if (hero.scuba) takeOffScuba();
   }
   function dropHeld() {
     const mesh = hero.weaponMesh, id = hero.weaponId;
@@ -288,7 +341,7 @@ async function main() {
     for (const n of crowd.list) {
       if (!n.active || n.dead) continue;
       const dx = n.x - hero.x, dz = n.z - hero.z, d = Math.hypot(dx, dz);
-      if (d < w.reach + n.r && (dx * fx + dz * fz) / (d || 1) > 0.25) {
+      if (d < w.reach + n.r && (dx * fx + dz * fz) / (d || 1) > (w.arc ?? 0.25)) {
         hitSomething = true;
         if (n.hit(w.damage, hero.x, hero.z, w.knock, 0.5)) { crowd.kills++; toast('KO!'); }
         particles.dust(n.x, 1.0, n.z, 4);
@@ -318,7 +371,7 @@ async function main() {
     mine.place(s.x, s.z, s.heading);
     parkedV.forEach((v, i) => { v.place(parkedSpots[i].x, parkedSpots[i].z, parkedSpots[i].yaw); v.stolen = false; });
     pallets.spawn(palletList());
-    ripples.clear(); hero.swimming = false; hero.swimBlend = 0;
+    ripples.clear(); hero.swimming = false; hero.swimBlend = 0; hero.depth = 0; hero.setScuba(false); hero.clearArmor(); scubaSpots.reset();
     cages.reset(); marks.reset(); debris.clear(); particles.clear(); props.reset(); crowd.reset();
     hero.hold(null, null); hero.weaponId = null; pickups.spawn(spots.pickups);
     hero.health = CONFIG.PLAYER_HEALTH; hero.dead = false; dead = false;
@@ -339,7 +392,7 @@ async function main() {
   let camYaw = 0, snapCamera = true, camFov = 62, lookHold = 0;
   const camPos = new THREE.Vector3(), lookAt = new THREE.Vector3(), sh = new THREE.Vector3();
   const game = { THREE, renderer, scene, camera, hero, pallets, world, input, stats, cages, marks, debris, vehicles, mine, crowd, props, pickups, explosions,
-    ripples, setCamYaw: (v) => { camYaw = v; snapCamera = true; }, freeCam: null, config: CONFIG, paused: false, mode, action, reset, pickOrDrop, deaths: 0, explosions: 0, hits: 0,
+    scubaSpots, parts: 0, ripples, setCamYaw: (v) => { camYaw = v; snapCamera = true; }, freeCam: null, config: CONFIG, paused: false, mode, action, reset, pickOrDrop, deaths: 0, explosions: 0, hits: 0,
     get cur() { return cur; }, get dead() { return dead; }, get car() { return (cur || lastCar).car; }, get damage() { return (cur || lastCar).damage; } };
   game.explosionsFx = explosions; game.explosions = 0;
   window.__game = game;
@@ -357,7 +410,7 @@ async function main() {
 
   function updateCamera(dt) {
     if (game.freeCam) { camera.position.copy(game.freeCam.pos); camera.lookAt(game.freeCam.target); if (game.freeCam.fov) { camera.fov = game.freeCam.fov; camera.updateProjectionMatrix(); } return; }
-    let tx, tz, back, up, lookY, ahead, speed;
+    let tx, tz, back, up, lookY, ahead, speed, yb = 0;
     const look = input.takeLook();
     if (mode === 'car' && cur) {
       const car = cur.car;
@@ -371,12 +424,14 @@ async function main() {
       if (lookHold <= 0 && hero.speed > 0.5 && input.move.y > 0.3) { let d = hero.yaw - camYaw; d = Math.atan2(Math.sin(d), Math.cos(d)); camYaw += d * (1 - Math.exp(-1.6 * dt)); }
       tx = hero.x; tz = hero.z; speed = hero.speed;
       const sb = hero.swimBlend;
+      yb = sb * (hero.waterY - hero.depth);
       back = dead ? 7 : 4.6 - 0.7 * sb; up = dead ? 5 : 2.5 - 1.15 * sb; lookY = dead ? 0.3 : 1.4 - 0.95 * sb; ahead = dead ? 0 : 1.5;
     }
     const fx = Math.sin(camYaw), fz = Math.cos(camYaw);
     back = clearDistance(tx, tz, fx, fz, back);
-    camPos.set(tx - fx * back, up, tz - fz * back);
-    lookAt.set(tx + fx * ahead, lookY, tz + fz * ahead);
+    camPos.set(tx - fx * back, yb + up, tz - fz * back);
+    if (mode === 'foot' && hero.depth > 0.35) camPos.y = Math.min(camPos.y, hero.waterY - 0.25);   // diving: the camera goes under too
+    lookAt.set(tx + fx * ahead, yb + lookY, tz + fz * ahead);
     shake.offset(sh); camPos.add(sh);
     if (snapCamera) camera.position.copy(camPos); else camera.position.lerp(camPos, 1 - Math.exp(-9 * dt));
     camera.lookAt(lookAt);
@@ -393,10 +448,13 @@ async function main() {
   let acc = 0, last = performance.now(), frames = 0, fpsT = 0, slowT = 0, fpsShown = 0;
   const showFps = params.has('debug');
   const speedEl = $('speedNum'), healthEl = $('healthFill'), pHealthEl = $('pHealthFill'), actionEl = $('btnAction'), pickEl = $('btnPick'), weaponEl = $('weaponName');
+  const armorEl = $('armorPips'), gearEl = $('gearIcon'), airEl = $('air'), airFill = $('airFill'), airIcon = $('airIcon'), uwEl = $('underwater');
+  let shownArmor = -1, shownGear = null, shownSwim = null, wasUw = false, bubbleT = 0;
+  hero.onOutOfAir = () => toast('OUT OF AIR! FLOATING UP');
   let shownAction = '', shownPick = '', shownHealth = -1, shownPH = -1, shownW = '';
   function step() {
     for (const v of vehicles) v.car.step(STEP, mode === 'car' && cur === v && !dead ? input : NO_INPUT, world);
-    if (mode === 'foot') hero.step(STEP, dead ? { x: 0, y: 0, len: 0 } : input.move, camYaw, world, world.cars);
+    if (mode === 'foot') hero.step(STEP, dead ? { x: 0, y: 0, len: 0 } : input.move, camYaw, world, world.cars, dead || !hero.swimming ? 0 : (input.dive ? 1 : 0) - (input.up ? 1 : 0));
     pallets.update(STEP, (cur || lastCar).car);
     // cars hitting people and yard props
     for (const v of vehicles) {
@@ -433,8 +491,8 @@ async function main() {
     if (!game.paused) {
       acc += dt;
       while (acc >= STEP) { step(); acc -= STEP; }
-      if (input.attack && mode === 'foot' && !dead) { if (hero.swimming) { noFightT -= dt; if (noFightT <= 0) { noFightT = 1.2; toast("CAN'T FIGHT IN WATER"); } } else hero.attack(); }
-      ripples.update(dt);
+      if (input.attack && mode === 'foot' && !dead) { if (hero.swimming) { const real = input.touch.attack.size > 0 || input.codes.has('KeyJ'); noFightT -= dt; if (real && noFightT <= 0) { noFightT = 1.2; toast("CAN'T FIGHT IN WATER"); } } else hero.attack(); }
+      ripples.update(dt); scubaSpots.update(dt, hero.x, hero.z);
       crowd.update(dt, playerCtx, world, world.cars);
       for (const v of vehicles) if (v.update(dt)) explode(v);
       debris.update(dt); particles.update(dt); explosions.update(dt); pickups.update(dt);
@@ -453,8 +511,31 @@ async function main() {
     if (wn !== shownW) { shownW = wn; weaponEl.textContent = wn; }
     const want = dead ? '' : mode === 'car' ? 'EXIT CAR' : nearestCar() ? 'ENTER CAR' : '';
     if (want !== shownAction) { shownAction = want; actionEl.textContent = want; actionEl.classList.toggle('show', !!want); }
-    const pk = dead || mode !== 'foot' ? '' : pickups.nearest(hero.x, hero.z) ? 'PICK UP' : hero.weapon ? 'DROP' : '';
+    // walking into scuba gear puts it on
+    if (!hero.scuba && !dead && mode === 'foot' && !hero.swimming) { const gg = scubaSpots.nearest(hero.x, hero.z, 0.9, true); if (gg) equipScuba(gg); }
+    let pk = '';
+    if (!dead && mode === 'foot') {
+      const it = pickups.nearest(hero.x, hero.z), sg = hero.scuba ? null : scubaSpots.nearest(hero.x, hero.z, 1.8), bd = hero.swimming ? null : crowd.nearestBody(hero.x, hero.z);
+      let bestD = 99;
+      for (const [o, label] of [[it, 'PICK UP'], [sg, 'PICK UP'], [bd, 'TAKE PART']]) if (o) { const d = Math.hypot(o.x - hero.x, o.z - hero.z) - (o === bd ? 1.0 : 0); if (d < bestD) { bestD = d; pk = label; } }
+      if (!pk) pk = hero.weapon ? 'DROP' : hero.scuba ? 'GEAR OFF' : '';
+    }
     if (pk !== shownPick) { shownPick = pk; pickEl.textContent = pk; pickEl.classList.toggle('show', !!pk); }
+    // armor pips, gear icon, swim buttons, air meter, underwater look
+    if (hero.armor !== shownArmor) { shownArmor = hero.armor; armorEl.textContent = '\u25C6'.repeat(hero.armor) + '\u25C7'.repeat(CONFIG.ARMOR_MAX - hero.armor); armorEl.classList.toggle('show', hero.armor > 0); }
+    if (hero.scuba !== shownGear) { shownGear = hero.scuba; gearEl.classList.toggle('show', hero.scuba); airIcon.innerHTML = hero.scuba ? '&#129343;' : '&#128168;'; }
+    const swimNow = mode === 'foot' && hero.swimming && !dead;
+    if (swimNow !== shownSwim) { shownSwim = swimNow; document.body.classList.toggle('swim', swimNow); }
+    const showAir = swimNow && (hero.scuba || hero.air < hero.airMax - 0.3);
+    airEl.classList.toggle('show', showAir);
+    if (showAir) { airFill.style.width = Math.round(hero.air / hero.airMax * 100) + '%'; airFill.classList.toggle('low', hero.air < hero.airMax * 0.2); }
+    const uw = swimNow && camera.position.y < hero.waterY - 0.1;
+    if (uw !== wasUw) {
+      wasUw = uw; uwEl.classList.toggle('on', uw);
+      if (uw) { scene.fog.color.setHex(0x1a6f80); scene.fog.near = 1; scene.fog.far = 34; scene.background.setHex(0x1a6f80); }
+      else { scene.fog.color.setHex(SKY); scene.fog.near = 90; scene.fog.far = 380; scene.background.setHex(SKY); }
+    }
+    if (uw || (swimNow && hero.depth > 0.2)) { bubbleT -= dt; if (bubbleT <= 0) { bubbleT = 0.3; const by = hero.waterY - hero.depth; particles.bubble(hero.x + Math.sin(hero.yaw) * 0.6, by + 0.1, hero.z + Math.cos(hero.yaw) * 0.6); particles.bubble(hero.x + (Math.random() - 0.5) * 6, by - 0.8 + Math.random() * 1.5, hero.z + (Math.random() - 0.5) * 6); } }
 
     frames++; fpsT += dt;
     if (fpsT >= 1) {

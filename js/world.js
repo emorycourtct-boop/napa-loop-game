@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { makeBox, pointInTri } from './collision.js';
-import { POOL_LEVEL } from './water.js';
+import { POOL_LEVEL, POOL_FLOOR, LAKE_FLOOR } from './water.js';
 
 // Replace the fancy (heavy) materials with cheap ones that look fine on phones.
 function cheapMaterial(old, cache) {
@@ -140,5 +140,7 @@ export async function loadWorld(config, scene, onProgress) {
     return null;
   };
   const inWater = (x, z) => waterAt(x, z) !== null;
-  return { root: town, boxes, circles, bounds, inWater, waterAt, pools, cageFrames };
+  // bottom height under the water here (pool floor or lake bottom), or null on land
+  const floorAt = (x, z) => { const l = waterAt(x, z); return l === null ? null : l > 0.1 ? POOL_FLOOR : LAKE_FLOOR; };
+  return { root: town, boxes, circles, bounds, inWater, waterAt, floorAt, pools, lakeTris: waterTris, cageFrames };
 }

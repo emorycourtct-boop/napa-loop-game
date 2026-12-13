@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { buildPerson, buildDog } from './shapes.js';
+import { buildPerson, buildDog, buildRaccoon, buildSquirrel, buildBear, buildDeer } from './shapes.js';
 import { resolveCircle } from './character.js';
 
 // Builders for each kind of stand-in character
@@ -9,9 +9,15 @@ const SKINS = [0xd9a47c, 0x8d5524, 0xf1c27d, 0xc68642, 0xe0ac69];
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const BUILDERS = {
   person: () => buildPerson({ shirt: pick(SHIRTS), pants: pick(PANTS), skin: pick(SKINS), hair: pick([0x3b2a1e, 0x111111, 0xb5651d, 0xd8c078, 0x888888]) }),
-  dog: buildDog,
+  dog: buildDog, raccoon: buildRaccoon, squirrel: buildSquirrel, bear: buildBear, deer: buildDeer,
   monster: () => buildPerson({ shirt: 0x4a2a6a, pants: 0x2a1a3a, skin: 0x5fae4a, hair: 0x2f5a20, eyes: 0xff2020, scale: 1.65 }),
 };
+
+// a flat dark-red puddle under a fallen body, and the red stump where a part was taken
+const bloodGeo = new THREE.CircleGeometry(1, 12); bloodGeo.rotateX(-Math.PI / 2);
+const bloodMat = new THREE.MeshBasicMaterial({ color: 0x5a0a0c, transparent: true, opacity: 0.8, depthWrite: false });
+const stumpGeo = new THREE.SphereGeometry(1, 6, 4);
+const stumpMat = new THREE.MeshBasicMaterial({ color: 0xb01418 });
 
 export class NPC {
   constructor(type, spec, home) {
@@ -20,14 +26,19 @@ export class NPC {
     this.group = this.look.group;
     this.r = spec.radius;
     this.flashT = 0;
+    this.blood = new THREE.Mesh(bloodGeo, bloodMat); this.blood.visible = false; this.blood.renderOrder = 1;
+    const q = spec.build === 'person' || spec.build === 'monster';
+    const sc = Math.max(0.5, spec.radius * 2.2);
+    this.stump = new THREE.Mesh(stumpGeo, stumpMat); this.stump.visible = false;
+    this.stump.scale.setScalar(q ? 0.1 : 0.09 + spec.radius * 0.12); this.stump.position.set(q ? 0.3 : 0, q ? 0.95 : 0.3, q ? 0 : 0.3 * sc); this.group.add(this.stump);
     this.spawn(home);
   }
   spawn(p) {
     this.x = p.x; this.z = p.z; this.yaw = Math.random() * 6.28; this.y = 0; this.vy = 0; this.kx = 0; this.kz = 0;
     this.health = this.spec.health; this.dead = false; this.deadT = 0; this.active = true;
     this.state = 'wander'; this.stateT = 0; this.target = null; this.speed = 0; this.phase = 0; this.t = 0;
-    this.swingT = -1; this.attackCD = 0; this.fall = 0;
-    this.group.visible = true;
+    this.swingT = -1; this.attackCD = 0; this.fall = 0; this.taken = false;
+    this.group.visible = true; this.stump.visible = false; this.blood.visible = false;
   }
   // got hit by the player or a car or a blast
   hit(dmg, fromX, fromZ, knock = 3, lift = 0) {
@@ -35,6 +46,7 @@ export class NPC {
     this.health -= dmg; this.flashT = 0.15;
     const dx = this.x - fromX, dz = this.z - fromZ, l = Math.hypot(dx, dz) || 1;
     this.kx += dx / l * knock; this.kz += dz / l * knock; this.vy = Math.max(this.vy, lift);
+    if (this.onBlood) this.onBlood(this.x, 0.9, this.z, this.health <= 0 ? 10 : 3);
     if (this.health <= 0) { this.dead = true; this.deadT = 0; this.state = 'dead'; return true; }
     // how does it react?
     const s = this.spec;
@@ -53,8 +65,9 @@ export class NPC {
       this.deadT += dt; this.fall = Math.min(1, this.fall + dt * 3);
       this.x += this.kx * dt; this.z += this.kz * dt; this.kx *= Math.exp(-4 * dt); this.kz *= Math.exp(-4 * dt);
       resolveCircle(this, world, null);
-      if (this.deadT > 7) this.y = -(this.deadT - 7) * 0.6;           // sink away
-      if (this.deadT > 9) { this.active = false; this.group.visible = false; }
+      const stay = this.stay || 60;                                    // the body stays so you can take a part
+      if (this.deadT > stay - 3) this.y = -(this.deadT - (stay - 3)) * 0.5;   // then sinks away
+      if (this.deadT > stay) { this.active = false; this.group.visible = false; this.blood.visible = false; }
       this._sync(); return;
     }
     const pdx = player.x - this.x, pdz = player.z - this.z, pd = Math.hypot(pdx, pdz);
@@ -105,9 +118,13 @@ export class NPC {
   _sync() {
     const g = this.group;
     g.position.set(this.x, this.y, this.z);
-    const quad = this.spec.build === 'dog';
+    const quad = !(this.spec.build === 'person' || this.spec.build === 'monster');
     g.rotation.set(quad ? 0 : -this.fall * Math.PI / 2, this.yaw, quad ? this.fall * Math.PI / 2 : 0, 'YXZ');
     if (this.fall > 0 && !quad && this.y >= 0) g.position.y = this.y + this.fall * 0.2;
+    if (this.dead && this.active) {
+      this.blood.visible = true; this.blood.position.set(this.x, 0.04, this.z);
+      this.blood.scale.setScalar(Math.min(1, this.deadT * 1.2) * Math.max(0.6, this.spec.radius * 2.4) * (this.y < 0 ? Math.max(0, 1 + this.y) : 1));
+    }
     this.look.animate(this.phase, this.dead ? 0 : Math.min(1, this.speed / 2.2), this.t, this.swingT);
   }
 }
@@ -123,7 +140,8 @@ export class Crowd {
         const home = sp[i % sp.length];
         const n = new NPC(entry.type, spec, { x: home.x, z: home.z });
         n.respawnT = 0;
-        this.list.push(n); scene.add(n.group);
+        n.stay = config.BODY_STAY_SECONDS;
+        this.list.push(n); scene.add(n.group); scene.add(n.blood);
       }
     }
   }
@@ -138,6 +156,12 @@ export class Crowd {
       }
     }
   }
-  reset() { for (const n of this.list) { n.spawn(n.home); n.respawnT = 0; n.flashT = 0; n.look.mat.emissive.setHex(0); } }
+  // nearest fallen body that still has its part
+  nearestBody(x, z, range = 2.0) {
+    let best = null, bd = range;
+    for (const n of this.list) { if (!n.dead || !n.active || n.taken || n.deadT < 0.5) continue; const d = Math.hypot(n.x - x, n.z - z) - n.r * 0.5; if (d < bd) { bd = d; best = n; } }
+    return best;
+  }
+  reset() { for (const n of this.list) { n.spawn(n.home); n.respawnT = 0; n.flashT = 0; n.look.mat.emissive.setHex(0); n.blood.visible = false; } }
   get alive() { return this.list.filter((n) => n.active && !n.dead).length; }
 }

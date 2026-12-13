@@ -19,7 +19,9 @@
 <div id="hud">
   <div id="speed"><span id="speedNum">0</span><small> km/h</small></div>
   <div id="health"><span>CAR</span><div class="hbar"><div id="healthFill"></div></div></div>
-  <div id="phealth"><span>&#10084;</span><div class="hbar"><div id="pHealthFill"></div></div><span id="weaponName">Fists</span></div>
+  <div id="phealth"><span>&#10084;</span><div class="hbar"><div id="pHealthFill"></div></div><span id="armorPips"></span><span id="gearIcon" title="Scuba gear on">&#129343;</span><span id="weaponName">Fists</span></div>
+  <div id="air"><span id="airIcon">&#129343;</span><div class="hbar"><div id="airFill"></div></div></div>
+  <div id="underwater"></div>
   <div id="hurtFlash"></div><div id="boomFlash"></div>
   <div id="topButtons">
     <button id="btnReset" class="small" aria-label="Reset car">&#8634;</button>
@@ -36,6 +38,7 @@
 <button id="btnAction" aria-label="Enter or exit the car"></button>
 <div id="footPad">
   <button id="btnPick" aria-label="Pick up or drop"></button>
+  <div id="divePad"><button class="pad" data-key="up" aria-label="Swim up">UP &#9650;</button><button class="pad" data-key="dive" aria-label="Dive down">DIVE &#9660;</button></div>
   <button id="btnAttack" class="pad" data-key="attack" aria-label="Attack">ATTACK</button>
 </div>
 <div id="wasted"><div>WASTED</div></div>

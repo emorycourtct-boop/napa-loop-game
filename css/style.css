@@ -99,3 +99,22 @@ body.dead #game { filter: grayscale(1) brightness(.7); }
   #btnAttack { width: 24vw; height: 24vw; min-width: 0; min-height: 0; }
   body.foot #btnAction { bottom: calc(max(18px, env(safe-area-inset-bottom)) + 24vw + 16px); }
 }
+
+/* ---- round 5/6: diving, armor ---- */
+#armorPips { color: #ffd36a; font-size: 13px; letter-spacing: 1px; display: none; }
+#armorPips.show { display: inline; }
+#gearIcon { display: none; font-size: 14px; }
+#gearIcon.show { display: inline; }
+#air { position: absolute; top: calc(max(12px, env(safe-area-inset-top)) + 58px); left: 50%; transform: translateX(-50%); display: none; align-items: center; gap: 6px; font-size: 15px; text-shadow: 0 1px 3px #000; }
+#air.show { display: flex; }
+#air .hbar { width: 110px; }
+#airFill { height: 100%; width: 100%; background: #5fd8ff; transition: width .2s; }
+#airFill.low { background: #ff7a5a; }
+#underwater { position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(30,150,170,.18) 30%, rgba(8,70,95,.55) 100%); opacity: 0; transition: opacity .25s; pointer-events: none; }
+#underwater.on { opacity: 1; }
+#divePad { display: none; flex-direction: column; gap: 10px; }
+body.swim #divePad { display: flex; }
+body.swim #btnAttack { display: none; }
+#divePad .pad { width: 24vmin; height: 17vmin; max-width: 140px; max-height: 96px; min-width: 96px; min-height: 60px; border-radius: 18px; font-size: 18px; font-weight: 900; background: rgba(30,120,200,.6); }
+#divePad .pad.down { background: rgba(90,200,255,.85); }
+@media (orientation: portrait) { #air { top: calc(max(12px, env(safe-area-inset-top)) + 94px); } #divePad .pad { width: 24vw; height: 15vw; min-width: 0; min-height: 0; } }

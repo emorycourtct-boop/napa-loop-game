@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { circleVsObb } from './collision.js';
-import { buildPerson } from './shapes.js';
+import { buildPerson, buildScubaWorn, buildPelts } from './shapes.js';
 
 // Push a round walker (player, neighbor, dog...) out of houses, cages, trees and cars.
 export function resolveCircle(e, world, cars) {
@@ -57,6 +57,9 @@ export class Character {
     this.kx = 0; this.kz = 0;
     this.swimming = false; this.swimBlend = 0; this.waterY = 0; this.onWater = null;
     this.clipPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 100);   // cuts the body off at the water line
+    // diving + worn gear
+    this.scuba = false; this.depth = 0; this.vy = 0; this.air = config.BREATH_AIR; this.airMax = config.BREATH_AIR; this.outOfAir = false; this.onOutOfAir = null;
+    this.armor = 0; this.pelts = []; this.peltColors = [];
   }
   async load() {
     let built = null;
@@ -66,6 +69,8 @@ export class Character {
     }
     this.look = built || buildPerson();
     this.group = this.look.group;
+    this.gear = buildScubaWorn(this.look); this.gear.toggle(false);
+    this.peltMeshes = buildPelts(this.look);
     this.group.traverse((o) => { if (o.isMesh && o.material) { for (const m of [].concat(o.material)) m.clippingPlanes = [this.clipPlane]; } });
     return this.group;
   }
@@ -77,9 +82,21 @@ export class Character {
     this.weapon = spec; this.weaponMesh = mesh;
     if (mesh) { mesh.position.set(0, -0.6, 0.02); mesh.rotation.set(Math.PI / 2, 0, 0); this.look.armR.add(mesh); }
   }
+  // worn gear (separate from the held item)
+  setScuba(on) {
+    this.scuba = on; this.gear.toggle(on);
+    this.airMax = on ? this.cfg.SCUBA_AIR : this.cfg.BREATH_AIR; this.air = this.airMax; this.outOfAir = false;
+  }
+  addArmor(color) {
+    if (this.armor >= this.cfg.ARMOR_MAX) return false;
+    this.peltColors[this.armor] = color; this.armor++; this._showPelts(); return true;
+  }
+  clearArmor() { this.armor = 0; this.peltColors = []; this._showPelts(); }
+  _showPelts() { this.peltMeshes.forEach((m, i) => { m.visible = i < this.armor; if (i < this.armor) m.material.color.setHex(this.peltColors[i]); }); }
   attack() { if (this.swingT < 0 && !this.dead && !this.swimming) { this.swingT = 0; this._hitDone = false; return true; } return false; }
   hurt(amount, fromX, fromZ, push = 3) {
     if (this.dead || this.swimming) return;
+    amount *= Math.pow(1 - this.cfg.ARMOR_PER_PIECE, this.armor);   // pelts soak up damage
     this.health = Math.max(0, this.health - amount); this.hurtT = 0;
     const dx = this.x - fromX, dz = this.z - fromZ, l = Math.hypot(dx, dz) || 1;
     this.kx += dx / l * push; this.kz += dz / l * push;
@@ -87,8 +104,10 @@ export class Character {
   }
 
   // move = {x,y,len} from the joystick; camYaw = which way the camera looks
-  step(dt, move, camYaw, world, cars) {
+  // vert: +1 = dive, -1 = go up (while swimming)
+  step(dt, move, camYaw, world, cars, vert = 0) {
     this.t += dt;
+    const ox = this.x, oz = this.z;
     let want = 0, dx = 0, dz = 0;
     if (move.len > 0.08 && !this.dead) {
       // camera forward = (sin, cos), camera right = (-cos, sin)
@@ -107,11 +126,13 @@ export class Character {
     this.x = nx; this.z = nz;
     resolveCircle(this, world, cars);
     // water: lakes and backyard pools are swimmable
-    const lvl = world.waterAt ? world.waterAt(this.x, this.z) : null;
+    let lvl = world.waterAt ? world.waterAt(this.x, this.z) : null;
+    if (lvl === null && this.swimming && this.depth > 0.35) { this.x = ox; this.z = oz; this.kx = this.kz = 0; lvl = this.waterY; }   // underwater you can't swim out through the bank
     const sw = lvl !== null;
     if (sw) this.waterY = lvl;
     if (sw !== this.swimming) { this.swimming = sw; if (this.weaponMesh) this.weaponMesh.visible = !sw; if (this.onWater) this.onWater(sw, this.x, this.z, this.waterY); }
     this.swimBlend += ((sw ? 1 : 0) - this.swimBlend) * Math.min(1, 7 * dt);
+    this._dive(dt, vert, world);
     if (this.swimming && this.swingT >= 0) this.swingT = -1;
     // swinging
     if (this.swingT >= 0) {
@@ -126,16 +147,37 @@ export class Character {
     this.amount += (Math.min(1, this.speed / 2.5) - this.amount) * Math.min(1, 10 * dt);
     this.sync();
   }
+  // up and down in the water. Without gear: a short dip, you float back up. With gear: go as deep as the bottom, lots of air.
+  _dive(dt, vert, world) {
+    const cfg = this.cfg;
+    if (!this.swimming || this.dead) { this.depth = 0; this.vy = 0; this.air = Math.min(this.airMax, this.air + dt * this.airMax / 3); this.outOfAir = false; return; }
+    const floor = world.floorAt ? world.floorAt(this.x, this.z) : null;
+    const room = floor === null ? 3 : this.waterY - floor - 0.55;
+    const maxD = Math.max(0, Math.min(this.scuba ? 99 : cfg.BREATH_MAX_DEPTH, room));
+    if (this.outOfAir && this.air > this.airMax * 0.25) this.outOfAir = false;
+    let v;
+    if (this.air <= 0 && this.depth > 0) { v = -1.5; if (!this.outOfAir) { this.outOfAir = true; if (this.onOutOfAir) this.onOutOfAir(); } }   // out of air: float gently up (no harm)
+    else if (this.outOfAir) v = -1.2;
+    else if (vert > 0) v = cfg.DIVE_SPEED;
+    else if (vert < 0) v = -cfg.DIVE_SPEED;
+    else v = this.scuba ? 0 : (this.depth > 0 ? -0.9 : 0);   // without gear you bob back up
+    this.vy += (v - this.vy) * Math.min(1, 8 * dt);
+    this.depth = Math.max(0, Math.min(Math.max(maxD, 0), this.depth + this.vy * dt));
+    if (this.depth > maxD) this.depth = Math.max(maxD, this.depth - 2 * dt);
+    if (this.depth > 0.3) this.air = Math.max(0, this.air - dt);
+    else this.air = Math.min(this.airMax, this.air + dt * this.airMax / (this.scuba ? 6 : 3));
+  }
   sync() {
     if (!this.group) return;
     const b = this.swimBlend, th = b * 1.2;
     // swimming: lie forward on the water with the hips at the surface
-    const sy = b * (this.waterY - 0.95 * Math.cos(1.2) - 0.1), back = 0.8 * b;
+    const sy = b * (this.waterY - this.depth - 0.95 * Math.cos(1.2) - 0.1), back = 0.8 * b;
     this.group.position.set(this.x - Math.sin(this.yaw) * back, sy, this.z - Math.cos(this.yaw) * back);
     this.group.rotation.set(this.dead ? -Math.PI / 2 : th, this.yaw, 0, 'YXZ');
     if (this.dead) this.group.position.y = Math.max(0.25, b * (this.waterY + 0.1));
     const k = Math.min(1, b * 3);
-    this.clipPlane.constant = -((1 - k) * -50 + k * this.waterY);
+    const kd = Math.min(1, this.depth / 0.5);   // once he's under, nothing is cut off
+    this.clipPlane.constant = -((1 - k) * -50 + k * (this.waterY * (1 - kd) - 5 * kd));
     this.look.animate(this.phase, this.amount, this.t, this.swingT, this.speed, this.dead ? 0 : b);
   }
 }

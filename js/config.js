@@ -88,6 +88,12 @@ export const CONFIG = {
     bat:     { name: 'Baseball bat', shape: 'bat', damage: 34, reach: 1.6, swing: 0.45, knock: 5 },
     golf:    { name: 'Golf club', shape: 'golf', damage: 26, reach: 1.9, swing: 0.4, knock: 4 },
     lid:     { name: 'Trash can lid', shape: 'lid', damage: 12, reach: 1.3, swing: 0.35, knock: 7 },
+    // body parts you can take from the fallen (arc: lower = wider swing; default 0.25)
+    arm:     { name: 'Severed arm', shape: 'arm', damage: 40, reach: 1.9, swing: 0.45, knock: 6 },
+    leg:     { name: 'Severed leg', shape: 'leg', damage: 44, reach: 2.1, swing: 0.5, knock: 7 },
+    antler:  { name: 'Antler spear', shape: 'antler', damage: 58, reach: 3.0, swing: 0.45, knock: 9, arc: 0.6 },
+    bone:    { name: 'Big bone club', shape: 'bone', damage: 62, reach: 2.3, swing: 0.6, knock: 12, arc: -0.25 },
+    horn:    { name: 'Monster horn', shape: 'horn', damage: 72, reach: 2.8, swing: 0.55, knock: 13, arc: 0.1 },
   },
   // what lies around in the front yards (each id from WEAPONS, placed near the start)
   PICKUPS: ['rake', 'bat', 'shovel', 'golf', 'blower', 'trimmer', 'hose', 'lid', 'mower', 'rake', 'bat'],
@@ -97,12 +103,24 @@ export const CONFIG = {
   // ---- People, animals, monsters (kept low for phones) ----
   // ai: neighbor = walks around, runs away or fights back when hit; hunter = chases you when close
   NPC_TYPES: {
-    neighbor: { build: 'person', ai: 'neighbor', health: 50, radius: 0.35, walk: 1.3, run: 5.2, reach: 1.2, damage: 7, attackEvery: 1.0, fightBack: 0.35, roam: 14, chase: 0, leash: 99 },
-    dog:      { build: 'dog', ai: 'hunter', health: 35, radius: 0.35, walk: 1.6, run: 6.8, reach: 1.1, damage: 6, attackEvery: 0.8, roam: 8, chase: 16, leash: 40 },
-    monster:  { build: 'monster', ai: 'hunter', health: 220, radius: 0.6, walk: 1.0, run: 2.6, reach: 2.0, damage: 24, attackEvery: 1.6, push: 9, roam: 10, chase: 22, leash: 45 },
+    neighbor: { drop: { weapons: ['arm', 'leg'] }, build: 'person', ai: 'neighbor', health: 50, radius: 0.35, walk: 1.3, run: 5.2, reach: 1.2, damage: 7, attackEvery: 1.0, fightBack: 0.35, roam: 14, chase: 0, leash: 99 },
+    dog:      { drop: { armor: 0x8b5a2b }, build: 'dog', ai: 'hunter', health: 35, radius: 0.35, walk: 1.6, run: 6.8, reach: 1.1, damage: 6, attackEvery: 0.8, roam: 8, chase: 16, leash: 40 },
+    raccoon:  { drop: { armor: 0x7c7c80 }, build: 'raccoon', ai: 'neighbor', health: 14, radius: 0.28, walk: 1.0, run: 5.5, reach: 0.8, damage: 0, attackEvery: 9, fightBack: 0, roam: 6, chase: 0, leash: 99 },
+    squirrel: { drop: { armor: 0xa8662c }, build: 'squirrel', ai: 'neighbor', health: 8, radius: 0.22, walk: 1.2, run: 6.5, reach: 0.6, damage: 0, attackEvery: 9, fightBack: 0, roam: 5, chase: 0, leash: 99 },
+    deer:     { drop: { weapons: ['antler'] }, build: 'deer', ai: 'neighbor', health: 70, radius: 0.5, walk: 1.2, run: 8, reach: 1.0, damage: 0, attackEvery: 9, fightBack: 0, roam: 14, chase: 0, leash: 99 },
+    bear:     { drop: { weapons: ['bone'] }, build: 'bear', ai: 'neighbor', health: 160, radius: 0.6, walk: 1.1, run: 4.6, reach: 1.7, damage: 16, attackEvery: 1.3, push: 6, fightBack: 1, roam: 10, chase: 0, leash: 99 },
+    monster:  { drop: { weapons: ['horn'] }, build: 'monster', ai: 'hunter', health: 220, radius: 0.6, walk: 1.0, run: 2.6, reach: 2.0, damage: 24, attackEvery: 1.6, push: 9, roam: 10, chase: 22, leash: 45 },
   },
-  NPCS: [ { type: 'neighbor', count: 6 }, { type: 'dog', count: 2 }, { type: 'monster', count: 1 } ],
-  NPC_RESPAWN_SECONDS: 15,
+  NPCS: [ { type: 'neighbor', count: 6 }, { type: 'dog', count: 2 }, { type: 'monster', count: 1 }, { type: 'raccoon', count: 2 }, { type: 'squirrel', count: 1 }, { type: 'deer', count: 1 }, { type: 'bear', count: 1 } ],
+  NPC_RESPAWN_SECONDS: 2,        // after the body is gone
+  BODY_STAY_SECONDS: 60,          // a fallen body stays this long (you can take a part from it)
+  ARMOR_PER_PIECE: 0.25, ARMOR_MAX: 3,   // each pelt cuts the damage you take by this much (stacks)
+
+  // ---- Scuba / diving ----
+  SCUBA_AIR: 360,                 // seconds of air with the gear (several minutes)
+  BREATH_AIR: 9,                  // seconds you can hold your breath without gear
+  BREATH_MAX_DEPTH: 1.2,          // meters you can dip without gear
+  DIVE_SPEED: 1.6,                // m/s up or down
   MONSTER_SPOTS: [ { x: ROAD(-75, -30), z: -75 }, { x: ROAD(150, 25), z: 150 } ],
 
   PALLET_SCALE: 1.5,        // 1 = real size; a bit bigger so they are easy to see from the chase camera

@@ -85,8 +85,8 @@ function softDot() {
 }
 
 class PointCloud {
-  constructor(scene, cap, size, additive, tex) {
-    this.cap = cap; this.next = 0;
+  constructor(scene, cap, size, additive, tex, grav = 0) {
+    this.cap = cap; this.next = 0; this.grav = grav;
     this.pos = new Float32Array(cap * 3).fill(-999);
     this.col = new Float32Array(cap * 4);
     this.p = new Array(cap).fill(null);
@@ -107,7 +107,7 @@ class PointCloud {
       if (!q) continue;
       q.t += dt;
       if (q.t >= q.life) { this.p[i] = null; this.pos[i * 3 + 1] = -999; this.col[i * 4 + 3] = 0; continue; }
-      q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; q.vx *= 0.98; q.vz *= 0.98;
+      q.vy -= this.grav * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; q.vx *= 0.98; q.vz *= 0.98;
       const k = 1 - q.t / q.life;
       this.pos[i * 3] = q.x; this.pos[i * 3 + 1] = q.y; this.pos[i * 3 + 2] = q.z;
       this.col[i * 4] = q.r; this.col[i * 4 + 1] = q.g; this.col[i * 4 + 2] = q.b; this.col[i * 4 + 3] = q.a * k;
@@ -123,6 +123,14 @@ export class Particles {
     const tex = softDot();
     this.smoke = new PointCloud(scene, 240, 2.4, false, tex);
     this.fire = new PointCloud(scene, 180, 1.3, true, tex);
+    this.blood = new PointCloud(scene, 90, 0.5, false, tex, 9);      // small red splashes
+    this.bubbles = new PointCloud(scene, 70, 0.4, false, tex, -0.9); // little bubbles that rise
+  }
+  bloodBurst(x, y, z, n = 10) {
+    for (let i = 0; i < n; i++) this.blood.emit(x, y, z, (Math.random() - .5) * 4, 1.5 + Math.random() * 2.5, (Math.random() - .5) * 4, 0.7, 0.7, 0.04, 0.06, 0.95);
+  }
+  bubble(x, y, z) {
+    this.bubbles.emit(x + (Math.random() - .5) * .5, y, z + (Math.random() - .5) * .5, (Math.random() - .5) * .3, 0.5 + Math.random() * 0.4, (Math.random() - .5) * .3, 2.2, 0.8, 0.95, 1, 0.8);
   }
   smokePuff(x, y, z, dark) {
     const c = dark ? 0.12 : 0.55;
@@ -134,6 +142,6 @@ export class Particles {
   dust(x, y, z, n) {
     for (let i = 0; i < n; i++) this.smoke.emit(x, y, z, (Math.random() - .5) * 5, Math.random() * 2.5, (Math.random() - .5) * 5, 1.4, 0.85, 0.8, 0.72, 0.6);
   }
-  update(dt) { this.smoke.update(dt); this.fire.update(dt); }
-  clear() { this.smoke.clear(); this.fire.clear(); }
+  update(dt) { this.smoke.update(dt); this.fire.update(dt); this.blood.update(dt); this.bubbles.update(dt); }
+  clear() { this.smoke.clear(); this.fire.clear(); this.blood.clear(); this.bubbles.clear(); }
 }

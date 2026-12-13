@@ -3,7 +3,7 @@
 
 export class Input {
   constructor() {
-    this.touch = { left: new Set(), right: new Set(), gas: new Set(), brake: new Set(), attack: new Set() };
+    this.touch = { left: new Set(), right: new Set(), gas: new Set(), brake: new Set(), attack: new Set(), dive: new Set(), up: new Set() };
     this.codes = new Set(); this.mode = 'foot';
     this.onPick = null;
     this.keys = new Set();
@@ -60,7 +60,7 @@ export class Input {
     const lookUp = (e) => { if (e.pointerId === this.lookId) this.lookId = null; };
     canvas.addEventListener('pointerup', lookUp); canvas.addEventListener('pointercancel', lookUp); canvas.addEventListener('lostpointercapture', lookUp);
 
-    const map = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'gas', KeyW: 'gas', ArrowDown: 'brake', KeyS: 'brake' };
+    const map = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'gas', KeyW: 'gas', ArrowDown: 'brake', KeyS: 'brake', KeyC: 'dive', KeyX: 'up' };
     window.addEventListener('keydown', (e) => {
       if (map[e.code]) { this.keys.add(map[e.code]); e.preventDefault(); this._first(); }
       if (e.code === 'Space' || e.code === 'KeyJ') { this.codes.add(e.code); e.preventDefault(); this._first(); }
@@ -73,6 +73,8 @@ export class Input {
   }
   _first() { if (this.onFirstInput) this.onFirstInput(); }
   is(k) { return this.touch[k].size > 0 || this.keys.has(k); }
+  get dive() { return this.is('dive'); }
+  get up() { return this.is('up') || (this.mode === 'foot' && this.codes.has('Space')); }
   get left() { return this.is('left'); }
   get right() { return this.is('right'); }
   get gas() { return this.is('gas'); }

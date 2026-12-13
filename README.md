@@ -1,9 +1,10 @@
-# Napa Loop – GTA-style phone game (round 4)
+# Napa Loop – GTA-style phone game (round 5-6)
 
 Open `index.html` through any static web server (example: `python3 -m http.server 8137` in this folder, then visit http://localhost:8137 or http://<box-ip>:8137 on your phone). Needs iOS 16.4+ or a recent Android Chrome. Nothing is published.
 
 ## Controls
-**On foot:** MOVE joystick (left thumb). Big red ATTACK (right thumb). PICK UP / DROP (blue). ENTER CAR (orange, when near any car). Drag on the screen to look around.
+**On foot:** MOVE joystick (left thumb). Big red ATTACK (right thumb). The blue button changes: PICK UP (an item, scuba gear), TAKE PART (a fallen body), DROP (the held item), GEAR OFF (take off scuba gear). ENTER CAR (orange, when near any car). Drag on the screen to look around.
+**Swimming:** the ATTACK button turns into UP ▲ and DIVE ▼. Keys: C = dive, X or Space = up.
 **Driving:** ◀ ▶ steer, GAS, BRAKE (hold to reverse). EXIT CAR.
 **Keyboard:** WASD/arrows move or drive, Space or J attack (Space brakes in a car), G pick up/drop, F or E enter/exit, R reset.
 
@@ -19,6 +20,21 @@ Open `index.html` through any static web server (example: `python3 -m http.serve
 - **Backyard pools:** every pool cage now has a raised pool (blue water) in the middle. To get in, use the cage door: a gap with white posts in the back wall (the wall farthest from the house). The other walls are solid for walking. Smash a cage with a car or weapon and you can walk in anywhere.
 - A car that drives into water sinks and you pop out (swimming if you are in deep water). A sunk car can't be driven again until you reset.
 
+## Scuba diving (round 5)
+- Scuba gear (yellow tanks, mask, blue fins) lies around with a faint blue light beam: 1 near the start, 2 on the lake shore, 2 inside backyard pool cages (next to the pool). Walk into it or press PICK UP. It is worn, so it works together with the item in your hand. A scuba icon shows next to the heart bar.
+- In water with gear: DIVE ▼ and UP ▲ buttons appear. You can go as deep as the bottom (pools ~2 m, lakes ~3 m), the screen turns blue-green with bubbles, and an AIR bar shows (about 6 minutes; it refills at the surface). Letting go of the buttons keeps your depth.
+- Without gear: only a short dip (about 1.2 m, 9 seconds of breath), then you float back up.
+- Out of air: you float gently up. There is no damage and nothing hunts you in the water.
+- Take it off: press GEAR OFF (shown when your hands are empty). If you hold an item, DROP drops the item first.
+- The lake floor has rocks, weeds and two sunken treasure chests; each pool floor has a toy ring and a coin stack.
+
+## Body parts (round 6)
+- Anyone you defeat leaves a body for 60 seconds (with a dark red puddle). Stand next to it and press TAKE PART. Each body gives one part.
+- Small animals (dogs, raccoons, squirrels) give a PELT: worn armor, each piece cuts the damage you take by about 25%, up to 3 pieces (shown as ◆ next to the heart bar and visible on the character).
+- People give a severed arm or leg club (above the bat and golf club). Big animals (deer, bear, the monster) give the top weapons: antler spear, big bone club, monster horn (the bone club has a very wide swing, the spears reach far).
+- The red stump marks a body that was already taken. Armor is a worn slot like the scuba gear. Parts use the normal PICK UP / DROP / ATTACK logic.
+- New animals: 2 raccoons, 1 squirrel (in yards), 1 deer and 1 bear (near lake edges). Config: `drop` on each entry in `NPC_TYPES`, the part weapons in `WEAPONS`, `BODY_STAY_SECONDS`, `ARMOR_PER_PIECE`, `SCUBA_AIR`, `BREATH_AIR`.
+
 ## Changing things (js/config.js)
 - `WEAPONS`: one line per item: name, shape, damage, reach, swing time, knockback. Add a line plus a `PICKUPS` entry to place it.
 - `PARKED_CARS`: type (sedan/suv/pickup) and color. `CAR_MODEL`: set to a GLB path to use a real model (for example, a Tesla) later.
@@ -28,7 +44,7 @@ Open `index.html` through any static web server (example: `python3 -m http.serve
 
 ## Files
 index.html, css/style.css, lib/ (Three.js, vendored), models/ (street + pallet GLB), data/colliders.json,
-js/: main (game loop and layout), config, world, water (pools and ripples), car, damage, vehicles (explosions), character, npcs, combat (weapons, pickups, props), shapes (code-built cars, people, animals, props), breakables, pallets, effects, fx (sound and shake), input, collision.
+js/: main (game loop and layout), config, world, water (pools, lake bottom, ripples), scuba (gear pickups), car, damage, vehicles (explosions), character, npcs, combat (weapons, pickups, props), shapes (code-built cars, people, animals, props), breakables, pallets, effects, fx (sound and shake), input, collision.
 screenshots-dev/ is for testing only and is not part of the site package.
 
 ## Hosting (later, only with the owner's OK)

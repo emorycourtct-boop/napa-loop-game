@@ -79,7 +79,7 @@ export function buildPerson(o = {}) {
   const armL = limb(armGeo, 0.28, 0.57), armR = limb(armGeo, -0.28, 0.57), legL = limb(legGeo, 0.11, 0.02), legR = limb(legGeo, -0.11, 0.02);
   if (o.scale) root.scale.setScalar(o.scale);
   return {
-    group: root, mat, armR, hips,
+    group: root, mat, armR, hips, legL, legR,
     animate(phase, amount, t, swing = -1, speed = 0, swim = 0) {
       const s = Math.sin(phase);
       legL.rotation.x = s * 0.8 * amount; legR.rotation.x = -s * 0.8 * amount;
@@ -123,10 +123,72 @@ export const buildDog = () => quadruped({
     { g: B(0.12, 0.1, 0.16), c: 0x3a2a1a, p: [0, 0.25, 0.6] }, { g: B(0.06, 0.1, 0.04), c: 0x5a3a1b, p: [0.08, 0.45, 0.36] },
     { g: B(0.06, 0.1, 0.04), c: 0x5a3a1b, p: [-0.08, 0.45, 0.36] }, { g: B(0.05, 0.05, 0.3), c: 0x8b5a2b, p: [0, 0.2, -0.45], r: [-0.6, 0, 0] }],
 });
+// ---------- small critters (give pelts) and big animals (give weapons) ----------
+export const buildRaccoon = () => quadruped({
+  legH: 0.12, legW: 0.06, legC: 0x3a3a3a, legs: [[0.07, 0.17], [-0.07, 0.17], [0.07, -0.17], [-0.07, -0.17]],
+  parts: [{ g: B(0.22, 0.2, 0.5), c: 0x7c7c80, p: [0, 0.1, 0] }, { g: B(0.16, 0.15, 0.18), c: 0x9a9aa0, p: [0, 0.16, 0.33] }, { g: B(0.17, 0.05, 0.05), c: 0x1c1c1c, p: [0, 0.19, 0.42] },
+    { g: B(0.05, 0.05, 0.04), c: 0x1c1c1c, p: [0, 0.14, 0.43] }, { g: B(0.07, 0.07, 0.4), c: 0x55555a, p: [0, 0.14, -0.4], r: [0.3, 0, 0] }, { g: B(0.07, 0.08, 0.05), c: 0x1c1c1c, p: [0, 0.14, -0.55] }],
+});
+export const buildSquirrel = () => quadruped({
+  legH: 0.08, legW: 0.04, legC: 0x7a4a22, legs: [[0.05, 0.12], [-0.05, 0.12], [0.05, -0.1], [-0.05, -0.1]],
+  parts: [{ g: B(0.14, 0.14, 0.32), c: 0xa8662c, p: [0, 0.07, 0] }, { g: B(0.11, 0.11, 0.12), c: 0xb8763c, p: [0, 0.12, 0.2] }, { g: B(0.1, 0.34, 0.12), c: 0xc8884c, p: [0, 0.3, -0.22], r: [0.25, 0, 0] }],
+});
+export const buildBear = () => quadruped({
+  legH: 0.42, legW: 0.2, legC: 0x3a2314, legs: [[0.24, 0.55], [-0.24, 0.55], [0.24, -0.55], [-0.24, -0.55]],
+  parts: [{ g: B(0.78, 0.66, 1.4), c: 0x4b2e1a, p: [0, 0.2, 0] }, { g: B(0.5, 0.42, 0.42), c: 0x5a3a22, p: [0, 0.35, 0.85] }, { g: B(0.22, 0.16, 0.2), c: 0x2a1a10, p: [0, 0.27, 1.12] },
+    { g: B(0.12, 0.12, 0.08), c: 0x4b2e1a, p: [0.18, 0.62, 0.8] }, { g: B(0.12, 0.12, 0.08), c: 0x4b2e1a, p: [-0.18, 0.62, 0.8] }, { g: B(0.1, 0.1, 0.06), c: 0xff3030, p: [0.12, 0.44, 1.04] }, { g: B(0.1, 0.1, 0.06), c: 0xff3030, p: [-0.12, 0.44, 1.04] }],
+});
+export const buildDeer = () => quadruped({
+  legH: 0.7, legW: 0.07, legC: 0x6b4a28, legs: [[0.14, 0.4], [-0.14, 0.4], [0.14, -0.4], [-0.14, -0.4]],
+  parts: [{ g: B(0.38, 0.42, 1.0), c: 0xb27a42, p: [0, 0.2, 0] }, { g: B(0.14, 0.5, 0.16), c: 0xb27a42, p: [0, 0.6, 0.5], r: [-0.4, 0, 0] }, { g: B(0.15, 0.17, 0.3), c: 0xc08a50, p: [0, 0.86, 0.68] },
+    { g: B(0.06, 0.35, 0.05), c: 0xd9c9a0, p: [0.07, 1.1, 0.6], r: [0, 0, -0.4] }, { g: B(0.06, 0.35, 0.05), c: 0xd9c9a0, p: [-0.07, 1.1, 0.6], r: [0, 0, 0.4] }, { g: B(0.1, 0.12, 0.06), c: 0xffffff, p: [0, 0.3, -0.52] }],
+});
+
+// ---------- scuba gear (stand-in): lying on the ground, and worn ----------
+export const buildScubaPickup = () => colored([
+  { g: C(0.13, 0.13, 0.7, 8), c: 0xf2c230, p: [0, 0.14, 0], r: [0, 0, Math.PI / 2] }, { g: C(0.05, 0.05, 0.12, 6), c: 0x222222, p: [0.4, 0.14, 0], r: [0, 0, Math.PI / 2] },
+  { g: B(0.3, 0.1, 0.22), c: 0x2a2a30, p: [0, 0.08, 0.5] }, { g: B(0.24, 0.07, 0.04), c: 0x39a8e8, p: [0, 0.1, 0.62] },
+  { g: B(0.14, 0.03, 0.4), c: 0x1e90c8, p: [-0.2, 0.03, -0.55] }, { g: B(0.14, 0.03, 0.4), c: 0x1e90c8, p: [0.2, 0.03, -0.55] },
+]);
+// attaches to the person's body: tank on the back, mask on the face, fins on the feet. Returns toggle(on).
+export function buildScubaWorn(look) {
+  const hips = look.hips || look.group, parts = [];
+  const body = new THREE.Mesh(colored([
+    { g: C(0.09, 0.09, 0.55, 8), c: 0xf2c230, p: [-0.09, 0.32, -0.22] }, { g: C(0.09, 0.09, 0.55, 8), c: 0xf2c230, p: [0.09, 0.32, -0.22] }, { g: B(0.08, 0.06, 0.08), c: 0x222222, p: [0, 0.62, -0.22] },
+    { g: B(0.26, 0.09, 0.05), c: 0x2a2a30, p: [0, 0.77, 0.125] }, { g: B(0.2, 0.06, 0.03), c: 0x39a8e8, p: [0, 0.77, 0.155] }, { g: B(0.3, 0.03, 0.26), c: 0x222222, p: [0, 0.8, 0] },
+  ]), vcMat());
+  hips.add(body); parts.push(body);
+  const fin = colored([{ g: B(0.17, 0.03, 0.36), c: 0x1e90c8, p: [0, -0.9, 0.2] }, { g: B(0.17, 0.035, 0.05), c: 0x111111, p: [0, -0.9, 0.38] }]);
+  for (const leg of [look.legL, look.legR]) if (leg) { const m = new THREE.Mesh(fin, vcMat()); leg.add(m); parts.push(m); }
+  const meshes = parts;
+  return { toggle(on) { for (const m of meshes) m.visible = on; }, meshes };
+}
+// a furry pelt for each armor slot (0 shoulders, 1 back cape, 2 belly wrap + tail); colored by the animal
+export function buildPelts(look) {
+  const hips = look.hips || look.group, slots = [];
+  const geos = [
+    colored([{ g: B(0.2, 0.1, 0.3), c: 0xffffff, p: [0.27, 0.6, 0] }, { g: B(0.2, 0.1, 0.3), c: 0xffffff, p: [-0.27, 0.6, 0] }]),
+    colored([{ g: B(0.4, 0.5, 0.06), c: 0xffffff, p: [0, 0.34, -0.17] }]),
+    colored([{ g: B(0.48, 0.16, 0.3), c: 0xffffff, p: [0, 0.1, 0] }, { g: B(0.08, 0.3, 0.1), c: 0xffffff, p: [0, -0.05, -0.2] }]),
+  ];
+  for (const g of geos) { const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: 0x8a6a44 })); m.visible = false; hips.add(m); slots.push(m); }
+  return slots;
+}
+
 // ---------- things you can hold (grip at 0,0,0, the long side points up +y) ----------
 const wood = 0x8a6236, steel = 0x9aa2a8, darkSteel = 0x50565c;
+const skinC = 0xd9a47c, redC = 0xa01418, woodTop = 0x8a6236;
 export const WEAPON_SHAPES = {
   fists: () => null,
+  // ---- body parts (stylized block stand-ins; the red end is the cut) ----
+  arm: () => colored([{ g: B(0.12, 0.12, 0.1), c: skinC, p: [0, 0.06, 0] }, { g: B(0.1, 0.42, 0.1), c: skinC, p: [0, 0.34, 0] }, { g: B(0.13, 0.5, 0.13), c: 0x2f6fd0, p: [0, 0.8, 0] }, { g: S(0.075, 6, 4), c: redC, p: [0, 1.06, 0] }]),
+  leg: () => colored([{ g: B(0.14, 0.09, 0.26), c: 0x1a1a1a, p: [0, 0.05, 0.05] }, { g: B(0.15, 0.95, 0.16), c: 0x2b2f3a, p: [0, 0.6, 0] }, { g: S(0.09, 6, 4), c: redC, p: [0, 1.1, 0] }]),
+  bone: () => colored([{ g: C(0.05, 0.05, 1.45, 6), c: 0xf2ecd8, p: [0, 0.65, 0] }, { g: S(0.12, 6, 5), c: 0xf2ecd8, p: [0.06, 0, 0] }, { g: S(0.12, 6, 5), c: 0xf2ecd8, p: [-0.06, 0, 0] },
+    { g: S(0.15, 6, 5), c: 0xf2ecd8, p: [0.07, 1.4, 0] }, { g: S(0.15, 6, 5), c: 0xf2ecd8, p: [-0.07, 1.4, 0] }, { g: S(0.08, 6, 4), c: redC, p: [0, 1.52, 0] }]),
+  antler: () => colored([{ g: C(0.025, 0.025, 1.9, 5), c: woodTop, p: [0, 0.75, 0] }, { g: B(0.06, 0.5, 0.06), c: 0xd9c9a0, p: [0, 1.8, 0] },
+    ...[-1, 1].map((k) => ({ g: B(0.05, 0.45, 0.05), c: 0xd9c9a0, p: [k * 0.17, 1.95, 0], r: [0, 0, -k * 0.5] })),
+    ...[-1, 1].map((k) => ({ g: B(0.04, 0.3, 0.04), c: 0xd9c9a0, p: [k * 0.32, 2.15, 0], r: [0, 0, -k * 0.2] })), { g: S(0.06, 6, 4), c: redC, p: [0, -0.2, 0] }]),
+  horn: () => colored([{ g: C(0.015, 0.075, 1.6, 6), c: 0xe8dfc0, p: [0, 0.9, 0] }, { g: C(0.04, 0.075, 0.5, 6), c: 0xb9a878, p: [0, 0.25, 0] }, { g: S(0.085, 6, 4), c: redC, p: [0, -0.02, 0] }]),
   rake: () => colored([{ g: C(0.02, 0.02, 1.5, 5), c: wood, p: [0, 0.45, 0] }, { g: B(0.5, 0.04, 0.04), c: darkSteel, p: [0, 1.2, 0] },
     ...[-0.22, -0.11, 0, 0.11, 0.22].map((x) => ({ g: B(0.02, 0.12, 0.02), c: darkSteel, p: [x, 1.25, 0.05], r: [1.2, 0, 0] }))]),
   shovel: () => colored([{ g: C(0.022, 0.022, 1.1, 5), c: wood, p: [0, 0.35, 0] }, { g: B(0.12, 0.06, 0.04), c: wood, p: [0, -0.2, 0] }, { g: B(0.24, 0.32, 0.03), c: steel, p: [0, 1.05, 0] }]),
