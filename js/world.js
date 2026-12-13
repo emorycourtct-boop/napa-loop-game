@@ -18,6 +18,27 @@ function cheapMaterial(old, cache) {
   return m;
 }
 
+// Same shape, plain float attributes (position, normal, uv) + index, already moved into world space
+function plainGeometry(src, matrix) {
+  const n = src.attributes.position.count;
+  const g = new THREE.BufferGeometry();
+  const copy = (attr, size) => {
+    const arr = new Float32Array(n * size);
+    if (attr) for (let i = 0; i < n; i++) { arr[i * size] = attr.getX(i); arr[i * size + 1] = attr.getY(i); if (size > 2) arr[i * size + 2] = attr.getZ(i); }
+    return new THREE.BufferAttribute(arr, size);
+  };
+  g.setAttribute('position', copy(src.attributes.position, 3));
+  g.setAttribute('normal', copy(src.attributes.normal, 3));
+  g.setAttribute('uv', copy(src.attributes.uv, 2));
+  const ix = new Uint32Array(src.index ? src.index.count : n);
+  if (src.index) for (let i = 0; i < ix.length; i++) ix[i] = src.index.getX(i); else for (let i = 0; i < n; i++) ix[i] = i;
+  g.setIndex(new THREE.BufferAttribute(ix, 1));
+  if (matrix) g.applyMatrix4(matrix);
+  return g;
+}
+
+const isCage = (o) => { for (let p = o; p; p = p.parent) if (/_poolcage$/.test(p.name)) return true; return false; };
+
 export async function loadWorld(config, scene, onProgress) {
   const loader = new GLTFLoader();
   const [gltf, colliderData] = await Promise.all([
@@ -28,16 +49,16 @@ export async function loadWorld(config, scene, onProgress) {
   const cache = new Map();
   const waterTris = [];
   root.updateMatrixWorld(true);
-  root.traverse((o) => {
-    if (!o.isMesh) return;
-    const mats = Array.isArray(o.material) ? o.material : [o.material];
-    const cheap = mats.map((m) => cheapMaterial(m, cache));
-    o.material = Array.isArray(o.material) ? cheap : cheap[0];
-    o.frustumCulled = true;
-    // collect lake triangles (flat, top-down) so we know when the car is in the water
-    if (mats[0] && mats[0].name === 'lake_water') {
-      const pos = o.geometry.attributes.position, idx = o.geometry.index;
-      const v = new THREE.Vector3();
+  const meshes = [];
+  root.traverse((o) => { if (o.isMesh) meshes.push(o); });
+
+  const cageFrames = { geometry: null, material: null, matrices: [] };
+  const buckets = new Map();
+  for (const o of meshes) {
+    const mat = cheapMaterial(o.material, cache);
+    // lake triangles (flat, top-down) so we know when something is in the water
+    if (mat.name === 'lake_water') {
+      const pos = o.geometry.attributes.position, idx = o.geometry.index, v = new THREE.Vector3();
       const get = (i) => { v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld); return [v.x, v.z]; };
       const n = idx ? idx.count : pos.count;
       for (let i = 0; i < n; i += 3) {
@@ -45,27 +66,18 @@ export async function loadWorld(config, scene, onProgress) {
         waterTris.push({ a, b, c, minX: Math.min(a[0], b[0], c[0]), maxX: Math.max(a[0], b[0], c[0]), minZ: Math.min(a[1], b[1], c[1]), maxZ: Math.max(a[1], b[1], c[1]) });
       }
     }
-  });
-  // The town never moves, so glue the pieces that share a material (and sit close together)
-  // into a few big meshes. Far fewer draw calls = smoother on phones.
-  const buckets = new Map();
-  const meshes = [];
-  root.traverse((o) => { if (o.isMesh) meshes.push(o); });
-  for (const o of meshes) {
-    const src = o.geometry, n = src.attributes.position.count;
-    const g = new THREE.BufferGeometry();
-    const f32 = (attr, size) => { const arr = new Float32Array(n * size); if (attr) for (let i = 0; i < n; i++) for (let k = 0; k < size; k++) arr[i * size + k] = [attr.getX, attr.getY, attr.getZ][k].call(attr, i); return new THREE.BufferAttribute(arr, size); };
-    g.setAttribute('position', f32(src.attributes.position, 3));
-    g.setAttribute('normal', f32(src.attributes.normal, 3));
-    g.setAttribute('uv', f32(src.attributes.uv ? { getX: (i) => src.attributes.uv.getX(i), getY: (i) => src.attributes.uv.getY(i) } : null, 2));
-    const ix = new Uint32Array(src.index ? src.index.count : n);
-    if (src.index) for (let i = 0; i < ix.length; i++) ix[i] = src.index.getX(i); else for (let i = 0; i < n; i++) ix[i] = i;
-    g.setIndex(new THREE.BufferAttribute(ix, 1));
-    g.applyMatrix4(o.matrixWorld);
+    // pool cage frames stay separate (one instanced mesh) so a broken one can disappear
+    if (mat.name === 'details' && isCage(o)) {
+      if (!cageFrames.geometry) { cageFrames.geometry = plainGeometry(o.geometry, null); cageFrames.material = mat; }
+      cageFrames.matrices.push(o.matrixWorld.clone());
+      continue;
+    }
+    // everything else never moves: glue pieces that share a material and sit close together (few draw calls)
+    const g = plainGeometry(o.geometry, o.matrixWorld);
     g.computeBoundingBox();
     const c = g.boundingBox.getCenter(new THREE.Vector3());
-    const key = o.material.uuid + '|' + Math.floor(c.x / 160) + '|' + Math.floor(c.z / 160);
-    if (!buckets.has(key)) buckets.set(key, { material: o.material, geos: [] });
+    const key = mat.uuid + '|' + Math.floor(c.x / 160) + '|' + Math.floor(c.z / 160);
+    if (!buckets.has(key)) buckets.set(key, { material: mat, geos: [] });
     buckets.get(key).geos.push(g);
   }
   const town = new THREE.Group();
@@ -77,9 +89,12 @@ export async function loadWorld(config, scene, onProgress) {
   }
   town.updateMatrixWorld(true);
   scene.add(town);
-  const root2 = town;
 
-  const boxes = colliderData.boxes.map((b) => makeBox(b.x, b.z, b.hx, b.hz, b.yaw, b.kind, b.h));
+  // houses: the boxes were made a little small; grow them so the car stops at the wall
+  const boxes = colliderData.boxes.map((b) => {
+    const grow = b.kind === 'house' ? 0.2 : 0;
+    return makeBox(b.x, b.z, b.hx + grow, b.hz + grow, b.yaw, b.kind, b.h);
+  });
   const circles = colliderData.circles.map((c) => ({ x: c.x, z: c.z, r: c.r }));
   const bounds = { minX: -235, maxX: 475, minZ: -295, maxZ: 210 };
   const inWater = (x, z) => {
@@ -89,5 +104,5 @@ export async function loadWorld(config, scene, onProgress) {
     }
     return false;
   };
-  return { root: root2, boxes, circles, bounds, inWater };
+  return { root: town, boxes, circles, bounds, inWater, cageFrames };
 }

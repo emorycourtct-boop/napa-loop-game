@@ -23,6 +23,18 @@ export class Sfx {
   }
   crash(power) { this._burst(300 + 500 * (1 - power), 0.25 + 0.3 * power, 0.25 + 0.6 * power); }
   woodBreak() { this._burst(1800, 0.18, 0.5, 'bandpass'); setTimeout(() => this._burst(900, 0.2, 0.4, 'bandpass'), 60); }
+  glass(power) {   // bright tinkly smash
+    if (!this.ctx || !this.on) return;
+    this._burst(5200, 0.35, 0.45 * power, 'highpass');
+    for (let i = 0; i < 5; i++) setTimeout(() => this._ting(2500 + Math.random() * 3500, 0.12 * power), 30 + i * 45 + Math.random() * 40);
+  }
+  _ting(freq, vol) {
+    const c = this.ctx, t = c.currentTime, o = c.createOscillator(), g = c.createGain();
+    o.type = 'triangle'; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.3);
+  }
+  fire() { this._burst(600, 0.9, 0.5); setTimeout(() => this._burst(200, 1.2, 0.6), 80); }
   splash() { this._burst(1200, 0.6, 0.35, 'highpass'); }
 }
 

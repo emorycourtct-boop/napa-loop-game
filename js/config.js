@@ -16,6 +16,23 @@ export const CONFIG = {
   CAR_MODEL_LENGTH: 4.7,        // meters; the model is scaled to this length
   CAR_MODEL_FORWARD_YAW: 0,     // if the model drives sideways/backwards, try Math.PI or Math.PI / 2
 
+  // CHARACTER MODEL: leave as null to use the built-in simple person.
+  // A rigged .glb with animations named like "idle", "walk", "run" can go here later, e.g. 'models/lenny.glb'
+  CHARACTER_MODEL: null,
+  CHARACTER_HEIGHT: 1.8,          // meters; the model is scaled to this height
+  CHARACTER_FORWARD_YAW: 0,       // turn the model if it walks backwards/sideways (try Math.PI)
+  START_ON_FOOT: true,            // false = start sitting in the car
+
+  // ---- Walking ----
+  WALK_SPEED: 2.3,                // m/s with the joystick pushed a little
+  RUN_SPEED: 6.0,                 // m/s with the joystick pushed all the way
+  ENTER_CAR_DISTANCE: 3.6,        // how close you must be to get in
+
+  // ---- Damage ----
+  CAGE_BREAK_SPEED: 4,            // m/s (about 14 km/h) needed to smash through a pool cage
+  HOUSE_MARK_SPEED: 6,            // m/s (about 22 km/h) crash needed to break a house wall/window
+  CAR_DAMAGE_PER_HIT: 1.7,        // bigger = the car breaks down sooner
+
   // ---- Where the car starts (on Napa Loop) ----
   SPAWN: { x: ROAD(105, 0), z: 105, heading: -2.8776 },   // start of the long straight on Napa Loop, facing down the street
 

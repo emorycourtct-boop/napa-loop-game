@@ -11,7 +11,8 @@ function buildSimpleCar() {
   const paint = new THREE.MeshLambertMaterial({ color: 0xd8262b });
   const dark = new THREE.MeshLambertMaterial({ color: 0x1b2330 });
   const glass = new THREE.MeshLambertMaterial({ color: 0x25384f });
-  const box = (w, h, d, mat, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); body.add(m); return m; };
+  // boxes are split into small squares so they can be dented
+  const box = (w, h, d, mat, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d, Math.max(1, Math.round(w * 4)), Math.max(1, Math.round(h * 4)), Math.max(1, Math.round(d * 4))), mat); m.position.set(x, y, z); body.add(m); return m; };
   box(1.9, 0.55, 4.6, paint, 0, 0.62, 0);          // lower body
   box(1.62, 0.5, 2.3, glass, 0, 1.15, -0.15);      // cabin glass
   box(1.5, 0.08, 1.9, paint, 0, 1.43, -0.15);      // roof
@@ -26,7 +27,7 @@ function buildSimpleCar() {
   const pos = [[0.9, 1.45, true], [-0.9, 1.45, true], [0.9, -1.4, false], [-0.9, -1.4, false]];
   for (const [x, z, front] of pos) {
     const pivot = new THREE.Group(); pivot.position.set(x, 0.36, z); body.add(pivot);
-    const w = new THREE.Mesh(wGeo, wMat); pivot.add(w);
+    const w = new THREE.Mesh(wGeo, wMat); w.userData.noDamage = true; pivot.add(w);
     wheels.push({ pivot, mesh: w, front });
   }
   return { group: g, body, wheels };
@@ -99,6 +100,7 @@ export class Car {
     const cfg = this.cfg;
     this._axes();
     let vf = this.vx * this.bx + this.vz * this.bz;
+    if (this.engineOff) input = { gas: false, brake: input.brake, steer: input.steer };
     let vl = this.vx * this.ax + this.vz * this.az;
     const accelBefore = vf;
 
@@ -136,7 +138,14 @@ export class Car {
 
     // collisions (two passes so corners work)
     for (let pass = 0; pass < 2; pass++) {
-      for (const b of world.boxes) { const hit = carVsBox(this, b); if (hit) this._bounce(hit); }
+      for (const b of world.boxes) {
+        if (b.disabled) continue;
+        const hit = carVsBox(this, b);
+        if (!hit) continue;
+        // pool cages: smash through them when fast enough
+        if (b.kind === 'cage' && this.speed >= (this.cageBreakSpeed || 4) && this.onSmashCage && this.onSmashCage(b)) { this.vx *= 0.82; this.vz *= 0.82; continue; }
+        this._bounce(hit, b);
+      }
       for (const c of world.circles) { const hit = carVsCircle(this, c); if (hit) this._bounce(hit); }
     }
     // keep inside the map
@@ -163,7 +172,7 @@ export class Car {
     this.wheelSpin += (fwdNow * dt) / 0.36;
   }
 
-  _bounce(hit) {
+  _bounce(hit, box = null) {
     this.x += hit.nx * hit.depth; this.z += hit.nz * hit.depth;
     const vn = this.vx * hit.nx + this.vz * hit.nz;
     if (vn < 0) {
@@ -181,7 +190,12 @@ export class Car {
       }
       const torque = rz * hit.nx * impulse - rx * hit.nz * impulse;
       this.spin = THREE.MathUtils.clamp(this.spin + torque * 0.12, -3, 3);
-      if (-vn > 2.5) { this.crashes++; this.pitch -= 0.04; if (this.onCrash) this.onCrash(-vn, hit); }
+      if (-vn > 2.5) {
+        this.crashes++; this.pitch -= 0.04;
+        // where on the car it hit, in the car's own space (x = left, z = forward)
+        const local = { x: rx * this.ax + rz * this.az, z: rx * this.bx + rz * this.bz, nx: hit.nx * this.ax + hit.nz * this.az, nz: hit.nx * this.bx + hit.nz * this.bz };
+        if (this.onCrash) this.onCrash(-vn, hit, box, local);
+      }
     }
   }
 

@@ -13,21 +13,25 @@
 { "imports": { "three": "./lib/three.module.js", "three/addons/": "./lib/addons/" } }
 </script>
 </head>
-<body>
+<body class="foot">
 <canvas id="game"></canvas>
 
 <div id="hud">
   <div id="speed"><span id="speedNum">0</span><small> km/h</small></div>
+  <div id="health"><span>CAR</span><div class="hbar"><div id="healthFill"></div></div></div>
   <div id="topButtons">
     <button id="btnReset" class="small" aria-label="Reset car">&#8634;</button>
     <button id="btnSound" class="small" aria-label="Sound on/off">&#128266;</button>
     <button id="btnFull" class="small" aria-label="Fullscreen">&#9974;</button>
   </div>
-  <div id="hint">Drive! Hit the wooden pallets and crash into houses.</div>
+  <div id="hint">Walk to the car and tap ENTER CAR. Smash pallets, pool cages and houses!</div>
   <div id="crashFlash"></div>
   <div id="toast"></div>
   <div id="fps"></div>
 </div>
+
+<div id="joyZone"><div id="joyBase"><div id="joyKnob"></div></div><div id="joyHint">MOVE</div></div>
+<button id="btnAction" aria-label="Enter or exit the car"></button>
 
 <div id="controls">
   <div id="steerPad">

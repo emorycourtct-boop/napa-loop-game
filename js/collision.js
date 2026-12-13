@@ -50,3 +50,23 @@ export function pointInTri(px, pz, a, b, c) {
   const neg = d1 < 0 || d2 < 0 || d3 < 0, pos = d1 > 0 || d2 > 0 || d3 > 0;
   return !(neg && pos);
 }
+
+// A round thing (a person) against any rotated rectangle (house box or the car).
+// Returns {nx,nz,depth} = which way to push the circle out, or null.
+export function circleVsObb(x, z, r, b) {
+  const dx = x - b.x, dz = z - b.z;
+  const reach = (b.r || Math.hypot(b.hx, b.hz)) + r;
+  if (dx * dx + dz * dz > reach * reach) return null;
+  const lx = dx * b.ax + dz * b.az, lz = dx * b.bx + dz * b.bz;
+  const px = Math.max(-b.hx, Math.min(b.hx, lx)), pz = Math.max(-b.hz, Math.min(b.hz, lz));
+  let ex = lx - px, ez = lz - pz;
+  let dist = Math.hypot(ex, ez);
+  if (dist >= r) return null;
+  let lnx, lnz, depth;
+  if (dist > 1e-5) { lnx = ex / dist; lnz = ez / dist; depth = r - dist; }
+  else { // center is inside the box: leave by the nearest side
+    const ox = b.hx - Math.abs(lx), oz = b.hz - Math.abs(lz);
+    if (ox < oz) { lnx = Math.sign(lx) || 1; lnz = 0; depth = ox + r; } else { lnx = 0; lnz = Math.sign(lz) || 1; depth = oz + r; }
+  }
+  return { nx: lnx * b.ax + lnz * b.bx, nz: lnx * b.az + lnz * b.bz, depth };
+}

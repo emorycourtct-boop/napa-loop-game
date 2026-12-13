@@ -1,0 +1,91 @@
+import * as THREE from 'three';
+
+// Car damage that works on ANY car model (the simple box car or a Tesla .glb later):
+// - dents: vertices near the hit point get pushed in (each hit adds more)
+// - paint gets darker/sootier
+// - smoke when hurt, black smoke when badly hurt, fire when wrecked
+export class CarDamage {
+  constructor(car, particles) {
+    this.car = car; this.particles = particles;
+    this.health = 100; this.wrecked = false;
+    this.parts = []; this.mats = [];
+    this.smokeT = 0;
+  }
+
+  // call once after the car model is built/loaded
+  attach(body) {
+    body.updateMatrixWorld(true);
+    const inv = new THREE.Matrix4().copy(body.matrixWorld).invert();
+    const seenMat = new Set();
+    body.traverse((o) => {
+      if (!o.isMesh || o.userData.noDamage) return;
+      // own copies so dents/paint don't affect other things using the same geometry/material
+      o.geometry = o.geometry.clone();
+      const toBody = new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld);
+      const pos = o.geometry.attributes.position;
+      this.parts.push({ mesh: o, toLocal: toBody.clone().invert(), orig: pos.array.slice(), scale: new THREE.Vector3().setFromMatrixScale(toBody).x || 1 });
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      const cloned = mats.map((m) => { const c = m.clone(); this.mats.push({ m: c, color: c.color ? c.color.clone() : null }); return c; });
+      o.material = Array.isArray(o.material) ? cloned : cloned[0];
+    });
+  }
+
+  // point / dir are in the car's own space (x = left, z = forward, y = up); dir points INTO the car
+  hit(point, dir, impact, amount) {
+    if (amount <= 0) return;
+    this.health = Math.max(0, this.health - amount);
+    const radius = 0.9 + Math.min(0.9, impact * 0.05);
+    const depth = Math.min(0.45, 0.08 + impact * 0.025);
+    const p = new THREE.Vector3(), d = new THREE.Vector3(), v = new THREE.Vector3();
+    for (const part of this.parts) {
+      p.copy(point).applyMatrix4(part.toLocal);
+      d.copy(dir).transformDirection(part.toLocal);
+      const R = radius / part.scale, D = depth / part.scale, maxMove = 0.6 / part.scale;
+      const a = part.mesh.geometry.attributes.position, arr = a.array, o = part.orig;
+      let changed = false;
+      for (let i = 0; i < a.count; i++) {
+        v.set(arr[i * 3], arr[i * 3 + 1], arr[i * 3 + 2]);
+        const dist = v.distanceTo(p);
+        if (dist >= R) continue;
+        const f = (1 - dist / R) ** 2;
+        // crumple: same original spot always gets the same bumpiness
+        const h = Math.sin(o[i * 3] * 12.9898 + o[i * 3 + 1] * 78.233 + o[i * 3 + 2] * 37.719) * 43758.5453;
+        const rough = 0.7 + 0.6 * (h - Math.floor(h));
+        v.addScaledVector(d, D * f * rough);
+        v.y -= D * f * 0.35;           // squash down a little too
+        // never move too far from the original shape
+        const ox = v.x - o[i * 3], oy = v.y - o[i * 3 + 1], oz = v.z - o[i * 3 + 2], len = Math.hypot(ox, oy, oz);
+        if (len > maxMove) { const k = maxMove / len; v.set(o[i * 3] + ox * k, o[i * 3 + 1] + oy * k, o[i * 3 + 2] + oz * k); }
+        arr[i * 3] = v.x; arr[i * 3 + 1] = v.y; arr[i * 3 + 2] = v.z; changed = true;
+      }
+      if (changed) { a.needsUpdate = true; part.mesh.geometry.computeVertexNormals(); }
+    }
+    this._paint();
+    if (this.health <= 0 && !this.wrecked) { this.wrecked = true; if (this.onWrecked) this.onWrecked(); }
+  }
+
+  _paint() {
+    const k = Math.min(0.92, (1 - this.health / 100) * 0.75 + (this.wrecked ? 0.2 : 0));
+    const soot = new THREE.Color(0x1a1a1a);
+    for (const { m, color } of this.mats) if (color && m.color) m.color.copy(color).lerp(soot, k);
+  }
+
+  repair() {
+    this.health = 100; this.wrecked = false;
+    for (const part of this.parts) { const a = part.mesh.geometry.attributes.position; a.array.set(part.orig); a.needsUpdate = true; part.mesh.geometry.computeVertexNormals(); }
+    this._paint();
+  }
+
+  // smoke / fire from the hood
+  update(dt) {
+    if (this.health >= 60) return;
+    const c = this.car;
+    const hx = c.x + c.bx * c.hz * 0.6, hz = c.z + c.bz * c.hz * 0.6;
+    this.smokeT -= dt;
+    if (this.smokeT <= 0) {
+      this.smokeT = this.wrecked ? 0.05 : this.health < 30 ? 0.08 : 0.22;
+      this.particles.smokePuff(hx, 1.2, hz, this.health < 30);
+    }
+    if (this.wrecked) for (let i = 0; i < 2; i++) this.particles.flame(hx - c.bx * 0.6, 0.9, hz - c.bz * 0.6);
+  }
+}

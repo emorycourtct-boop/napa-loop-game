@@ -1,6 +1,6 @@
-# Napa Loop Drive (first playable)
+# Napa Loop Drive
 
-A simple GTA-style driving sandbox that runs in a phone browser (Android Chrome, iPhone Safari) and on desktop.
+A simple GTA-style sandbox that runs in a phone browser (Android Chrome, iPhone Safari) and on desktop.
 Plain files only: no build step, no install. Three.js is included in `lib/` so it also works offline and on GitHub Pages.
 
 ## Run it on a computer
@@ -8,34 +8,47 @@ Plain files only: no build step, no install. Three.js is included in `lib/` so i
 cd /home/box/shared/gta-game/web
 python3 -m http.server 8000
 ```
-Then open http://localhost:8000/ in a browser.
-(Opening index.html by double-click does NOT work; browsers block the model files that way. Use the small server above, or host the folder.)
+Then open http://localhost:8000/ in a browser. (Double-clicking index.html does NOT work; use the server or host the folder.)
 
 ## Controls
-- Phone: big thumb buttons. Left / right on the left side, BRAKE (also reverse) and GAS on the right. Several fingers at once work.
-- Keyboard: arrow keys or W A S D. R = reset. Space = brake.
-- Top-right buttons: reset car and pallets, sound on/off, fullscreen.
-- Add `?debug` to the address to see the frame rate.
+**On foot** (you start standing next to the red car)
+- Phone: put your left thumb anywhere in the lower-left area and slide it: a little = walk, all the way = run.
+  Swipe on the open screen with your other thumb to turn the camera.
+- ENTER CAR (big orange button) shows up when you are next to the car.
+- Keyboard: W A S D / arrow keys to walk (they run), F or E = get in the car.
 
-## What is in the game
-- Napa Loop village street (41 houses, palms, lakes, clubhouse).
-- Drive the red test car. Houses, pool cages, palms and the clubhouse are solid; crashes shake the camera.
-- Wooden pallets lie on the street. Hit one fast enough (about 7 km/h or more) and it bursts into flying planks.
-- Drive into a lake and you splash and get put back on the road.
+**Driving**
+- Phone: left / right on the left side, BRAKE (also reverse) and GAS on the right. Several fingers at once work.
+- EXIT CAR (orange button, top right) gets you out beside the car.
+- Keyboard: arrow keys or W A S D, Space = brake, F or E = get out.
+
+**Always:** top-right buttons = reset everything (fixes the car, rebuilds cages/pallets/houses), sound on/off, fullscreen. R = reset.
+Add `?debug` to the address to see the frame rate.
+
+## What can happen
+- Wooden pallets on the street burst into planks when you hit them (about 7 km/h or more).
+- Pool cages behind the houses: hit one at about 14 km/h or more and the screen panels shatter into flying glass and
+  metal bars; then you can drive through. Slower than that, they stop you.
+- Houses stay solid, but a crash at about 22 km/h or more blasts a hole/crack into the wall that stays, with flying wall
+  chunks, window glass and dust.
+- The car gets dented where it was hit, gets darker, the health bar (top left) drops, it smokes, then black smoke,
+  then catches fire and the engine dies ("WRECKED"). Reset fixes it.
+- Drive into a lake and you splash and get put back on the road. You cannot walk into the lakes.
+
+## Easy settings (js/config.js)
+- `CAR_MODEL`: path to a car .glb (Tesla later). Dents/smoke/fire work on any model.
+- `CHARACTER_MODEL`: path to a person .glb (with idle/walk/run animations if it has them). null = built-in person.
+- `START_ON_FOOT`, `WALK_SPEED`, `RUN_SPEED`, `CAGE_BREAK_SPEED`, `HOUSE_MARK_SPEED`, `CAR_DAMAGE_PER_HIT`, pallet spots, start spot.
 
 ## Where things are
-- `index.html`, `css/style.css`: page and on-screen buttons
-- `js/config.js`: easy settings: car model path, start spot, pallet spots, driving feel
-- `js/main.js` (game loop, camera), `js/car.js` (car and driving physics), `js/world.js` (street + collision boxes),
-  `js/pallets.js` (pallets and planks), `js/collision.js`, `js/input.js`, `js/fx.js` (sounds, shake)
-- `models/napa_loop.glb`, `models/pallet.glb`: phone-sized copies of the models from `../assets/` (the originals are untouched)
-- `data/colliders.json`: simple collision boxes for houses etc. (made from the model bounding boxes)
+- `index.html`, `css/style.css`: page, buttons, joystick, health bar
+- `js/main.js` game loop, camera, getting in/out; `js/car.js` car + driving; `js/character.js` the person + walking;
+  `js/damage.js` car damage; `js/breakables.js` pool cages + house marks; `js/effects.js` flying bits, smoke, fire;
+  `js/pallets.js`; `js/world.js` street + collision boxes; `js/collision.js`; `js/input.js`; `js/fx.js` sounds + shake
+- `models/`: phone-sized copies of the street and pallet from `../assets/` (originals untouched)
+- `data/colliders.json`: simple collision boxes for houses, cages, palms, clubhouse
 - `lib/`: Three.js (MIT license, see THREE_LICENSE.txt)
-- `screenshots-dev/`: test screenshots
-
-## Adding the Tesla later
-1. Make a small copy of the Tesla .glb into `models/tesla.glb` (same way the street was shrunk).
-2. In `js/config.js` set `CAR_MODEL: 'models/tesla.glb'`. If it faces the wrong way, change `CAR_MODEL_FORWARD_YAW` (try 3.1416 or 1.5708).
+- `screenshots-dev/`: test screenshots (not part of the website)
 
 ## Needs
 A browser with ES modules + import maps: iPhone iOS 16.4 or newer, Android Chrome 89+.
