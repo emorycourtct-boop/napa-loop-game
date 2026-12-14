@@ -112,6 +112,10 @@ export const CONFIG = {
     monster:  { drop: { weapons: ['horn'] }, build: 'monster', ai: 'hunter', health: 220, radius: 0.6, walk: 1.0, run: 2.6, reach: 2.0, damage: 24, attackEvery: 1.6, push: 9, roam: 10, chase: 22, leash: 45 },
   },
   NPCS: [ { type: 'neighbor', count: 6 }, { type: 'dog', count: 2 }, { type: 'monster', count: 1 }, { type: 'raccoon', count: 2 }, { type: 'squirrel', count: 1 }, { type: 'deer', count: 1 }, { type: 'bear', count: 1 } ],
+  // ---- Birds (fly overhead, swoop to peck) ----
+  BIRDS: [ { kind: 'crow' }, { kind: 'gull' }, { kind: 'crow' }, { kind: 'gull' }, { kind: 'crow' }, { kind: 'hawk' } ],
+  BIRD_RESPAWN_SECONDS: 15,
+
   NPC_RESPAWN_SECONDS: 2,        // after the body is gone
   BODY_STAY_SECONDS: 60,          // a fallen body stays this long (you can take a part from it)
   ARMOR_PER_PIECE: 0.25, ARMOR_MAX: 3,   // each pelt cuts the damage you take by this much (stacks)

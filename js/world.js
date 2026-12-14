@@ -49,7 +49,7 @@ export async function loadWorld(config, scene, onProgress) {
   const root = gltf.scene;
   const cache = new Map();
   const waterTris = [];
-  const pools = [];
+  const pools = [], roads = [];
   let lakeY = -0.3, lakeYn = 0, lakeYsum = 0;
   root.updateMatrixWorld(true);
   const meshes = [];
@@ -80,6 +80,13 @@ export async function loadWorld(config, scene, onProgress) {
           x: c.x, z: c.z, ax: e[0], az: e[2], bx: e[8], bz: e[10], yaw: Math.atan2(-e[2], e[0]),
           door: { lx: lcx, lz: bb.min.z + 0.02, x: d.x, z: d.z } });
       }
+    }
+    // road triangles, for the mini map
+    if (mat.name === 'asphalt') {
+      const pos = o.geometry.attributes.position, idx = o.geometry.index, v = new THREE.Vector3();
+      const get = (i) => { v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld); return [v.x, v.z]; };
+      const n = idx ? idx.count : pos.count;
+      for (let i = 0; i < n; i += 3) roads.push([get(idx ? idx.getX(i) : i), get(idx ? idx.getX(i + 1) : i + 1), get(idx ? idx.getX(i + 2) : i + 2)]);
     }
     // pool cage frames stay separate (one instanced mesh) so a broken one can disappear
     if (mat.name === 'details' && isCage(o)) {
@@ -142,5 +149,5 @@ export async function loadWorld(config, scene, onProgress) {
   const inWater = (x, z) => waterAt(x, z) !== null;
   // bottom height under the water here (pool floor or lake bottom), or null on land
   const floorAt = (x, z) => { const l = waterAt(x, z); return l === null ? null : l > 0.1 ? POOL_FLOOR : LAKE_FLOOR; };
-  return { root: town, boxes, circles, bounds, inWater, waterAt, floorAt, pools, lakeTris: waterTris, cageFrames };
+  return { root: town, boxes, circles, bounds, inWater, waterAt, floorAt, pools, roads, lakeTris: waterTris, cageFrames };
 }

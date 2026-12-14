@@ -1,4 +1,4 @@
-# Napa Loop – GTA-style phone game (round 5-6)
+# Napa Loop – GTA-style phone game (round 7-8)
 
 Open `index.html` through any static web server (example: `python3 -m http.server 8137` in this folder, then visit http://localhost:8137 or http://<box-ip>:8137 on your phone). Needs iOS 16.4+ or a recent Android Chrome. Nothing is published.
 
@@ -35,6 +35,16 @@ Open `index.html` through any static web server (example: `python3 -m http.serve
 - The red stump marks a body that was already taken. Armor is a worn slot like the scuba gear. Parts use the normal PICK UP / DROP / ATTACK logic.
 - New animals: 2 raccoons, 1 squirrel (in yards), 1 deer and 1 bear (near lake edges). Config: `drop` on each entry in `NPC_TYPES`, the part weapons in `WEAPONS`, `BODY_STAY_SECONDS`, `ARMOR_PER_PIECE`, `SCUBA_AIR`, `BREATH_AIR`.
 
+## Mini map (round 7)
+- Round mini map in the top-right corner, under the three small buttons (in a car it sits lower, under EXIT CAR). It follows the player and turns with the camera, like GTA. The white arrow is you.
+- Shows roads (dark), houses (cream), lakes and pools (blue), cars (yellow dots), scuba gear (cyan diamonds), people (white), hostile dogs, bears and the monster (red), small animals (tan), birds (small light-blue triangles) and bodies you can still take a part from (red X).
+- Tap the map to open a bigger zoomed-out view; tap again to go back. It is drawn with a normal 2D canvas (no second 3D view), about 20 times a second.
+
+## Birds (round 8)
+- 6 birds fly and circle over the neighborhood: 3 crows, 2 gulls and 1 tougher hawk. Now and then one swoops down to peck you (small damage, the hawk more) and flies back up.
+- Hit a bird while it swoops low: attacks reach up to about 3 m high. A killed bird falls and leaves a body for 60 seconds. TAKE PART gives feather armor, which uses the same armor slots as pelts (max 3).
+- Birds never bother you while swimming, diving or in a car. They come back like the other animals. Settings: `BIRDS` and `BIRD_RESPAWN_SECONDS` in js/config.js.
+
 ## Changing things (js/config.js)
 - `WEAPONS`: one line per item: name, shape, damage, reach, swing time, knockback. Add a line plus a `PICKUPS` entry to place it.
 - `PARKED_CARS`: type (sedan/suv/pickup) and color. `CAR_MODEL`: set to a GLB path to use a real model (for example, a Tesla) later.
@@ -44,7 +54,7 @@ Open `index.html` through any static web server (example: `python3 -m http.serve
 
 ## Files
 index.html, css/style.css, lib/ (Three.js, vendored), models/ (street + pallet GLB), data/colliders.json,
-js/: main (game loop and layout), config, world, water (pools, lake bottom, ripples), scuba (gear pickups), car, damage, vehicles (explosions), character, npcs, combat (weapons, pickups, props), shapes (code-built cars, people, animals, props), breakables, pallets, effects, fx (sound and shake), input, collision.
+js/: main (game loop and layout), config, world, water (pools, lake bottom, ripples), scuba (gear pickups), minimap, birds, car, damage, vehicles (explosions), character, npcs, combat (weapons, pickups, props), shapes (code-built cars, people, animals, props), breakables, pallets, effects, fx (sound and shake), input, collision.
 screenshots-dev/ is for testing only and is not part of the site package.
 
 ## Hosting (later, only with the owner's OK)

@@ -118,3 +118,7 @@ body.swim #btnAttack { display: none; }
 #divePad .pad { width: 24vmin; height: 17vmin; max-width: 140px; max-height: 96px; min-width: 96px; min-height: 60px; border-radius: 18px; font-size: 18px; font-weight: 900; background: rgba(30,120,200,.6); }
 #divePad .pad.down { background: rgba(90,200,255,.85); }
 @media (orientation: portrait) { #air { top: calc(max(12px, env(safe-area-inset-top)) + 94px); } #divePad .pad { width: 24vw; height: 15vw; min-width: 0; min-height: 0; } }
+
+/* ---- round 7: mini map ---- */
+#minimap { position: fixed; right: max(10px, env(safe-area-inset-right)); top: calc(max(10px, env(safe-area-inset-top)) + 58px); z-index: 6; pointer-events: auto; filter: drop-shadow(0 2px 4px rgba(0,0,0,.5)); touch-action: none; }
+body.car #minimap { top: calc(max(10px, env(safe-area-inset-top)) + 112px); }

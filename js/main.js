@@ -13,6 +13,8 @@ import { Pickups, Props, weaponMesh } from './combat.js';
 import { Crowd } from './npcs.js';
 import { buildPools, Ripples, buildLakeBottom } from './water.js';
 import { ScubaSpots } from './scuba.js';
+import { Minimap } from './minimap.js';
+import { Flock } from './birds.js';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -152,6 +154,7 @@ async function main() {
   const parkedSpots = spots.parked;
   for (let i = parkedV.length - 1; i >= parkedSpots.length; i--) { scene.remove(parkedV[i].car.group); vehicles.splice(vehicles.indexOf(parkedV[i]), 1); world.cars.splice(world.cars.indexOf(parkedV[i].car), 1); parkedV.splice(i, 1); }
   buildPools(scene, world.pools);
+  const minimap = new Minimap(world, $('minimap'));
   buildLakeBottom(scene, world.lakeTris, CONFIG.SPAWN);
   const ripples = new Ripples(scene);
   const cages = new Cages(scene, world, debris);
@@ -161,6 +164,7 @@ async function main() {
   const pickups = new Pickups(scene, CONFIG);
   const crowd = new Crowd(scene, CONFIG, spots);
   const scubaSpots = new ScubaSpots(scene, spots.scuba);
+  const flock = new Flock(scene, CONFIG, CONFIG.SPAWN);
   for (const n of crowd.list) n.onBlood = (x, y, z, k) => particles.bloodBurst(x, y, z, k);
 
   // ---------- messages ----------
@@ -239,6 +243,7 @@ async function main() {
     for (const n of crowd.list) { if (!n.active || n.dead) continue; const d = Math.hypot(n.x - x, n.z - z); if (d < R2) { if (n.hit(30 + 220 * (1 - d / R2), x, z, 14, 7)) crowd.kills++; } }
     // other cars (can set off a chain!)
     for (const o of vehicles) { if (o === v || o.exploded) continue; const d = Math.hypot(o.car.x - x, o.car.z - z); if (d < R2) { const dx = (o.car.x - x) / (d || 1), dz = (o.car.z - z) / (d || 1); o.car.vx += dx * 6; o.car.vz += dz * 6; o.damage.hit(new THREE.Vector3(0, 0.8, 0), new THREE.Vector3(-dx * o.car.ax - dz * o.car.az, 0, -dx * o.car.bx - dz * o.car.bz), 14, 70 * (1 - d / R2) + 15); } }
+    for (const b of flock.list) if (b.active && !b.dead && Math.hypot(b.x - x, b.z - z) < R2 && b.y < 6) { if (b.hit(200, particles)) flock.kills++; }
     // pallets, props, cages, houses
     for (const it of pallets.items) if (!it.broken && Math.hypot(it.x - x, it.z - z) < R2) pallets._break(it, { vx: (it.x - x) * 2, vz: (it.z - z) * 2, speed: 8 });
     for (const pr of props.near(x, z, R2)) props.smash(pr, x, z, 9);
@@ -291,6 +296,11 @@ async function main() {
 
   // ---------- grabbing things and fighting ----------
   // PICK UP: the closest of a lying item, scuba gear, or a fallen body (TAKE PART)
+  function takeBirdPart(b) {
+    if (!hero.addArmor(b.armorColor)) { toast('ARMOR FULL (3)'); return; }
+    b.taken = true; particles.bloodBurst(b.x, 0.4, b.z, 8); sfx.hit(0.5);
+    toast('FEATHER ARMOR ' + hero.armor + '/' + CONFIG.ARMOR_MAX); game.parts++;
+  }
   function takePart(n) {
     const d = n.spec.drop || {};
     if (d.armor !== undefined) {
@@ -312,13 +322,14 @@ async function main() {
   }
   function pickOrDrop() {
     if (dead || mode !== 'foot') return;
-    const it = pickups.nearest(hero.x, hero.z), sg = scubaSpots.nearest(hero.x, hero.z, 1.8), body = hero.swimming ? null : crowd.nearestBody(hero.x, hero.z);
+    const it = pickups.nearest(hero.x, hero.z), sg = scubaSpots.nearest(hero.x, hero.z, 1.8), body = hero.swimming ? null : crowd.nearestBody(hero.x, hero.z), bb = hero.swimming ? null : flock.nearestBody(hero.x, hero.z);
     const dist = (o) => Math.hypot(o.x - hero.x, o.z - hero.z) - (o === body ? 1.0 : 0);   // a fresh body beats a dropped item lying next to it
-    const cands = [[it, 'item'], [sg && !hero.scuba ? sg : null, 'gear'], [body, 'body']].filter((c) => c[0]).sort((a, b) => dist(a[0]) - dist(b[0]));
+    const cands = [[it, 'item'], [sg && !hero.scuba ? sg : null, 'gear'], [body, 'body'], [bb, 'bird']].filter((c) => c[0]).sort((a, b) => dist(a[0]) - dist(b[0]));
     if (cands.length) {
       const [o, kind] = cands[0];
       if (kind === 'gear') return equipScuba(o);
       if (kind === 'body') return takePart(o);
+      if (kind === 'bird') return takeBirdPart(o);
       if (hero.weapon) dropHeld();
       pickups.take(o); hero.hold(o.spec, o.mesh); hero.weaponId = o.id;
       toast(o.spec.name.toUpperCase());
@@ -347,6 +358,10 @@ async function main() {
         particles.dust(n.x, 1.0, n.z, 4);
       }
     }
+    for (const b of flock.hittable(hero.x, hero.z, w.reach)) {
+      const dx = b.x - hero.x, dz = b.z - hero.z, d = Math.hypot(dx, dz);
+      if (d < 0.9 || (dx * fx + dz * fz) / (d || 1) > (w.arc ?? 0.25) - 0.2) { hitSomething = true; if (b.hit(w.damage, particles)) { flock.kills++; toast('KO!'); } }
+    }
     for (const pr of props.near(px, pz, w.reach * 0.6 + 0.4)) { props.smash(pr, hero.x, hero.z, 4, sfx); hitSomething = true; }
     const fake = { x: hero.x, z: hero.z, hx: 0.3, hz: 0.3, ax: Math.cos(hero.yaw), az: -Math.sin(hero.yaw), bx: fx, bz: fz, vx: fx * 4, vz: fz * 4, speed: 4 };
     for (const it of pallets.items) if (!it.broken && Math.hypot(it.x - px, it.z - pz) < w.reach * 0.6 + 0.9) { pallets._break(it, fake); hitSomething = true; }
@@ -371,6 +386,7 @@ async function main() {
     mine.place(s.x, s.z, s.heading);
     parkedV.forEach((v, i) => { v.place(parkedSpots[i].x, parkedSpots[i].z, parkedSpots[i].yaw); v.stolen = false; });
     pallets.spawn(palletList());
+    flock.reset();
     ripples.clear(); hero.swimming = false; hero.swimBlend = 0; hero.depth = 0; hero.setScuba(false); hero.clearArmor(); scubaSpots.reset();
     cages.reset(); marks.reset(); debris.clear(); particles.clear(); props.reset(); crowd.reset();
     hero.hold(null, null); hero.weaponId = null; pickups.spawn(spots.pickups);
@@ -392,7 +408,7 @@ async function main() {
   let camYaw = 0, snapCamera = true, camFov = 62, lookHold = 0;
   const camPos = new THREE.Vector3(), lookAt = new THREE.Vector3(), sh = new THREE.Vector3();
   const game = { THREE, renderer, scene, camera, hero, pallets, world, input, stats, cages, marks, debris, vehicles, mine, crowd, props, pickups, explosions,
-    scubaSpots, parts: 0, ripples, setCamYaw: (v) => { camYaw = v; snapCamera = true; }, freeCam: null, config: CONFIG, paused: false, mode, action, reset, pickOrDrop, deaths: 0, explosions: 0, hits: 0,
+    flock, minimap, scubaSpots, parts: 0, ripples, setCamYaw: (v) => { camYaw = v; snapCamera = true; }, freeCam: null, config: CONFIG, paused: false, mode, action, reset, pickOrDrop, deaths: 0, explosions: 0, hits: 0,
     get cur() { return cur; }, get dead() { return dead; }, get car() { return (cur || lastCar).car; }, get damage() { return (cur || lastCar).damage; } };
   game.explosionsFx = explosions; game.explosions = 0;
   window.__game = game;
@@ -494,6 +510,7 @@ async function main() {
       if (input.attack && mode === 'foot' && !dead) { if (hero.swimming) { const real = input.touch.attack.size > 0 || input.codes.has('KeyJ'); noFightT -= dt; if (real && noFightT <= 0) { noFightT = 1.2; toast("CAN'T FIGHT IN WATER"); } } else hero.attack(); }
       ripples.update(dt); scubaSpots.update(dt, hero.x, hero.z);
       crowd.update(dt, playerCtx, world, world.cars);
+      flock.update(dt, { x: playerPos().x, z: playerPos().z, onFoot: mode === 'foot', swimming: hero.swimming, dead, hurt: (dmg, fx, fz, push) => playerCtx.hurt(dmg, fx, fz, push) });
       for (const v of vehicles) if (v.update(dt)) explode(v);
       debris.update(dt); particles.update(dt); explosions.update(dt); pickups.update(dt);
       shake.update(dt);
@@ -502,6 +519,12 @@ async function main() {
     for (const v of vehicles) v.car.syncMesh();
     updateCamera(dt);
     renderer.render(scene, camera);
+    { const pp = playerPos();
+      minimap.draw(dt, { x: pp.x, z: pp.z, yaw: mode === 'car' && cur ? cur.car.yaw : hero.yaw, camYaw: game.freeCam ? 0 : camYaw,
+        cars: vehicles.filter((v) => !v.exploded && !v.sunk).map((v) => v.car),
+        gear: scubaSpots.items.filter((i) => i.active),
+        npcs: crowd.list.filter((n) => n.active).map((n) => ({ x: n.x, z: n.z, type: n.type, dead: n.dead, body: n.dead && !n.taken })).concat(flock.list.filter((b) => b.state === 'body' && !b.taken).map((b) => ({ x: b.x, z: b.z, type: 'bird', dead: true, body: true }))),
+        birds: flock.list.filter((b) => b.active && !b.dead).map((b) => ({ x: b.x, z: b.z })) }); }
     speedEl.textContent = Math.round((mode === 'car' && cur ? cur.car.speed : hero.speed) * 3.6);
     const h = Math.round((cur || lastCar).damage.health);
     if (h !== shownHealth) { shownHealth = h; healthEl.style.width = h + '%'; healthEl.style.background = h > 60 ? '#5be37d' : h > 30 ? '#f2c14e' : '#ff5a4a'; }
@@ -515,9 +538,9 @@ async function main() {
     if (!hero.scuba && !dead && mode === 'foot' && !hero.swimming) { const gg = scubaSpots.nearest(hero.x, hero.z, 0.9, true); if (gg) equipScuba(gg); }
     let pk = '';
     if (!dead && mode === 'foot') {
-      const it = pickups.nearest(hero.x, hero.z), sg = hero.scuba ? null : scubaSpots.nearest(hero.x, hero.z, 1.8), bd = hero.swimming ? null : crowd.nearestBody(hero.x, hero.z);
+      const it = pickups.nearest(hero.x, hero.z), sg = hero.scuba ? null : scubaSpots.nearest(hero.x, hero.z, 1.8), bd = hero.swimming ? null : crowd.nearestBody(hero.x, hero.z), bbd = hero.swimming ? null : flock.nearestBody(hero.x, hero.z);
       let bestD = 99;
-      for (const [o, label] of [[it, 'PICK UP'], [sg, 'PICK UP'], [bd, 'TAKE PART']]) if (o) { const d = Math.hypot(o.x - hero.x, o.z - hero.z) - (o === bd ? 1.0 : 0); if (d < bestD) { bestD = d; pk = label; } }
+      for (const [o, label] of [[it, 'PICK UP'], [sg, 'PICK UP'], [bd, 'TAKE PART'], [bbd, 'TAKE PART']]) if (o) { const d = Math.hypot(o.x - hero.x, o.z - hero.z) - (o === bd ? 1.0 : 0); if (d < bestD) { bestD = d; pk = label; } }
       if (!pk) pk = hero.weapon ? 'DROP' : hero.scuba ? 'GEAR OFF' : '';
     }
     if (pk !== shownPick) { shownPick = pk; pickEl.textContent = pk; pickEl.classList.toggle('show', !!pk); }
