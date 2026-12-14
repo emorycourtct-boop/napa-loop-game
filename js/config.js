@@ -68,11 +68,20 @@ export const CONFIG = {
   // ---- Parked cars to steal (put in house driveways near the start). type: sedan / suv / pickup.
   // add model: 'models/xyz.glb' to use a 3D model instead of the built-in shape
   PLAYER_CAR: { type: 'sedan', color: 0xd8262b },
+  // parked cars to steal. They fill the driveways of the houses nearest the start first, then street curbs, then the lake shore.
   PARKED_CARS: [
-    { type: 'suv', color: 0x2c3e50 }, { type: 'pickup', color: 0xf0f0f0 }, { type: 'sedan', color: 0x2980b9 },
-    { type: 'suv', color: 0xc0392b }, { type: 'pickup', color: 0x1e5631 }, { type: 'sedan', color: 0xf1c40f },
-    { type: 'suv', color: 0xbdc3c7 }, { type: 'sedan', color: 0x111111 },
+    { type: 'suv', color: 0x2c3e50 }, { type: 'pickup', color: 0xf0f0f0 }, { type: 'sedan', color: 0x2980b9 }, { type: 'sports', color: 0xf39c12 },
+    { type: 'suv', color: 0xc0392b }, { type: 'van', color: 0xe8e8e8 }, { type: 'sedan', color: 0xf1c40f }, { type: 'pickup', color: 0x1e5631 },
+    { type: 'sports', color: 0xd8262b }, { type: 'suv', color: 0xbdc3c7 }, { type: 'sedan', color: 0x111111 }, { type: 'van', color: 0x3d6cb3 },
+    { type: 'pickup', color: 0x8e5a2b }, { type: 'sedan', color: 0x7fbf7f }, { type: 'suv', color: 0x6c3483 }, { type: 'sports', color: 0xf5f5f5 },
+    { type: 'sedan', color: 0xe67e22 }, { type: 'pickup', color: 0x34495e }, { type: 'van', color: 0xc9b458 }, { type: 'suv', color: 0x16a085 },
+    { type: 'sports', color: 0x2c3e90 }, { type: 'sedan', color: 0xd0d0d0 }, { type: 'pickup', color: 0xa93226 }, { type: 'suv', color: 0x273746 },
   ],
+  TRAFFIC_CARS: [   // slow cars that drive around the loop; stand in front of one or hit it and it stops, then you can steal it
+    { type: 'sedan', color: 0x95a5a6 }, { type: 'suv', color: 0x7d6608 }, { type: 'van', color: 0xeeeeee }, { type: 'pickup', color: 0x5d6d7e },
+  ],
+  TRAFFIC_SPEED: 7,
+  DRIVEWAY_CARS: 14,             // the rest of the parked cars go along the curbs and by the lake
 
   // ---- Things to hold and hit with. Add a new one with ONE line:
   // id: { name, shape (built-in: rake shovel blower trimmer hose mower bat golf lid) or model: 'models/x.glb',
@@ -88,6 +97,21 @@ export const CONFIG = {
     bat:     { name: 'Baseball bat', shape: 'bat', damage: 34, reach: 1.6, swing: 0.45, knock: 5 },
     golf:    { name: 'Golf club', shape: 'golf', damage: 26, reach: 1.9, swing: 0.4, knock: 4 },
     lid:     { name: 'Trash can lid', shape: 'lid', damage: 12, reach: 1.3, swing: 0.35, knock: 7 },
+    crowbar: { name: 'Crowbar', shape: 'crowbar', damage: 30, reach: 1.5, swing: 0.4, knock: 4 },
+    wrench:  { name: 'Wrench', shape: 'wrench', damage: 26, reach: 1.4, swing: 0.38, knock: 4 },
+    pan:     { name: 'Frying pan', shape: 'pan', damage: 24, reach: 1.4, swing: 0.4, knock: 7 },
+    noodle:  { name: 'Pool noodle', shape: 'noodle', damage: 6, reach: 1.9, swing: 0.35, knock: 9 },
+    torch:   { name: 'Tiki torch', shape: 'torch', damage: 28, reach: 2.0, swing: 0.55, knock: 4 },
+    pitchfork: { name: 'Pitchfork', shape: 'pitchfork', damage: 36, reach: 2.3, swing: 0.55, knock: 5 },
+    sledge:  { name: 'Sledgehammer', shape: 'sledge', damage: 50, reach: 1.9, swing: 0.8, knock: 11 },
+    broom:   { name: 'Broom', shape: 'broom', damage: 12, reach: 2.0, swing: 0.45, knock: 5 },
+    machete: { name: 'Machete', shape: 'machete', damage: 42, reach: 1.7, swing: 0.4, knock: 4 },
+    axe:     { name: 'Axe', shape: 'axe', damage: 46, reach: 1.7, swing: 0.6, knock: 6 },
+    cricket: { name: 'Cricket bat', shape: 'cricket', damage: 36, reach: 1.7, swing: 0.45, knock: 6 },
+    hockey:  { name: 'Hockey stick', shape: 'hockey', damage: 32, reach: 2.0, swing: 0.45, knock: 6 },
+    gnome:   { name: 'Garden gnome', shape: 'gnome', damage: 30, reach: 1.3, swing: 0.5, knock: 8 },
+    bottle:  { name: 'Beer bottle', shape: 'bottle', damage: 22, reach: 1.3, swing: 0.35, knock: 3, uses: 4 },
+    chainsaw: { name: 'Chainsaw', shape: 'chainsaw', damage: 75, reach: 1.8, swing: 0.3, knock: 3 },
     // body parts you can take from the fallen (arc: lower = wider swing; default 0.25)
     arm:     { name: 'Severed arm', shape: 'arm', damage: 40, reach: 1.9, swing: 0.45, knock: 6 },
     leg:     { name: 'Severed leg', shape: 'leg', damage: 44, reach: 2.1, swing: 0.5, knock: 7 },
@@ -96,7 +120,15 @@ export const CONFIG = {
     horn:    { name: 'Monster horn', shape: 'horn', damage: 72, reach: 2.8, swing: 0.55, knock: 13, arc: 0.1 },
   },
   // what lies around in the front yards (each id from WEAPONS, placed near the start)
-  PICKUPS: ['rake', 'bat', 'shovel', 'golf', 'blower', 'trimmer', 'hose', 'lid', 'mower', 'rake', 'bat'],
+  // items lying around. Weapon ids come from WEAPONS; 'soda' and 'medkit' are health pickups (heal = hearts restored).
+  PICKUPS: [
+    'rake', 'crowbar', 'bat', 'soda', 'shovel', 'wrench', 'pan', 'golf', 'noodle', 'medkit', 'blower', 'torch', 'pitchfork', 'sledge', 'broom',
+    'machete', 'axe', 'cricket', 'hockey', 'gnome', 'bottle', 'chainsaw', 'trimmer', 'hose', 'lid', 'mower', 'crowbar', 'pan', 'soda', 'wrench',
+    'axe', 'sledge', 'pitchfork', 'machete', 'cricket', 'hockey', 'torch', 'gnome', 'bottle', 'broom', 'noodle', 'medkit', 'chainsaw', 'rake',
+    'bat', 'shovel', 'golf', 'crowbar', 'soda', 'pan', 'axe', 'wrench', 'sledge', 'medkit', 'machete', 'hockey', 'cricket', 'pitchfork',
+  ],
+  HEALTH_PICKUPS: { soda: { name: 'Soda', heal: 30 }, medkit: { name: 'First-aid kit', heal: 60 } },
+  PICKUP_RESPAWN_SECONDS: 75,     // a taken item comes back after this long
   // breakable yard props: one mailbox per house near the start, plus some flamingos and trash cans
   PROPS: { mailbox: 16, flamingo: 10, trashcan: 10 },
 

@@ -52,12 +52,56 @@ function layout(world) {
   // point in a house's front yard: lx = sideways, out = meters out from the front wall
   const yard = (h, lx, out) => ({ x: h.x + h.bx * (h.hz + out) + h.ax * lx, z: h.z + h.bz * (h.hz + out) + h.az * lx });
   const L = { parked: [], mailbox: [], flamingo: [], trashcan: [], pickups: [], neighbor: [], dog: [], monster: [], critter: [], deer: [], bear: [], scuba: [] };
-  // driveways (these house styles have the driveway on the same side)
-  for (const h of houses) {
-    if (L.parked.length >= CONFIG.PARKED_CARS.length) break;
-    if (!/tivoli|summerville|richmond/.test(h.variant || '')) continue;
-    if (Math.hypot(h.x - S.x, h.z - S.z) < 14) continue;
-    const p = yard(h, -2.6, 4.2); L.parked.push({ ...p, yaw: Math.atan2(-h.bx, -h.bz) });
+  // driveways: find the paved strip in front of each house (works for every house style) and park a car on it
+  const paved = (x, z) => {
+    for (const t of world.pavedTris) {
+      const [p, q, r] = t;
+      const d1 = (x - q[0]) * (p[1] - q[1]) - (p[0] - q[0]) * (z - q[1]), d2 = (x - r[0]) * (q[1] - r[1]) - (q[0] - r[0]) * (z - r[1]), d3 = (x - p[0]) * (r[1] - p[1]) - (r[0] - p[0]) * (z - p[1]);
+      if (!(((d1 < 0) || (d2 < 0) || (d3 < 0)) && ((d1 > 0) || (d2 > 0) || (d3 > 0)))) return true;
+    }
+    return false;
+  };
+  const drivewayLx = (h) => {
+    let best = null, run = [];
+    for (let lx = -10; lx <= 10.01; lx += 0.5) {
+      let cnt = 0;
+      for (let o = 1.5; o <= 7; o += 0.5) { const p = yard(h, lx, o); if (paved(p.x, p.z)) cnt++; }
+      if (cnt >= 9) run.push(lx); else { if (run.length >= 5 && (!best || run.length > best.length)) best = run; run = []; }
+    }
+    if (run.length >= 5 && (!best || run.length > best.length)) best = run;
+    return best ? (best[0] + best[best.length - 1]) / 2 : null;
+  };
+  const clearForCar = (x, z) => !world.inWater(x, z) && !world.boxes.some((bx) => circleVsObb(x, z, 1.7, bx)) && !world.circles.some((c) => Math.hypot(c.x - x, c.z - z) < c.r + 1.6)
+    && L.parked.every((p) => Math.hypot(p.x - x, p.z - z) > 5.5);
+  L.drivewayMisses = 0;
+  // take houses in turn from each house style, so every style gets cars in its driveways
+  const byStyle = {};
+  for (const h of houses) (byStyle[h.variant] ||= []).push(h);
+  const styleLists = Object.values(byStyle), order = [];
+  for (let k = 0; order.length < houses.length; k++) for (const l of styleLists) if (l[k]) order.push(l[k]);
+  for (const h of order) {
+    if (L.parked.length >= CONFIG.DRIVEWAY_CARS) break;
+    const lx = drivewayLx(h);
+    if (lx === null) { L.drivewayMisses++; continue; }
+    let placed = false;
+    for (const o of [4.2, 5.4, 3.2, 6.4]) {
+      const p = yard(h, lx, o);
+      if (clearForCar(p.x, p.z)) { L.parked.push({ ...p, yaw: Math.atan2(-h.bx, -h.bz), where: 'driveway' }); placed = true; break; }
+    }
+  }
+  // street curbs: cars parked along the road, pointing along it
+  const roadYaw = Math.atan2(0.2704, 1);
+  // spread the curb slots along the whole street (take every 3rd slot first, then fill gaps)
+  const curbSlots = [];
+  { let k = 0; for (let z = -95; z <= 140; z += 17) for (const side of [1, -1]) curbSlots.push({ z, side, k: k++ }); }
+  curbSlots.sort((a, b) => (a.k % 3) - (b.k % 3) || a.k - b.k);
+  for (const { z, side } of curbSlots) {
+    {
+      if (L.parked.length >= CONFIG.PARKED_CARS.length - 2) break;
+      const x = roadX(z) + side * 4.3;
+      if (Math.hypot(x - S.x, z - S.z) < 16) continue;
+      if (clearForCar(x, z) && !world.boxes.some((bx) => bx.kind === 'house' && circleVsObb(x, z, 3.2, bx))) L.parked.push({ x, z, yaw: roadYaw + (side > 0 ? 0 : Math.PI), where: 'curb' });
+    }
   }
   houses.forEach((h, i) => {
     if (i < CONFIG.PROPS.mailbox) L.mailbox.push({ ...yard(h, -4.6, 9.2), yaw: h.yaw });
@@ -65,13 +109,6 @@ function layout(world) {
     if (i < CONFIG.PROPS.trashcan) L.trashcan.push({ ...yard(h, (i % 2 ? 1 : -1) * (h.hx + 0.7), -2.5), yaw: 0 });
     if (i % 2 === 0) L.dog.push(yard(h, -2.5, 5));
   });
-  CONFIG.PICKUPS.forEach((id, i) => {
-    const h = houses[(i * 2 + 1) % houses.length];
-    const p = yard(h, -2 + (i % 3) * 1.2, 6.5 + (i % 2));
-    L.pickups.push({ id, ...p });
-  });
-  // put the first rake right next to the start, so it's easy to find
-  if (L.pickups.length) { L.pickups[0].x = S.x + Math.cos(S.heading) * 3.3 - Math.sin(S.heading) * 2; L.pickups[0].z = S.z - Math.sin(S.heading) * 3.3 - Math.cos(S.heading) * 2; }
   for (let z = -80; z <= 130; z += 21) for (const side of [-6.3, 6.3]) L.neighbor.push({ x: roadX(z) + side, z });
   // small critters in the yards; big animals at the lake edges
   houses.slice(1, 14).forEach((h, i) => { const p = yard(h, i % 2 ? 6 : -6.5, 7.5); if (free(p.x, p.z, 0.6)) L.critter.push(p); });
@@ -93,6 +130,51 @@ function layout(world) {
   world.pools.slice().sort((a, b) => Math.hypot(a.x - S.x, a.z - S.z) - Math.hypot(b.x - S.x, b.z - S.z)).slice(0, 2).forEach((p) => {
     const q = new THREE.Vector3(p.lcx + p.hx + 1.3, 0, p.lcz).applyMatrix4(p.M); L.scuba.push({ x: q.x, z: q.z });
   });
+  // items: spread through every yard, driveways, the street and the lake shore
+  {
+    const cand = [];
+    houses.forEach((h, i) => {
+      const lx = drivewayLx(h);
+      const opts = [[-6.5, 7.5], [6.5, 6.5], [-3, 8.5], [4, 9], [0, 7], [7, 3.5], [-7.5, 3], [2, 5.5]];
+      for (let k = 0; k < 3; k++) {
+        const [ox, oo] = opts[(i * 3 + k) % opts.length];
+        if (lx !== null && Math.abs(ox - lx) < 2.2 && oo < 8) continue;   // don't put items where a car is parked
+        cand.push(yard(h, ox, oo));
+      }
+    });
+    for (let z = -100; z <= 145; z += 13) for (const side of [-5.6, 5.6]) cand.push({ x: roadX(z) + side, z: z + (side > 0 ? 4 : 0) });
+    edges.filter((e, i) => i % 3 === 0).forEach((e) => cand.push({ x: e.x, z: e.z }));
+    const okSpot = (p) => free(p.x, p.z, 0.7) && L.parked.every((c) => Math.hypot(c.x - p.x, c.z - p.z) > 3.2) && L.pickups.every((q) => Math.hypot(q.x - p.x, q.z - p.z) > 3.5) && Math.hypot(p.x - S.x, p.z - S.z) > 5;
+    // a few along the lake shore first, so the shore always has something
+    const lakeCand = edges.filter((e, i) => i % 2 === 0);
+    let li = 0, lakeN = 0;
+    for (const id of CONFIG.PICKUPS.slice(-8)) {
+      for (let tries = 0; tries < lakeCand.length && lakeN < 8; tries++) {
+        const p = lakeCand[(li++) % lakeCand.length];
+        if (okSpot(p)) { L.pickups.push({ id, x: p.x, z: p.z }); lakeN++; break; }
+      }
+    }
+    let ci = 0;
+    for (const id of CONFIG.PICKUPS.slice(0, -8)) {
+      for (let tries = 0; tries < cand.length; tries++) {
+        const p = cand[(ci++) % cand.length];
+        if (okSpot(p)) { L.pickups.push({ id, x: p.x, z: p.z }); break; }
+      }
+    }
+  }
+  // put the first item right next to the start, so it's easy to find
+  if (L.pickups.length) {
+    const fx = Math.cos(S.heading), fz = -Math.sin(S.heading);
+    for (const [side, fwd] of [[-2, 3.3], [2, 3.3], [-2, -3], [2.5, 0], [-2.5, 0]]) {
+      const x = S.x + fx * fwd + Math.cos(S.heading + Math.PI / 2) * side, z = S.z + fz * fwd - Math.sin(S.heading + Math.PI / 2) * side;
+      if (free(x, z, 0.6) && L.parked.every((c) => Math.hypot(c.x - x, c.z - z) > 3)) { L.pickups[0].x = x; L.pickups[0].z = z; break; }
+    }
+  }
+  // lake shore: a couple of cars parked near the water
+  for (const e of edges) {
+    if (L.parked.length >= CONFIG.PARKED_CARS.length) break;
+    if (clearForCar(e.x, e.z) && L.parked.filter((p) => p.where === 'lake').length < 2 && L.parked.every((p) => Math.hypot(p.x - e.x, p.z - e.z) > 30)) L.parked.push({ x: e.x, z: e.z, yaw: Math.random() * 6.28, where: 'lake' });
+  }
   for (const m of CONFIG.MONSTER_SPOTS) {   // move the spot a bit if it lands in a house or a lake
     let best = m;
     for (let r = 0; r < 30 && !free(best.x, best.z, 1); r += 2) for (let a = 0; a < 6.28; a += 0.5) { const p = { x: m.x + Math.cos(a) * r, z: m.z + Math.sin(a) * r }; if (free(p.x, p.z, 1)) { best = p; break; } }
@@ -140,7 +222,8 @@ async function main() {
   const particles = new Particles(scene);
   const mine = new Vehicle(CONFIG, particles, CONFIG.PLAYER_CAR);
   const parkedV = CONFIG.PARKED_CARS.map((spec) => new Vehicle(CONFIG, particles, spec));
-  const vehicles = [mine, ...parkedV];
+  const trafficV = CONFIG.TRAFFIC_CARS.map((spec) => new Vehicle(CONFIG, particles, spec));
+  const vehicles = [mine, ...parkedV, ...trafficV];
   const [world] = await Promise.all([
     loadWorld(CONFIG, scene, (p) => setProgress('world', p, 'Loading Napa Loop street')),
     pallets.load((p) => setProgress('pallet', p, 'Loading pallet')),
@@ -187,6 +270,8 @@ async function main() {
       if (near(v.car.x, v.car.z, 40)) sfx.crash(power);
       v.damage.hit(new THREE.Vector3(local.x, 0.75, local.z), new THREE.Vector3(local.nx, 0, local.nz), impact, (impact - 2.5) * CONFIG.CAR_DAMAGE_PER_HIT);
       const other = box && vehicleOf(box);
+      if (v.traffic && !v.stolen) { v.aiStopped = true; v.holdT = 0; }
+      if (other && other.traffic && !other.stolen) { other.aiStopped = true; other.holdT = 0; }
       if (other) other.damage.hit(new THREE.Vector3(0, 0.75, 0), new THREE.Vector3(-hit.nx * other.car.ax - hit.nz * other.car.az, 0, -hit.nx * other.car.bx - hit.nz * other.car.bz), impact, (impact - 2.5) * CONFIG.CAR_DAMAGE_PER_HIT * 0.8);
       if (box && (box.kind === 'house' || box.kind === 'clubhouse') && impact >= CONFIG.HOUSE_MARK_SPEED) marks.add(box, hit, v.car, impact, sfx);
     };
@@ -208,6 +293,48 @@ async function main() {
     if (inWater) { toast('SWIMMING!'); shake.add(0.1); }
   };
   let rippleT = 0, noFightT = 0;
+
+
+  // ---------- slow traffic driving up and down the street (can be stopped and stolen) ----------
+  const roadXc = (z) => 36.99 + 0.2704 * z;
+  const TRAFFIC_Z0 = -85, TRAFFIC_Z1 = 135;
+  trafficV.forEach((v, i) => {
+    v.traffic = true; v.lane = i % 2 ? 1 : -1; v.dir = i % 2 ? 1 : -1; v.aiStopped = false; v.holdT = 0;
+    v.z0 = TRAFFIC_Z0 + (i >> 1) * 50;
+  });
+  function placeTraffic(v) {
+    // cars going north start from the south end, cars going south start from the north end
+    const zz = v.dir > 0 ? v.z0 : TRAFFIC_Z1 - (v.z0 - TRAFFIC_Z0);
+    v.place(roadXc(zz) + v.lane * 2.3, zz, Math.atan2(0.2704 * v.lane, v.lane));
+    v.aiStopped = false; v.holdT = 0;
+  }
+  const trafficInput = { gas: false, brake: false, steer: 0, left: false, right: false };
+  function driveTraffic(v, dt) {
+    const c = v.car;
+    if (v === cur || v.stolen || v.exploded || v.sunk) return;
+    if (v.aiStopped) {
+      v.holdT += dt;
+      c.vx *= 0.9; c.vz *= 0.9;
+      if (v.holdT > 25) { v.aiStopped = false; v.holdT = 0; }   // nobody took it: drive on
+      return;
+    }
+    const fx = Math.sin(c.yaw), fz = Math.cos(c.yaw);
+    // reached the end of the street: turn around
+    if ((v.dir > 0 && c.z > TRAFFIC_Z1) || (v.dir < 0 && c.z < TRAFFIC_Z0)) { v.dir *= -1; v.lane *= -1; c.yaw += Math.PI; c.vx = c.vz = 0; return; }
+    // stay in the lane: steer toward a point ahead on the lane line
+    const tz = c.z + v.dir * 9, tx = roadXc(tz) + v.lane * 2.3;
+    const want = Math.atan2(tx - c.x, tz - c.z);
+    let d = want - c.yaw; d = Math.atan2(Math.sin(d), Math.cos(d));
+    let stop = false;
+    // something in front? the player on foot, or another car
+    if (mode === 'foot' && !dead) { const dx = hero.x - c.x, dz = hero.z - c.z, along = dx * fx + dz * fz, side = Math.abs(dx * fz - dz * fx); if (along > 0 && along < 9 && side < 2.2) stop = true; }
+    for (const o of vehicles) { if (o === v || o.sunk) continue; const dx = o.car.x - c.x, dz = o.car.z - c.z, along = dx * fx + dz * fz, side = Math.abs(dx * fz - dz * fx); if (along > 0 && along < 9 && side < 1.6) stop = true; }   // only cars in its own lane (parked curb cars don't count)
+    const target = stop ? 0 : CONFIG.TRAFFIC_SPEED;
+    trafficInput.steer = Math.max(-1, Math.min(1, d * 2.2));
+    trafficInput.gas = c.speed < target && !stop; trafficInput.brake = stop || c.speed > target + 1;
+    c.step(dt, trafficInput, world);
+    if (stop && mode === 'foot' && c.speed < 1.2) { v.aiStopped = true; v.holdT = 0; }
+  }
 
   // ---------- player getting hurt / dying ----------
   hero.onHurt = (amount) => { flash('hurtFlash', 150); sfx.hurt(); shake.add(0.2); if (hero.health <= 0) die(); };
@@ -331,8 +458,11 @@ async function main() {
       if (kind === 'body') return takePart(o);
       if (kind === 'bird') return takeBirdPart(o);
       if (hero.weapon) dropHeld();
-      pickups.take(o); hero.hold(o.spec, o.mesh); hero.weaponId = o.id;
-      toast(o.spec.name.toUpperCase());
+      pickups.take(o);
+      if (o.spec.health) {   // soda / first-aid kit
+        hero.health = Math.min(CONFIG.PLAYER_HEALTH, hero.health + o.spec.heal);
+        toast(o.spec.name.toUpperCase() + ' +' + o.spec.heal);
+      } else { hero.hold(o.spec, o.mesh); hero.weaponId = o.id; hero.uses = o.spec.uses || 0; toast(o.spec.name.toUpperCase()); }
     } else if (hero.weapon) dropHeld();
     else if (hero.scuba) takeOffScuba();
   }
@@ -368,6 +498,7 @@ async function main() {
     for (const cg of cages.list) if (!cg.broken && circleVsObb(px, pz, 0.6, cg.box)) { cages.smash(cg.box, fake, sfx); hitSomething = true; }
     for (const v of vehicles) {
       const h = circleVsObb(px, pz, 0.5, v.car);
+      if (h && v.traffic && !v.stolen) { v.aiStopped = true; v.holdT = 0; }   // hitting a traffic car makes it stop, so you can steal it
       if (h) { const c = v.car; v.damage.hit(new THREE.Vector3((px - c.x) * c.ax + (pz - c.z) * c.az, 0.8, (px - c.x) * c.bx + (pz - c.z) * c.bz), new THREE.Vector3(fx * c.ax + fz * c.az, 0, fx * c.bx + fz * c.bz), 4, w.damage * 0.25); hitSomething = true; }
     }
     if (!hitSomething) for (const b of world.boxes) {
@@ -376,6 +507,10 @@ async function main() {
       if (h) { marks.add(b, { nx: -fx, nz: -fz }, fake, 6, null); hitSomething = true; break; }
     }
     if (hitSomething) { sfx.hit(Math.min(1, w.damage / 30)); shake.add(0.15); game.hits++; } else sfx.whoosh();
+    if (hitSomething && hero.weapon && hero.weapon.uses) {   // beer bottle smashes after a few hits
+      hero.uses--;
+      if (hero.uses <= 0) { hero.hold(null, null); hero.weaponId = null; particles.dust(hero.x + fx, 1.0, hero.z + fz, 6); sfx.glass(); toast('BOTTLE BROKE!'); }
+    }
   };
 
   // ---------- reset / respawn ----------
@@ -385,6 +520,7 @@ async function main() {
     const s = CONFIG.SPAWN;
     mine.place(s.x, s.z, s.heading);
     parkedV.forEach((v, i) => { v.place(parkedSpots[i].x, parkedSpots[i].z, parkedSpots[i].yaw); v.stolen = false; });
+    trafficV.forEach((v) => { v.stolen = false; placeTraffic(v); });
     pallets.spawn(palletList());
     flock.reset();
     ripples.clear(); hero.swimming = false; hero.swimBlend = 0; hero.depth = 0; hero.setScuba(false); hero.clearArmor(); scubaSpots.reset();
@@ -469,7 +605,7 @@ async function main() {
   hero.onOutOfAir = () => toast('OUT OF AIR! FLOATING UP');
   let shownAction = '', shownPick = '', shownHealth = -1, shownPH = -1, shownW = '';
   function step() {
-    for (const v of vehicles) v.car.step(STEP, mode === 'car' && cur === v && !dead ? input : NO_INPUT, world);
+    for (const v of vehicles) { if (v.traffic && v !== cur && !v.stolen && !v.exploded && !v.sunk) { driveTraffic(v, STEP); continue; } v.car.step(STEP, mode === 'car' && cur === v && !dead ? input : NO_INPUT, world); }
     if (mode === 'foot') hero.step(STEP, dead ? { x: 0, y: 0, len: 0 } : input.move, camYaw, world, world.cars, dead || !hero.swimming ? 0 : (input.dive ? 1 : 0) - (input.up ? 1 : 0));
     pallets.update(STEP, (cur || lastCar).car);
     // cars hitting people and yard props
@@ -512,7 +648,7 @@ async function main() {
       crowd.update(dt, playerCtx, world, world.cars);
       flock.update(dt, { x: playerPos().x, z: playerPos().z, onFoot: mode === 'foot', swimming: hero.swimming, dead, hurt: (dmg, fx, fz, push) => playerCtx.hurt(dmg, fx, fz, push) });
       for (const v of vehicles) if (v.update(dt)) explode(v);
-      debris.update(dt); particles.update(dt); explosions.update(dt); pickups.update(dt);
+      debris.update(dt); particles.update(dt); explosions.update(dt); pickups.update(dt, hero.x, hero.z);
       shake.update(dt);
       if (dead) { deadT += dt; if (deadT > 5) reset(); }
     }
@@ -524,6 +660,7 @@ async function main() {
         cars: vehicles.filter((v) => !v.exploded && !v.sunk).map((v) => v.car),
         gear: scubaSpots.items.filter((i) => i.active),
         npcs: crowd.list.filter((n) => n.active).map((n) => ({ x: n.x, z: n.z, type: n.type, dead: n.dead, body: n.dead && !n.taken })).concat(flock.list.filter((b) => b.state === 'body' && !b.taken).map((b) => ({ x: b.x, z: b.z, type: 'bird', dead: true, body: true }))),
+        pickups: pickups.items.map((p) => ({ x: p.x, z: p.z, health: !!p.spec.health })),
         birds: flock.list.filter((b) => b.active && !b.dead).map((b) => ({ x: b.x, z: b.z })) }); }
     speedEl.textContent = Math.round((mode === 'car' && cur ? cur.car.speed : hero.speed) * 3.6);
     const h = Math.round((cur || lastCar).damage.health);

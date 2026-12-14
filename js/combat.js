@@ -13,31 +13,57 @@ export function weaponMesh(spec, gltfCache) {
 }
 
 // ---------- things lying around that you can pick up ----------
+const GLOW_HIDE = new THREE.Matrix4().makeScale(0, 0, 0);
 export class Pickups {
-  constructor(scene, config) { this.scene = scene; this.cfg = config; this.items = []; this.t = 0; }
+  constructor(scene, config) {
+    this.scene = scene; this.cfg = config; this.items = []; this.t = 0; this.spots = [];
+    // one faint glowing disc under every item, all in ONE instanced mesh
+    const geo = new THREE.CircleGeometry(0.55, 14); geo.rotateX(-Math.PI / 2);
+    this.glow = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial({ color: 0xfff1a0, transparent: true, opacity: 0.38, depthWrite: false }), 90);
+    this.glow.frustumCulled = false; this.glow.renderOrder = 1; scene.add(this.glow);
+    this._m = new THREE.Matrix4();
+  }
+  specOf(id) { return this.cfg.WEAPONS[id] || (this.cfg.HEALTH_PICKUPS[id] ? { ...this.cfg.HEALTH_PICKUPS[id], health: true } : null); }
   spawn(list) {   // list: [{ id, x, z }]
     for (const it of this.items) if (it.mesh.parent === this.scene) this.scene.remove(it.mesh);
-    this.items = [];
-    for (const p of list) this.drop(p.id, p.x, p.z);
+    this.items = []; this.spots = list.map((p) => ({ ...p, taken: false, t: 0 }));
+    for (const p of this.spots) this.drop(p.id, p.x, p.z, null, p);
   }
-  drop(id, x, z, mesh) {
-    const spec = this.cfg.WEAPONS[id];
+  drop(id, x, z, mesh, spot = null) {
+    const spec = this.specOf(id);
     if (!spec) return;
-    const m = mesh || weaponMesh(spec);
+    let m = mesh;
+    if (!m) { m = spec.health ? new THREE.Mesh(WEAPON_SHAPES[id](), vcMat()) : weaponMesh(spec); }
     if (!m) return;
-    m.position.set(x, 0.12, z); m.rotation.set(0, Math.random() * 6.28, Math.PI / 2, 'YXZ');
+    m.position.set(x, 0.12, z); m.rotation.set(0, Math.random() * 6.28, spec.health ? 0 : Math.PI / 2, 'YXZ');
     this.scene.add(m);
-    this.items.push({ id, spec, x, z, mesh: m });
+    this.items.push({ id, spec, x, z, mesh: m, spot });
   }
   nearest(x, z, range = 1.6) {
     let best = null, bd = range;
     for (const it of this.items) { const d = Math.hypot(it.x - x, it.z - z); if (d < bd) { bd = d; best = it; } }
     return best;
   }
-  take(it) { this.items = this.items.filter((i) => i !== it); this.scene.remove(it.mesh); return it; }
-  update(dt) {   // slow spin + bob so you notice them
+  take(it) {
+    this.items = this.items.filter((i) => i !== it); this.scene.remove(it.mesh);
+    if (it.spot) { it.spot.taken = true; it.spot.t = 0; }
+    return it;
+  }
+  update(dt, px = 0, pz = 0) {   // slow spin + bob so you notice them; taken items come back later
     this.t += dt;
-    for (const it of this.items) { it.mesh.rotation.y += dt * 1.2; it.mesh.position.y = 0.14 + Math.sin(this.t * 3 + it.x) * 0.04; }
+    for (const s of this.spots) {
+      if (!s.taken) continue;
+      s.t += dt;
+      if (s.t > this.cfg.PICKUP_RESPAWN_SECONDS && Math.hypot(s.x - px, s.z - pz) > 25) { s.taken = false; this.drop(s.id, s.x, s.z, null, s); }
+    }
+    let i = 0;
+    for (const it of this.items) {
+      it.mesh.rotation.y += dt * 1.2; it.mesh.position.y = 0.14 + Math.sin(this.t * 3 + it.x) * 0.04;
+      if (i < 90) { const k = 1 + Math.sin(this.t * 3 + it.x) * 0.12; this.glow.setMatrixAt(i++, this._m.makeScale(k, 1, k).setPosition(it.x, 0.05, it.z)); }
+    }
+    for (; i < 90; i++) this.glow.setMatrixAt(i, GLOW_HIDE);
+    this.glow.instanceMatrix.needsUpdate = true;
+    this.glow.material.opacity = 0.3 + Math.sin(this.t * 2.5) * 0.1;
   }
 }
 

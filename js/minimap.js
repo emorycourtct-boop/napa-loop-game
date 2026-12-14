@@ -92,6 +92,11 @@ export class Minimap {
       else if (n.type === 'neighbor') dot(n.x, n.z, 2.8 * u, '#ffffff', '#333');
       else dot(n.x, n.z, 2.2 * u, '#d8b070', '#4a3320');
     }
+    if (this.big) for (const p of d.pickups || []) {   // weapon / health pickups: only in the enlarged view
+      const [sx, sy] = P(p.x, p.z), r = 2.4 * u;
+      ctx.fillStyle = p.health ? '#5cff7a' : '#ffe066'; ctx.strokeStyle = '#333'; ctx.lineWidth = 1 * this.dpr;
+      ctx.fillRect(sx - r, sy - r, r * 2, r * 2); ctx.strokeRect(sx - r, sy - r, r * 2, r * 2);
+    }
     for (const q of d.birds || []) {   // small flying triangles
       const [sx, sy] = P(q.x, q.z), r = 2.6 * u;
       ctx.beginPath(); ctx.moveTo(sx, sy - r); ctx.lineTo(sx + r, sy + r * 0.7); ctx.lineTo(sx - r, sy + r * 0.7); ctx.closePath();

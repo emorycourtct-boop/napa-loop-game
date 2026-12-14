@@ -3,9 +3,9 @@ import { colored, vcMat } from './shapes.js';
 
 // Cheap code-built birds: body, head, beak, tail and two wings that flap by rotating (no skeleton).
 const KINDS = {
-  crow: { body: 0x1d1d22, wing: 0x2a2a32, beak: 0x555555, scale: 1.0, health: 14, damage: 4, speed: 7 },
-  gull: { body: 0xf2f2f2, wing: 0xd8dde2, beak: 0xf2b632, scale: 1.1, health: 14, damage: 4, speed: 7.5 },
-  hawk: { body: 0x8a5a2e, wing: 0x6e4522, beak: 0xe0b040, scale: 1.45, health: 40, damage: 9, speed: 9 },
+  crow: { body: 0x1d1d22, wing: 0x2a2a32, beak: 0x555555, scale: 1.0, health: 14, damage: 1.3, speed: 7 },
+  gull: { body: 0xf2f2f2, wing: 0xd8dde2, beak: 0xf2b632, scale: 1.1, health: 14, damage: 1.3, speed: 7.5 },
+  hawk: { body: 0x8a5a2e, wing: 0x6e4522, beak: 0xe0b040, scale: 1.45, health: 40, damage: 3, speed: 9 },
 };
 const B = (w, h, d) => new THREE.BoxGeometry(w, h, d);
 
@@ -41,7 +41,7 @@ class Bird {
     this.a = Math.random() * 6.28; this.r = 14 + Math.random() * 14; this.dir = Math.random() < 0.5 ? 1 : -1;
     this.h = 9 + Math.random() * 4; this.cx = this.home.x; this.cz = this.home.z;
     this.x = this.cx + Math.cos(this.a) * this.r; this.z = this.cz + Math.sin(this.a) * this.r; this.y = this.h;
-    this.yaw = 0; this.flap = Math.random() * 6; this.swoopCD = 6 + Math.random() * 10 + this.i * 2; this.t = 0;
+    this.yaw = 0; this.flap = Math.random() * 6; this.swoopCD = 12 + Math.random() * 14 + this.i * 3; this.t = 0;
     this.pecked = false; this.deadT = 0; this.vy = 0; this.flashT = 0; this.respawnT = 0;
     this.group.visible = true; this.group.rotation.set(0, 0, 0);
   }
@@ -104,7 +104,7 @@ export class Flock {
         } else if (b.state === 'rise') {
           b.a += b.dir * 0.3 * dt;
           this._move(b, b.cx + Math.cos(b.a) * b.r, b.cz + Math.sin(b.a) * b.r, b.h, dt, 2, b.spec.speed);
-          if (b.y > b.h - 0.6) { b.state = 'fly'; b.swoopCD = 9 + Math.random() * 12; }
+          if (b.y > b.h - 0.6) { b.state = 'fly'; b.swoopCD = 18 + Math.random() * 18; }
         }
       }
       this._sync(b, dt);

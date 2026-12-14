@@ -45,6 +45,15 @@ Open `index.html` through any static web server (example: `python3 -m http.serve
 - Hit a bird while it swoops low: attacks reach up to about 3 m high. A killed bird falls and leaves a body for 60 seconds. TAKE PART gives feather armor, which uses the same armor slots as pelts (max 3).
 - Birds never bother you while swimming, diving or in a car. They come back like the other animals. Settings: `BIRDS` and `BIRD_RESPAWN_SECONDS` in js/config.js.
 
+## More cars, weaker birds, lots of pickups (round 9)
+- 24 parked cars to steal (was 8): 14 in house driveways (every house style: tivoli, princeton, summerville, capri, richmond), 8 parked along the street curbs, 2 by the lake. Types: sedan, SUV, pickup, sports car, van, in many colors. None spawn inside a house or in water.
+- 4 slow traffic cars drive up and down the street. Stand in front of one and it stops; then walk up and press ENTER CAR to steal it. Hitting one also makes it stop. If nobody takes it, it drives on after about 25 seconds.
+- Birds: peck damage cut to one third (crow/gull 4 -> 1.3, hawk 9 -> 3), and they swoop about half as often.
+- 58 pickups spread through yards, driveways, the street and the lake shore. An axe is right next to the start. Taken items come back after 75 seconds if you are not nearby.
+- New weapons: crowbar, wrench, frying pan, pool noodle (joke, weak), tiki torch, pitchfork, sledgehammer, broom, machete, axe, cricket bat, hockey stick, garden gnome, beer bottle (breaks after 4 hits that land), chainsaw (strongest).
+- Health: soda (+30) and first-aid kit (+60).
+- Every item on the ground has a faint glowing circle under it. The big mini map shows weapons as yellow squares and health as green squares; the small map does not.
+
 ## Changing things (js/config.js)
 - `WEAPONS`: one line per item: name, shape, damage, reach, swing time, knockback. Add a line plus a `PICKUPS` entry to place it.
 - `PARKED_CARS`: type (sedan/suv/pickup) and color. `CAR_MODEL`: set to a GLB path to use a real model (for example, a Tesla) later.
