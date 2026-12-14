@@ -21,6 +21,13 @@ export class CarDamage {
       if (!o.isMesh || o.userData.noDamage) return;
       // own copies so dents/paint don't affect other things using the same geometry/material
       o.geometry = o.geometry.clone();
+      // compressed (quantized) models store positions as integers: turn them back into plain floats so dents work
+      const pa = o.geometry.attributes.position;
+      if (!(pa.array instanceof Float32Array) || pa.isInterleavedBufferAttribute) {
+        const f = new Float32Array(pa.count * 3);
+        for (let i = 0; i < pa.count; i++) { f[i * 3] = pa.getX(i); f[i * 3 + 1] = pa.getY(i); f[i * 3 + 2] = pa.getZ(i); }
+        o.geometry.setAttribute('position', new THREE.BufferAttribute(f, 3));
+      }
       const toBody = new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld);
       const pos = o.geometry.attributes.position;
       this.parts.push({ mesh: o, toLocal: toBody.clone().invert(), orig: pos.array.slice(), scale: new THREE.Vector3().setFromMatrixScale(toBody).x || 1 });

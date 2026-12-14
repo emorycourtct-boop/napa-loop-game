@@ -122,3 +122,27 @@ body.swim #btnAttack { display: none; }
 /* ---- round 7: mini map ---- */
 #minimap { position: fixed; right: max(10px, env(safe-area-inset-right)); top: calc(max(10px, env(safe-area-inset-top)) + 58px); z-index: 6; pointer-events: auto; filter: drop-shadow(0 2px 4px rgba(0,0,0,.5)); touch-action: none; }
 body.car #minimap { top: calc(max(10px, env(safe-area-inset-top)) + 112px); }
+
+/* ---- Level 1 ---- */
+.modeLinks { margin-top: 18px; font-size: 13px; opacity: .8; }
+.modeLinks a { color: #cfe3ff; }
+#subtitle { position: absolute; left: 50%; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 120px); transform: translateX(-50%); max-width: min(86vw, 640px); padding: 8px 16px; border-radius: 10px; background: rgba(0,0,0,.55); font-size: 19px; line-height: 1.3; text-align: center; opacity: 0; transition: opacity .25s; pointer-events: none; }
+#subtitle b { color: #ffd36a; font-weight: 800; letter-spacing: .5px; }
+#subtitle.show { opacity: 1; }
+#objective { position: absolute; left: max(12px, env(safe-area-inset-left)); top: calc(max(10px, env(safe-area-inset-top)) + 58px); max-width: 44vw; padding: 6px 10px; border-left: 3px solid #ffd36a; background: rgba(0,0,0,.35); font-size: 14px; opacity: 0; transition: opacity .4s; }
+#objective.show { opacity: 1; }
+#titleCard { position: absolute; left: 0; right: 0; top: 12%; padding: 14px 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; background: rgba(0,0,0,.35); opacity: 0; transition: opacity .7s; pointer-events: none; }
+#titleCard div { font-size: clamp(22px, 5vw, 40px); font-weight: 900; text-shadow: 0 3px 10px rgba(0,0,0,.8); padding: 0 20px; }
+#titleCard small { font-size: 15px; letter-spacing: 3px; color: #ffd36a; }
+#titleCard.show { opacity: 1; }
+#partDone { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,.55); z-index: 9; }
+#partDone.show { display: flex; }
+#partDone .box { width: min(88vw, 440px); background: #14243a; border-radius: 16px; padding: 18px 20px; text-align: center; box-shadow: 0 8px 30px rgba(0,0,0,.5); }
+#partDone h2 { margin: 4px 0 10px; font-size: 20px; color: #ffd36a; }
+#partDone p { margin: 6px 0; font-size: 15px; }
+#partDone .soft { opacity: .7; font-size: 13px; }
+#partDone .row { display: flex; gap: 10px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+#partDone button, #partDone .btn { font: inherit; font-weight: 800; font-size: 15px; padding: 10px 14px; border-radius: 12px; border: 0; background: #f0a014; color: #111; text-decoration: none; }
+body.level1 #phealth, body.level1 #footPad, body.level1 #hint { display: none; }
+body.level1.car #btnAction { display: none; }
+body.cutscene #hud > *:not(#subtitle), body.cutscene #controls, body.cutscene #joyZone, body.cutscene #minimap, body.cutscene #btnAction { visibility: hidden; }

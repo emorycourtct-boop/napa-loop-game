@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { gltfLoader, keepLod0 } from './gltf.js';
 
 // Wooden pallets: they sit on the street, and burst into flying planks when hit fast enough.
 
@@ -19,8 +19,8 @@ export class Pallets {
   }
 
   async load(onProgress) {
-    const gltf = await new GLTFLoader().loadAsync(this.cfg.PALLET_MODEL, (e) => { if (e.lengthComputable) onProgress(e.loaded / e.total); });
-    this.template = gltf.scene;
+    const gltf = await gltfLoader().loadAsync(this.cfg.PALLET_MODEL, (e) => { if (e.lengthComputable) onProgress(e.loaded / e.total); });
+    this.template = keepLod0(gltf.scene);
     let wood = null;
     this.template.traverse((o) => {
       if (o.isMesh) {

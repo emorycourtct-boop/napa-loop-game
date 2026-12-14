@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { gltfLoader, keepLod0 } from './gltf.js';
 import { carVsBox, carVsCircle } from './collision.js';
 import { buildCarShape } from './shapes.js';
 
@@ -35,8 +35,8 @@ function buildSimpleCar() {
 }
 
 async function loadCarModel(url, length, forwardYaw) {
-  const gltf = await new GLTFLoader().loadAsync(url);
-  const model = gltf.scene;
+  const gltf = await gltfLoader().loadAsync(url);
+  const model = keepLod0(gltf.scene);
   const box = new THREE.Box3().setFromObject(model);
   const size = box.getSize(new THREE.Vector3());
   const longest = Math.max(size.x, size.z);
@@ -51,9 +51,15 @@ async function loadCarModel(url, length, forwardYaw) {
   const g = new THREE.Group();
   const body = new THREE.Group();
   g.add(body); body.add(holder);
+  // Tesla-style wheel pivots (wheel_FL / wheel_FR / wheel_RL / wheel_RR, axle = local X): steer the front ones, spin all four
   const wheels = [];
-  model.traverse((o) => { if (/wheel|tire|tyre/i.test(o.name) && !/brake|rim_?$/i.test(o.name)) wheels.push({ pivot: o, mesh: o, front: false, glb: true }); });
-  return { group: g, body, wheels: [] };  // wheel spinning for custom models is added when the Tesla arrives
+  model.traverse((o) => {
+    const m = /^wheel_([FR])([LR])$/.exec(o.name);
+    if (!m) return;
+    const spin = o.children[0] || o;
+    wheels.push({ pivot: o, mesh: spin, front: m[1] === 'F', glb: true, baseP: o.quaternion.clone(), baseM: spin.quaternion.clone(), same: spin === o });
+  });
+  return { group: g, body, wheels };
 }
 
 // ---------- The car's driving ----------
@@ -232,12 +238,20 @@ export class Car {
     this.group.rotation.set(0, this.yaw, 0);
     this.body.rotation.set(this.pitch, 0, this.roll);
     for (const w of this.wheels) {
+      if (w.glb) {
+        _q.setFromAxisAngle(_Y, w.front ? this.steer * 0.45 : 0);
+        if (w.same) { w.pivot.quaternion.copy(w.baseP).multiply(_q).multiply(_q2.setFromAxisAngle(_X, this.wheelSpin)); continue; }
+        w.pivot.quaternion.copy(w.baseP).multiply(_q);
+        w.mesh.quaternion.copy(w.baseM).multiply(_q.setFromAxisAngle(_X, this.wheelSpin));
+        continue;
+      }
       if (w.front) w.pivot.rotation.y = this.steer * 0.45;
       w.mesh.rotation.x = this.wheelSpin;
     }
   }
 }
 
+const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _X = new THREE.Vector3(1, 0, 0), _Y = new THREE.Vector3(0, 1, 0);
 function blobTexture() {
   const c = document.createElement('canvas'); c.width = c.height = 64;
   const g = c.getContext('2d');

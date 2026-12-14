@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { gltfLoader } from './gltf.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { makeBox, pointInTri } from './collision.js';
 import { POOL_LEVEL, POOL_FLOOR, LAKE_FLOOR } from './water.js';
@@ -41,7 +41,7 @@ function plainGeometry(src, matrix) {
 const isCage = (o) => { for (let p = o; p; p = p.parent) if (/_poolcage$/.test(p.name)) return true; return false; };
 
 export async function loadWorld(config, scene, onProgress) {
-  const loader = new GLTFLoader();
+  const loader = gltfLoader();
   const [gltf, colliderData] = await Promise.all([
     loader.loadAsync(config.WORLD_MODEL, (e) => { if (e.lengthComputable) onProgress(e.loaded / e.total); }),
     fetch(config.COLLIDERS).then((r) => r.json()),

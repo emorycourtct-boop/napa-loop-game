@@ -2,6 +2,14 @@
 
 Open `index.html` through any static web server (example: `python3 -m http.server 8137` in this folder, then visit http://localhost:8137 or http://<box-ip>:8137 on your phone). Needs iOS 16.4+ or a recent Android Chrome. Nothing is published.
 
+## Level 1 Part A (default start)
+- `index.html` now opens Level 1 Part A. The old free-roam sandbox is still at `index.html?mode=sandbox` (links on the loading screen).
+- Part A: Shelly drives the Tesla down a straight road toward Verdana Village, dodges wooden pallets, hits one she can't avoid, the car starts leaking and sputtering, and it dies just past the Verdana Village entry monument (the real entry has no gate; the model is a monument sign plus a divided boulevard). She gets out on foot.
+- Controls: same touch pads as the sandbox (left/right, GAS, BRAKE; joystick on foot).
+- Models (Forge web-slim copies, in `models/l1/`): verdana_village_napa_loop_web.glb, tesla_model_y_2024_web.glb, shelly_web.glb, estero_road_segment_web.glb, vv_palm_web.glb, wooden_pallet_web.glb. Loaded with meshopt (house standard) and WebP; Draco also works as a fallback (decoder in lib/addons/libs/draco/, only downloaded if a Draco file is loaded). js/gltf.js hides _LOD1/_LOD2 copies and collider meshes.
+- Dialogue: subtitles only for now, in js/lines.js, keyed by the voice file names from story/voice-lines.md. When a recording exists, put it at the listed path and set audio: true.
+- Cutscene hooks (no player yet): game.cutscenePlayer = async (id, ctx) => true/false is called at level1_opening and level1_pallet_hit; game.setFreeCam(pos, target, fov) / game.releaseFreeCam(); hiding the scripted pallet; game.handoffs.handoff_to_driving_gameplay() for the cutscene's onEnd.
+
 ## Controls
 **On foot:** MOVE joystick (left thumb). Big red ATTACK (right thumb). The blue button changes: PICK UP (an item, scuba gear), TAKE PART (a fallen body), DROP (the held item), GEAR OFF (take off scuba gear). ENTER CAR (orange, when near any car). Drag on the screen to look around.
 **Swimming:** the ATTACK button turns into UP ▲ and DIVE ▼. Keys: C = dive, X or Space = up.

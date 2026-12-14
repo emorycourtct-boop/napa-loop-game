@@ -32,6 +32,9 @@
   <div id="hint">Grab stuff, fight, steal cars and smash everything!</div>
   <div id="crashFlash"></div>
   <div id="toast"></div>
+  <div id="subtitle"></div>
+  <div id="objective"></div>
+  <div id="titleCard"><small>MISSION 1</small><div>If You're Comfortable, You're Worthless</div><small>Get home.</small></div>
   <div id="fps"></div>
 </div>
 
@@ -57,15 +60,23 @@
 
 <div id="loading">
   <div class="box">
-    <h1>Napa Loop Drive</h1>
+    <h1 id="loadTitle">Napa Loop Drive</h1>
     <div class="bar"><div id="barFill"></div></div>
     <p id="loadText">Starting...</p>
     <p id="loadError"></p>
+    <p class="modeLinks"><a href="?mode=level1">Level 1</a> &middot; <a href="?mode=sandbox">Free-roam sandbox</a></p>
   </div>
 </div>
 
+<div id="partDone"><div class="box">
+  <h2>LEVEL 1, PART A COMPLETE</h2>
+  <p>The Tesla is dead. Shelly needs to get out of town for a while.</p>
+  <p class="soft">Part B (walk to the pool) is coming next.</p>
+  <div class="row"><button id="btnKeepWalking">Look around</button><button id="btnReplay">Replay</button><a class="btn" href="?mode=sandbox">Sandbox</a></div>
+</div></div>
+
 <div id="rotate">Tip: turn your phone sideways for the best view</div>
 
-<script type="module" src="js/main.js"></script>
+<script type="module" src="js/boot.js"></script>
 </body>
 </html>

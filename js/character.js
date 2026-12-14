@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { gltfLoader } from './gltf.js';
 import { circleVsObb } from './collision.js';
 import { buildPerson, buildScubaWorn, buildPelts } from './shapes.js';
 
@@ -19,7 +19,7 @@ export function resolveCircle(e, world, cars) {
 
 // A rigged .glb (with idle/walk/run animations if it has them)
 async function loadPersonModel(url, height, forwardYaw) {
-  const gltf = await new GLTFLoader().loadAsync(url);
+  const gltf = await gltfLoader().loadAsync(url);
   const model = gltf.scene;
   const box = new THREE.Box3().setFromObject(model);
   model.scale.setScalar(height / Math.max(0.01, box.max.y - box.min.y));
