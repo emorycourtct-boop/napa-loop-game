@@ -119,6 +119,28 @@ async function main() {
   world.cars = [car];
   world.bounds = { minX: -235, maxX: 475, minZ: -295, maxZ: Z0 + 200 };
 
+  // The Forge's ground patch beside the entry join (ground_patch_join) faces downward, and the game draws
+  // ground from the top side only, so it was invisible and sky showed beside the road. Turn those faces up.
+  // The scene is merged by material, so find merged meshes made only of downward flat faces at the patch height.
+  for (const m of world.root.children) {
+    const geo = m.geometry, pos = geo && geo.attributes.position, nor = geo && geo.attributes.normal;
+    if (!pos || !nor || m.material?.name !== 'grass') continue;
+    const idx = geo.index, n = idx ? idx.count : pos.count;
+    let tris = 0, down = 0, flat = true;
+    for (let t = 0; t < n; t += 3) {
+      const a = idx ? idx.getX(t) : t, b = idx ? idx.getX(t + 1) : t + 1, c = idx ? idx.getX(t + 2) : t + 2;
+      tris++;
+      if (Math.abs(pos.getY(a) + 0.06) > 0.003 || Math.abs(pos.getY(b) + 0.06) > 0.003 || Math.abs(pos.getY(c) + 0.06) > 0.003) { flat = false; break; }
+      const ny = (pos.getZ(b) - pos.getZ(a)) * (pos.getX(c) - pos.getX(a)) - (pos.getX(b) - pos.getX(a)) * (pos.getZ(c) - pos.getZ(a));
+      if (ny < 0) down++;
+    }
+    if (!flat || !tris || down !== tris || tris > 8) continue;
+    for (let i = 0; i < nor.count; i++) nor.setXYZ(i, -nor.getX(i), -nor.getY(i), -nor.getZ(i));
+    nor.needsUpdate = true;
+    if (idx) { for (let t = 0; t < idx.count; t += 3) { const b = idx.getX(t + 1); idx.setX(t + 1, idx.getX(t + 2)); idx.setX(t + 2, b); } idx.needsUpdate = true; }
+    else { for (let t = 0; t < pos.count; t += 3) for (const at of [pos, nor]) { const bx = at.getX(t + 1), by = at.getY(t + 1), bz = at.getZ(t + 1); at.setXYZ(t + 1, at.getX(t + 2), at.getY(t + 2), at.getZ(t + 2)); at.setXYZ(t + 2, bx, by, bz); } pos.needsUpdate = true; }
+  }
+
   // ---------- the Verdana Village entry monument + boulevard (Forge model v2; the real entry has no gate) ----------
   // Model space: local -Z = inbound, +X = right shoulder when entering. Placed rotated 180 deg about Y relative to the
   // inbound direction (placement.json), so local -Z points along the road toward the community.
@@ -158,6 +180,8 @@ async function main() {
   gateRoot.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
   const stallPt = empty('car_stall_point'), stallZone = empty('stall_trigger_zone') || stallPt;
   if (stallPt) STALL_S = sOf(stallPt.x, stallPt.z);
+  const LEAK_CREEP = 4;                     // m/s: slowest the leaking car moves before the stall trigger
+  let leakSlowT = 0;
   const STALL_TRIGGER_S = (stallZone ? sOf(stallZone.x, stallZone.z) : STALL_S) - STALL_COAST;
   const gateInfo = { root: gateRoot, stallPoint: stallPt, stallZone, spawnA: empty('spawn_inbound_lane_A'), spawnB: empty('spawn_inbound_lane_B'),
     monumentSignFront: empty('monument_sign_front'), boulevardStart: bStart, boulevardEnd: empty('boulevard_end_joins_terrain_roads') };
@@ -464,6 +488,20 @@ async function main() {
     } else if (phase === 'stopped') {
       stopT += STEP; if (stopT > 1.2) partADone();
     }
+      // The leaking car must always reach the stall: if it stops or gets wedged (for example sideways against
+      // the monument after drifting onto the shoulder), keep it creeping forward along the road toward the lane centre.
+      if ((phase === 'leaking' && s < STALL_TRIGGER_S) || ((phase === 'stalling' || phase === 'stopped') && s < STALL_S - 1.0)) {
+        if (car.speed < LEAK_CREEP) leakSlowT += STEP; else leakSlowT = 0;
+        if (phase === 'stopped' && leakSlowT > 0.5) { phase = 'stalling'; }
+        if (leakSlowT > 0.5) {
+          const lat = latOf(car.x, car.z);
+          const nlat = Math.abs(lat) > 0.3 ? lat - Math.sign(lat) * Math.min(Math.abs(lat), 2.5 * STEP) : 0;
+          let dy = HEAD - car.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+          const p = P(s + LEAK_CREEP * STEP, nlat);
+          tesla.place(p.x, p.z, car.yaw + dy * Math.min(1, 3 * STEP));
+          car.vx = FX * LEAK_CREEP; car.vz = FZ * LEAK_CREEP;
+        }
+      }
     if (trailOn && phase !== 'foot' && car.speed < 0.3 && Math.random() < 0.02) dropTrail();
   }
 
