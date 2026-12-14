@@ -145,7 +145,7 @@ export const CONFIG = {
   },
   NPCS: [ { type: 'neighbor', count: 6 }, { type: 'dog', count: 2 }, { type: 'monster', count: 1 }, { type: 'raccoon', count: 2 }, { type: 'squirrel', count: 1 }, { type: 'deer', count: 1 }, { type: 'bear', count: 1 } ],
   // ---- Birds (fly overhead, swoop to peck) ----
-  BIRDS: [ { kind: 'crow' }, { kind: 'gull' }, { kind: 'crow' }, { kind: 'gull' }, { kind: 'crow' }, { kind: 'hawk' } ],
+  BIRDS: [ { kind: 'crow' }, { kind: 'gull' }, { kind: 'hawk' } ],
   BIRD_RESPAWN_SECONDS: 15,
 
   NPC_RESPAWN_SECONDS: 2,        // after the body is gone
