@@ -7,7 +7,7 @@ import { buildPerson, buildScubaWorn, buildPelts } from './shapes.js';
 export function resolveCircle(e, world, cars) {
   for (let pass = 0; pass < 2; pass++) {
     for (const b of world.boxes) {
-      if (b.disabled) continue;
+      if (b.disabled || b.driveOnly) continue;   // road-edge walls only stop the car
       if (b.walls) { for (const w of b.walls) { const h = circleVsObb(e.x, e.z, e.r, w); if (h) { e.x += h.nx * h.depth; e.z += h.nz * h.depth; } } continue; }   // pool cage: walls with a door gap
       const h = circleVsObb(e.x, e.z, e.r, b); if (h) { e.x += h.nx * h.depth; e.z += h.nz * h.depth; }
     }
@@ -125,6 +125,24 @@ export class Character {
     this.kx *= Math.exp(-6 * dt); this.kz *= Math.exp(-6 * dt);
     this.x = nx; this.z = nz;
     resolveCircle(this, world, cars);
+    // invisible anti-stuck net: if he pushes and barely moves for ~1.5 s (wedged in a corner or seam),
+    // quietly slide him to the nearest open spot next to the obstacle. No message, no marker.
+    if (!this.swimming && move.len > 0.08 && !this.dead) {
+      const moved = Math.hypot(this.x - ox, this.z - oz);
+      this._stuckT = moved < want * dt * 0.2 ? (this._stuckT || 0) + dt : 0;
+      if (this._stuckT > 1.5) {
+        const save = { x: this.x, z: this.z };
+        let best = null;
+        for (let r = 0.8; r <= 3.2 && !best; r += 0.6) for (let k = 0; k < 16; k++) {
+          const a = Math.atan2(dx, dz) + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (Math.PI / 8);
+          const tx = save.x + Math.sin(a) * r, tz = save.z + Math.cos(a) * r;
+          this.x = tx; this.z = tz; resolveCircle(this, world, cars);
+          if (Math.hypot(this.x - tx, this.z - tz) < 0.02) { best = { x: tx, z: tz }; break; }
+        }
+        if (best) { this.x = best.x; this.z = best.z; } else { this.x = save.x; this.z = save.z; }
+        this._stuckT = 0;
+      }
+    } else this._stuckT = 0;
     // water: lakes and backyard pools are swimmable
     let lvl = world.waterAt ? world.waterAt(this.x, this.z) : null;
     if (lvl === null && this.swimming && this.depth > 0.35) { this.x = ox; this.z = oz; this.kx = this.kz = 0; lvl = this.waterY; }   // underwater you can't swim out through the bank

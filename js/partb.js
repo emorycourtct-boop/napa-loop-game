@@ -14,7 +14,9 @@ const $ = (id) => document.getElementById(id);
 // Places from assets/buildings/verdana_village/scene/placements.json and the pool placement
 export const PLACES = {
   clubhouse: { x: 285, z: -95 },
-  scuba: { x: 241.73, z: 3.02 },          // gear bench in the pool equipment shed, south side of the clubhouse pool deck
+  clubDoor: { x: 317.445, z: -135.045 },  // main clubhouse door (clubhouse interior placement.json)
+  clubDoorOut: { x: 319.773, z: -136.937 }, // approach point just outside the clubhouse door
+  scubaShed: { x: 241.73, z: 3.02 },      // old spot: gear bench in the pool equipment shed (gear now sits inside the clubhouse)
   parentsHouse: { x: 7.73, z: -6.23 },    // 20104 Napa Loop
   parentsPool: { x: -5.3, z: -2.7 },      // detected pool centre (20104 pool cage)
 };
@@ -79,6 +81,7 @@ export function installPartB(A) {
   const loader = gltfLoader();
   const cavern = new THREE.Group(); cavern.visible = false; scene.add(cavern);
   const cavernWalls = [];
+  let christineBaseScale = 1; const chrActs = {};
   let sections = {}, christine = null, christineMixer = null, tentacles = [], drain = null, drainMixer = null, suction = [], scubaProp = null;
   let switchBtn = null, switchReadyMat = null, switchDimMat = null;
   let loadPromise = null;
@@ -106,6 +109,9 @@ export function installPartB(A) {
       christine.traverse((o) => { if (o.isBone && /^tentacle_\d+_01$/.test(o.name)) tentacles.push(o); if (o.isMesh) { o.frustumCulled = false; } });
       christineMixer = new THREE.AnimationMixer(christine);
       const idle = chr.animations.find((a) => a.name === 'idle'); if (idle) christineMixer.clipAction(idle).play();
+      christineBaseScale = christine.scale.x;
+      for (const nm of ['tentacle_attack', 'drain_defeat']) { const c = chr.animations.find((a) => a.name === nm); if (c) { const a = christineMixer.clipAction(c); a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = nm === 'drain_defeat'; chrActs[nm] = a; } }
+      if (idle) chrActs.idle = christineMixer.clipAction(idle);
       christine.position.set(0, CAVERN_OFFSET.y - 55.5, -3);
       cavern.add(christine);
       // drain switch
@@ -123,11 +129,8 @@ export function installPartB(A) {
       const hit = drain.getObjectByName('switch_hit_zone'); B.switchPoint = hit ? hit.getWorldPosition(new THREE.Vector3()) : drain.position.clone();
       // suction_fx may be a parent empty; include child meshes
       for (const n of ['suction_fx', 'suction_fx_floor']) { const o = drain.getObjectByName(n); if (o) o.traverse((m) => { if (m.isMesh && !suction.includes(m)) { suction.push(m); m.visible = false; } }); }
-      // scuba pickup at the clubhouse
+      // scuba pickup: placed on the gear bench inside the clubhouse interior (see loadClub)
       scubaProp = sc.scene; keepLod0(scubaProp);
-      const sb = new THREE.Box3().setFromObject(scubaProp); const sc0 = sb.getCenter(new THREE.Vector3());
-      scubaProp.position.set(PLACES.scuba.x - sc0.x, 0.6 - sb.min.y, PLACES.scuba.z - sc0.z);
-      scene.add(scubaProp);
       // worn tank on Shelly's back
       const tank = scubaProp.clone(true); tank.position.set(0, 0.55, -0.28); tank.scale.setScalar(0.8); tank.visible = false;
       hero.group.add(tank); B.wornTank = tank;
@@ -283,6 +286,108 @@ export function installPartB(A) {
   buildMarker();
   function setMarker(p, label) { B.marker = p ? { ...p, label } : null; if (markerBeam) { markerBeam.visible = !!p && !B.inCavern; if (p) markerBeam.position.set(p.x, 0, p.z); } }
 
+
+  // ---------- clubhouse interior ----------
+  // Parked away from the neighbourhood, like the 20104 interior. Origin = doorway threshold; the room runs toward -Z,
+  // the porch/outside toward +Z (placement.json). Colliders from the model's 12 boxes.
+  const CO = new THREE.Vector3(200, 0, -250);
+  const club = new THREE.Group(); club.visible = false; club.position.copy(CO); scene.add(club);
+  const clubLights = [];
+  let clubPromise = null;
+  const CLUB_GEAR = { x: 0 - 0.45, y: 0.55, z: -5.67 + 0.24 };   // scuba_gear_spot, gear centred on the bench (origin = bottom of tank)
+  function loadClub() {
+    if (clubPromise) return clubPromise;
+    clubPromise = Promise.all([loader.loadAsync('models/l1/verdana_clubhouse_interior_web.glb'), loadAssets()]).then(([ci]) => {
+      const root = ci.scene; keepLod0(root);
+      root.traverse((o) => { if (/^ceiling/.test(o.name)) o.visible = false; if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
+      club.add(root);
+      if (scubaProp) { scubaProp.position.set(CLUB_GEAR.x, CLUB_GEAR.y, CLUB_GEAR.z); scubaProp.visible = !B.hasScuba; club.add(scubaProp); }
+      const hemi = new THREE.HemisphereLight(0xfff6ea, 0xb0a898, 1.7);
+      const lamp = new THREE.PointLight(0xfff1e0, 7, 12, 1.2); lamp.position.set(CO.x, 2.8, CO.z - 3);
+      for (const l of [hemi, lamp]) { l.visible = false; scene.add(l); clubLights.push(l); }
+      club.updateMatrixWorld(true);
+    }).catch((e) => { console.error('Clubhouse interior failed', e); });
+    return clubPromise;
+  }
+  function clubWalk(x, z) {
+    const inside = x > -3.25 && x < 3.25 && z > -5.95 && z < 0.05;
+    const door = x > -1.0 && x < 1.0 && z >= 0.0 && z < 2.3;
+    if (!inside && !door) return false;
+    if (x > -1.35 && x < 1.35 && z > -6.0 && z < -5.26) return false;          // gear bench
+    if (x < -2.72 && z > -3.5 && z < -1.2) return false;                         // lockers
+    if (x > 2.73 && z > -3.7 && z < -1.5) return false;                          // side bench
+    return true;
+  }
+  let clubArmed = false, clubBusy = false, clubSavedLook = null, clubOutArmed = false;
+  function clubDoorCheck() {
+    if (clubBusy || B.inClub || B.inInterior || B.inCavern) return;
+    const d = Math.hypot(hero.x - PLACES.clubDoor.x, hero.z - PLACES.clubDoor.z);
+    if (d > 4.5) clubArmed = true;
+    if (clubArmed && d < 2.6) enterClub();
+  }
+  async function enterClub() {
+    if (clubBusy || B.inClub) return;
+    clubBusy = true; clubArmed = false;
+    await loadClub();
+    await fadeTo(1);
+    B.inClub = true;
+    setSurfaceVisible(false);
+    club.visible = true; for (const l of clubLights) l.visible = true;
+    clubSavedLook = { fog: scene.fog, bg: scene.background };
+    scene.fog = null; scene.background = new THREE.Color(0xd6d2cc);
+    if (scubaProp) scubaProp.visible = !B.hasScuba;
+    hero.place(CO.x, CO.z - 1.3, Math.PI);   // player_spawn_inside, facing the gear bench
+    hero.sync && hero.sync();
+    clubOutArmed = false;
+    document.body.classList.add('interior');
+    await fadeTo(0);
+    clubBusy = false;
+  }
+  async function leaveClub() {
+    if (clubBusy || !B.inClub) return;
+    clubBusy = true;
+    await fadeTo(1);
+    B.inClub = false;
+    club.visible = false; for (const l of clubLights) l.visible = false;
+    scene.fog = clubSavedLook.fog; scene.background = clubSavedLook.bg;
+    setSurfaceVisible(true);
+    hero.place(PLACES.clubDoorOut.x, PLACES.clubDoorOut.z, Math.atan2(PLACES.clubDoorOut.x - PLACES.clubDoor.x, PLACES.clubDoorOut.z - PLACES.clubDoor.z));
+    clubArmed = false;
+    document.body.classList.remove('interior');
+    await fadeTo(0);
+    clubBusy = false;
+  }
+  function updateClub(dt) {
+    const ox = hero.x, oz = hero.z;
+    hero.step(dt, input.move, A.getCamYaw(), { boxes: [], circles: [], bounds: { minX: -235, maxX: 475, minZ: -295, maxZ: 1100 }, waterAt: () => null, floorAt: () => null }, [], 0);
+    const lx = hero.x - CO.x, lz = hero.z - CO.z;
+    if (!clubWalk(lx, lz)) {
+      if (clubWalk(lx, oz - CO.z)) hero.z = oz;
+      else if (clubWalk(ox - CO.x, lz)) hero.x = ox;
+      else { hero.x = ox; hero.z = oz; }
+    }
+    hero.sync();
+    if (!B.hasScuba && scubaProp && Math.hypot(hero.x - (CO.x + CLUB_GEAR.x), hero.z - (CO.z + CLUB_GEAR.z)) < 2.6) { giveScuba(); scubaProp.visible = false; }
+    const dExit = Math.hypot(hero.x - CO.x, hero.z - (CO.z + 1.6));   // exit_outside
+    if (dExit > 2.0) clubOutArmed = true;
+    if (clubOutArmed && dExit < 0.9) leaveClub();
+  }
+  function clubCamera() {
+    const yaw = A.getCamYaw();
+    const fx = Math.sin(yaw), fz = Math.cos(yaw);
+    let p = new T.Vector3(hero.x - fx * 3.0, 2.6, hero.z - fz * 3.0);
+    if (!clubWalk(p.x - CO.x, p.z - CO.z)) {
+      for (let k = 0.85; k >= 0.1; k -= 0.1) {
+        const q = new T.Vector3(hero.x - fx * 3.0 * k, 2.6, hero.z - fz * 3.0 * k);
+        if (clubWalk(q.x - CO.x, q.z - CO.z)) { p = q; break; }
+        if (k < 0.2) p = new T.Vector3(hero.x, 2.8, hero.z + 0.01);
+      }
+    }
+    p.y = Math.min(p.y, 2.9);
+    camera.position.copy(p);
+    camera.lookAt(hero.x + fx * 1.2, 1.1, hero.z + fz * 1.2);
+  }
+
   // ---------- tentacle attack warning ----------
   const warnRing = new THREE.Mesh(new THREE.RingGeometry(4.2, 5.2, 28), new THREE.MeshBasicMaterial({ color: 0xff3b3b, transparent: true, opacity: 0.0, side: THREE.DoubleSide, depthWrite: false }));
   warnRing.rotation.x = -Math.PI / 2; warnRing.visible = false; cavern.add(warnRing);
@@ -292,7 +397,7 @@ export function installPartB(A) {
   const UW_FOG = new THREE.FogExp2(0x063a52, 0.035);
   const hidden = [];
   function setSurfaceVisible(v) {
-    if (!v) { hidden.length = 0; for (const o of scene.children) { if (o !== cavern && o !== interior && o !== hero.group && !interiorLights.includes(o) && o.visible && o !== camera && !o.isLight) { hidden.push(o); o.visible = false; } } }
+    if (!v) { hidden.length = 0; for (const o of scene.children) { if (o !== cavern && o !== interior && o !== club && o !== hero.group && !interiorLights.includes(o) && o.visible && o !== camera && !o.isLight) { hidden.push(o); o.visible = false; } } }
     else { for (const o of hidden) o.visible = true; hidden.length = 0; hero.group.visible = true; }
   }
 
@@ -302,8 +407,7 @@ export function installPartB(A) {
     $('partDone').classList.remove('show');
     loadAssets();
     B.stage = 'clubhouse';
-    objective('Go to the clubhouse and steal the scuba gear.');
-    setMarker(PLACES.scuba, 'Clubhouse: scuba gear');
+    objective('');   // nothing points to the scuba gear at the start (Lenny)
     checkpoint('partb_start', { stage: 'clubhouse', x: hero.x, z: hero.z });
     say('shelly_cp_comfortable');
   }
@@ -347,7 +451,7 @@ export function installPartB(A) {
     const d = deckSpot(); hero.place(d.x, d.z, Math.atan2(PLACES.parentsPool.x - d.x, PLACES.parentsPool.z - d.z));
     hero.depth = 0; hero.swimming = false;
     say('shelly_m2_nogear_tank');
-    if (!B.hasScuba) { setMarker(PLACES.scuba, 'Clubhouse: scuba gear'); objective('Get scuba gear at the clubhouse.'); }
+    if (!B.hasScuba) { setMarker(PLACES.clubDoor, 'Clubhouse: scuba gear'); objective('Get scuba gear at the clubhouse.'); }   // Lenny: clubhouse marker appears ONLY after the failed dive
   }
 
   async function enterCavern(depth = 1.5) {
@@ -380,6 +484,7 @@ export function installPartB(A) {
   }
 
   // ---------- boss ----------
+  let atkClock = 0, atkHit = false;
   let atkT = 3.5, atkPhase = 'wait', atkKind = 'swipe', stunT = 0, suctionT = 0, rechargeT = 0, lineT = 6, lineI = 1;
   let defeatT = 0;
   const bossHome = new THREE.Vector3(0, CAVERN_OFFSET.y - 55.5, -3);
@@ -401,7 +506,13 @@ export function installPartB(A) {
     for (const m of suction) m.visible = true;
     A.shake && A.shake.add(0.4);
     if (B.bossHits >= 3) {
-      defeatT = 4.5;
+      defeatT = 3.0;   // drain_defeat clip is 3.0 s, she is gone by the end
+      if (christine) {
+        christine.position.set(B.suckPoint.x, B.suckPoint.y, B.suckPoint.z);   // origin on the drain's suck_point: she is pulled straight down
+        christine.rotation.z = 0; christine.scale.setScalar(christineBaseScale);
+        for (const a of Object.values(chrActs)) a.stop();
+        if (chrActs.drain_defeat) { chrActs.drain_defeat.reset().play(); }
+      }
       say('christine_m2_defeat', 4);
       checkpoint('drain_3', { stage: 'defeat', hits: 3 });
     } else {
@@ -417,6 +528,13 @@ export function installPartB(A) {
 
   function respawn(cp) {
     B.health = 100; B.invuln = 2;
+    if (game.freeRoamRespawn) game.freeRoamRespawn();
+    if (!B.inCavern && !(cp && /^drain|^cavern/.test(cp.id))) {   // free-roam death on the surface: back to the last surface checkpoint
+      const d0 = cp && cp.data ? cp.data : {};
+      if (d0.x !== undefined) hero.place(d0.x, d0.z, hero.yaw);
+      hero.health = 100; hero.dead = false;
+      return;
+    }
     const d = cp && cp.data ? cp.data : { stage: 'cavern', hits: 0 };
     B.bossHits = d.hits || 0; paintHits();
     if (!B.inCavern) enterCavern(50);
@@ -470,9 +588,9 @@ export function installPartB(A) {
       return;
     }
     // scuba pickup
-    if (!B.hasScuba && scubaProp && Math.hypot(hero.x - PLACES.scuba.x, hero.z - PLACES.scuba.z) < 2.6) giveScuba();
+    if (!(game.freeRoamDriving && game.freeRoamDriving())) clubDoorCheck();
     // enter-house trigger (after the gear, or anyway once near the house)
-    if (!B.houseDone && Math.hypot(hero.x - PLACES.parentsHouse.x, hero.z - PLACES.parentsHouse.z) < 13) enterHouse();
+    if (!B.houseDone && !(game.freeRoamDriving && game.freeRoamDriving()) && Math.hypot(hero.x - PLACES.parentsHouse.x, hero.z - PLACES.parentsHouse.z) < 13) enterHouse();
     // parents' pool
     if (hero.swimming && isInParentsPool()) {
       if (!B.hasScuba) { if (B.gagT <= 0) nogearGag(); }
@@ -532,11 +650,10 @@ export function installPartB(A) {
     lineT -= dt;
     if (lineT <= 0 && defeatT <= 0) { lineI = lineI % 8 + 1; say('christine_m2_boss_0' + lineI); lineT = 11; }
 
-    // defeat sequence: pulled into the drain
+    // defeat sequence: drain_defeat clip, origin on the suck_point
     if (defeatT > 0) {
       defeatT -= dt;
-      christine.position.lerp(new THREE.Vector3(B.suckPoint.x, B.suckPoint.y + 0.3, B.suckPoint.z), Math.min(1, dt * 1.2));
-      christine.rotation.y += dt * 6; christine.scale.multiplyScalar(Math.max(0.9, 1 - dt * 0.25));
+      christine.position.set(B.suckPoint.x, B.suckPoint.y, B.suckPoint.z);
       if (defeatT <= 0) finishBoss();
       return;
     }
@@ -552,29 +669,34 @@ export function installPartB(A) {
       christine.position.y += ((CAVERN_OFFSET.y - 55.5) - christine.position.y) * Math.min(1, dt);
       christine.rotation.y = Math.atan2(hero.x - christine.position.x, hero.z - christine.position.z);
       const cr = Math.hypot(christine.position.x, christine.position.z); if (cr > 9) { christine.position.x *= 9 / cr; christine.position.z *= 9 / cr; }
-      // attacks
+      // attacks: tentacle_attack clip (2.0 s, starts and ends on idle). Damage only during its sweep, 0.75-1.1 s.
       const reach = atkKind === 'grab' ? 4.5 : 5.5;
       if (atkPhase === 'wait') {
         atkT -= dt;
-        if (atkT <= 0 && B.depth > 36) { atkPhase = 'warn'; atkT = life.easy ? 1.8 : 1.3; atkKind = Math.random() < 0.4 ? 'grab' : 'swipe'; warnRing.visible = true; if (atkKind === 'grab') say('christine_m2_boss_08'); }
+        if (atkT <= 0 && B.depth > 36) { atkPhase = 'attack'; atkClock = 0; atkHit = false; atkKind = Math.random() < 0.4 ? 'grab' : 'swipe'; warnRing.visible = true; if (atkKind === 'grab') say('christine_m2_boss_08');
+          if (chrActs.tentacle_attack) { if (chrActs.idle) chrActs.idle.stop(); chrActs.tentacle_attack.reset().play(); } }
         else if (atkT <= 0) atkT = 1;
-      } else if (atkPhase === 'warn') {
-        atkT -= dt;
+      } else if (atkPhase === 'attack') {
+        atkClock += dt;
+        const sweeping = atkClock >= 0.75 && atkClock <= 1.1;
         warnRing.position.set(christine.position.x, christine.position.y - 2.5, christine.position.z);
-        warnRing.material.opacity = 0.35 + 0.35 * Math.sin(time * 14);
-        for (const t of tentacles) t.rotation.x = -0.6 * (1 - Math.max(0, atkT) / 1.3);
-        if (atkT <= 0) {
-          atkPhase = 'wait'; atkT = life.easy ? 4.5 : 3.2;
-          warnRing.material.opacity = 0; warnRing.visible = false;
-          for (const t of tentacles) t.rotation.x = 0.5;
+        warnRing.material.opacity = atkClock < 0.75 ? 0.35 + 0.35 * Math.sin(time * 14) : 0;
+        if (atkClock >= 0.75) warnRing.visible = false;
+        if (sweeping && !atkHit) {
           const dd = Math.hypot(hero.x - christine.position.x, hero.z - christine.position.z, hy - christine.position.y);
           if (dd < reach) {
+            atkHit = true;
             hurtShelly(atkKind === 'grab' ? 24 : 16, atkKind);
             if (atkKind === 'grab') { const l = dd || 1; hero.x += (hero.x - christine.position.x) / l * 3; hero.z += (hero.z - christine.position.z) / l * 3; }
           }
         }
+        if (atkClock >= 2.0) {
+          atkPhase = 'wait'; atkT = life.easy ? 4.5 : 3.2;
+          warnRing.material.opacity = 0; warnRing.visible = false;
+          if (chrActs.tentacle_attack) chrActs.tentacle_attack.stop();
+          if (chrActs.idle) chrActs.idle.reset().play();
+        }
       }
-      for (const t of tentacles) t.rotation.z = Math.sin(time * 2 + t.id) * 0.12;
     }
     // switch prompt
     const sd = Math.hypot(hero.x - B.switchPoint.x, hero.z - B.switchPoint.z, hy - B.switchPoint.y);
@@ -625,15 +747,16 @@ export function installPartB(A) {
     if (!B.active || life.dead || B.ended) { if (B.active) updateArrow(); return; }
     clock += dt;
     if (A.getMode() !== 'foot') return;
-    if (B.inCavern) updateCavern(dt, clock); else if (B.inInterior) updateInterior(dt); else if (B.loaded || true) updateSurface(dt);
+    if (B.inCavern) updateCavern(dt, clock); else if (B.inClub) updateClub(dt); else if (B.inInterior) updateInterior(dt); else if (B.loaded || true) updateSurface(dt);
     updateArrow();
   }
 
   // ---------- debug jumps for each stage ----------
   const stages = {
     async foot() { begin(); },
-    async clubhouse() { begin(); await loadAssets(); hero.place(PLACES.scuba.x + 6, PLACES.scuba.z + 6, 0); },
-    async scuba() { begin(); await loadAssets(); hero.place(PLACES.scuba.x + 6, PLACES.scuba.z + 6, 0); giveScuba(); },
+    async clubhouse() { begin(); await loadAssets(); hero.place(PLACES.clubDoorOut.x + 3, PLACES.clubDoorOut.z - 2.5, 0); },
+    async clubin() { begin(); await loadAssets(); await loadClub(); hero.place(PLACES.clubDoorOut.x, PLACES.clubDoorOut.z, 0); await enterClub(); },
+    async scuba() { begin(); await loadAssets(); hero.place(PLACES.clubDoorOut.x, PLACES.clubDoorOut.z, 0); giveScuba(); },
     async house() { begin(); await loadAssets(); giveScuba(); hero.place(PLACES.parentsHouse.x + 9, PLACES.parentsHouse.z + 4, 0); },
     async interior() { begin(); await loadAssets(); giveScuba(); hero.place(PLACES.parentsHouse.x + 9, PLACES.parentsHouse.z + 4, 0); await enterHouse(); },
     async pool() { begin(); await loadAssets(); giveScuba(); await enterHouse(); if (B.inInterior) { B.inInterior = false; interior.visible = false; for (const l of interiorLights) l.visible = false; scene.fog = savedInteriorLook.fog; scene.background = savedInteriorLook.bg; setSurfaceVisible(true); document.body.classList.remove('interior'); B.stage = 'pool'; } hero.place(PLACES.parentsPool.x + 4.5, PLACES.parentsPool.z + 1, 0); },
@@ -660,7 +783,10 @@ export function installPartB(A) {
     get inCavern() { return B.inCavern; },
     get inInterior() { return !!B.inInterior; },
     interiorCamera,
+    get inClub() { return !!B.inClub; },
+    get bossDebug() { return { phase: atkPhase, clock: +atkClock.toFixed(2), defeatT: +defeatT.toFixed(2), hits: B.bossHits, defeated: B.bossDefeated, hp: B.health, acts: Object.fromEntries(Object.entries(chrActs).map(([k, a]) => [k, { running: a.isRunning(), t: +a.time.toFixed(2) }])), pos: christine ? christine.position.toArray().map((v) => +v.toFixed(2)) : null, suck: B.suckPoint ? B.suckPoint.toArray().map((v) => +v.toFixed(2)) : null, visible: christine ? christine.visible : null }; },
+    clubCamera,
     get blocked() { return life.dead || B.ended || B.gagT > 0; },
-    mapMarkers() { return B.marker && !B.inCavern && !B.inInterior ? [B.marker] : []; },
+    mapMarkers() { return B.marker && !B.inCavern && !B.inInterior && !B.inClub ? [B.marker] : []; },
   };
 }

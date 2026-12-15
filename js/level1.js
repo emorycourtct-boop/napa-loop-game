@@ -22,6 +22,7 @@ import { makeBox } from './collision.js';
 import { gltfLoader, keepLod0 } from './gltf.js';
 import { LINES, makeSay } from './lines.js';
 import { installPartB } from './partb.js';
+import { installFreeRoam } from './freeroam.js';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -148,6 +149,18 @@ async function main() {
   const empty = (name) => { const n = gateRoot.getObjectByName(name); return n ? n.getWorldPosition(new THREE.Vector3()) : null; };
   const bStart = empty('boulevard_start_at_county_rd_850');
   const BOULEVARD_START_S = bStart ? sOf(bStart.x, bStart.z) : ROAD_END_S;   // the boulevard model has its own road from here on
+  // clubhouse: the two big axis-aligned boxes around the rotated clubhouse buildings blocked the main door
+  // (the door at (317.4, -135.0) was ~17 m inside the box). Replace them with boxes turned to match the buildings.
+  {
+    const deg = Math.PI / 180, YAW = 129.09 * deg;
+    const ux = Math.cos(YAW), uz = -Math.sin(YAW), nx = 0.7761, nz = -0.6306;
+    const obb = (u0, u1, n0, n1, h) => { const u = (u0 + u1) / 2, n = (n0 + n1) / 2; return makeBox(u * ux + n * nx, u * uz + n * nz, (u1 - u0) / 2, (n1 - n0) / 2, YAW, 'clubhouse', h); };
+    for (const b of world.boxes) {
+      if (b.kind === 'clubhouse' && ((Math.abs(b.x - 282.82) < 0.1 && Math.abs(b.z + 100.9) < 0.1) || (Math.abs(b.x - 310.14) < 0.1 && Math.abs(b.z + 40.91) < 0.1))) b.disabled = true;
+    }
+    world.boxes.push(obb(-135, -73, 239, 330.3, 10));   // clubhouse main building; door side ends at the wall
+    world.boxes.push(obb(-191.5, -132.5, 251.5, 289.5, 8));   // second clubhouse building
+  }
   const gateCols = [];
   gateRoot.traverse((o) => { if (o.isMesh && /convcolonly|col-colonly/.test(o.name)) gateCols.push(o); });
   for (const o of gateCols) {   // the model's box colliders (sign, pillar, gazebo, lamp, median islands) -> 2D collision boxes
@@ -161,7 +174,12 @@ async function main() {
   if (stallPt) STALL_S = sOf(stallPt.x, stallPt.z);
   const LEAK_CREEP = 4;                     // m/s: slowest the leaking car moves before the stall trigger
   let leakSlowT = 0;
-  const STALL_TRIGGER_S = (stallZone ? sOf(stallZone.x, stallZone.z) : STALL_S) - STALL_COAST;
+  const STALL_TRIGGER_S = (stallZone ? sOf(stallZone.x, stallZone.z) : STALL_S) - STALL_COAST;   // old spot: just past the entrance sign
+  // New stop (Lenny, Dec 15, 2026): about 50 m before the first houses of the Napa Loop houses area.
+  // First house edges (from data/colliders.json) start at s = 819.2 along the road, so the car stops at s = 769.2.
+  const FIRST_HOUSE_S = 819.2;
+  const DIE_S = FIRST_HOUSE_S - 50;
+  const DIE_TRIGGER_S = DIE_S - STALL_COAST;
   const gateInfo = { root: gateRoot, stallPoint: stallPt, stallZone, spawnA: empty('spawn_inbound_lane_A'), spawnB: empty('spawn_inbound_lane_B'),
     monumentSignFront: empty('monument_sign_front'), boulevardStart: bStart, boulevardEnd: empty('boulevard_end_joins_terrain_roads') };
 
@@ -186,8 +204,9 @@ async function main() {
   { const a = P(ROAD_BACK_S, 3.65), b = P(ROAD_BACK_S, -3.65), c = P(BOULEVARD_START_S, 3.65), d = P(BOULEVARD_START_S, -3.65);
     world.roads.push([[a.x, a.z], [b.x, b.z], [c.x, c.z]], [[b.x, b.z], [d.x, d.z], [c.x, c.z]]); }
   // road edges: invisible walls so the drive stays linear
-  const wall = (s0, s1, lat) => { const m = P((s0 + s1) / 2, lat); world.boxes.push(makeBox(m.x, m.z, 0.3, (s1 - s0) / 2, HEAD, 'wall', 1)); };
-  for (let s = ROAD_BACK_S; s < ROAD_END_S + 30; s += 40) { const e = Math.min(ROAD_END_S + 30, s + 40); wall(s, e, 6.9); wall(s, e, -6.9); }
+  const wall = (s0, s1, lat) => { const m = P((s0 + s1) / 2, lat); const wb = makeBox(m.x, m.z, 0.3, (s1 - s0) / 2, HEAD, 'wall', 1); wb.driveOnly = true; world.boxes.push(wb); };   // driveOnly: on foot these invisible walls are ignored
+  const WALL_END_S = DIE_S + 12;   // the drive now continues down Napa Loop to the new stop
+  for (let s = ROAD_BACK_S; s < WALL_END_S; s += 40) { const e = Math.min(WALL_END_S, s + 40); wall(s, e, 6.9); wall(s, e, -6.9); }
   { const m = P(ROAD_BACK_S); world.boxes.push(makeBox(m.x, m.z, 7, 0.4, HEAD, 'wall', 1)); }
 
   // palms along the road (one instanced mesh per palm part)
@@ -255,6 +274,7 @@ async function main() {
 
   // ---------- state ----------
   let mode = 'car', phase = 'intro', camYaw = HEAD, snapCamera = true, camFov = 62, cutsceneActive = false;
+
   let checkpoint = 0, sputterT = 6, sputterOn = 0, stopT = 0, gasSaid = false, myDaySaid = false;
   const game = {
     THREE, scene, camera, renderer, world, car, tesla, hero, pallets, input, config: L1, level: 'level-1', part: 'A',
@@ -294,6 +314,7 @@ async function main() {
     game.freeCam = { pos: v(fc.pos), target: v(fc.target), fov: fc.fov || 62 };
   }
   game.setFreeCam = (pos, target, fov) => setCam({ pos, target, fov });
+  game.debugSteps = (n) => { for (let i = 0; i < n; i++) step(); };   // test helper: advance the simulation
   game.debugJump = (s, speed = 15) => { if (mode === 'car') placeCar(s, 0, speed); };   // test helper: move the car along the road
   game.releaseFreeCam = () => { game.freeCam = null; snapCamera = true; camYaw = car.yaw; };
   async function trigger(id, ctx) {
@@ -358,6 +379,59 @@ async function main() {
     const x = car.x + car.bx * 7 + car.ax * 0.78, z = car.z + car.bz * 7 + car.az * 0.78;
     scripted.x = x; scripted.z = z; scripted.mesh.position.set(x, 0, z);
   }
+  // ---------- intro music (Level 1 only) ----------
+  // Starts low (0.25), looping, when Level 1 starts; on phones it waits for the first tap/touch (autoplay rules).
+  // Fades out over ~1 s and stops when Shelly gets out of the Tesla, and never restarts after that.
+  // Main file: level1_intro_loop.ogg (seamless loop). Fallback: level1_intro_loop.mp3 (loop points skip MP3 padding).
+  // Missing files: fails silently.
+  const intro = { ctx: null, gain: null, src: null, buffer: null, file: null, started: false, ended: false, loading: null, starts: 0, loops: 0 };
+  function introLoad() {
+    if (intro.loading) return intro.loading;
+    const probe = document.createElement('audio');
+    const ogg = !!(probe.canPlayType && probe.canPlayType('audio/ogg; codecs="vorbis"'));
+    const file = ogg ? 'audio/music/level1_intro_loop.ogg' : 'audio/music/level1_intro_loop.mp3';
+    intro.file = file;
+    intro.loading = fetch(file).then((r) => { if (!r.ok) throw new Error('missing'); return r.arrayBuffer(); })
+      .then((buf) => intro.ctx.decodeAudioData(buf)).then((b) => { intro.buffer = b; })
+      .catch(() => { if (ogg) { intro.file = 'audio/music/level1_intro_loop.mp3'; return fetch(intro.file).then((r) => { if (!r.ok) throw new Error('missing'); return r.arrayBuffer(); }).then((buf) => intro.ctx.decodeAudioData(buf)).then((b) => { intro.buffer = b; }).catch(() => {}); } });
+    return intro.loading;
+  }
+  function introStart() {
+    if (intro.ended || intro.started) return;
+    if (phase === 'foot') return;
+    try {
+      if (!intro.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) { intro.ended = true; return; } intro.ctx = new AC(); intro.gain = intro.ctx.createGain(); intro.gain.gain.value = 0.25; intro.gain.connect(intro.ctx.destination); }
+      if (intro.ctx.state === 'suspended') intro.ctx.resume().catch(() => {});
+    } catch (e) { return; }
+    introLoad().then(() => {
+      if (intro.ended || intro.started || !intro.buffer || !intro.ctx) return;
+      if (intro.ctx.state !== 'running') return;   // still waiting for a tap
+      const src = intro.ctx.createBufferSource();
+      src.buffer = intro.buffer; src.loop = true;
+      if (/\.mp3$/.test(intro.file)) { src.loopStart = 1105 / 44100; src.loopEnd = (1105 + 877590) / 44100; }
+      else { src.loopStart = 0; src.loopEnd = Math.min(intro.buffer.duration, 877590 / 44100); }
+      src.connect(intro.gain);
+      src.start(0);
+      intro.src = src; intro.started = true; intro.starts++; intro.startedAt = intro.ctx.currentTime;
+    }).catch(() => {});
+  }
+  function introStop() {
+    if (intro.ended) return;
+    intro.ended = true;
+    const ctx = intro.ctx, g = intro.gain, src = intro.src;
+    if (!ctx || !g) return;
+    try {
+      const now = ctx.currentTime;
+      g.gain.cancelScheduledValues(now); g.gain.setValueAtTime(g.gain.value, now); g.gain.linearRampToValueAtTime(0, now + 1.0);
+      if (src) src.stop(now + 1.05);
+    } catch (e) {}
+  }
+  const introGesture = () => { if (!intro.ended && !intro.started) introStart(); };
+  for (const ev of ['pointerdown', 'touchstart', 'touchend', 'keydown']) window.addEventListener(ev, introGesture, { passive: true });
+  Object.defineProperty(intro, 'playTime', { get() { return intro.startedAt !== undefined && intro.ctx ? +(intro.ctx.currentTime - intro.startedAt).toFixed(2) : 0; } });
+  Object.defineProperty(intro, 'state', { get() { return intro.ctx ? intro.ctx.state : null; } });
+  game.introMusic = intro;
+
   function stall() {
     phase = 'stalling'; car.engineOff = true; objective('');
     toast('THE TESLA DIED', 1800);
@@ -369,11 +443,15 @@ async function main() {
     const x = car.x + car.ax * (car.hx + 0.7), z = car.z + car.az * (car.hx + 0.7);
     hero.place(x, z, car.yaw + Math.PI / 2); hero.health = 100;
     setMode('foot'); camYaw = car.yaw; snapCamera = true;
+    introStop();   // music ends when Shelly gets out
+    if (freeRoam) freeRoam.start();   // free roam starts once Shelly is out of the Tesla
     objective('Shelly needs to get out of town for a while.');
     window.dispatchEvent(new CustomEvent('level1-partA-complete'));
     partB.begin();
   }
   function reset() {   // back to the last checkpoint (easy game: nothing is lost)
+    if (phase === 'foot' && freeRoam && freeRoam.inCar) { freeRoam.action(); }
+    if (phase === 'foot' && game.life && game.life.checkpoint && !partB.inCavern) { const d = game.life.checkpoint.data || {}; if (d.x !== undefined) hero.place(d.x, d.z, hero.yaw); toast('CHECKPOINT'); return; }
     if (mode === 'foot' && game.life && game.life.checkpoint && !partB.inCavern) { const d = game.life.checkpoint.data || {}; if (d.x !== undefined) hero.place(d.x, d.z, hero.yaw); toast('CHECKPOINT'); return; }
     const s = CHECKPOINTS[checkpoint];
     placeCar(s, 0, 0); car.engineOff = false;
@@ -400,12 +478,14 @@ async function main() {
       return;
     }
     if (partB.inCavern && mode === 'foot') { partB.cavernCamera(); return; }
+    if (partB.inClub && mode === 'foot') { partB.clubCamera(); return; }
     if (partB.inInterior && mode === 'foot') { partB.interiorCamera(); return; }
     let tx, tz, back, up, lookY, ahead, speed;
     if (mode === 'car') {
-      let d = car.yaw - camYaw; d = Math.atan2(Math.sin(d), Math.cos(d));
+      const dc = freeRoam && freeRoam.inCar ? freeRoam.cur.car : car;
+      let d = dc.yaw - camYaw; d = Math.atan2(Math.sin(d), Math.cos(d));
       camYaw += snapCamera ? d : d * (1 - Math.exp(-3.2 * dt));
-      tx = car.x; tz = car.z; speed = car.speed;
+      tx = dc.x; tz = dc.z; speed = dc.speed;
       back = 8.2 + Math.min(3, speed * 0.08); up = 3.7 + Math.min(1.2, speed * 0.03); lookY = 1.3; ahead = 4;
     } else {
       const look = input.takeLook(); if (look) camYaw -= look * 0.007;
@@ -431,7 +511,10 @@ async function main() {
     if (cutsceneActive) return;   // the cutscene player moves things itself
     const s = sOf(car.x, car.z);
     // car controls (with the leaking car sputtering now and then)
-    if (mode === 'car') {
+    if (mode === 'car' && freeRoam && freeRoam.inCar) {
+      carIn.gas = input.gas; carIn.brake = input.brake; carIn.steer = input.steer;
+      freeRoam.cur.car.step(STEP, carIn, world);
+    } else if (mode === 'car') {
       carIn.gas = input.gas; carIn.brake = input.brake; carIn.steer = input.steer;
       if (phase === 'intro') { carIn.gas = false; carIn.brake = false; carIn.steer = 0; }
       if (phase === 'leaking') {
@@ -445,14 +528,15 @@ async function main() {
       car.step(STEP, phase === 'foot' ? NO_INPUT : carIn, world);
     } else {
       car.step(STEP, NO_INPUT, world);
-      if (!partB.inCavern && !partB.inInterior && !partB.blocked) {
+      if (!partB.inCavern && !partB.inInterior && !partB.inClub && !partB.blocked) {
         const diving = hero.swimming ? (input.dive ? 1 : 0) - (input.up ? 1 : 0) : 0;
         hero.step(STEP, input.move, camYaw, world, world.cars, diving);
         document.body.classList.toggle('swim', hero.swimming);
       }
       partB.update(STEP);
     }
-    pallets.update(STEP, car);
+    pallets.update(STEP, freeRoam && freeRoam.inCar ? freeRoam.cur.car : car);
+    if (freeRoam) freeRoam.step(STEP);
     // story triggers
     if (phase === 'drive') {
       if (!gasSaid && s > GAS_S - 22) { gasSaid = true; say('shelly_cp_gas'); }
@@ -465,11 +549,11 @@ async function main() {
     } else if (phase === 'leaking') {
       if (trailOn && car.speed > 0.3) dropTrail();
       if (s > CHECKPOINTS[3] && checkpoint < 3) checkpoint = 3;
-      if (s > STALL_TRIGGER_S) stall();
+      if (s > DIE_TRIGGER_S) stall();   // the engine dies shortly before the new stop, then the car rolls to a stop there
     } else if (phase === 'stalling') {
       if (trailOn && car.speed > 0.3) dropTrail();
       // roll to a stop on the gate model's car_stall_point
-      const left = STALL_S - s, want = left > 0 ? Math.sqrt(2 * 2.2 * left) : 0;
+      const left = DIE_S - s, want = left > 0 ? Math.sqrt(2 * 2.2 * left) : 0;
       if (car.speed > want && car.speed > 0.01) { const k = Math.max(0, want / car.speed); car.vx *= Math.max(k, 0.9); car.vz *= Math.max(k, 0.9); }
       if (car.speed < 0.4) { phase = 'stopped'; stopT = 0; }
     } else if (phase === 'stopped') {
@@ -477,7 +561,7 @@ async function main() {
     }
       // The leaking car must always reach the stall: if it stops or gets wedged (for example sideways against
       // the monument after drifting onto the shoulder), keep it creeping forward along the road toward the lane centre.
-      if ((phase === 'leaking' && s < STALL_TRIGGER_S) || ((phase === 'stalling' || phase === 'stopped') && s < STALL_S - 1.0)) {
+      if ((phase === 'leaking' && s < DIE_TRIGGER_S) || ((phase === 'stalling' || phase === 'stopped') && s < DIE_S - 1.0)) {
         if (car.speed < LEAK_CREEP) leakSlowT += STEP; else leakSlowT = 0;
         if (phase === 'stopped' && leakSlowT > 0.5) { phase = 'stalling'; }
         if (leakSlowT > 0.5) {
@@ -504,12 +588,13 @@ async function main() {
       acc += dt;
       while (acc >= STEP) { step(); acc -= STEP; }
       tesla.update(dt); particles.update(dt); debris.update(dt); shake.update(dt);
+      if (freeRoam) freeRoam.update(dt);
     }
     car.syncMesh();
     updateCamera(dt);
     renderer.render(scene, camera);
-    const pp = mode === 'car' ? car : hero;
-    minimap.draw(dt, { x: pp.x, z: pp.z, yaw: mode === 'car' ? car.yaw : hero.yaw, camYaw: game.freeCam ? 0 : camYaw, cars: [car], gear: partB.mapMarkers(), npcs: [], pickups: [], birds: [] });
+    const pp = mode === 'car' ? (freeRoam && freeRoam.inCar ? freeRoam.cur.car : car) : hero;
+    minimap.draw(dt, { x: pp.x, z: pp.z, yaw: mode === 'car' ? car.yaw : hero.yaw, camYaw: game.freeCam ? 0 : camYaw, cars: freeRoam ? [car, ...freeRoam.vehicles.map((v) => v.car)] : [car], gear: partB.mapMarkers(), npcs: [], pickups: [], birds: [] });
     speedEl.textContent = Math.round((mode === 'car' ? car.speed : hero.speed) * 3.6);
     const h = Math.round(tesla.damage.health);
     if (h !== shownH) { shownH = h; healthEl.style.width = h + '%'; healthEl.style.background = h > 60 ? '#5be37d' : h > 30 ? '#f2c14e' : '#ff5a4a'; }
@@ -517,11 +602,23 @@ async function main() {
     if (fpsT >= 1) { game.fps = frames / fpsT; frames = 0; fpsT = 0; if (showFps) fpsEl.textContent = Math.round(game.fps) + ' fps, ' + renderer.info.render.calls + ' calls'; }
   }
 
+  // ---------- free roam (sandbox systems, starts when Shelly gets out) ----------
+  let freeRoam = null;
+  let partB = null;
+  try {
+    freeRoam = await installFreeRoam({ scene, world, hero, tesla, input, game, sfx, shake, particles, debris, pallets, toast,
+      partB: { get inCavern() { return partB ? partB.inCavern : false; }, get inInterior() { return partB ? partB.inInterior : false; }, get inClub() { return partB ? partB.inClub : false; } },
+      setMode, setCamYaw: (y) => { camYaw = y; snapCamera = true; } });
+  } catch (e) { console.error('free roam failed to load', e); }
+  game.freeRoam = freeRoam;
+  game.freeRoamDriving = () => !!(freeRoam && freeRoam.inCar);
+  game.freeRoamRespawn = () => { if (freeRoam) freeRoam.afterRespawn(); };
+
   // ---------- Part B ----------
-  const partB = installPartB({
+  partB = installPartB({
     THREE, scene, camera, renderer, world, hero, car, tesla, input, game, say, toast, objective, trigger, shake,
     getCamYaw: () => camYaw, getMode: () => mode,
-    forceFoot: () => { if (sOf(car.x, car.z) < STALL_S - 5) { placeCar(STALL_S, 0, 0); car.vx = car.vz = 0; } phase = 'foot'; car.engineOff = true; const x = car.x + car.ax * (car.hx + 0.7), z = car.z + car.az * (car.hx + 0.7); hero.place(x, z, car.yaw + Math.PI / 2); setMode('foot'); camYaw = car.yaw; snapCamera = true; },
+    forceFoot: () => { if (sOf(car.x, car.z) < DIE_S - 5) { placeCar(DIE_S, 0, 0); car.vx = car.vz = 0; } phase = 'foot'; car.engineOff = true; const x = car.x + car.ax * (car.hx + 0.7), z = car.z + car.az * (car.hx + 0.7); hero.place(x, z, car.yaw + Math.PI / 2); setMode('foot'); camYaw = car.yaw; snapCamera = true; },
   });
   game.partBApi = partB;
 
@@ -530,7 +627,9 @@ async function main() {
   placeCar(0, 0, L1.START_SPEED);
   $('loading').classList.add('done');
   game.stats.loadMs = Math.round(performance.now() - t0);
-  if (params.get('stage')) { phase = 'foot'; game.debugStage(params.get('stage')); setTimeout(() => $('titleCard').classList.remove('show'), 1300); }
+  if (params.get('stage')) { phase = 'foot'; if (freeRoam) freeRoam.start(); game.debugStage(params.get('stage')); setTimeout(() => $('titleCard').classList.remove('show'), 1300); }
+  if (params.get('stage')) intro.ended = true;   // debug jumps start on foot
+  else introStart();
   game.ready = true;
   requestAnimationFrame((t) => { last = t; frame(t); });
   // opening: a cutscene hook first; without a player, a title card over the drive
