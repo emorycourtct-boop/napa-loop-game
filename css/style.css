@@ -146,3 +146,6 @@ body.car #minimap { top: calc(max(10px, env(safe-area-inset-top)) + 112px); }
 body.level1 #phealth, body.level1 #footPad, body.level1 #hint { display: none; }
 body.level1.car #btnAction { display: none; }
 body.cutscene #hud > *:not(#subtitle), body.cutscene #controls, body.cutscene #joyZone, body.cutscene #minimap, body.cutscene #btnAction { visibility: hidden; }
+
+/* in the cavern the swimmer is in the middle of the screen, so put subtitles near the top */
+body.cavern #subtitle { bottom: auto; top: calc(max(8px, env(safe-area-inset-top)) + 96px); font-size: 16px; max-width: min(70vw, 520px); }

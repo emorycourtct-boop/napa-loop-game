@@ -174,10 +174,11 @@ export class Character {
     const sy = b * (this.waterY - this.depth - 0.95 * Math.cos(1.2) - 0.1), back = 0.8 * b;
     this.group.position.set(this.x - Math.sin(this.yaw) * back, sy, this.z - Math.cos(this.yaw) * back);
     this.group.rotation.set(this.dead ? -Math.PI / 2 : th, this.yaw, 0, 'YXZ');
-    if (this.dead) this.group.position.y = Math.max(0.25, b * (this.waterY + 0.1));
+    if (this.dead) this.group.position.y = this.waterY < -10 ? b * (this.waterY - this.depth) : Math.max(0.25, b * (this.waterY + 0.1));
     const k = Math.min(1, b * 3);
     const kd = Math.min(1, this.depth / 0.5);   // once he's under, nothing is cut off
-    this.clipPlane.constant = -((1 - k) * -50 + k * (this.waterY * (1 - kd) - 5 * kd));
+    // underwater nothing is cut off, even when the water surface is far below ground (the cavern)
+    this.clipPlane.constant = kd >= 1 ? 10000 : -((1 - k) * -50 + k * (this.waterY * (1 - kd) - 5 * kd));
     this.look.animate(this.phase, this.amount, this.t, this.swingT, this.speed, this.dead ? 0 : b);
   }
 }

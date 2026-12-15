@@ -21,6 +21,7 @@ import { Minimap } from './minimap.js';
 import { makeBox } from './collision.js';
 import { gltfLoader, keepLod0 } from './gltf.js';
 import { LINES, makeSay } from './lines.js';
+import { installPartB } from './partb.js';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -118,28 +119,6 @@ async function main() {
   const car = tesla.car;
   world.cars = [car];
   world.bounds = { minX: -235, maxX: 475, minZ: -295, maxZ: Z0 + 200 };
-
-  // The Forge's ground patch beside the entry join (ground_patch_join) faces downward, and the game draws
-  // ground from the top side only, so it was invisible and sky showed beside the road. Turn those faces up.
-  // The scene is merged by material, so find merged meshes made only of downward flat faces at the patch height.
-  for (const m of world.root.children) {
-    const geo = m.geometry, pos = geo && geo.attributes.position, nor = geo && geo.attributes.normal;
-    if (!pos || !nor || m.material?.name !== 'grass') continue;
-    const idx = geo.index, n = idx ? idx.count : pos.count;
-    let tris = 0, down = 0, flat = true;
-    for (let t = 0; t < n; t += 3) {
-      const a = idx ? idx.getX(t) : t, b = idx ? idx.getX(t + 1) : t + 1, c = idx ? idx.getX(t + 2) : t + 2;
-      tris++;
-      if (Math.abs(pos.getY(a) + 0.06) > 0.003 || Math.abs(pos.getY(b) + 0.06) > 0.003 || Math.abs(pos.getY(c) + 0.06) > 0.003) { flat = false; break; }
-      const ny = (pos.getZ(b) - pos.getZ(a)) * (pos.getX(c) - pos.getX(a)) - (pos.getX(b) - pos.getX(a)) * (pos.getZ(c) - pos.getZ(a));
-      if (ny < 0) down++;
-    }
-    if (!flat || !tris || down !== tris || tris > 8) continue;
-    for (let i = 0; i < nor.count; i++) nor.setXYZ(i, -nor.getX(i), -nor.getY(i), -nor.getZ(i));
-    nor.needsUpdate = true;
-    if (idx) { for (let t = 0; t < idx.count; t += 3) { const b = idx.getX(t + 1); idx.setX(t + 1, idx.getX(t + 2)); idx.setX(t + 2, b); } idx.needsUpdate = true; }
-    else { for (let t = 0; t < pos.count; t += 3) for (const at of [pos, nor]) { const bx = at.getX(t + 1), by = at.getY(t + 1), bz = at.getZ(t + 1); at.setXYZ(t + 1, at.getX(t + 2), at.getY(t + 2), at.getZ(t + 2)); at.setXYZ(t + 2, bx, by, bz); } pos.needsUpdate = true; }
-  }
 
   // ---------- the Verdana Village entry monument + boulevard (Forge model v2; the real entry has no gate) ----------
   // Model space: local -Z = inbound, +X = right shoulder when entering. Placed rotated 180 deg about Y relative to the
@@ -391,10 +370,11 @@ async function main() {
     hero.place(x, z, car.yaw + Math.PI / 2); hero.health = 100;
     setMode('foot'); camYaw = car.yaw; snapCamera = true;
     objective('Shelly needs to get out of town for a while.');
-    setTimeout(() => $('partDone').classList.add('show'), 1600);
     window.dispatchEvent(new CustomEvent('level1-partA-complete'));
+    partB.begin();
   }
   function reset() {   // back to the last checkpoint (easy game: nothing is lost)
+    if (mode === 'foot' && game.life && game.life.checkpoint && !partB.inCavern) { const d = game.life.checkpoint.data || {}; if (d.x !== undefined) hero.place(d.x, d.z, hero.yaw); toast('CHECKPOINT'); return; }
     const s = CHECKPOINTS[checkpoint];
     placeCar(s, 0, 0); car.engineOff = false;
     if (mode === 'foot' && phase !== 'foot') setMode('car');
@@ -419,6 +399,8 @@ async function main() {
       if (f.fov && camera.fov !== f.fov) { camera.fov = f.fov; camFov = f.fov; camera.updateProjectionMatrix(); }
       return;
     }
+    if (partB.inCavern && mode === 'foot') { partB.cavernCamera(); return; }
+    if (partB.inInterior && mode === 'foot') { partB.interiorCamera(); return; }
     let tx, tz, back, up, lookY, ahead, speed;
     if (mode === 'car') {
       let d = car.yaw - camYaw; d = Math.atan2(Math.sin(d), Math.cos(d));
@@ -463,7 +445,12 @@ async function main() {
       car.step(STEP, phase === 'foot' ? NO_INPUT : carIn, world);
     } else {
       car.step(STEP, NO_INPUT, world);
-      hero.step(STEP, input.move, camYaw, world, world.cars, 0);
+      if (!partB.inCavern && !partB.inInterior && !partB.blocked) {
+        const diving = hero.swimming ? (input.dive ? 1 : 0) - (input.up ? 1 : 0) : 0;
+        hero.step(STEP, input.move, camYaw, world, world.cars, diving);
+        document.body.classList.toggle('swim', hero.swimming);
+      }
+      partB.update(STEP);
     }
     pallets.update(STEP, car);
     // story triggers
@@ -522,7 +509,7 @@ async function main() {
     updateCamera(dt);
     renderer.render(scene, camera);
     const pp = mode === 'car' ? car : hero;
-    minimap.draw(dt, { x: pp.x, z: pp.z, yaw: mode === 'car' ? car.yaw : hero.yaw, camYaw: game.freeCam ? 0 : camYaw, cars: [car], gear: [], npcs: [], pickups: [], birds: [] });
+    minimap.draw(dt, { x: pp.x, z: pp.z, yaw: mode === 'car' ? car.yaw : hero.yaw, camYaw: game.freeCam ? 0 : camYaw, cars: [car], gear: partB.mapMarkers(), npcs: [], pickups: [], birds: [] });
     speedEl.textContent = Math.round((mode === 'car' ? car.speed : hero.speed) * 3.6);
     const h = Math.round(tesla.damage.health);
     if (h !== shownH) { shownH = h; healthEl.style.width = h + '%'; healthEl.style.background = h > 60 ? '#5be37d' : h > 30 ? '#f2c14e' : '#ff5a4a'; }
@@ -530,11 +517,20 @@ async function main() {
     if (fpsT >= 1) { game.fps = frames / fpsT; frames = 0; fpsT = 0; if (showFps) fpsEl.textContent = Math.round(game.fps) + ' fps, ' + renderer.info.render.calls + ' calls'; }
   }
 
+  // ---------- Part B ----------
+  const partB = installPartB({
+    THREE, scene, camera, renderer, world, hero, car, tesla, input, game, say, toast, objective, trigger, shake,
+    getCamYaw: () => camYaw, getMode: () => mode,
+    forceFoot: () => { if (sOf(car.x, car.z) < STALL_S - 5) { placeCar(STALL_S, 0, 0); car.vx = car.vz = 0; } phase = 'foot'; car.engineOff = true; const x = car.x + car.ax * (car.hx + 0.7), z = car.z + car.az * (car.hx + 0.7); hero.place(x, z, car.yaw + Math.PI / 2); setMode('foot'); camYaw = car.yaw; snapCamera = true; },
+  });
+  game.partBApi = partB;
+
   // ---------- go ----------
   setMode('car');
   placeCar(0, 0, L1.START_SPEED);
   $('loading').classList.add('done');
   game.stats.loadMs = Math.round(performance.now() - t0);
+  if (params.get('stage')) { phase = 'foot'; game.debugStage(params.get('stage')); setTimeout(() => $('titleCard').classList.remove('show'), 1300); }
   game.ready = true;
   requestAnimationFrame((t) => { last = t; frame(t); });
   // opening: a cutscene hook first; without a player, a title card over the drive
