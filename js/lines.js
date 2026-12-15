@@ -6,6 +6,8 @@ export const LINES = {
   shelly_cp_gas: { speaker: 'SHELLY', text: "If gas is killing you, you're doing something wrong.", file: 'audio/voice/shelly/shelly_cp_gas.mp3', audio: false },
   shelly_cp_comfortable: { speaker: 'SHELLY', text: "If you're comfortable, you're worthless.", file: 'audio/voice/shelly/shelly_cp_comfortable.mp3', audio: false },
   shelly_cp_backpack: { speaker: 'SHELLY', text: 'Backpack! Backpack!', file: 'audio/voice/shelly/shelly_cp_backpack.mp3', audio: false },
+  shelly_m1_walking_home: { speaker: 'SHELLY', text: "Super manifold my balls! Guess I'm walking home.", file: 'audio/voice/level-1/shelly_m1_walking_home.mp3', audio: 'auto' },
+  shelly_cp_fuckening: { speaker: 'SHELLY', text: 'Oh the fuckening!! So deep !!', file: 'audio/voice/shelly/shelly_cp_fuckening.mp3', audio: 'auto' },
   shelly_m1_what_was_that: { speaker: 'SHELLY', text: 'What the fuck was that?', file: 'audio/voice/level-1/shelly_m1_what_was_that.mp3', audio: false },
   // Part B: no-gear dive gag
   gavin_m2_nogear_01: { speaker: 'GAVIN', text: "Chat. My dad's drowning. Hold on, the lighting's good.", file: 'audio/voice/level-1/gavin_m2_nogear_01.mp3', audio: false },
@@ -28,6 +30,19 @@ export const LINES = {
   christine_m2_defeat: { speaker: 'CHRISTINE', text: 'WHO SHIT IN MY PANTS!?', file: 'audio/voice/level-1/christine_m2_defeat.mp3', audio: false },
 };
 
+const voiceCache = new Map();
+let manifestP = null;
+// audio/voice/manifest.json lists the recordings that are really there, so a missing recording never causes a failed request
+function voiceManifest() { if (!manifestP) manifestP = fetch('audio/voice/manifest.json').then((r) => r.ok ? r.json() : []).catch(() => []); return manifestP; }
+function voiceFile(file) {
+  if (!voiceCache.has(file)) voiceCache.set(file, voiceManifest().then((list) => list.includes(file) ? fetch(file).then((r) => {
+    const type = r.headers.get('content-type') || '';
+    if (!r.ok || /text\/html/.test(type)) return null;   // dev servers answer missing files with 404 (or an HTML page)
+    return r.blob().then((b) => URL.createObjectURL(b));
+  }).catch(() => null) : null).catch(() => null));
+  return voiceCache.get(file);
+}
+
 // Show a line as a subtitle (and play its audio when it exists). Returns the seconds it stays on screen.
 export function makeSay(el, sfx) {
   let timer = 0, current = null;
@@ -41,7 +56,10 @@ export function makeSay(el, sfx) {
     clearTimeout(timer);
     timer = setTimeout(() => el.classList.remove('show'), dur * 1000);
     if (current) { try { current.pause(); } catch (_) {} current = null; }
-    if (L.audio && (!sfx || sfx.on)) { current = new Audio(L.file); current.play().catch(() => {}); }
+    if (L.audio === 'auto') {
+      // play the recording if it has been added; otherwise the subtitle alone (a missing file is not an error)
+      if (!sfx || sfx.on) voiceFile(L.file).then((url) => { if (url && el.dataset.key === key) { current = new Audio(url); current.play().catch(() => {}); } });
+    } else if (L.audio && (!sfx || sfx.on)) { current = new Audio(L.file); current.play().catch(() => {}); }
     return dur;
   };
 }

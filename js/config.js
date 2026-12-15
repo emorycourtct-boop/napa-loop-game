@@ -112,6 +112,8 @@ export const CONFIG = {
     gnome:   { name: 'Garden gnome', shape: 'gnome', damage: 30, reach: 1.3, swing: 0.5, knock: 8 },
     bottle:  { name: 'Beer bottle', shape: 'bottle', damage: 22, reach: 1.3, swing: 0.35, knock: 3, uses: 4 },
     chainsaw: { name: 'Chainsaw', shape: 'chainsaw', damage: 75, reach: 1.8, swing: 0.3, knock: 3 },
+    frond:   { name: 'Palm frond', shape: 'frond', damage: 18, reach: 2.0, swing: 0.5, knock: 6 },
+    lamppiece: { name: 'Lamp post piece', shape: 'lamppiece', damage: 32, reach: 1.9, swing: 0.6, knock: 7 },
     // body parts you can take from the fallen (arc: lower = wider swing; default 0.25)
     arm:     { name: 'Severed arm', shape: 'arm', damage: 40, reach: 1.9, swing: 0.45, knock: 6 },
     leg:     { name: 'Severed leg', shape: 'leg', damage: 44, reach: 2.1, swing: 0.5, knock: 7 },

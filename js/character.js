@@ -97,6 +97,11 @@ export class Character {
   hurt(amount, fromX, fromZ, push = 3) {
     if (this.dead || this.swimming) return;
     amount *= Math.pow(1 - this.cfg.ARMOR_PER_PIECE, this.armor);   // pelts soak up damage
+    // armor breaks and disappears after two hits (Lenny, Dec 15): each hit breaks the top piece after its second hit
+    if (this.armor > 0) {
+      this.armorHits = (this.armorHits || 0) + 1;
+      if (this.armorHits >= 2) { this.armorHits = 0; this.armor--; this.peltColors.pop(); this._showPelts(); if (this.onArmorBreak) this.onArmorBreak(this.armor); }
+    }
     this.health = Math.max(0, this.health - amount); this.hurtT = 0;
     const dx = this.x - fromX, dz = this.z - fromZ, l = Math.hypot(dx, dz) || 1;
     this.kx += dx / l * push; this.kz += dz / l * push;

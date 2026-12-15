@@ -149,3 +149,12 @@ body.cutscene #hud > *:not(#subtitle), body.cutscene #controls, body.cutscene #j
 
 /* in the cavern the swimmer is in the middle of the screen, so put subtitles near the top */
 body.cavern #subtitle { bottom: auto; top: calc(max(8px, env(safe-area-inset-top)) + 96px); font-size: 16px; max-width: min(70vw, 520px); }
+
+/* objective button + panel (Level 1) */
+#objBtn { pointer-events: auto; position: fixed; left: max(10px, env(safe-area-inset-left)); top: calc(max(10px, env(safe-area-inset-top)) + 104px); z-index: 12; padding: 5px 9px; border-radius: 8px; border: 1px solid rgba(255,211,106,.8); background: rgba(0,0,0,.5); color: #ffd36a; font: 800 11px system-ui, sans-serif; letter-spacing: .5px; touch-action: manipulation; }
+body.car #objBtn { top: calc(max(10px, env(safe-area-inset-top)) + 150px); }
+#objPanel { position: fixed; left: max(10px, env(safe-area-inset-left)); top: calc(max(10px, env(safe-area-inset-top)) + 136px); z-index: 12; max-width: min(62vw, 300px); padding: 8px 12px; border-radius: 10px; background: rgba(0,0,0,.72); color: #fff; font-size: 15px; line-height: 1.3; display: none; pointer-events: none; }
+body.car #objPanel { top: calc(max(10px, env(safe-area-inset-top)) + 182px); }
+#objPanel.open { display: block; }
+#objPanel small { color: #ffd36a; font-weight: 800; font-size: 10px; letter-spacing: 1px; }
+body.cutscene #objBtn, body.cutscene #objPanel, #loading:not(.done) ~ #objBtn { display: none; }

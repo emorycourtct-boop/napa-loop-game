@@ -23,6 +23,8 @@ import { gltfLoader, keepLod0 } from './gltf.js';
 import { LINES, makeSay } from './lines.js';
 import { installPartB } from './partb.js';
 import { installFreeRoam } from './freeroam.js';
+import { buildHouseNumbers } from './housenumbers.js';
+import { buildPools } from './water.js';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -99,7 +101,18 @@ async function main() {
   const say = makeSay($('subtitle'), sfx);
   let toastTimer = 0;
   const toast = (text, ms = 1300) => { $('toast').textContent = text; $('toast').classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('show'), ms); };
-  const objective = (text) => { $('objective').textContent = text; $('objective').classList.toggle('show', !!text); };
+  let currentObjective = '';
+  const objective = (text) => { currentObjective = text || ''; $('objective').textContent = text; $('objective').classList.toggle('show', !!text); if ($('objText')) $('objText').textContent = panelObjective(); };
+  // The objective panel never mentions the scuba gear or the clubhouse before the failed no-gear dive.
+  const panelObjective = () => {
+    const t = currentObjective;
+    if (t && !/scuba|clubhouse|tank/i.test(t)) return t;
+    if (/scuba|clubhouse|tank/i.test(t)) return t;   // only set by the game after the failed dive
+    return 'Get home.';
+  };
+  if ($('objBtn')) {
+    $('objBtn').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); const p = $('objPanel'); p.classList.toggle('open'); $('objText').textContent = panelObjective(); });
+  }
 
   // ---------- load ----------
   setProgress('world', 0, 'Loading Verdana Village');
@@ -119,6 +132,8 @@ async function main() {
   scene.add(hero.group);
   const car = tesla.car;
   world.cars = [car];
+  buildPools(scene, world.pools);   // backyard pool water (was only built in the sandbox, so Level 1 pools had no water)
+  const houseNumbers = buildHouseNumbers(scene, world);
   world.bounds = { minX: -235, maxX: 475, minZ: -295, maxZ: Z0 + 200 };
 
   // ---------- the Verdana Village entry monument + boulevard (Forge model v2; the real entry has no gate) ----------
@@ -210,6 +225,7 @@ async function main() {
   { const m = P(ROAD_BACK_S); world.boxes.push(makeBox(m.x, m.z, 7, 0.4, HEAD, 'wall', 1)); }
 
   // palms along the road (one instanced mesh per palm part)
+  const roadPalms = { meshes: [], spots: [] };
   if (palmGltf) {
     const spots = [];
     for (let s = ROAD_BACK_S + 12; s < BOULEVARD_START_S - 6; s += 23) for (const side of [1, -1]) spots.push(P(s + (side > 0 ? 0 : 11), side * (9.5 + ((s * 7) % 3))));
@@ -219,8 +235,9 @@ async function main() {
       const mat = new THREE.MeshLambertMaterial({ map: o.material.map || null, color: o.material.color, alphaTest: o.material.alphaTest || 0, transparent: false, side: o.material.side });
       const im = new THREE.InstancedMesh(o.geometry, mat, spots.length);
       spots.forEach((p, i) => { tileM.compose(new THREE.Vector3(p.x, 0, p.z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), i * 1.7), new THREE.Vector3(1, 1, 1).multiplyScalar(0.9 + (i % 4) * 0.08)).multiply(o.matrixWorld); im.setMatrixAt(i, tileM); });
-      im.computeBoundingSphere(); scene.add(im);
+      im.computeBoundingSphere(); scene.add(im); roadPalms.meshes.push(im);
     });
+    roadPalms.spots = spots;
   }
 
   // ---------- code-built set dressing: gas station ----------
@@ -276,7 +293,7 @@ async function main() {
   let mode = 'car', phase = 'intro', camYaw = HEAD, snapCamera = true, camFov = 62, cutsceneActive = false;
 
   let checkpoint = 0, sputterT = 6, sputterOn = 0, stopT = 0, gasSaid = false, myDaySaid = false;
-  const game = {
+  const game = { houseNumbers,
     THREE, scene, camera, renderer, world, car, tesla, hero, pallets, input, config: L1, level: 'level-1', part: 'A',
     get phase() { return phase; }, get mode() { return mode; }, get cutsceneActive() { return cutsceneActive; },
     freeCam: null, cutscenePlayer: null, triggersFired: [], lines: LINES, say,
@@ -366,8 +383,7 @@ async function main() {
     shake.add(0.85); sfx.woodBreak(); sfx.crash(0.7);
     $('crashFlash').classList.add('on'); setTimeout(() => $('crashFlash').classList.remove('on'), 140);
     for (let i = 0; i < 14; i++) particles.fire.emit(car.x + car.ax * 0.8 + car.bx * 2, 0.2, car.z + car.az * 0.8 + car.bz * 2, (Math.random() - 0.5) * 4, 1 + Math.random() * 2, (Math.random() - 0.5) * 4, 0.25, 1, 0.8, 0.3, 1);
-    car.vx *= 0.8; car.vz *= 0.8;
-    applyPalletDamage(true);
+    applyPalletDamage(true);   // the Tesla no longer slows down when it hits the pallet (Lenny, Dec 15)
   }
   async function palletTrigger() {
     phase = 'hitArmed';
@@ -384,6 +400,8 @@ async function main() {
   // Fades out over ~1 s and stops when Shelly gets out of the Tesla, and never restarts after that.
   // Main file: level1_intro_loop.ogg (seamless loop). Fallback: level1_intro_loop.mp3 (loop points skip MP3 padding).
   // Missing files: fails silently.
+  let introWanted = false;
+  setInterval(() => { if (introWanted && !intro.started && !intro.ended && intro.ctx && intro.ctx.state !== 'running') intro.ctx.resume().then(() => introStart()).catch(() => {}); else if (introWanted && !intro.started && !intro.ended) introStart(); }, 400);
   const intro = { ctx: null, gain: null, src: null, buffer: null, file: null, started: false, ended: false, loading: null, starts: 0, loops: 0 };
   function introLoad() {
     if (intro.loading) return intro.loading;
@@ -405,7 +423,11 @@ async function main() {
     } catch (e) { return; }
     introLoad().then(() => {
       if (intro.ended || intro.started || !intro.buffer || !intro.ctx) return;
-      if (intro.ctx.state !== 'running') return;   // still waiting for a tap
+      if (intro.ctx.state !== 'running') {
+        // resume() is async on some phones: start as soon as the context is really running
+        if (!intro.waitRun) { intro.waitRun = true; const onRun = () => { if (intro.ctx.state === 'running') { intro.ctx.removeEventListener('statechange', onRun); intro.waitRun = false; introStart(); } }; intro.ctx.addEventListener('statechange', onRun); }
+        return;
+      }
       const src = intro.ctx.createBufferSource();
       src.buffer = intro.buffer; src.loop = true;
       if (/\.mp3$/.test(intro.file)) { src.loopStart = 1105 / 44100; src.loopEnd = (1105 + 877590) / 44100; }
@@ -426,7 +448,8 @@ async function main() {
       if (src) src.stop(now + 1.05);
     } catch (e) {}
   }
-  const introGesture = () => { if (!intro.ended && !intro.started) introStart(); };
+  // Music starts on the very first touch/keypress anywhere on the page (loading screen, title card, controls).
+  const introGesture = () => { if (!intro.ended && !intro.started) { introWanted = true; introStart(); } };
   for (const ev of ['pointerdown', 'touchstart', 'touchend', 'keydown']) window.addEventListener(ev, introGesture, { passive: true });
   Object.defineProperty(intro, 'playTime', { get() { return intro.startedAt !== undefined && intro.ctx ? +(intro.ctx.currentTime - intro.startedAt).toFixed(2) : 0; } });
   Object.defineProperty(intro, 'state', { get() { return intro.ctx ? intro.ctx.state : null; } });
@@ -444,6 +467,7 @@ async function main() {
     hero.place(x, z, car.yaw + Math.PI / 2); hero.health = 100;
     setMode('foot'); camYaw = car.yaw; snapCamera = true;
     introStop();   // music ends when Shelly gets out
+    setTimeout(() => say('shelly_m1_walking_home'), 250);   // right after Shelly gets out of the dead Tesla
     if (freeRoam) freeRoam.start();   // free roam starts once Shelly is out of the Tesla
     objective('Shelly needs to get out of town for a while.');
     window.dispatchEvent(new CustomEvent('level1-partA-complete'));
@@ -520,9 +544,7 @@ async function main() {
       if (phase === 'leaking') {
         sputterT -= STEP;
         if (sputterT <= 0) { sputterOn = 0.45 + Math.random() * 0.4; sputterT = 4 + Math.random() * 4; particles.smokePuff(car.x + car.bx * 2.1, 0.9, car.z + car.bz * 2.1, true); }
-        if (sputterOn > 0) { sputterOn -= STEP; carIn.gas = false; }
-        const k = Math.min(1, Math.max(0, (s - SCRIPTED_S) / (STALL_S - SCRIPTED_S)));
-        L1.CAR.maxSpeed = 20 + (L1.LEAK_MIN_SPEED - 20) * k;
+        // regular top speed while leaking, until the engine dies at the stop (Lenny, Dec 15)
       }
       if (phase === 'stalling' || phase === 'stopped') { carIn.gas = false; carIn.brake = false; }
       car.step(STEP, phase === 'foot' ? NO_INPUT : carIn, world);
@@ -606,7 +628,7 @@ async function main() {
   let freeRoam = null;
   let partB = null;
   try {
-    freeRoam = await installFreeRoam({ scene, world, hero, tesla, input, game, sfx, shake, particles, debris, pallets, toast,
+    freeRoam = await installFreeRoam({ say, roadPalms, gateRoot, scene, world, hero, tesla, input, game, sfx, shake, particles, debris, pallets, toast,
       partB: { get inCavern() { return partB ? partB.inCavern : false; }, get inInterior() { return partB ? partB.inInterior : false; }, get inClub() { return partB ? partB.inClub : false; } },
       setMode, setCamYaw: (y) => { camYaw = y; snapCamera = true; } });
   } catch (e) { console.error('free roam failed to load', e); }
@@ -629,7 +651,7 @@ async function main() {
   game.stats.loadMs = Math.round(performance.now() - t0);
   if (params.get('stage')) { phase = 'foot'; if (freeRoam) freeRoam.start(); game.debugStage(params.get('stage')); setTimeout(() => $('titleCard').classList.remove('show'), 1300); }
   if (params.get('stage')) intro.ended = true;   // debug jumps start on foot
-  else introStart();
+  else { if (window.__firstGesture) introWanted = true; introStart(); }
   game.ready = true;
   requestAnimationFrame((t) => { last = t; frame(t); });
   // opening: a cutscene hook first; without a player, a title card over the drive

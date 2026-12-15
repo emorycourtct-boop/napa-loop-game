@@ -4,6 +4,7 @@
 const HOSTILE = new Set(['dog', 'monster', 'bear']);
 const SMALL = new Set(['raccoon', 'squirrel', 'bird', 'crow', 'gull', 'hawk']);
 
+function u0(m) { return m.dpr * 1.5; }
 export class Minimap {
   constructor(world, canvas) {
     this.world = world; this.canvas = canvas; this.ctx = canvas.getContext('2d');
@@ -79,6 +80,18 @@ export class Minimap {
     const u = this.dpr * (this.big ? 1.5 : 1);
     for (const c of d.cars) dot(c.x, c.z, 3.2 * u, '#ffd23f', '#5a4300');
     for (const s of d.gear) {
+      if (s.kind === 'home') {   // parents' house: a small house icon, kept at the edge of the map when it is far away
+        let [hx, hy] = P(s.x, s.z);
+        const lim = this.big ? half - 14 * u0(this) : half - 9 * this.dpr;
+        const ox = hx - half, oy = hy - half, od = Math.hypot(ox, oy);
+        if (od > lim) { hx = half + ox / od * lim; hy = half + oy / od * lim; }
+        const q = (this.big ? 7 : 5.5) * this.dpr;
+        ctx.save(); ctx.translate(hx, hy);
+        ctx.beginPath(); ctx.moveTo(-q, 0); ctx.lineTo(0, -q); ctx.lineTo(q, 0); ctx.lineTo(q, q * 0.9); ctx.lineTo(-q, q * 0.9); ctx.closePath();
+        ctx.fillStyle = '#ff4fa3'; ctx.fill(); ctx.lineWidth = 1.4 * this.dpr; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+        ctx.restore();
+        continue;
+      }
       const [sx, sy] = P(s.x, s.z); ctx.save(); ctx.translate(sx, sy); ctx.rotate(Math.PI / 4);
       ctx.fillStyle = '#35e0ff'; ctx.strokeStyle = '#063a48'; ctx.lineWidth = 1.2 * this.dpr; ctx.fillRect(-3 * u, -3 * u, 6 * u, 6 * u); ctx.strokeRect(-3 * u, -3 * u, 6 * u, 6 * u); ctx.restore();
     }

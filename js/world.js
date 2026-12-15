@@ -40,6 +40,7 @@ function plainGeometry(src, matrix) {
 
 const isCage = (o) => { for (let p = o; p; p = p.parent) if (/_poolcage$/.test(p.name)) return true; return false; };
 
+let world_palms_root = null;
 export async function loadWorld(config, scene, onProgress) {
   const loader = gltfLoader();
   const [gltf, colliderData] = await Promise.all([
@@ -56,6 +57,7 @@ export async function loadWorld(config, scene, onProgress) {
   root.traverse((o) => { if (o.isMesh) meshes.push(o); });
 
   const cageFrames = { geometry: null, material: null, matrices: [] };
+  const palmGroups = new Map();
   const buckets = new Map();
   for (const o of meshes) {
     const mat = cheapMaterial(o.material, cache);
@@ -95,6 +97,15 @@ export async function loadWorld(config, scene, onProgress) {
       const n = idx ? idx.count : pos.count;
       for (let i = 0; i < n; i += 3) roads.push([get(idx ? idx.getX(i) : i), get(idx ? idx.getX(i + 1) : i + 1), get(idx ? idx.getX(i + 2) : i + 2)]);
     }
+    // neighborhood palms stay separate (one instanced mesh per palm mesh) so a car can knock one over
+    let palmNode = null;
+    for (let q = o; q; q = q.parent) if (/^palm_/.test(q.name || '')) { palmNode = q; break; }
+    if (palmNode) {
+      let pg = palmGroups.get(palmNode);
+      if (!pg) { pg = { name: palmNode.name, parts: [], base: palmNode.getWorldPosition(new THREE.Vector3()) }; palmGroups.set(palmNode, pg); }
+      pg.parts.push({ geometry: o.geometry, matrix: o.matrixWorld.clone(), material: mat });
+      continue;
+    }
     // pool cage frames stay separate (one instanced mesh) so a broken one can disappear
     if (mat.name === 'details' && isCage(o)) {
       if (!cageFrames.geometry) { cageFrames.geometry = plainGeometry(o.geometry, null); cageFrames.material = mat; }
@@ -116,6 +127,24 @@ export async function loadWorld(config, scene, onProgress) {
     town.add(mesh);
     for (const g of b.geos) g.dispose();
   }
+  const palms = [];
+  if (palmGroups.size) {
+    const palmRoot = new THREE.Group();
+    const all = [...palmGroups.values()];
+    const byMesh = new Map();
+    all.forEach((pg, i) => { pg.parts.forEach((pt) => { const k = pt.geometry.uuid + '|' + pt.material.uuid; if (!byMesh.has(k)) byMesh.set(k, []); byMesh.get(k).push([i, pt]); }); });
+    for (const list of byMesh.values()) {
+      const im = new THREE.InstancedMesh(list[0][1].geometry, list[0][1].material, all.length);
+      list.forEach(([i, pt]) => { im.setMatrixAt(i, pt.matrix); pt.im = im; });
+      im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.frustumCulled = false;
+      palmRoot.add(im);
+    }
+    palmRoot.updateMatrixWorld(true); scene.add(palmRoot);
+    all.forEach((pg, i) => palms.push({ name: pg.name, x: pg.base.x, z: pg.base.z, index: i, base: pg.base.clone(), parts: pg.parts.map((pt) => ({ im: pt.im, orig: pt.matrix.clone() })) }));
+    town.userData.palmRoot = palmRoot;
+    scene.userData = scene.userData || {};
+  }
+  world_palms_root = town.userData.palmRoot || null;
   town.updateMatrixWorld(true);
   scene.add(town);
 
@@ -156,5 +185,5 @@ export async function loadWorld(config, scene, onProgress) {
   const inWater = (x, z) => waterAt(x, z) !== null;
   // bottom height under the water here (pool floor or lake bottom), or null on land
   const floorAt = (x, z) => { const l = waterAt(x, z); return l === null ? null : l > 0.1 ? POOL_FLOOR : LAKE_FLOOR; };
-  return { root: town, boxes, circles, bounds, inWater, waterAt, floorAt, pools, roads, pavedTris, lakeTris: waterTris, cageFrames };
+  return { root: town, palms, palmRoot: world_palms_root, boxes, circles, bounds, inWater, waterAt, floorAt, pools, roads, pavedTris, lakeTris: waterTris, cageFrames };
 }

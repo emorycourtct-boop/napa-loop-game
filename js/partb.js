@@ -451,6 +451,7 @@ export function installPartB(A) {
     const d = deckSpot(); hero.place(d.x, d.z, Math.atan2(PLACES.parentsPool.x - d.x, PLACES.parentsPool.z - d.z));
     hero.depth = 0; hero.swimming = false;
     say('shelly_m2_nogear_tank');
+    B.nogearSeen = true;
     if (!B.hasScuba) { setMarker(PLACES.clubDoor, 'Clubhouse: scuba gear'); objective('Get scuba gear at the clubhouse.'); }   // Lenny: clubhouse marker appears ONLY after the failed dive
   }
 
@@ -787,6 +788,14 @@ export function installPartB(A) {
     get bossDebug() { return { phase: atkPhase, clock: +atkClock.toFixed(2), defeatT: +defeatT.toFixed(2), hits: B.bossHits, defeated: B.bossDefeated, hp: B.health, acts: Object.fromEntries(Object.entries(chrActs).map(([k, a]) => [k, { running: a.isRunning(), t: +a.time.toFixed(2) }])), pos: christine ? christine.position.toArray().map((v) => +v.toFixed(2)) : null, suck: B.suckPoint ? B.suckPoint.toArray().map((v) => +v.toFixed(2)) : null, visible: christine ? christine.visible : null }; },
     clubCamera,
     get blocked() { return life.dead || B.ended || B.gagT > 0; },
-    mapMarkers() { return B.marker && !B.inCavern && !B.inInterior && !B.inClub ? [B.marker] : []; },
+    mapMarkers() {
+      if (B.inCavern || B.inInterior || B.inClub) return [];
+      const out = [{ ...PLACES.parentsHouse, label: "Parents' house", kind: 'home' }];   // marked from the start of Level 1
+      if (B.marker && B.marker.label !== "Parents' house") out.push(B.marker);
+      // scuba gear (clubhouse): only after the failed no-gear dive, and gone once he has the gear
+      if (B.nogearSeen && !B.hasScuba && !(B.marker && B.marker.label === 'Clubhouse: scuba gear')) out.push({ ...PLACES.clubDoor, label: 'Clubhouse: scuba gear' });
+      if (B.hasScuba) return out.filter((m) => !/clubhouse/i.test(m.label || ''));
+      return out;
+    },
   };
 }

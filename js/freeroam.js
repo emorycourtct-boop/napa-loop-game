@@ -11,6 +11,7 @@ import { Pickups, Props, weaponMesh } from './combat.js';
 import { Crowd } from './npcs.js';
 import { Ripples } from './water.js';
 import { Flock } from './birds.js';
+import { installKnockables } from './knockables.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -187,6 +188,8 @@ export async function installFreeRoam(A) {
   await Promise.all(vehicles.map((v) => v.load(scene)));
   parkedV.forEach((v, i) => v.place(parkedSpots[i].x, parkedSpots[i].z, parkedSpots[i].yaw));
   world.cars = [tesla.car, ...vehicles.map((v) => v.car)];
+  const knockables = installKnockables({ scene, world, pickups, sfx, shake, particles, toast, roadPalms: A.roadPalms, gateRoot: A.gateRoot,
+    cars: () => [tesla.car, ...vehicles.map((v) => v.car)] });
   pickups.spawn(spots.pickups);
 
   const F = { active: false, cur: null, dead: false };
@@ -200,6 +203,8 @@ export async function installFreeRoam(A) {
   for (const v of vehicles) {
     v.car.onCrash = (impact, hit, box, local) => {
       const mineNow = v === F.cur;
+      if (mineNow || v.stolen || v.drivenByShelly) v.wreckedByShelly = true;
+      if (mineNow && impact >= 12) fuckening('crash');   // big high-speed crash
       const power = Math.min(1, impact / 16);
       if (mineNow) { shake.add(0.25 + power * 0.75); if (impact > 7) flash('crashFlash', 120); if (impact > 10) toast('CRASH!'); }
       if (near(v.car.x, v.car.z, 40)) sfx.crash(power);
@@ -250,6 +255,22 @@ export async function installFreeRoam(A) {
     if (stop && !inCar() && c.speed < 1.2) { v.aiStopped = true; v.holdT = 0; }
   }
 
+  hero.onArmorBreak = () => {
+    particles.dust(hero.x, 1.1, hero.z, 8);
+    for (let i = 0; i < 7; i++) particles.fire.emit(hero.x, 1.1, hero.z, (Math.random() - 0.5) * 3, 1 + Math.random() * 2, (Math.random() - 0.5) * 3, 0.16, 0.75, 0.6, 0.4, 1);
+    sfx.hit(0.6); toast('ARMOR BROKE!');
+  };
+  // Shelly catchphrase "Oh the fuckening!! So deep !!" - only 2 triggers: a big high-speed crash, or a car he wrecked blowing up.
+  let fuckLast = -1e9, fuckCount = 0;
+  const FUCK_COOLDOWN = 60;   // seconds
+  function fuckening(why) {
+    const now = performance.now() / 1000;
+    if (now - fuckLast < FUCK_COOLDOWN) return;
+    fuckLast = now; fuckCount++;
+    if (A.say) A.say('shelly_cp_fuckening');
+  }
+  game.fuckening = { try: fuckening, get count() { return fuckCount; }, cooldown: FUCK_COOLDOWN };
+
   // ---------- player hurt / death ----------
   const playerCtx = {
     get x() { return playerPos().x; }, get z() { return playerPos().z; }, get swimming() { return !inCar() && hero.swimming; },
@@ -268,6 +289,7 @@ export async function installFreeRoam(A) {
   }
 
   function explode(v) {
+    if (v.wreckedByShelly || v.stolen || v.drivenByShelly || v === F.cur) setTimeout(() => fuckening('boom'), 600);
     const x = v.car.x, z = v.car.z, R = CONFIG.BLAST_RADIUS, R2 = R * 1.6;
     explosions.boom(x, z);
     const p = playerPos(), pd = Math.hypot(p.x - x, p.z - z);
@@ -316,7 +338,7 @@ export async function installFreeRoam(A) {
   function enterCar(v) {
     F.cur = v; A.setMode('car'); A.setCamYaw(v.car.yaw);
     hero.place(v.car.x, v.car.z, v.car.yaw);
-    if (!v.stolen) { v.stolen = true; toast('CAR STOLEN!'); }
+    if (!v.stolen) { v.stolen = true; toast('CAR STOLEN!'); } v.drivenByShelly = true;
     if (v.traffic) v.aiStopped = false;
   }
   function action() {
@@ -341,7 +363,7 @@ export async function installFreeRoam(A) {
     } else {
       const id = d.weapons[Math.floor(Math.random() * d.weapons.length)], spec = CONFIG.WEAPONS[id];
       if (hero.weapon) dropHeld();
-      hero.hold(spec, weaponMesh(spec)); hero.weaponId = id; toast(spec.name.toUpperCase());
+      hero.hold(spec, weaponMesh(spec)); hero.weaponId = id; hero.uses = 2; toast(spec.name.toUpperCase());
     }
     n.taken = true; if (n.stump) n.stump.visible = true; particles.bloodBurst(n.x, 0.5, n.z, 14); sfx.hit(0.7);
   }
@@ -362,7 +384,7 @@ export async function installFreeRoam(A) {
       if (hero.weapon) dropHeld();
       pickups.take(o);
       if (o.spec.health) { hero.health = Math.min(CONFIG.PLAYER_HEALTH, hero.health + o.spec.heal); toast(o.spec.name.toUpperCase() + ' +' + o.spec.heal); }
-      else { hero.hold(o.spec, o.mesh); hero.weaponId = o.id; hero.uses = o.spec.uses || 0; toast(o.spec.name.toUpperCase()); }
+      else { hero.hold(o.spec, o.mesh); hero.weaponId = o.id; hero.uses = 2; toast(o.spec.name.toUpperCase()); }
     } else if (hero.weapon) dropHeld();
   }
   input.onPick = pickOrDrop;
@@ -394,7 +416,7 @@ export async function installFreeRoam(A) {
     for (const v of [tesla, ...vehicles]) {
       const h = circleVsObb(px, pz, 0.5, v.car);
       if (h && v.traffic && !v.stolen) { v.aiStopped = true; v.holdT = 0; }
-      if (h) { const c = v.car; v.damage.hit(new THREE.Vector3((px - c.x) * c.ax + (pz - c.z) * c.az, 0.8, (px - c.x) * c.bx + (pz - c.z) * c.bz), new THREE.Vector3(fx * c.ax + fz * c.az, 0, fx * c.bx + fz * c.bz), 4, w.damage * 0.25); hitSomething = true; }
+      if (h) { v.wreckedByShelly = true; const c = v.car; v.damage.hit(new THREE.Vector3((px - c.x) * c.ax + (pz - c.z) * c.az, 0.8, (px - c.x) * c.bx + (pz - c.z) * c.bz), new THREE.Vector3(fx * c.ax + fz * c.az, 0, fx * c.bx + fz * c.bz), 4, w.damage * 0.25); hitSomething = true; }
     }
     if (!hitSomething) for (const b of world.boxes) {
       if (b.kind !== 'house' && b.kind !== 'clubhouse') continue;
@@ -402,9 +424,16 @@ export async function installFreeRoam(A) {
       if (h) { marks.add(b, { nx: -fx, nz: -fz }, fake, 6, null); hitSomething = true; break; }
     }
     if (hitSomething) { sfx.hit(Math.min(1, w.damage / 30)); shake.add(0.15); game.stats.hits++; } else sfx.whoosh();
-    if (hitSomething && hero.weapon && hero.weapon.uses) {
-      hero.uses--;
-      if (hero.uses <= 0) { hero.hold(null, null); hero.weaponId = null; particles.dust(hero.x + fx, 1.0, hero.z + fz, 6); sfx.glass(); toast('BOTTLE BROKE!'); }
+    // every picked-up melee weapon breaks after two hits that land (Lenny, Dec 15)
+    if (hitSomething && hero.weapon) {
+      hero.uses = (hero.uses || 2) - 1;
+      if (hero.uses <= 0) {
+        const nm = hero.weapon.name.toUpperCase();
+        hero.hold(null, null); hero.weaponId = null;
+        particles.dust(hero.x + fx * 0.6, 1.0, hero.z + fz * 0.6, 10);
+        for (let i = 0; i < 6; i++) particles.fire.emit(hero.x + fx * 0.6, 1.0, hero.z + fz * 0.6, (Math.random() - 0.5) * 3, 1 + Math.random() * 2, (Math.random() - 0.5) * 3, 0.18, 0.9, 0.8, 0.6, 1);
+        sfx.glass(1); toast(nm + ' BROKE!');
+      }
     }
   };
 
@@ -453,7 +482,7 @@ export async function installFreeRoam(A) {
       flock.update(dt, { x: playerPos().x, z: playerPos().z, onFoot: !inCar(), swimming: hero.swimming, dead, hurt: (dmg, fx, fz, push) => playerCtx.hurt(dmg, fx, fz, push) });
     }
     for (const v of vehicles) if (v.update(dt)) explode(v);
-    ripples.update(dt); pickups.update(dt, hero.x, hero.z); explosions.update(dt);
+    knockables.update(dt); ripples.update(dt); pickups.update(dt, hero.x, hero.z); explosions.update(dt);
     for (const v of vehicles) v.car.syncMesh();
     hud(dead);
   }
@@ -493,7 +522,7 @@ export async function installFreeRoam(A) {
     get cur() { return F.cur; },
     get dead() { return F.dead; },
     playerPos,
-    crowd, flock, props, pickups, cages,
+    crowd, flock, props, pickups, cages, knockables,
     parkedInfo: parkedV.map((v, i) => ({ type: v.spec ? v.spec.type : null, x: +parkedSpots[i].x.toFixed(1), z: +parkedSpots[i].z.toFixed(1), where: parkedSpots[i].where })),
   };
 }
