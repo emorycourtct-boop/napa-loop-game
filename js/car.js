@@ -151,7 +151,7 @@ export class Car {
     // collisions (two passes so corners work)
     for (let pass = 0; pass < 2; pass++) {
       for (const b of world.boxes) {
-        if (b.disabled) continue;
+        if (b.disabled || b.scriptPass) continue;
         const hit = carVsBox(this, b);
         if (!hit) continue;
         // pool cages: smash through them when fast enough

@@ -25,7 +25,7 @@ export const CONFIG = {
 
   // ---- Walking ----
   WALK_SPEED: 2.3,                // m/s with the joystick pushed a little
-  SWIM_SPEED: 1.8,                // m/s while swimming (walking is 2.3)
+  SWIM_SPEED: 6.0,                // m/s while swimming: as fast as he runs (Lenny, Dec 15)
   RUN_SPEED: 6.0,                 // m/s with the joystick pushed all the way
   ENTER_CAR_DISTANCE: 3.6,        // how close you must be to get in
 

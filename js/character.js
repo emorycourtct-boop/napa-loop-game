@@ -74,6 +74,27 @@ export class Character {
     this.group.traverse((o) => { if (o.isMesh && o.material) { for (const m of [].concat(o.material)) m.clippingPlanes = [this.clipPlane]; } });
     return this.group;
   }
+  // swap Shelly's model for the scuba Shelly asset (Lenny: when he picks up the scuba gear)
+  async useScubaModel(url = 'models/l1/shelly_scuba_web.glb') {
+    if (this.scubaModelOn || !this.look) return;
+    this.scubaModelOn = true;
+    try {
+      const built = await loadPersonModel(url, this.cfg.CHARACTER_HEIGHT, this.cfg.CHARACTER_FORWARD_YAW);
+      const root = this.look.group;
+      const oldKids = root.children.slice();
+      for (const k of oldKids) k.visible = false;
+      // built.group holds a rotated holder; move its children into the same root so position/yaw stay the same
+      const holder = built.group.children[0];
+      root.add(holder);
+      built.group = root;
+      built.armR = this.look.armR;
+      holder.traverse((o) => { if (o.isMesh && o.material) for (const m of [].concat(o.material)) m.clippingPlanes = [this.clipPlane]; });
+      const base = this.look;
+      this.look = built;
+      this.baseLook = base;
+      this.scubaHolder = holder;
+    } catch (e) { console.warn('scuba Shelly model failed', e); this.scubaModelOn = false; }
+  }
   place(x, z, yaw) { this.x = x; this.z = z; this.yaw = yaw; this.speed = 0; this.kx = this.kz = 0; this.sync(); }
 
   // hold a weapon (spec from CONFIG.WEAPONS) with its 3D model (or null for fists)
@@ -120,6 +141,7 @@ export class Character {
       dx = fx * move.y + rx * move.x; dz = fz * move.y + rz * move.x;
       const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
       want = this.swimming ? this.cfg.SWIM_SPEED * Math.max(0.45, Math.min(1, move.len / 0.75)) : move.len > 0.75 ? this.cfg.RUN_SPEED : this.cfg.WALK_SPEED * Math.max(0.4, move.len / 0.75);
+      if (this.sprinting && !this.swimming) want *= 2;   // hold SPRINT: 2x faster on foot
       if (this.swingT >= 0) want *= 0.5;
       const target = Math.atan2(dx, dz);
       let d = target - this.yaw; d = Math.atan2(Math.sin(d), Math.cos(d));

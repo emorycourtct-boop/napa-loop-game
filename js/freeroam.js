@@ -187,6 +187,15 @@ export async function installFreeRoam(A) {
   const vehicles = [...parkedV, ...trafficV];
   await Promise.all(vehicles.map((v) => v.load(scene)));
   parkedV.forEach((v, i) => v.place(parkedSpots[i].x, parkedSpots[i].z, parkedSpots[i].yaw));
+  // 3 stealable cars moved from house driveways to the clubhouse parking lot (Lenny, Dec 15)
+  {
+    const drive = parkedSpots.map((sp, i) => [sp, i]).filter(([sp]) => sp.where === 'driveway');
+    const lot = [{ x: 330, z: -160 }, { x: 334, z: -156.5 }, { x: 338, z: -153 }];
+    drive.slice(-3).forEach(([sp, i], k) => {
+      const q = lot[k];
+      for (let r = 0; r < 6; r++) { const c = { x: q.x + r * 3.2, z: q.z - r * 1.2 }; if (!world.inWater(c.x, c.z) && !world.boxes.some((bx) => !bx.disabled && circleVsObb(c.x, c.z, 1.7, bx))) { parkedSpots[i] = { ...sp, x: c.x, z: c.z, yaw: 2.3, where: 'clubhouse lot' }; parkedV[i].place(c.x, c.z, 2.3); break; } }
+    });
+  }
   world.cars = [tesla.car, ...vehicles.map((v) => v.car)];
   const knockables = installKnockables({ scene, world, pickups, sfx, shake, particles, toast, roadPalms: A.roadPalms, gateRoot: A.gateRoot,
     cars: () => [tesla.car, ...vehicles.map((v) => v.car)] });
@@ -204,7 +213,7 @@ export async function installFreeRoam(A) {
     v.car.onCrash = (impact, hit, box, local) => {
       const mineNow = v === F.cur;
       if (mineNow || v.stolen || v.drivenByShelly) v.wreckedByShelly = true;
-      if (mineNow && impact >= 12) fuckening('crash');   // big high-speed crash
+      if (mineNow && impact >= 8) fuckening('crash');   // big high-speed crash   // big high-speed crash
       const power = Math.min(1, impact / 16);
       if (mineNow) { shake.add(0.25 + power * 0.75); if (impact > 7) flash('crashFlash', 120); if (impact > 10) toast('CRASH!'); }
       if (near(v.car.x, v.car.z, 40)) sfx.crash(power);

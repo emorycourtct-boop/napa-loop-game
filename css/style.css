@@ -158,3 +158,10 @@ body.car #objPanel { top: calc(max(10px, env(safe-area-inset-top)) + 182px); }
 #objPanel.open { display: block; }
 #objPanel small { color: #ffd36a; font-weight: 800; font-size: 10px; letter-spacing: 1px; }
 body.cutscene #objBtn, body.cutscene #objPanel, #loading:not(.done) ~ #objBtn { display: none; }
+
+/* sprint (hold) + exit-car button moved below the minimap */
+#btnSprint { display: none; width: 96px; height: 56px; border-radius: 16px; font-size: 15px; font-weight: 900; color: #fff; background: rgba(230,120,30,.8); border: 3px solid rgba(255,255,255,.75); margin-bottom: 8px; touch-action: none; }
+body.level1.freeroam.foot #btnSprint { display: block; }
+body.level1.freeroam.foot.swim #btnSprint { display: none; }
+#btnSprint.on { background: rgba(255,170,40,.95); transform: scale(.95); }
+body.car #btnAction { top: calc(max(10px, env(safe-area-inset-top)) + 112px + max(84px, min(132px, 26vw)) + 12px) !important; }

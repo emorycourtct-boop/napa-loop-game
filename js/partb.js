@@ -28,6 +28,7 @@ const CSS = [
   'body.level1 #btnPick { display: none; }',
   'body.level1 #btnAttack { display: none; }',
   'body.level1.foot.canhit #btnAttack { display: block; }',
+  'body.level1.freeroam.foot.swim.canhit #btnAttack, body.level1.swim.canhit #btnAttack { display: block; }',   // drain HIT button near the switch (was hidden while swimming)
   'body.level1.foot #phealth { display: none; }',
   'body.level1.foot.cavern #phealth { display: flex; }',
   'body.level1.foot #health { display: none; }',
@@ -256,19 +257,24 @@ export function installPartB(A) {
   function interiorCamera() {
     const yaw = A.getCamYaw();
     const fx = Math.sin(yaw), fz = Math.cos(yaw);
-    const p = new T.Vector3(hero.x - fx * 3.4, 2.35, hero.z - fz * 3.4);
-    // keep the camera inside the walkable rooms (a little margin), so it does not go through walls
-    const lx = p.x - IO.x, lz = p.z - IO.z;
-    if (!inWalk(lx, lz)) {
-      for (let k = 0.9; k >= 0.15; k -= 0.1) {
-        const q = new T.Vector3(hero.x - fx * 3.4 * k, 2.35, hero.z - fz * 3.4 * k);
-        if (inWalk(q.x - IO.x, q.z - IO.z)) { p.copy(q); break; }
-        if (k < 0.2) p.set(hero.x, 2.5, hero.z + 0.01);
-      }
-    }
-    p.y = Math.min(p.y, 2.5);
+    // pulled further out and higher (Lenny, Dec 15); walls between the camera and Shelly fade so he stays visible
+    const p = new T.Vector3(hero.x - fx * 6.5, 4.6, hero.z - fz * 6.5);
+    fadeBlockingWalls(p);
     camera.position.copy(p);
     camera.lookAt(hero.x + fx * 1.2, 1.2, hero.z + fz * 1.2);
+  }
+  const fadedWalls = new Map();
+  const wallRay = new T.Raycaster();
+  function fadeBlockingWalls(p) {
+    const target = new T.Vector3(hero.x, 1.0, hero.z);
+    const dir = target.clone().sub(p); const len = dir.length(); dir.normalize();
+    wallRay.set(p, dir); wallRay.far = len;
+    const hits = new Set(wallRay.intersectObject(interior, true).filter((h) => h.object.isMesh && h.distance < len - 0.4).map((h) => h.object));
+    for (const m of hits) {
+      if (!fadedWalls.has(m)) { const mats = [].concat(m.material).map((mm) => { const c = mm.clone(); c.transparent = true; c.depthWrite = false; return c; }); fadedWalls.set(m, { orig: m.material, fade: mats.length === 1 ? mats[0] : mats }); }
+      const f = fadedWalls.get(m); m.material = f.fade; for (const mm of [].concat(f.fade)) mm.opacity = 0.18;
+    }
+    for (const [m, f] of fadedWalls) if (!hits.has(m)) { m.material = f.orig; fadedWalls.delete(m); }
   }
   function buildFx() {
     causticTex = makeCausticTexture();
@@ -415,6 +421,7 @@ export function installPartB(A) {
   function giveScuba() {
     if (B.hasScuba) return;
     B.hasScuba = true; hero.setScuba(true);
+    hero.useScubaModel();
     if (scubaProp) scubaProp.visible = false;
     if (B.wornTank) B.wornTank.visible = true;
     say('shelly_cp_backpack');
@@ -439,7 +446,45 @@ export function installPartB(A) {
     // a spot on the pool deck beside the parents' pool
     const p = PLACES.parentsPool; return { x: p.x + 4.6, z: p.z + 1.2 };
   }
+  // Gavin stands poolside filming Shelly during the no-gear gag (Lenny: Gavin was missing)
+  let poolGavin = null, poolGavinLoading = null;
+  function showPoolGavin() {
+    if (poolGavin) { poolGavin.visible = true; return; }
+    if (poolGavinLoading) return;
+    poolGavinLoading = Promise.all([loader.loadAsync('models/l1/gavin_web.glb'), loader.loadAsync('models/l1/gavin_phone_web.glb')]).then(([gv, ph]) => {
+      const g = gv.scene; keepLod0(g);
+      const box = new T.Box3().setFromObject(g); const h = box.max.y - box.min.y; if (h > 0.1) g.scale.setScalar(1.7 / h);
+      const grp = new T.Group(); grp.add(g);
+      const d = deckSpot();
+      const px = PLACES.parentsPool.x, pz = PLACES.parentsPool.z;
+      // on the deck, a bit to the side of the pool, facing the pool
+      // across the pool from Shelly's deck spot, so he is in the camera view facing Shelly
+      const gx = -8.2, gz = -1.5;
+      grp.position.set(gx, 0, gz); grp.rotation.y = Math.atan2(d.x - gx, d.z - gz);
+      const hand = g.getObjectByName('hand_r');
+      const phone = ph.scene.clone(true); keepLod0(phone);
+      if (hand) { hand.add(phone); phone.position.set(0, 0.05, 0.05); phone.scale.setScalar(1 / Math.max(0.01, g.scale.x) * 1.0); }
+      else { grp.add(phone); phone.position.set(-0.25, 1.3, 0.35); }
+      // hold the right arm out in front like he is recording
+      // aim the right arm forward and slightly up, like he is holding the phone out to record
+      grp.updateMatrixWorld(true);
+      const arm = g.getObjectByName('upperarm_r');
+      if (arm && hand) {
+        const sh = arm.getWorldPosition(new T.Vector3()), hp = hand.getWorldPosition(new T.Vector3());
+        const fwd = new T.Vector3(Math.sin(grp.rotation.y), 0.25, Math.cos(grp.rotation.y)).normalize();
+        const cur = hp.clone().sub(sh).normalize();
+        const q = new T.Quaternion().setFromUnitVectors(cur, fwd);
+        const pw = arm.parent.getWorldQuaternion(new T.Quaternion());
+        const aw = arm.getWorldQuaternion(new T.Quaternion());
+        arm.quaternion.copy(pw.invert().multiply(q.multiply(aw)));
+      }
+      const mixer = new T.AnimationMixer(g); const idle = gv.animations.find((a) => /idle/i.test(a.name)); if (idle) mixer.clipAction(idle).play();
+      grp.userData.mixer = mixer;
+      scene.add(grp); poolGavin = grp;
+    }).catch((e) => console.warn('pool Gavin failed', e));
+  }
   function nogearGag() {
+    showPoolGavin();
     B.gagCount++;
     B.gagT = 3.2;
     document.body.classList.add('gag');
@@ -520,9 +565,22 @@ export function installPartB(A) {
       toast('DRAIN ON! Christine is stunned (' + B.bossHits + '/3)', 1800);
       checkpoint('drain_' + B.bossHits, { stage: 'cavern', hits: B.bossHits });
       say('christine_m2_boss_0' + (B.bossHits === 1 ? 5 : 7));
+      christineKnockback();
     }
     paintHits();
     return true;
+  }
+  // after each drain hit Christine hits Shelly and knocks him back (Lenny, Dec 15)
+  function christineKnockback() {
+    setTimeout(() => {
+      if (!B.inCavern || B.bossDefeated) return;
+      const cx = christine ? christine.position.x : B.switchPoint.x, cz = christine ? christine.position.z : B.switchPoint.z;
+      let dx = hero.x - cx, dz = hero.z - cz; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
+      hurtShelly(15, 'christine');
+      hero.x += dx * 3.5; hero.z += dz * 3.5;
+      hero.kx = (hero.kx || 0) + dx * 6; hero.kz = (hero.kz || 0) + dz * 6;
+      toast('CHRISTINE HIT SHELLY!', 1200);
+    }, 700);
   }
   function paintHits() { bossBar.querySelectorAll('.hits i').forEach((e, i) => e.classList.toggle('on', i < B.bossHits)); }
   hitBtn && hitBtn.addEventListener('click', () => pressSwitch());

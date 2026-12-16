@@ -98,6 +98,11 @@ async function main() {
   const input = new Input();
   const sfx = new Sfx(), shake = new Shake();
   input.onFirstInput = () => sfx.unlock();
+  { const sb = $('btnSprint'); if (sb) { const on = (v) => { hero.sprinting = v; sb.classList.toggle('on', v); };
+    sb.addEventListener('pointerdown', (e) => { e.preventDefault(); try { sb.setPointerCapture(e.pointerId); } catch (_) {} on(true); });
+    for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture', 'pointerleave']) sb.addEventListener(ev, () => on(false));
+    window.addEventListener('keydown', (e) => { if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') on(true); });
+    window.addEventListener('keyup', (e) => { if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') on(false); }); } }
   const say = makeSay($('subtitle'), sfx);
   let toastTimer = 0;
   const toast = (text, ms = 1300) => { $('toast').textContent = text; $('toast').classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('show'), ms); };
@@ -181,7 +186,9 @@ async function main() {
   for (const o of gateCols) {   // the model's box colliders (sign, pillar, gazebo, lamp, median islands) -> 2D collision boxes
     o.geometry.computeBoundingBox(); const bb = o.geometry.boundingBox, c = bb.getCenter(new THREE.Vector3()), sz = bb.getSize(new THREE.Vector3());
     const w = o.localToWorld(c.clone());
-    world.boxes.push(makeBox(w.x, w.z, sz.x * o.scale.x / 2, sz.z * o.scale.z / 2, gateRoot.rotation.y, 'wall', sz.y * o.scale.y));
+    const mb = makeBox(w.x, w.z, sz.x * o.scale.x / 2, sz.z * o.scale.z / 2, gateRoot.rotation.y, 'wall', sz.y * o.scale.y);
+    if (/median/.test(o.name)) mb.median = true;
+    world.boxes.push(mb);
   }
   keepLod0(gateRoot);
   gateRoot.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
@@ -430,8 +437,7 @@ async function main() {
       }
       const src = intro.ctx.createBufferSource();
       src.buffer = intro.buffer; src.loop = true;
-      if (/\.mp3$/.test(intro.file)) { src.loopStart = 1105 / 44100; src.loopEnd = (1105 + 877590) / 44100; }
-      else { src.loopStart = 0; src.loopEnd = Math.min(intro.buffer.duration, 877590 / 44100); }
+      // whole song loops (no fixed loop points)   // Lenny: new full 152 s intro
       src.connect(intro.gain);
       src.start(0);
       intro.src = src; intro.started = true; intro.starts++; intro.startedAt = intro.ctx.currentTime;
@@ -519,6 +525,16 @@ async function main() {
     const fx = Math.sin(camYaw), fz = Math.cos(camYaw);
     camPos.set(tx - fx * back, up, tz - fz * back);
     lookAt.set(tx + fx * ahead, lookY, tz + fz * ahead);
+    // diving in a pool: the follow camera goes under the surface with Shelly (check: pool seen from underwater)
+    const diving = mode === 'foot' && hero.swimming && hero.depth > 0.35;
+    if (diving) {
+      const wy = hero.waterY;
+      camPos.y = Math.min(wy - 0.3, wy - hero.depth + 0.35);
+      camPos.x = tx - fx * 3.2; camPos.z = tz - fz * 3.2;
+      lookAt.set(tx + fx * 1.5, wy - hero.depth - 0.4, tz + fz * 1.5);
+    }
+    const uwEl = document.getElementById('underwater');
+    if (uwEl) uwEl.classList.toggle('on', diving && camPos.y < hero.waterY - 0.1);
     shake.offset(sh); camPos.add(sh);
     if (snapCamera) camera.position.copy(camPos); else camera.position.lerp(camPos, 1 - Math.exp(-9 * dt));
     camera.lookAt(lookAt);
@@ -532,7 +548,9 @@ async function main() {
   const STEP = 1 / 60;
   const carIn = { gas: false, brake: false, steer: 0, left: false, right: false };
   function step() {
-    if (cutsceneActive) return;   // the cutscene player moves things itself
+    if (cutsceneActive) return;
+    for (const b of world.boxes) if (b.median) b.scriptPass = phase !== 'foot';   // scripted Tesla drive passes the boulevard medians
+   // the cutscene player moves things itself
     const s = sOf(car.x, car.z);
     // car controls (with the leaking car sputtering now and then)
     if (mode === 'car' && freeRoam && freeRoam.inCar) {
