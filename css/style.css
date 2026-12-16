@@ -165,3 +165,4 @@ body.level1.freeroam.foot #btnSprint { display: block; }
 body.level1.freeroam.foot.swim #btnSprint { display: none; }
 #btnSprint.on { background: rgba(255,170,40,.95); transform: scale(.95); }
 body.car #btnAction { top: calc(max(10px, env(safe-area-inset-top)) + 112px + max(84px, min(132px, 26vw)) + 12px) !important; }
+#btnFire { display: none; }  /* turret FIRE button: only Level 2 shows it, while driving Jim's 4x4 */

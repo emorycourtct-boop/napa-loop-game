@@ -1,7 +1,9 @@
 // Picks what to run: Level 1 (default) or the free-roam sandbox (?mode=sandbox).
-const mode = new URLSearchParams(location.search).get('mode') || 'level1';
+const qs = new URLSearchParams(location.search);
+const mode = qs.get('level') === '2' ? 'level2' : (qs.get('mode') || 'level1');
 document.body.dataset.mode = mode;
 if (mode === 'sandbox') import('./main.js');
+else if (mode === 'level2') import('./level2.js');   // Level 2 (index.html?level=2, or the hand-off at the end of Level 1)
 else import('./level1.js');
 
 // Remember the very first touch/keypress anywhere (even on the loading screen) so Level 1 music can start right away.

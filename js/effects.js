@@ -37,7 +37,7 @@ class DebrisPool {
       d.vy -= 15 * dt;
       d.x += d.vx * dt; d.y += d.vy * dt; d.z += d.vz * dt;
       d.rx += d.wx * dt; d.ry += d.wy * dt; d.rz += d.wz * dt;
-      const floor = this.thick * d.s * 0.5 + 0.01;
+      const floor = this.thick * d.s * 0.5 + 0.01 + (DebrisPool.groundAt ? DebrisPool.groundAt(d.x, d.z) : 0);   // Level 2: hilly ground
       if (d.y < floor) {
         d.y = floor;
         d.vy = Math.abs(d.vy) > 1.2 ? -d.vy * 0.3 : 0;
@@ -60,6 +60,7 @@ function shardGeometry() {
   return g;
 }
 
+export function setDebrisGround(fn) { DebrisPool.groundAt = fn; }
 export class Debris {
   constructor(scene) {
     this.glass = new DebrisPool(scene, shardGeometry(), new THREE.MeshLambertMaterial({ color: 0xcdeeff, emissive: 0x2a4a60, transparent: true, opacity: 0.75, side: THREE.DoubleSide, depthWrite: false }), 420, 0.02);

@@ -93,16 +93,16 @@ export class CarDamage {
   // smoke / fire from the hood
   update(dt) {
     if (this.health >= 60) return;
-    const c = this.car;
+    const c = this.car, gy = c.groundY || 0;
     const hx = c.x + c.bx * c.hz * 0.6, hz = c.z + c.bz * c.hz * 0.6;
     this.smokeT -= dt;
     if (this.smokeT <= 0) {
       this.smokeT = this.exploded ? (this.burntT > 12 ? 0.6 : 0.12) : this.wrecked ? 0.05 : this.health < 30 ? 0.08 : 0.22;
-      this.particles.smokePuff(hx, 1.2, hz, this.health < 30);
+      this.particles.smokePuff(hx, gy + 1.2, hz, this.health < 30);
     }
     if (this.exploded) {
       this.burntT += dt;
-      if (this.burntT < 7) this.particles.flame(c.x + (Math.random() - .5) * 2, 0.8, c.z + (Math.random() - .5) * 3);
-    } else if (this.wrecked) for (let i = 0; i < 2; i++) this.particles.flame(hx - c.bx * 0.6, 0.9, hz - c.bz * 0.6);
+      if (this.burntT < 7) this.particles.flame(c.x + (Math.random() - .5) * 2, gy + 0.8, c.z + (Math.random() - .5) * 3);
+    } else if (this.wrecked) for (let i = 0; i < 2; i++) this.particles.flame(hx - c.bx * 0.6, gy + 0.9, hz - c.bz * 0.6);
   }
 }

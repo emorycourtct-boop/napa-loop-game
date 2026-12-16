@@ -43,15 +43,15 @@ export class Explosions {
     }
     this.next = 0;
   }
-  boom(x, z) {
+  boom(x, z, y0 = 0) {
     const b = this.balls[this.next]; this.next = (this.next + 1) % this.balls.length;
-    b.t = 0; b.x = x; b.z = z; b.m.visible = true; b.m.position.set(x, 1, z);
-    for (let i = 0; i < 40; i++) this.particles.fire.emit(x + (Math.random() - .5) * 2, 0.6 + Math.random() * 1.5, z + (Math.random() - .5) * 2, (Math.random() - .5) * 9, 3 + Math.random() * 6, (Math.random() - .5) * 9, 0.6 + Math.random() * 0.4, 1, 0.5 + Math.random() * 0.4, 0.1, 1);
-    for (let i = 0; i < 25; i++) this.particles.smokePuff(x + (Math.random() - .5) * 3, 1 + Math.random() * 2, z + (Math.random() - .5) * 3, true);
+    b.t = 0; b.x = x; b.z = z; b.y0 = y0; b.m.visible = true; b.m.position.set(x, 1 + y0, z);
+    for (let i = 0; i < 40; i++) this.particles.fire.emit(x + (Math.random() - .5) * 2, y0 + 0.6 + Math.random() * 1.5, z + (Math.random() - .5) * 2, (Math.random() - .5) * 9, 3 + Math.random() * 6, (Math.random() - .5) * 9, 0.6 + Math.random() * 0.4, 1, 0.5 + Math.random() * 0.4, 0.1, 1);
+    for (let i = 0; i < 25; i++) this.particles.smokePuff(x + (Math.random() - .5) * 3, y0 + 1 + Math.random() * 2, z + (Math.random() - .5) * 3, true);
     const dark = new THREE.Color(0x1c1c1c), metal = new THREE.Color(0x555555);
-    for (let i = 0; i < 18; i++) this.debris.chunks.spawn(x, 1 + Math.random(), z, (Math.random() - .5) * 16, 5 + Math.random() * 7, (Math.random() - .5) * 16, 0.15 + Math.random() * 0.3, i % 2 ? dark : metal);
-    for (let i = 0; i < 8; i++) this.debris.bars.spawn(x, 1, z, (Math.random() - .5) * 14, 6 + Math.random() * 6, (Math.random() - .5) * 14, 0.8 + Math.random() * 1.2);
-    for (let i = 0; i < 4; i++) this.debris.glass.spawn(x, 1.2, z, (Math.random() - .5) * 10, 4 + Math.random() * 4, (Math.random() - .5) * 10, 0.3);
+    for (let i = 0; i < 18; i++) this.debris.chunks.spawn(x, y0 + 1 + Math.random(), z, (Math.random() - .5) * 16, 5 + Math.random() * 7, (Math.random() - .5) * 16, 0.15 + Math.random() * 0.3, i % 2 ? dark : metal);
+    for (let i = 0; i < 8; i++) this.debris.bars.spawn(x, y0 + 1, z, (Math.random() - .5) * 14, 6 + Math.random() * 6, (Math.random() - .5) * 14, 0.8 + Math.random() * 1.2);
+    for (let i = 0; i < 4; i++) this.debris.glass.spawn(x, y0 + 1.2, z, (Math.random() - .5) * 10, 4 + Math.random() * 4, (Math.random() - .5) * 10, 0.3);
   }
   update(dt) {
     for (const b of this.balls) {
@@ -59,7 +59,7 @@ export class Explosions {
       b.t += dt;
       const k = b.t / 0.7;
       if (k >= 1) { b.m.visible = false; continue; }
-      b.m.scale.setScalar(1 + k * 6); b.m.position.y = 1 + k * 2;
+      b.m.scale.setScalar(1 + k * 6); b.m.position.y = (b.y0 || 0) + 1 + k * 2;
       b.m.material.opacity = 1 - k; b.m.material.color.setHSL(0.08 - k * 0.06, 1, 0.6 - k * 0.3);
     }
   }

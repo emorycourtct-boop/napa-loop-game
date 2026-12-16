@@ -59,8 +59,10 @@ export function installPartB(A) {
   const bossBar = mk('bossBar', 'CHRISTINE<div class="hits"><i></i><i></i><i></i></div>');
   const switchState = mk('switchState');
   mk('diveBlur'); mk('fadeBlack'); const exitHint = mk('exitHint', 'Walk out the front door to go to the pool');
-  const levelEnd = mk('levelEnd', '<div class="box"><h2>LEVEL 1 COMPLETE</h2><p>Shelly swims into the portal.</p><p>He comes out in the woods south of Four Hands\' cabin, at the portal tree.</p><p class="soft" style="opacity:.7;font-size:13px">Level 2 starts here (coming next).</p><button id="btnEndReplay">Replay Level 1</button><a href="?mode=sandbox">Sandbox</a></div>');
+  const levelEnd = mk('levelEnd', '<div class="box"><h2>LEVEL 1 COMPLETE</h2><p>Shelly swims into the portal.</p><p>He comes out in the woods south of Four Hands\' cabin, at the portal tree.</p><button id="btnEndL2">Start Level 2</button><button id="btnEndReplay">Replay Level 1</button><a href="?mode=sandbox">Sandbox</a></div>');
   $('btnEndReplay').addEventListener('click', () => location.reload());
+  const goLevel2 = (info) => { const q = new URLSearchParams({ level: '2', spawn: (info && info.spawn) || 'four_hands_south_woods' }); location.href = location.pathname + '?' + q.toString(); };   // a fresh page load frees Level 1's memory
+  $('btnEndL2').addEventListener('click', () => goLevel2(game.levelHandoffData));
   const hitBtn = $('btnAttack');
   if (hitBtn) hitBtn.textContent = 'HIT';
 
@@ -623,6 +625,7 @@ export function installPartB(A) {
     if (typeof game.levelHandoffHook === 'function') game.levelHandoffHook('level2', info);
     levelEnd.classList.add('show');
     objective('');
+    if (!game.noAutoLevel2) setTimeout(() => goLevel2(info), 6000);   // then Level 2 loads by itself
   }
   game.levelHandoff = (level, info = {}) => { game.levelHandoffData = { level, ...info }; window.dispatchEvent(new CustomEvent('level-handoff', { detail: { level, ...info } })); return game.levelHandoffData; };
 

@@ -2,6 +2,17 @@
 // No audio is recorded yet, so every line shows as a subtitle only.
 // When a recording arrives: put the file at the "file" path (relative to index.html) and set audio: true.
 export const LINES = {
+  // ---- Level 2 (story/voice-lines.md) ----
+  shelly_m3_tree_exit: { speaker: 'SHELLY', text: "...Maine. Right where I left it.", file: 'audio/voice/level-2/shelly_m3_tree_exit.mp3', audio: 'auto' },
+  shelly_m3_ditch_gear: { speaker: 'SHELLY', text: "I'm not walking through Maine in flippers.", file: 'audio/voice/level-2/shelly_m3_ditch_gear.mp3', audio: 'auto' },
+  shelly_m4_one_moon: { speaker: 'SHELLY', text: "George, there's one moon. And nobody's coming off it to fuck you.", file: 'audio/voice/level-2/shelly_m4_one_moon.mp3', audio: 'auto' },
+  shelly_m4_recap_10b: { speaker: 'SHELLY', text: "Then he shot it off again.", file: 'audio/voice/level-2/shelly_m4_recap_10b.mp3', audio: 'auto' },
+  shelly_m4_wheels_on_bus: { speaker: 'SHELLY', text: "...Is that 'The Wheels on the Bus'?", file: 'audio/voice/level-2/shelly_m4_wheels_on_bus.mp3', audio: 'auto' },
+  shelly_m4_bus_dive: { speaker: 'SHELLY', text: "How is he driving with just a passport!!??", file: 'audio/voice/level-2/shelly_m4_bus_dive.mp3', audio: 'auto' },
+  shelly_m4_take_key: { speaker: 'SHELLY', text: "Tucky boy.", file: 'audio/voice/level-2/shelly_m4_take_key.mp3', audio: 'auto' },
+  shelly_m4_supercharger: { speaker: 'SHELLY', text: "A Supercharger. In Bill's basement. ...Bill, you beautiful son of a bitch.", file: 'audio/voice/level-2/shelly_m4_supercharger.mp3', audio: 'auto' },
+  shelly_m4_shower: { speaker: 'SHELLY', text: "Oh, that's the good pressure. That's rich-guy pressure.", file: 'audio/voice/level-2/shelly_m4_shower.mp3', audio: 'auto' },
+
   shelly_cp_my_day: { speaker: 'SHELLY', text: "It's my day.", file: 'audio/voice/shelly/shelly_cp_my_day.mp3', audio: false },
   shelly_cp_gas: { speaker: 'SHELLY', text: "If gas is killing you, you're doing something wrong.", file: 'audio/voice/shelly/shelly_cp_gas.mp3', audio: false },
   shelly_cp_comfortable: { speaker: 'SHELLY', text: "If you're comfortable, you're worthless.", file: 'audio/voice/shelly/shelly_cp_comfortable.mp3', audio: false },
