@@ -25,6 +25,7 @@ import { installPartB } from './partb.js';
 import { installFreeRoam } from './freeroam.js';
 import { buildHouseNumbers } from './housenumbers.js';
 import { buildPools } from './water.js';
+import { installCutscenes } from './cutscene.js';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -341,12 +342,15 @@ async function main() {
   game.debugSteps = (n) => { for (let i = 0; i < n; i++) step(); };   // test helper: advance the simulation
   game.debugJump = (s, speed = 15) => { if (mode === 'car') placeCar(s, 0, speed); };   // test helper: move the car along the road
   game.releaseFreeCam = () => { game.freeCam = null; snapCamera = true; camYaw = car.yaw; };
+  const cutsceneCan = (id) => typeof game.cutscenePlayer === 'function' && (!game.cutscenePlayer.has || game.cutscenePlayer.has(id));
   async function trigger(id, ctx) {
     game.triggersFired.push({ id, t: performance.now(), ctx });
     window.dispatchEvent(new CustomEvent('cutscene-trigger', { detail: { id, ctx } }));
-    if (typeof game.cutscenePlayer !== 'function') return false;   // no player yet: the game runs its own simple version
+    if (!cutsceneCan(id)) return false;   // no player for this one: the game runs its own simple version
     cutsceneActive = true; document.body.classList.add('cutscene'); input.clearDriving();
-    try { await game.cutscenePlayer(id, ctx); } catch (e) { console.warn('cutscene failed', id, e); }
+    let handled = true;
+    try { handled = await game.cutscenePlayer(id, ctx); } catch (e) { console.warn('cutscene failed', id, e); handled = false; }
+    if (handled === false) { if (cutsceneActive) { cutsceneActive = false; document.body.classList.remove('cutscene'); game.freeCam = null; } return false; }   // it could not play: fall back
     if (cutsceneActive) game.handoffs.handoff_to_driving_gameplay({}, ctx);   // player forgot the hand-off: give control back anyway
     return true;
   }
@@ -363,9 +367,17 @@ async function main() {
       car.vx = Math.sin(car.yaw) * sp; car.vz = Math.cos(car.yaw) * sp;
       const g = onEnd.gameplay || {};
       if (g.carDamaged || g.startFluidTrail || phase === 'hitArmed') applyPalletDamage(false);
+      if (ctx.fromCutscene === 'level1_opening') { myDaySaid = true; gasSaid = true; }   // both lines were already spoken in the opening
       game.freeCam = null; camYaw = car.yaw; snapCamera = true;
       cutsceneActive = false; document.body.classList.remove('cutscene');
       if (phase === 'intro') startDriving();
+    },
+    // on-foot cutscenes (egg roll, Christine): just give control back; the scene's own hook placed Shelly
+    end_cutscene(opts = {}) {
+      game.freeCam = null;
+      if (Number.isFinite(opts.camYaw)) camYaw = opts.camYaw;
+      snapCamera = true;
+      cutsceneActive = false; document.body.classList.remove('cutscene');
     },
   };
 
@@ -394,7 +406,7 @@ async function main() {
   }
   async function palletTrigger() {
     phase = 'hitArmed';
-    if (typeof game.cutscenePlayer === 'function') hidePallet('scripted_pallet');   // the cutscene brings its own pallet
+    if (cutsceneCan('level1_pallet_hit')) hidePallet('scripted_pallet');   // the cutscene brings its own pallet
     const anchor = { x: car.x, z: car.z, heading: car.yaw, speed: car.speed };
     const played = await trigger('level1_pallet_hit', { anchor, pallet: 'scripted_pallet', onHide: () => hidePallet('scripted_pallet') });
     if (played) return;
@@ -460,6 +472,8 @@ async function main() {
   Object.defineProperty(intro, 'playTime', { get() { return intro.startedAt !== undefined && intro.ctx ? +(intro.ctx.currentTime - intro.startedAt).toFixed(2) : 0; } });
   Object.defineProperty(intro, 'state', { get() { return intro.ctx ? intro.ctx.state : null; } });
   game.introMusic = intro;
+  game.introMusicStart = () => { if (!intro.ended && !intro.started) { introWanted = true; introStart(); } };   // the opening cutscene owns the music start (never restarts it)
+  game.sfx = sfx;
 
   function stall() {
     phase = 'stalling'; car.engineOff = true; objective('');
@@ -661,6 +675,7 @@ async function main() {
     forceFoot: () => { if (sOf(car.x, car.z) < DIE_S - 5) { placeCar(DIE_S, 0, 0); car.vx = car.vz = 0; } phase = 'foot'; car.engineOff = true; const x = car.x + car.ax * (car.hx + 0.7), z = car.z + car.az * (car.hx + 0.7); hero.place(x, z, car.yaw + Math.PI / 2); setMode('foot'); camYaw = car.yaw; snapCamera = true; },
   });
   game.partBApi = partB;
+  installCutscenes(game);   // js/cutscene.js: opening, egg roll, Christine defeat (pallet hit keeps the game's own version)
 
   // ---------- go ----------
   setMode('car');

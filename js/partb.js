@@ -185,6 +185,7 @@ export function installPartB(A) {
       // table dressing from placement.json (table top is 0.76 m)
       put(egg.scene, 3.02, 0.76, -12.36, 90);
       put(phone.scene, 3.6, 0.763, -12.4, 0);
+      B.tableEgg = egg.scene; B.tablePhone = phone.scene;   // the egg roll cutscene hides these (Frank and Gavin hold their own)
       const spots = { carton_01: [3.3, -12.7, 0], carton_02: [3.47, -12.62, 25], carton_03: [3.14, -12.74, -15], sauce_packet: [3.27, -12.53, 12], takeout_bag: [3.3, -12.27, -8], chopsticks: [3.44, -12.45, 70] };
       for (const [name, [x, z, deg]] of Object.entries(spots)) {
         const piece = cartons.scene.getObjectByName(name);
@@ -428,6 +429,7 @@ export function installPartB(A) {
     if (B.wornTank) B.wornTank.visible = true;
     say('shelly_cp_backpack');
     toast('SCUBA GEAR STOLEN', 1600);
+    if (game.preloadCutscene) game.preloadCutscene('level1_egg_roll');   // fetch the egg roll scene while he walks to the house
     B.stage = 'house';
     objective("Go to your parents' house.");
     setMarker(PLACES.parentsHouse, "Parents' house");
@@ -516,6 +518,7 @@ export function installPartB(A) {
     setMarker(null);
     if (!B.bossDefeated) {
       objective('Beat Christine. Hit the drain switch 3 times.');
+      if (game.preloadCutscene) game.preloadCutscene('level1_christine_defeat');   // fetch the defeat scene during the fight
       bossBar.style.display = 'block';
       setTimeout(() => say('christine_m2_boss_01'), 1200);
     }
@@ -553,16 +556,15 @@ export function installPartB(A) {
     if (drainMixer) { drainMixer.stopAllAction(); for (const c of drainMixer._actions) c.reset().play(); }
     for (const m of suction) m.visible = true;
     A.shake && A.shake.add(0.4);
-    if (B.bossHits >= 3) {
-      defeatT = 3.0;   // drain_defeat clip is 3.0 s, she is gone by the end
-      if (christine) {
-        christine.position.set(B.suckPoint.x, B.suckPoint.y, B.suckPoint.z);   // origin on the drain's suck_point: she is pulled straight down
-        christine.rotation.z = 0; christine.scale.setScalar(christineBaseScale);
-        for (const a of Object.values(chrActs)) a.stop();
-        if (chrActs.drain_defeat) { chrActs.drain_defeat.reset().play(); }
-      }
-      say('christine_m2_defeat', 4);
+    if (B.bossHits >= 3 && game.cutscenePlayer && game.cutscenePlayer.has && game.cutscenePlayer.has('level1_christine_defeat')) {
+      // the Christine defeat cutscene replaces the in-game defeat and the swim to the portal (it ends Level 1)
       checkpoint('drain_3', { stage: 'defeat', hits: 3 });
+      paintHits();
+      trigger('level1_christine_defeat', { cavernOffset: CAVERN_OFFSET, drain: B.suckPoint, playerPos: { x: hero.x, y: CAVERN_OFFSET.y - B.depth, z: hero.z } }).then((played) => { if (!played) startDefeat(); });
+      return true;
+    }
+    if (B.bossHits >= 3) {
+      startDefeat();
     } else {
       toast('DRAIN ON! Christine is stunned (' + B.bossHits + '/3)', 1800);
       checkpoint('drain_' + B.bossHits, { stage: 'cavern', hits: B.bossHits });
@@ -571,6 +573,18 @@ export function installPartB(A) {
     }
     paintHits();
     return true;
+  }
+  // in-game defeat (used when the defeat cutscene can't play)
+  function startDefeat() {
+    defeatT = 3.0;   // drain_defeat clip is 3.0 s, she is gone by the end
+    if (christine) {
+      christine.position.set(B.suckPoint.x, B.suckPoint.y, B.suckPoint.z);   // origin on the drain's suck_point: she is pulled straight down
+      christine.rotation.z = 0; christine.scale.setScalar(christineBaseScale); christine.visible = true;
+      for (const a of Object.values(chrActs)) a.stop();
+      if (chrActs.drain_defeat) { chrActs.drain_defeat.reset().play(); }
+    }
+    say('christine_m2_defeat', 4);
+    checkpoint('drain_3', { stage: 'defeat', hits: 3 });
   }
   // after each drain hit Christine hits Shelly and knocks him back (Lenny, Dec 15)
   function christineKnockback() {
@@ -838,6 +852,34 @@ export function installPartB(A) {
     return name;
   };
   game.partBPressSwitch = pressSwitch;
+  // ---------- cutscene hooks (js/cutscene.js) ----------
+  game.csHooks = {
+    interiorOffset: IO, interiorGroup: interior, interiorRoot: interior, cavernRoot: cavern,
+    eggRollBegin() { if (B.tableEgg) B.tableEgg.visible = false; if (B.tablePhone) B.tablePhone.visible = false; exitHint.style.display = 'none'; },
+    // end state of the egg roll (also after SKIP): Shelly by the table facing the lanai glass door, objective "Go to the pool"
+    eggRollEnd(p) {
+      if (B.tableEgg) B.tableEgg.visible = true;   // Gavin took his phone with him; the egg roll plate stays
+      hero.place(IO.x + p.x, IO.z + p.z, p.yaw); hero.group.visible = true;
+      const o = p.objective || {}; B.objectiveId = o.id || 'go_to_pool';
+      objective(o.text || 'Go to the pool');
+      game.handoffs.end_cutscene({ camYaw: p.yaw });
+    },
+    christineBegin() {
+      B.bossDefeated = true; defeatT = 0; stunT = 0;
+      if (christine) christine.visible = false;
+      if (drain) drain.visible = false;
+      for (const m of suction) m.visible = false;
+      bossBar.style.display = 'none'; switchState.style.display = 'none'; document.body.classList.remove('canhit');
+    },
+    // end of the defeat cutscene (also after SKIP): boss beaten, Level 1 over, LEVEL 1 COMPLETE card with Start Level 2
+    christineEnd() {
+      B.bossDefeated = true; B.portalOpen = true; B.stage = 'portal';
+      if (drain) drain.visible = true;
+      game.handoffs.end_cutscene();
+      endLevel();
+    },
+  };
+  if (game.preloadCutscene === undefined) game.preloadCutscene = null;
   game.partBHurt = (n) => hurtShelly(n || 20, 'debug');
 
   return {

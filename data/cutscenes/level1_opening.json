@@ -1,0 +1,1337 @@
+{
+ "schema": "gta-cutscene/1",
+ "id": "level1_opening",
+ "title": "Level 1 opening: the drive home",
+ "level": "level-1",
+ "mission": "m1_pallet_season",
+ "duration": 25,
+ "skippable": true,
+ "skip": {
+  "allowed": true,
+  "button": "SKIP",
+  "position": "top_right",
+  "fadeMs": 150,
+  "showAfterMs": 0
+ },
+ "subtitles": {
+  "enabled": true,
+  "position": "bottom_center",
+  "showSpeakerName": true
+ },
+ "letterbox": true,
+ "aspect": "any (phone portrait + landscape): cameras keep the action centered",
+ "trigger": {
+  "type": "level_start",
+  "level": "level-1",
+  "mission": "m1_pallet_season",
+  "when": "before first control"
+ },
+ "world": {
+  "model": "web/models/l1/verdana_village_napa_loop_web.glb",
+  "gameLoaded": true,
+  "note": "Level 1 world. The Verdana Village ground stops at z = 221; the road outside town is built by the game from road tiles, so it is listed under outsideRoad.",
+  "outsideRoad": {
+   "model": "web/models/l1/estero_road_segment_web.glb",
+   "fullPath": "assets/props/estero_road_segment/estero_road_segment_web.glb",
+   "builtByGame": true,
+   "tileLength": 20,
+   "tileYaw": 1.8348,
+   "y": 0.14,
+   "firstTileCenterS": -140,
+   "roadBackS": -150,
+   "lastS": "ROAD_END_S (about 703)",
+   "roadLine": {
+    "spawn": [
+     280.35,
+     0,
+     900
+    ],
+    "headingRad": -2.8776,
+    "sFrom": -150
+   },
+   "ground": {
+    "color": "#5e8a3c",
+    "x": 160,
+    "y": -0.02,
+    "zFrom": 220.9,
+    "zTo": 1100,
+    "size": [
+     900,
+     879.1
+    ]
+   },
+   "palms": {
+    "model": "web/models/l1/vv_palm_web.glb",
+    "fromS": -138,
+    "note": "game places palms every 23 m from s = -138 (ROAD_BACK_S + 12)"
+   },
+   "note": "Preview-only: the preview draws these tiles, ground and palms because the game builds them in code. In game they are already there."
+  }
+ },
+ "anchor": {
+  "type": "world"
+ },
+ "environment": {
+  "timeOfDay": "dusk",
+  "restoreOnEnd": true,
+  "skyGradient": [
+   [
+    0,
+    "#4a3a5c"
+   ],
+   [
+    0.44,
+    "#c27a7a"
+   ],
+   [
+    0.5,
+    "#e29a72"
+   ],
+   [
+    0.54,
+    "#f5a064"
+   ],
+   [
+    0.6,
+    "#ffbf80"
+   ],
+   [
+    0.72,
+    "#d6708a"
+   ],
+   [
+    0.86,
+    "#6a5aa0"
+   ],
+   [
+    1,
+    "#232a5e"
+   ]
+  ],
+  "fog": {
+   "color": "#e29a72",
+   "near": 70,
+   "far": 340
+  },
+  "hemi": {
+   "sky": "#ffc9a0",
+   "ground": "#59506a",
+   "intensity": 1.35
+  },
+  "sun": {
+   "color": "#ffa05a",
+   "glow": "#ff8a40",
+   "intensity": 1.5,
+   "position": [
+    -40,
+    14,
+    -100
+   ]
+  },
+  "fill": {
+   "color": "#c7a5d6",
+   "intensity": 0.9,
+   "position": [
+    30,
+    40,
+    90
+   ]
+  },
+  "rim": {
+   "color": "#ffb27a",
+   "intensity": 1.6,
+   "position": [
+    20,
+    12,
+    -120
+   ],
+   "note": "warm rim/back light from the sunset side so the black Tesla reads at dusk"
+  }
+ },
+ "actors": [
+  {
+   "id": "tesla",
+   "type": "car",
+   "model": {
+    "path": "web/models/l1/tesla_model_y_2024_web.glb",
+    "exists": true,
+    "bytes": 598800,
+    "fullPath": "assets/cars/tesla_model_y_2024/tesla_model_y_2024_web.glb",
+    "sourceFullPath": "assets/cars/tesla_model_y_2024/tesla_model_y_2024.glb",
+    "fullBytes": 3002348,
+    "compressed": [
+     "EXT_meshopt_compression",
+     "EXT_texture_webp"
+    ],
+    "note": "web-slim copy (same nodes, pivots and LODs as the full model). Needs GLTFLoader with MeshoptDecoder. The glb carries LOD0/LOD1/LOD2; use lod."
+   },
+   "nativeScale": true,
+   "lod": "LOD0",
+   "seatNode": "seat_driver",
+   "seatLocalFallback": [
+    0.37,
+    0.53,
+    -0.07
+   ],
+   "wheelNodePattern": "^wheel_(FL|FR|RL|RR)$",
+   "wheelRadius": 0.357,
+   "track": {
+    "keys": [
+     {
+      "t": 0.0,
+      "pos": [
+       319.491,
+       0,
+       1044.803
+      ],
+      "yaw": -2.8776,
+      "s": -150.0
+     },
+     {
+      "t": 0.25,
+      "pos": [
+       319.481,
+       0,
+       1044.767
+      ],
+      "yaw": -2.8776,
+      "s": -149.963
+     },
+     {
+      "t": 0.5,
+      "pos": [
+       319.471,
+       0,
+       1044.731
+      ],
+      "yaw": -2.8776,
+      "s": -149.925
+     },
+     {
+      "t": 0.75,
+      "pos": [
+       319.461,
+       0,
+       1044.695
+      ],
+      "yaw": -2.8776,
+      "s": -149.887
+     },
+     {
+      "t": 1.0,
+      "pos": [
+       319.451,
+       0,
+       1044.659
+      ],
+      "yaw": -2.8776,
+      "s": -149.85
+     },
+     {
+      "t": 1.25,
+      "pos": [
+       319.442,
+       0,
+       1044.622
+      ],
+      "yaw": -2.8776,
+      "s": -149.812
+     },
+     {
+      "t": 1.5,
+      "pos": [
+       319.432,
+       0,
+       1044.586
+      ],
+      "yaw": -2.8776,
+      "s": -149.775
+     },
+     {
+      "t": 1.75,
+      "pos": [
+       319.422,
+       0,
+       1044.55
+      ],
+      "yaw": -2.8776,
+      "s": -149.737
+     },
+     {
+      "t": 2.0,
+      "pos": [
+       319.412,
+       0,
+       1044.514
+      ],
+      "yaw": -2.8776,
+      "s": -149.7
+     },
+     {
+      "t": 2.25,
+      "pos": [
+       319.402,
+       0,
+       1044.478
+      ],
+      "yaw": -2.8776,
+      "s": -149.662
+     },
+     {
+      "t": 2.5,
+      "pos": [
+       319.393,
+       0,
+       1044.441
+      ],
+      "yaw": -2.8776,
+      "s": -149.625
+     },
+     {
+      "t": 2.75,
+      "pos": [
+       319.383,
+       0,
+       1044.405
+      ],
+      "yaw": -2.8776,
+      "s": -149.588
+     },
+     {
+      "t": 3.0,
+      "pos": [
+       319.373,
+       0,
+       1044.369
+      ],
+      "yaw": -2.8776,
+      "s": -149.55
+     },
+     {
+      "t": 3.25,
+      "pos": [
+       319.363,
+       0,
+       1044.333
+      ],
+      "yaw": -2.8776,
+      "s": -149.513
+     },
+     {
+      "t": 3.5,
+      "pos": [
+       319.354,
+       0,
+       1044.297
+      ],
+      "yaw": -2.8776,
+      "s": -149.475
+     },
+     {
+      "t": 3.75,
+      "pos": [
+       319.344,
+       0,
+       1044.26
+      ],
+      "yaw": -2.8776,
+      "s": -149.437
+     },
+     {
+      "t": 4.0,
+      "pos": [
+       319.334,
+       0,
+       1044.224
+      ],
+      "yaw": -2.8776,
+      "s": -149.4
+     },
+     {
+      "t": 4.25,
+      "pos": [
+       319.324,
+       0,
+       1044.188
+      ],
+      "yaw": -2.8776,
+      "s": -149.363
+     },
+     {
+      "t": 4.5,
+      "pos": [
+       319.314,
+       0,
+       1044.152
+      ],
+      "yaw": -2.8776,
+      "s": -149.325
+     },
+     {
+      "t": 4.75,
+      "pos": [
+       319.305,
+       0,
+       1044.116
+      ],
+      "yaw": -2.8776,
+      "s": -149.287
+     },
+     {
+      "t": 5.0,
+      "pos": [
+       319.295,
+       0,
+       1044.079
+      ],
+      "yaw": -2.8776,
+      "s": -149.25
+     },
+     {
+      "t": 5.25,
+      "pos": [
+       319.285,
+       0,
+       1044.043
+      ],
+      "yaw": -2.8776,
+      "s": -149.213
+     },
+     {
+      "t": 5.5,
+      "pos": [
+       319.275,
+       0,
+       1044.007
+      ],
+      "yaw": -2.8776,
+      "s": -149.175
+     },
+     {
+      "t": 5.75,
+      "pos": [
+       319.264,
+       0,
+       1043.966
+      ],
+      "yaw": -2.8776,
+      "s": -149.133
+     },
+     {
+      "t": 6.0,
+      "pos": [
+       319.249,
+       0,
+       1043.909
+      ],
+      "yaw": -2.8776,
+      "s": -149.073
+     },
+     {
+      "t": 6.25,
+      "pos": [
+       319.225,
+       0,
+       1043.822
+      ],
+      "yaw": -2.8776,
+      "s": -148.983
+     },
+     {
+      "t": 6.5,
+      "pos": [
+       319.19,
+       0,
+       1043.693
+      ],
+      "yaw": -2.8776,
+      "s": -148.849
+     },
+     {
+      "t": 6.75,
+      "pos": [
+       319.141,
+       0,
+       1043.509
+      ],
+      "yaw": -2.8776,
+      "s": -148.659
+     },
+     {
+      "t": 7.0,
+      "pos": [
+       319.073,
+       0,
+       1043.257
+      ],
+      "yaw": -2.8776,
+      "s": -148.398
+     },
+     {
+      "t": 7.25,
+      "pos": [
+       318.983,
+       0,
+       1042.925
+      ],
+      "yaw": -2.8776,
+      "s": -148.054
+     },
+     {
+      "t": 7.5,
+      "pos": [
+       318.868,
+       0,
+       1042.5
+      ],
+      "yaw": -2.8776,
+      "s": -147.614
+     },
+     {
+      "t": 7.75,
+      "pos": [
+       318.724,
+       0,
+       1041.969
+      ],
+      "yaw": -2.8776,
+      "s": -147.064
+     },
+     {
+      "t": 8.0,
+      "pos": [
+       318.549,
+       0,
+       1041.32
+      ],
+      "yaw": -2.8776,
+      "s": -146.391
+     },
+     {
+      "t": 8.25,
+      "pos": [
+       318.338,
+       0,
+       1040.539
+      ],
+      "yaw": -2.8776,
+      "s": -145.582
+     },
+     {
+      "t": 8.5,
+      "pos": [
+       318.088,
+       0,
+       1039.614
+      ],
+      "yaw": -2.8776,
+      "s": -144.624
+     },
+     {
+      "t": 8.75,
+      "pos": [
+       317.795,
+       0,
+       1038.532
+      ],
+      "yaw": -2.8776,
+      "s": -143.503
+     },
+     {
+      "t": 9.0,
+      "pos": [
+       317.457,
+       0,
+       1037.28
+      ],
+      "yaw": -2.8776,
+      "s": -142.207
+     },
+     {
+      "t": 9.25,
+      "pos": [
+       317.069,
+       0,
+       1035.846
+      ],
+      "yaw": -2.8776,
+      "s": -140.722
+     },
+     {
+      "t": 9.5,
+      "pos": [
+       316.629,
+       0,
+       1034.217
+      ],
+      "yaw": -2.8776,
+      "s": -139.034
+     },
+     {
+      "t": 9.75,
+      "pos": [
+       316.133,
+       0,
+       1032.381
+      ],
+      "yaw": -2.8776,
+      "s": -137.131
+     },
+     {
+      "t": 10,
+      "pos": [
+       315.576,
+       0,
+       1030.323
+      ],
+      "yaw": -2.8776,
+      "s": -135
+     },
+     {
+      "t": 25,
+      "pos": [
+       280.35,
+       0,
+       900.0
+      ],
+      "yaw": -2.8776,
+      "s": 0
+     }
+    ],
+    "interp": "linear",
+    "note": "v6: starts at the back of the road s=-150 at a near-stop (0.15 m/s), creeps, then pulls away and reaches 9 m/s at t=10 s (s=-135). From t=10 to 25 it drives at a constant 9 m/s exactly like v5 (v5 time = t-10) and ends on the Level 1 spawn at 9 m/s. Keys every 0.25 s during the pull-away; straight-line interpolation between them."
+   },
+   "note": "outside road, starts at s = -150 (road back end) at a near-stop and pulls away to 9 m/s by t = 10; then 9 m/s to the Level 1 spawn (280.35, 900), heading -2.8776"
+  },
+  {
+   "id": "shelly",
+   "type": "character",
+   "parent": "tesla",
+   "model": {
+    "path": "web/models/l1/shelly_sit_drive.glb",
+    "exists": true,
+    "bytes": 1134988,
+    "fullPath": "cutscenes/level-1/_posed/shelly_sit_drive.glb",
+    "sourceModel": "assets/characters/shelly/shelly.glb",
+    "slimPath": "web/models/l1/shelly_web.glb",
+    "note": "Posed copy of Shelly (sit_in_car pose with both hands on the steering wheel, one clip sit_drive_hands_on_wheel), made from shelly_web.glb. Copied by GTA Game Coder to web/models/l1/shelly_sit_drive.glb; the source copy stays in cutscenes/level-1/_posed/."
+   },
+   "seat": "seat_driver",
+   "seatOffset": [
+    0,
+    -0.15,
+    0
+   ],
+   "modelYaw": 0,
+   "scale": 1,
+   "animation": [
+    {
+     "t": 0,
+     "clip": "sit_drive_hands_on_wheel",
+     "loop": true
+    }
+   ]
+  },
+  {
+   "id": "game_pallet_1",
+   "type": "pallet",
+   "model": {
+    "path": "web/models/l1/wooden_pallet_web.glb",
+    "exists": true,
+    "bytes": 502096,
+    "fullPath": "assets/props/wooden_pallet/wooden_pallet_web.glb",
+    "sourceFullPath": "assets/props/wooden_pallet/wooden_pallet.glb",
+    "fullBytes": 5404344,
+    "compressed": [
+     "EXT_meshopt_compression",
+     "EXT_texture_webp"
+    ]
+   },
+   "scale": 1.5,
+   "gamePallet": true,
+   "note": "same spot as the game pallet (level1.js DODGE[0]); do not spawn a second one, use the game pallet",
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       263.629,
+       0,
+       832.008
+      ],
+      "yaw": 0
+     }
+    ]
+   }
+  },
+  {
+   "id": "game_pallet_2",
+   "type": "pallet",
+   "model": {
+    "path": "web/models/l1/wooden_pallet_web.glb",
+    "exists": true,
+    "bytes": 502096,
+    "fullPath": "assets/props/wooden_pallet/wooden_pallet_web.glb",
+    "sourceFullPath": "assets/props/wooden_pallet/wooden_pallet.glb",
+    "fullBytes": 5404344,
+    "compressed": [
+     "EXT_meshopt_compression",
+     "EXT_texture_webp"
+    ]
+   },
+   "scale": 1.5,
+   "gamePallet": true,
+   "note": "same spot as the game pallet (level1.js DODGE[1]); do not spawn a second one, use the game pallet",
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       251.117,
+       0,
+       799.133
+      ],
+      "yaw": 1.3
+     }
+    ]
+   }
+  },
+  {
+   "id": "game_pallet_3",
+   "type": "pallet",
+   "model": {
+    "path": "web/models/l1/wooden_pallet_web.glb",
+    "exists": true,
+    "bytes": 502096,
+    "fullPath": "assets/props/wooden_pallet/wooden_pallet_web.glb",
+    "sourceFullPath": "assets/props/wooden_pallet/wooden_pallet.glb",
+    "fullBytes": 5404344,
+    "compressed": [
+     "EXT_meshopt_compression",
+     "EXT_texture_webp"
+    ]
+   },
+   "scale": 1.5,
+   "gamePallet": true,
+   "note": "same spot as the game pallet (level1.js DODGE[2]); do not spawn a second one, use the game pallet",
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       244.205,
+       0,
+       764.746
+      ],
+      "yaw": 2.6
+     }
+    ]
+   }
+  },
+  {
+   "id": "dress_pallet_1",
+   "type": "pallet",
+   "model": {
+    "path": "web/models/l1/wooden_pallet_web.glb",
+    "exists": true,
+    "bytes": 502096,
+    "fullPath": "assets/props/wooden_pallet/wooden_pallet_web.glb",
+    "sourceFullPath": "assets/props/wooden_pallet/wooden_pallet.glb",
+    "fullBytes": 5404344,
+    "compressed": [
+     "EXT_meshopt_compression",
+     "EXT_texture_webp"
+    ]
+   },
+   "scale": 1.5,
+   "persistAfterEnd": false,
+   "note": "cutscene dressing only; remove at the end so the drive starts clean",
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       283.967,
+       0,
+       921.812
+      ],
+      "yaw": 0.4
+     }
+    ]
+   }
+  },
+  {
+   "id": "dress_pallet_2",
+   "type": "pallet",
+   "model": {
+    "path": "web/models/l1/wooden_pallet_web.glb",
+    "exists": true,
+    "bytes": 502096,
+    "fullPath": "assets/props/wooden_pallet/wooden_pallet_web.glb",
+    "sourceFullPath": "assets/props/wooden_pallet/wooden_pallet.glb",
+    "fullBytes": 5404344,
+    "compressed": [
+     "EXT_meshopt_compression",
+     "EXT_texture_webp"
+    ]
+   },
+   "scale": 1.5,
+   "persistAfterEnd": false,
+   "note": "cutscene dressing only; remove at the end so the drive starts clean",
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       285.412,
+       0,
+       911.062
+      ],
+      "yaw": 1.7
+     }
+    ]
+   }
+  },
+  {
+   "id": "dress_pallet_3",
+   "type": "pallet",
+   "model": {
+    "path": "web/models/l1/wooden_pallet_web.glb",
+    "exists": true,
+    "bytes": 502096,
+    "fullPath": "assets/props/wooden_pallet/wooden_pallet_web.glb",
+    "sourceFullPath": "assets/props/wooden_pallet/wooden_pallet.glb",
+    "fullBytes": 5404344,
+    "compressed": [
+     "EXT_meshopt_compression",
+     "EXT_texture_webp"
+    ]
+   },
+   "scale": 1.5,
+   "persistAfterEnd": false,
+   "note": "cutscene dressing only; remove at the end so the drive starts clean",
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       270.727,
+       0,
+       873.596
+      ],
+      "yaw": 2.6
+     }
+    ]
+   }
+  }
+ ],
+ "shots": [
+  {
+   "id": "s0_wide_establishing",
+   "start": 0,
+   "duration": 10,
+   "desc": "v6 NEW: very wide, high establishing shot at dusk, much more zoomed out than v5. Starts about 72 m up and about 65 m behind the back end of the road (s = -215), looking toward town, with the dusk sky filling the top half. Slow steady drift forward and down, easing into the exact start camera of v5 shot 1 at t = 10. Framed so the back end of the road (s = -150) stays below the bottom letterbox the whole time. Opening credits cards 1-6 play over the sky.",
+   "camera": {
+    "space": "anchor",
+    "interp": "catmull",
+    "handheld": 0,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       336.451,
+       72,
+       1107.552
+      ],
+      "target": [
+       285.569,
+       50,
+       919.307
+      ],
+      "fov": 56,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 10,
+      "pos": [
+       322.465,
+       46,
+       1048.143
+      ],
+      "target": [
+       285.569,
+       50,
+       919.307
+      ],
+      "fov": 56
+     }
+    ]
+   }
+  },
+  {
+   "id": "s1_sky_drift",
+   "start": 10,
+   "duration": 4,
+   "desc": "v5 shot 1, 10 s later: sky over the Estero road at dusk, camera drifts down toward the road, palms on both sides. (v5 title removed: TITLE TBD is now credits card 6.)",
+   "camera": {
+    "space": "anchor",
+    "interp": "catmull",
+    "handheld": 0,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       322.465,
+       46,
+       1048.143
+      ],
+      "target": [
+       285.569,
+       50,
+       919.307
+      ],
+      "fov": 56,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 2,
+      "pos": [
+       317.364,
+       16,
+       1035.019
+      ],
+      "target": [
+       285.569,
+       20,
+       919.307
+      ],
+      "fov": 54,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 4,
+      "pos": [
+       310.736,
+       3.2,
+       1018.165
+      ],
+      "target": [
+       293.397,
+       2.2,
+       948.268
+      ],
+      "fov": 52
+     }
+    ]
+   }
+  },
+  {
+   "id": "s2_tracking_alongside",
+   "start": 14.0,
+   "duration": 4,
+   "desc": "Low tracking shot alongside the Tesla as it cruises. Pallets scattered on the road ahead. Shelly: shelly_cp_my_day.",
+   "camera": {
+    "space": "car_yaw",
+    "follow": "tesla",
+    "handheld": 0.006,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       5.4,
+       0.6,
+       -5.8
+      ],
+      "target": [
+       0.3,
+       0.9,
+       2.2
+      ],
+      "fov": 54,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 4,
+      "pos": [
+       4.8,
+       0.65,
+       -2.2
+      ],
+      "target": [
+       0,
+       1,
+       3
+      ],
+      "fov": 50
+     }
+    ]
+   }
+  },
+  {
+   "id": "s3_behind_head",
+   "start": 18.0,
+   "duration": 5,
+   "desc": "Behind Shelly's head, through the windshield. Dead-eyed commute, car hum. Shelly, smug: shelly_cp_gas.",
+   "camera": {
+    "space": "car",
+    "follow": "tesla",
+    "handheld": 0.004,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.08,
+       1.56,
+       -0.95
+      ],
+      "target": [
+       0.25,
+       1.3,
+       6
+      ],
+      "fov": 56,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 5,
+      "pos": [
+       -0.02,
+       1.54,
+       -0.75
+      ],
+      "target": [
+       0.12,
+       1.3,
+       6
+      ],
+      "fov": 50
+     }
+    ]
+   }
+  },
+  {
+   "id": "s4_swing_behind",
+   "start": 23.0,
+   "duration": 2,
+   "desc": "Camera swings in behind the car and settles into the normal third-person driving view (hands off to gameplay with no cut).",
+   "camera": {
+    "space": "car_yaw",
+    "follow": "tesla",
+    "interp": "catmull",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       5.2,
+       1.5,
+       5.5
+      ],
+      "target": [
+       0,
+       0.9,
+       0.5
+      ],
+      "fov": 50,
+      "ease": "easeInQuad"
+     },
+     {
+      "t": 0.9,
+      "pos": [
+       3.8,
+       2.7,
+       -3.2
+      ],
+      "target": [
+       0,
+       1.1,
+       1.5
+      ],
+      "fov": 56,
+      "ease": "easeOutQuad"
+     },
+     {
+      "t": 2,
+      "pos": [
+       0,
+       3.97,
+       -8.92
+      ],
+      "target": [
+       0,
+       1.3,
+       4
+      ],
+      "fov": 64.05
+     }
+    ]
+   }
+  }
+ ],
+ "dialogue": [
+  {
+   "id": "shelly_cp_my_day",
+   "speaker": "SHELLY",
+   "t": 14.6,
+   "duration": 2.2,
+   "voice": {
+    "path": "audio/voice/shelly/shelly_cp_my_day.mp3",
+    "exists": false,
+    "fallback": "subtitle_only",
+    "note": "NOT recorded yet; the subtitle carries the line. Shelly catchphrase bank."
+   },
+   "subtitle": {
+    "text": "It's my day.",
+    "showFrom": 0,
+    "showTo": 2.2
+   }
+  },
+  {
+   "id": "shelly_cp_gas",
+   "speaker": "SHELLY",
+   "t": 18.5,
+   "duration": 4.2,
+   "delivery": "smug",
+   "voice": {
+    "path": "audio/voice/shelly/shelly_cp_gas.mp3",
+    "exists": false,
+    "fallback": "subtitle_only",
+    "note": "NOT recorded yet; the subtitle carries the line. Shelly catchphrase bank."
+   },
+   "subtitle": {
+    "text": "If gas is killing you, you're doing something wrong.",
+    "showFrom": 0,
+    "showTo": 4.2
+   }
+  }
+ ],
+ "events": [
+  {
+   "t": 0,
+   "type": "fade",
+   "from": 1,
+   "to": 0,
+   "duration": 0.9
+  }
+ ],
+ "audio": [
+  {
+   "id": "dusk_ambience",
+   "kind": "sfx",
+   "file": "audio/sfx/dusk_crickets_loop.ogg",
+   "exists": false,
+   "start": 0,
+   "end": 25,
+   "loop": true,
+   "volume": 0.3,
+   "fadeIn": 1.5
+  },
+  {
+   "id": "car_hum",
+   "kind": "sfx",
+   "file": "audio/sfx/tesla_hum_loop.ogg",
+   "exists": false,
+   "start": 3.4,
+   "end": 25,
+   "loop": true,
+   "volume": 0.5,
+   "fadeIn": 0.8,
+   "note": "pitch/volume follow car speed; muffled (lowpass) during shot 3 inside the cabin"
+  },
+  {
+   "id": "intro_music",
+   "kind": "music",
+   "file": "audio/music/level1_intro_loop.ogg",
+   "fallback": "audio/music/level1_intro_loop.mp3",
+   "exists": true,
+   "start": 0,
+   "offset": 0,
+   "volume": 0.25,
+   "loop": true,
+   "fadeIn": 0,
+   "continueAfterEnd": true,
+   "owner": "cutscene",
+   "note": "The cutscene owns the music start: begin the Level 1 intro music at t = 0 under the fade-in from black. The game already starts this music when Level 1 starts (level1.js intro music, volume 0.25, looping); if it is already playing, do NOT restart it, let it keep playing. Do not stop or restart it at the gameplay handoff; it keeps playing through the drive until Shelly gets out of the Tesla. On skip, keep it playing too."
+  }
+ ],
+ "voice": [
+  {
+   "ref": "shelly_cp_my_day",
+   "file": "audio/voice/shelly/shelly_cp_my_day.mp3",
+   "exists": false
+  },
+  {
+   "ref": "shelly_cp_gas",
+   "file": "audio/voice/shelly/shelly_cp_gas.mp3",
+   "exists": false
+  }
+ ],
+ "onEnd": {
+  "action": "handoff_to_driving_gameplay",
+  "car": {
+   "actor": "tesla",
+   "useFinalPose": true,
+   "speed": 9,
+   "headingRad": -2.8776,
+   "finalPoseWorld": {
+    "x": 280.35,
+    "z": 900,
+    "yaw": -2.8776
+   },
+   "note": "put the player car exactly on the final pose (Level 1 spawn 280.35, 900, heading -2.8776) with this speed so there is no jump. The player passes this as ctx.finalPose."
+  },
+  "camera": {
+   "mode": "gameplay_chase",
+   "note": "last shot already ends on the game chase pose (back 8.92 m, up 3.97 m, fov 64.05 at 9 m/s); just release freeCam and keep camYaw = car heading"
+  },
+  "controls": "enable",
+  "hud": "show",
+  "restoreEnvironment": true
+ },
+ "skipBehavior": {
+  "action": "jump_to_end_state",
+  "note": "skip = fade 150 ms, clear all credits cards, then do exactly the onEnd handoff (car on the Level 1 spawn at 9 m/s). Intro music keeps playing."
+ },
+ "credits": {
+  "clearOnSkip": true,
+  "style": {
+   "fontFamily": "'Helvetica Neue', Helvetica, Arial, sans-serif",
+   "fontWeight": 300,
+   "color": "#f4efe6",
+   "shadow": "soft dark: 0 2px 6px rgba(0,0,0,0.75)",
+   "note": "plain thin off-white sans-serif, soft shadow, plain fades only"
+  },
+  "layouts": {
+   "big_center_sky": {
+    "anchor": "center",
+    "topPx": 118,
+    "sizePx": 38,
+    "bigSizePx": 46,
+    "letterSpacingPx": 1.5,
+    "note": "horizontally centered, over the dusk sky in the upper-middle of the frame (854x480 reference; scale with screen height). Clear of the SKIP button (top right), the letterbox bars (top/bottom 44 px) and the subtitles (bottom)."
+   },
+   "small_upper_left": {
+    "anchor": "upper_left",
+    "leftPx": 36,
+    "topPx": 62,
+    "sizePx": 22,
+    "letterSpacingPx": 0.5,
+    "note": "upper left, just under the top letterbox bar, left-aligned. Clear of SKIP (top right) and subtitles (bottom center)."
+   }
+  },
+  "referenceFrame": [
+   854,
+   480
+  ],
+  "cards": [
+   {
+    "n": 1,
+    "t": 2.3,
+    "duration": 1.283,
+    "fadeIn": 0.3,
+    "fadeOut": 0.3,
+    "layout": "big_center_sky",
+    "text": "The Consequence presents"
+   },
+   {
+    "n": 2,
+    "t": 3.583,
+    "duration": 1.283,
+    "fadeIn": 0.3,
+    "fadeOut": 0.3,
+    "layout": "big_center_sky",
+    "text": "A Consequence Production"
+   },
+   {
+    "n": 3,
+    "t": 4.867,
+    "duration": 1.283,
+    "fadeIn": 0.3,
+    "fadeOut": 0.3,
+    "layout": "big_center_sky",
+    "text": "Starring SHELLY McFUCKINDORE as Shelly",
+    "lines": [
+     [
+      {
+       "text": "Starring "
+      },
+      {
+       "text": "SHELLY McFUCKINDORE",
+       "big": true
+      },
+      {
+       "text": " as Shelly"
+      }
+     ]
+    ],
+    "layoutOverride": {
+     "sizePx": 28,
+     "bigSizePx": 36
+    }
+   },
+   {
+    "n": 4,
+    "t": 6.15,
+    "duration": 1.283,
+    "fadeIn": 0.3,
+    "fadeOut": 0.3,
+    "layout": "big_center_sky",
+    "text": "FRANK   CHRISTINE   GAVIN"
+   },
+   {
+    "n": 5,
+    "t": 7.433,
+    "duration": 1.283,
+    "fadeIn": 0.3,
+    "fadeOut": 0.3,
+    "layout": "big_center_sky",
+    "text": "Introducing UNCLE FOUR HANDS"
+   },
+   {
+    "n": 6,
+    "t": 8.717,
+    "duration": 1.283,
+    "fadeIn": 0.3,
+    "fadeOut": 0.3,
+    "layout": "big_center_sky",
+    "text": "TITLE TBD",
+    "layoutOverride": {
+     "sizePx": 60,
+     "letterSpacingPx": 8
+    }
+   },
+   {
+    "n": 7,
+    "t": 10.3,
+    "duration": 2.3,
+    "fadeIn": 0.4,
+    "fadeOut": 0.4,
+    "layout": "small_upper_left",
+    "text": "Music by Alice in Chains, who were not consulted"
+   },
+   {
+    "n": 8,
+    "t": 12.8,
+    "duration": 1.8,
+    "fadeIn": 0.4,
+    "fadeOut": 0.4,
+    "layout": "small_upper_left",
+    "text": "Story by The Consequence",
+    "layoutOverride": {
+     "leftPx": 280
+    },
+    "note": "placed left-aligned at x = 280 px (upper left area, left of centre) so the passing palm trunks and fronds on the left edge do not cross the text; 12.8-14.6 s"
+   },
+   {
+    "n": 9,
+    "t": 15.9,
+    "duration": 1.3,
+    "fadeIn": 0.3,
+    "fadeOut": 0.3,
+    "layout": "small_upper_left",
+    "text": "Directed by The Consequence, Against Medical Advice",
+    "note": "upper left as card 7; timed 15.9-17.2 s, the gap between passing palm crowns in the tracking shot, so the text stays clear"
+   }
+  ],
+  "note": "Opening credits (requested Dec 15, 2026). Cards 1-6 big and centered over the sky during the wide shot; card 6 is the title. Cards 7-9 smaller, upper left, during shots 2-3. Never show a real personal name. On skip, hide all cards at once."
+ }
+}

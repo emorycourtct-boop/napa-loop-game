@@ -1,0 +1,1826 @@
+{
+ "schema": "gta-cutscene/1",
+ "id": "level1_egg_roll",
+ "title": "Level 1: the egg roll at the kitchen table (v5c: retimed to the real voice recordings)",
+ "level": "level-1",
+ "mission": "m1_part_b_step_5",
+ "duration": 76.6,
+ "skippable": true,
+ "skip": {
+  "allowed": true,
+  "button": "SKIP",
+  "position": "top_right",
+  "fadeMs": 150,
+  "showAfterMs": 0
+ },
+ "subtitles": {
+  "enabled": true,
+  "position": "bottom_center",
+  "showSpeakerName": true
+ },
+ "letterbox": true,
+ "aspect": "any (phone portrait + landscape): cameras keep the action centered",
+ "trigger": {
+  "type": "enter_parents_house",
+  "level": "level-1",
+  "id": "level1_egg_roll",
+  "when": "Shelly enters his parents' house (20104 Napa Loop) on foot, Mission 1 Part B step 5. web/js/partb.js enterHouse() calls trigger('level1_egg_roll', ...)",
+  "note": "Play once. If skipped or finished, continue inside the house."
+ },
+ "world": {
+  "model": "web/models/l1/napa_loop_20104_interior_web.glb",
+  "gameLoaded": false,
+  "fullPath": "assets/buildings/napa_loop_20104_interior/napa_loop_20104_interior_web.glb",
+  "exists": true,
+  "previewFallback": "assets/buildings/napa_loop_20104_interior/napa_loop_20104_interior_web.glb",
+  "note": "Parents house interior. Origin = front door threshold. Contains the round kitchen/nook table and 4 chairs (part of room_kitchen). Needs copying to web/models/l1/. If the game already has it loaded, reuse it."
+ },
+ "anchor": {
+  "type": "world",
+  "note": "positions are interior-model coordinates (origin = front door threshold)"
+ },
+ "environment": {
+  "interior": true,
+  "lighting": "neutral indoor",
+  "restoreOnEnd": true,
+  "background": "#cfd3d6",
+  "hemi": {
+   "sky": "#f4f2ee",
+   "ground": "#b8b0a4",
+   "intensity": 1.5
+  },
+  "sun": {
+   "color": "#fff4e6",
+   "intensity": 0.55,
+   "position": [
+    6,
+    9,
+    -8
+   ]
+  },
+  "fill": {
+   "color": "#e6ecf2",
+   "intensity": 0.45,
+   "position": [
+    -4,
+    5,
+    -14
+   ]
+  },
+  "pointLights": [
+   {
+    "color": "#fff1e0",
+    "intensity": 6,
+    "distance": 9,
+    "decay": 1.2,
+    "position": [
+     3.3,
+     2.5,
+     -12.4
+    ]
+   },
+   {
+    "color": "#fff1e0",
+    "intensity": 4,
+    "distance": 9,
+    "decay": 1.2,
+    "position": [
+     2.2,
+     2.5,
+     -8
+    ]
+   },
+   {
+    "color": "#fff1e0",
+    "intensity": 4,
+    "distance": 8,
+    "decay": 1.2,
+    "position": [
+     0.4,
+     2.4,
+     -2
+    ]
+   }
+  ],
+  "note": "Neutral indoor light. Outside is not a feature; windows just show a flat light grey."
+ },
+ "actors": [
+  {
+   "id": "frank",
+   "type": "character",
+   "model": {
+    "path": "web/models/l1/frank_perf.glb",
+    "exists": false,
+    "fullPath": "cutscenes/level-1/egg-roll/_v5c/frank_perf.glb",
+    "bytes": 702912,
+    "note": "v3: Frank with one continuous baked performance clip 'perf' (0-59 s): seated, slurp/bite/yell/finger-lick motions that bring the hand to the mouth and back, smooth blends, breathing and small head motion, right fingers curled around the egg roll. Made from _posed/frank_kitchen_poses.glb. Web-slim. Needs copying to web/models/l1/ as frank_perf.glb; preview uses previewFallback until then. v5 (Dec 16, 2026): re-baked to 57 s; 45-49.5 s Frank chews with his mouth full and waves the egg roll (same closed-finger grip). v5b (Dec 16, 2026): re-baked to 59 s; 57-59 s keeps the seated idle with breathing and small head motion. v5b Gavin lines (Dec 16, 2026): re-baked to 62.7 s; the performance holds (with breathing) for 0.8 s after old 8.0 s, 1.1 s after old 15.5 s and 1.8 s after old 35.0 s, and continues unchanged, shifted, in between. v5c (Dec 16, 2026): re-baked to 76.6 s, timed to the real recordings. Holds with breathing at the end of the lengthened shots; s12 is lengthened by letting Gavin keep walking.",
+    "previewFallback": "cutscenes/level-1/egg-roll/_v5c/frank_perf.glb"
+   },
+   "modelYaw": 0,
+   "scale": 1,
+   "track": {
+    "keys": [
+     {
+      "t": 0.0,
+      "pos": [
+       2.62,
+       0,
+       -12.46
+      ],
+      "yaw": 1.571
+     }
+    ]
+   },
+   "animation": [
+    {
+     "t": 0,
+     "clip": "perf",
+     "loop": false
+    }
+   ],
+   "note": "seated on the west chair, facing Gavin across the table"
+  },
+  {
+   "id": "gavin",
+   "type": "character",
+   "model": {
+    "path": "web/models/l1/gavin_perf.glb",
+    "exists": false,
+    "fullPath": "cutscenes/level-1/egg-roll/_v5c/gavin_perf.glb",
+    "bytes": 616248,
+    "note": "v3b: Gavin with one continuous baked performance clip 'perf' (0-45 s), rebuilt Dec 15, 2026 from the hair-fixed assets/characters/gavin/gavin_web.glb. No hair patch in this file. Web-slim. Needs copying to web/models/l1/ as gavin_perf.glb; preview uses previewFallback until then. v5b Gavin lines (Dec 16, 2026): re-baked to 62.7 s; the performance holds (with breathing) for 0.8 s after old 8.0 s, 1.1 s after old 15.5 s and 1.8 s after old 35.0 s, and continues unchanged, shifted, in between. Yelling energy on lines 3 and 4: bigger head and shoulder moves with small forward jabs. The rig has no jaw bone or face shapes, so the mouth stays as modelled. v5c (Dec 16, 2026): re-baked to 76.6 s, timed to the real recordings. Holds with breathing at the end of the lengthened shots; s12 is lengthened by letting Gavin keep walking.",
+    "previewFallback": "cutscenes/level-1/egg-roll/_v5c/gavin_perf.glb"
+   },
+   "modelYaw": 0,
+   "scale": 1,
+   "track": {
+    "keys": [
+     {
+      "t": 0.0,
+      "pos": [
+       4.02,
+       0,
+       -12.46
+      ],
+      "yaw": -1.5708
+     },
+     {
+      "t": 48.2,
+      "pos": [
+       4.02,
+       0,
+       -12.46
+      ],
+      "yaw": -1.5708
+     },
+     {
+      "t": 48.295,
+      "pos": [
+       4.02,
+       0,
+       -12.46
+      ],
+      "yaw": -1.5472
+     },
+     {
+      "t": 48.39,
+      "pos": [
+       4.02,
+       0,
+       -12.46
+      ],
+      "yaw": -1.4109
+     },
+     {
+      "t": 48.485,
+      "pos": [
+       4.02,
+       0,
+       -12.46
+      ],
+      "yaw": -1.1205
+     },
+     {
+      "t": 48.58,
+      "pos": [
+       4.02,
+       0,
+       -12.46
+      ],
+      "yaw": -0.6943
+     },
+     {
+      "t": 48.675,
+      "pos": [
+       4.02,
+       0,
+       -12.46
+      ],
+      "yaw": -0.1903
+     },
+     {
+      "t": 48.77,
+      "pos": [
+       4.02,
+       0,
+       -12.46
+      ],
+      "yaw": 0.3138
+     },
+     {
+      "t": 48.865,
+      "pos": [
+       4.02,
+       0,
+       -12.46
+      ],
+      "yaw": 0.74
+     },
+     {
+      "t": 48.96,
+      "pos": [
+       4.02,
+       0,
+       -12.46
+      ],
+      "yaw": 1.0304
+     },
+     {
+      "t": 49.055,
+      "pos": [
+       4.02,
+       0,
+       -12.46
+      ],
+      "yaw": 1.1667
+     },
+     {
+      "t": 49.15,
+      "pos": [
+       4.02,
+       0,
+       -12.46
+      ],
+      "yaw": 1.1903
+     },
+     {
+      "t": 49.4,
+      "pos": [
+       4.34,
+       0,
+       -12.332
+      ],
+      "yaw": 0.9859
+     },
+     {
+      "t": 49.65,
+      "pos": [
+       4.453,
+       0,
+       -12.044
+      ],
+      "yaw": 0.1293
+     },
+     {
+      "t": 49.9,
+      "pos": [
+       4.498,
+       0,
+       -11.703
+      ],
+      "yaw": 0.1293
+     },
+     {
+      "t": 50.15,
+      "pos": [
+       4.542,
+       0,
+       -11.361
+      ],
+      "yaw": 0.068
+     },
+     {
+      "t": 50.4,
+      "pos": [
+       4.527,
+       0,
+       -11.019
+      ],
+      "yaw": -0.0798
+     },
+     {
+      "t": 50.65,
+      "pos": [
+       4.5,
+       0,
+       -10.675
+      ],
+      "yaw": -0.0798
+     },
+     {
+      "t": 50.9,
+      "pos": [
+       4.473,
+       0,
+       -10.332
+      ],
+      "yaw": -0.0798
+     },
+     {
+      "t": 51.15,
+      "pos": [
+       4.444,
+       0,
+       -9.989
+      ],
+      "yaw": -0.0975
+     },
+     {
+      "t": 51.4,
+      "pos": [
+       4.408,
+       0,
+       -9.647
+      ],
+      "yaw": -0.1049
+     },
+     {
+      "t": 51.65,
+      "pos": [
+       4.371,
+       0,
+       -9.304
+      ],
+      "yaw": -0.1049
+     },
+     {
+      "t": 51.799,
+      "pos": [
+       4.35,
+       0,
+       -9.1
+      ],
+      "yaw": -0.1049
+     },
+     {
+      "t": 51.8,
+      "pos": [
+       1.75,
+       0,
+       -3.95
+      ],
+      "yaw": -0.4648
+     },
+     {
+      "t": 57.35,
+      "pos": [
+       1.582,
+       0,
+       -3.615
+      ],
+      "yaw": -0.4631
+     },
+     {
+      "t": 57.6,
+      "pos": [
+       1.415,
+       0,
+       -3.279
+      ],
+      "yaw": -0.4631
+     },
+     {
+      "t": 57.85,
+      "pos": [
+       1.247,
+       0,
+       -2.944
+      ],
+      "yaw": -0.4642
+     },
+     {
+      "t": 58.1,
+      "pos": [
+       1.079,
+       0,
+       -2.608
+      ],
+      "yaw": -0.4642
+     },
+     {
+      "t": 58.35,
+      "pos": [
+       0.911,
+       0,
+       -2.273
+      ],
+      "yaw": -0.4619
+     },
+     {
+      "t": 58.6,
+      "pos": [
+       0.745,
+       0,
+       -1.937
+      ],
+      "yaw": -0.4194
+     },
+     {
+      "t": 58.85,
+      "pos": [
+       0.606,
+       0,
+       -1.589
+      ],
+      "yaw": -0.3812
+     },
+     {
+      "t": 59.1,
+      "pos": [
+       0.466,
+       0,
+       -1.241
+      ],
+      "yaw": -0.3812
+     },
+     {
+      "t": 59.35,
+      "pos": [
+       0.327,
+       0,
+       -0.893
+      ],
+      "yaw": -0.3795
+     },
+     {
+      "t": 59.6,
+      "pos": [
+       0.188,
+       0,
+       -0.544
+      ],
+      "yaw": -0.3018
+     },
+     {
+      "t": 59.85,
+      "pos": [
+       0.105,
+       0,
+       -0.18
+      ],
+      "yaw": -0.195
+     },
+     {
+      "t": 60.1,
+      "pos": [
+       0.043,
+       0,
+       0.19
+      ],
+      "yaw": -0.1649
+     },
+     {
+      "t": 60.6,
+      "pos": [
+       -0.053,
+       0,
+       0.932
+      ],
+      "yaw": -0.0534
+     },
+     {
+      "t": 60.85,
+      "pos": [
+       -0.058,
+       0,
+       1.307
+      ],
+      "yaw": -0.0147
+     },
+     {
+      "t": 61.1,
+      "pos": [
+       -0.064,
+       0,
+       1.682
+      ],
+      "yaw": -0.0147
+     },
+     {
+      "t": 61.35,
+      "pos": [
+       -0.069,
+       0,
+       2.057
+      ],
+      "yaw": -0.0133
+     },
+     {
+      "t": 61.6,
+      "pos": [
+       -0.074,
+       0,
+       2.432
+      ],
+      "yaw": -0.0147
+     },
+     {
+      "t": 61.85,
+      "pos": [
+       -0.08,
+       0,
+       2.807
+      ],
+      "yaw": -0.0147
+     },
+     {
+      "t": 62.1,
+      "pos": [
+       -0.085,
+       0,
+       3.182
+      ],
+      "yaw": -0.0133
+     }
+    ]
+   },
+   "animation": [
+    {
+     "t": 0,
+     "clip": "perf",
+     "loop": false
+    }
+   ],
+   "note": "seated on the east chair on his phone; stands up and walks out the front door at normal speed. v5b: clip re-baked to 62.7 s with the Gavin-line holds; track times shifted to match."
+  },
+  {
+   "id": "shelly",
+   "type": "character",
+   "model": {
+    "path": "web/models/l1/shelly_perf.glb",
+    "exists": false,
+    "fullPath": "cutscenes/level-1/egg-roll/_v5c/shelly_perf.glb",
+    "bytes": 507508,
+    "note": "v3: Shelly (he/him, red Costco polo) with one continuous baked performance clip 'perf' (0-59 s): walk cycle timed to his entrance, blend to idle, breathing, small head motion and weight shifts. Made from assets/characters/shelly/shelly_web.glb (not modified). Web-slim. Needs copying to web/models/l1/ as shelly_perf.glb; preview uses previewFallback until then. v5 (Dec 16, 2026): re-baked to 57 s; from 50.3 s an eased turn in place toward the nook-to-lanai glass door, head first, then shoulders, then hips, feet pinned. v5b (Dec 16, 2026): re-baked to 59 s; 57-59 s holds the turned pose toward the glass door with breathing, small head motion and weight shifts, feet pinned. v5b Gavin lines (Dec 16, 2026): re-baked to 62.7 s; the performance holds (with breathing) for 0.8 s after old 8.0 s, 1.1 s after old 15.5 s and 1.8 s after old 35.0 s, and continues unchanged, shifted, in between. v5c (Dec 16, 2026): re-baked to 76.6 s, timed to the real recordings. Holds with breathing at the end of the lengthened shots; s12 is lengthened by letting Gavin keep walking.",
+    "previewFallback": "cutscenes/level-1/egg-roll/_v5c/shelly_perf.glb"
+   },
+   "modelYaw": 0,
+   "scale": 1,
+   "track": {
+    "keys": [
+     {
+      "t": 0.0,
+      "pos": [
+       2.3,
+       0,
+       -6.6
+      ],
+      "yaw": 2.86
+     },
+     {
+      "t": 0.35,
+      "pos": [
+       2.36,
+       0,
+       -6.86
+      ],
+      "yaw": 2.87
+     },
+     {
+      "t": 2.35,
+      "pos": [
+       3.2,
+       0,
+       -10.55
+      ],
+      "yaw": 2.98
+     },
+     {
+      "t": 2.75,
+      "pos": [
+       3.3,
+       0,
+       -10.95
+      ],
+      "yaw": 3.05
+     },
+     {
+      "t": 3.0,
+      "pos": [
+       3.3,
+       0,
+       -10.95
+      ],
+      "yaw": 3.1416
+     }
+    ]
+   },
+   "animation": [
+    {
+     "t": 0,
+     "clip": "perf",
+     "loop": false
+    }
+   ],
+   "note": "red Costco polo. Walks in during shot 1 and stands at the south side of the table, facing Frank and Gavin (-z). v5: his track yaw stays pi (feet planted); the ~28 deg turn toward the glass door is inside the baked clip."
+  },
+  {
+   "id": "egg_roll",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l1/egg_roll_web.glb",
+    "exists": true,
+    "fullPath": "assets/props/egg_roll/egg_roll_web.glb",
+    "bytes": 362440,
+    "note": "Real egg roll from Game Asset Forge (13 cm long, origin bottom centre, long axis local X, egg_roll_grip empty at its centre). Needs copying to web/models/l1/."
+   },
+   "attach": {
+    "actor": "frank",
+    "bone": "hand_r",
+    "gripNode": "egg_roll_grip",
+    "offset": [
+     -0.01,
+     0.095,
+     0.01
+    ],
+    "rot": [
+     -2.4031,
+     -0.0051,
+     -0.0019
+    ]
+   },
+   "note": "in Frank's right hand the whole scene"
+  },
+  {
+   "id": "gavin_phone",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l1/gavin_phone_web.glb",
+    "exists": true,
+    "fullPath": "assets/props/gavin_phone/gavin_phone_web.glb",
+    "bytes": 66984,
+    "note": "Real phone from Game Asset Forge (14.7 x 7.1 x 0.8 cm, origin bottom centre of the back, phone_grip empty for Gavin's left hand, swappable screen mesh/material phone_screen). Needs copying to web/models/l1/."
+   },
+   "attach": {
+    "actor": "gavin",
+    "bone": "hand_l",
+    "gripNode": "phone_grip",
+    "offset": [
+     0.004,
+     0.057,
+     0.022
+    ],
+    "rot": [
+     -1.6496,
+     0.0785,
+     0.5587
+    ],
+    "visibleTo": 51.8
+   },
+   "note": "in Gavin's hands while he sits; hidden once he stands up"
+  },
+  {
+   "id": "backyard_pool",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l1/pool_backyard_web.glb",
+    "exists": false,
+    "fullPath": "cutscenes/level-1/egg-roll/_v5b/pool_backyard_web.glb",
+    "bytes": 300080,
+    "note": "v5: lightweight LOD0-only copy of assets/buildings/napa_loop_20104_pool (pool, paver deck, bronze screen cage, loungers), made in this folder; the asset itself is untouched. If the game already loads the pool asset outside the house, reuse that instead and drop this actor.",
+    "previewFallback": "cutscenes/level-1/egg-roll/_v5b/pool_backyard_web.glb"
+   },
+   "scale": 1,
+   "track": {
+    "keys": [
+     {
+      "t": 0.0,
+      "pos": [
+       -2.53,
+       0,
+       -14.3
+      ],
+      "yaw": 0
+     }
+    ]
+   },
+   "note": "backyard pool outside the rear (lake side) wall, seen through the nook-to-lanai glass door in shots 15-16. Origin = house rear wall centre at deck level."
+  },
+  {
+   "id": "nook_door_frame",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l1/nook_door_frame.glb",
+    "exists": false,
+    "fullPath": "cutscenes/level-1/egg-roll/_v5b/nook_door_frame.glb",
+    "bytes": 4304,
+    "note": "v5: tiny frame-only stand-in (black stiles, rails and a handle) for the nook-to-lanai door, made in this folder with _v5/make_door_frame.py.",
+    "previewFallback": "cutscenes/level-1/egg-roll/_v5b/nook_door_frame.glb"
+   },
+   "scale": 1,
+   "track": {
+    "keys": [
+     {
+      "t": 0.0,
+      "pos": [
+       1.815,
+       0,
+       -12.885
+      ],
+      "yaw": 0.7854
+     }
+    ]
+   },
+   "note": "sits exactly where door_nook_lanai is (hinge at its origin, running diagonally to the north-west wall corner)."
+  }
+ ],
+ "worldNodes": [
+  {
+   "node": "door_foyer",
+   "keys": [
+    {
+     "t": 0.0,
+     "yaw": 0
+    },
+    {
+     "t": 59.2,
+     "yaw": 0
+    },
+    {
+     "t": 59.8,
+     "yaw": 1.75,
+     "ease": "easeOutQuad"
+    }
+   ],
+   "note": "front door, pivot at its hinge. Gavin leaves it wide open (~100 degrees). Leave it open after the cutscene."
+  },
+  {
+   "node": "door_nook_lanai_2",
+   "material": {
+    "opacity": 0.12,
+    "color": "#dfeaee",
+    "dropMap": true
+   },
+   "note": "v5: the glass pane of the nook-to-lanai door (three.js names the glass part of door_nook_lanai 'door_nook_lanai_2'). The tinted glass texture reads as a dark grey slab, so the cutscene makes it clear so the backyard pool shows through. Whole cutscene; keep it clear after (it's a glass door)."
+  },
+  {
+   "node": "door_nook_lanai_1",
+   "visible": false,
+   "note": "v5: the door's frame mesh is a solid dark slab that covers the glass. Hidden for the cutscene and replaced by the frame-only actor nook_door_frame, so you can see through the glass."
+  }
+ ],
+ "shots": [
+  {
+   "id": "s01_wide_doorway",
+   "start": 0.0,
+   "duration": 3,
+   "desc": "Wide from the kitchen doorway, slow push in. Shelly walks in from the great room. Frank at the table, egg roll raised, Gavin across from him on his phone.",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.003,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       3,
+       1.8,
+       -6
+      ],
+      "target": [
+       3.3,
+       1,
+       -12.4
+      ],
+      "fov": 62,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 3,
+      "pos": [
+       3.1,
+       1.75,
+       -7.4
+      ],
+      "target": [
+       3.3,
+       1,
+       -12.4
+      ],
+      "fov": 58
+     }
+    ]
+   }
+  },
+  {
+   "id": "s02_frank_slurp",
+   "start": 3.0,
+   "duration": 4.5,
+   "desc": "Medium close on Frank. He slurps the egg roll, eyes closed (frank_m2_getting_hungry). v5c: lengthened to 4.5 s so the recorded line fits plus a beat.",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.003,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       3.75,
+       1.32,
+       -11.75
+      ],
+      "target": [
+       2.66,
+       1.14,
+       -12.46
+      ],
+      "fov": 38,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 3.5,
+      "pos": [
+       3.6,
+       1.28,
+       -11.85
+      ],
+      "target": [
+       2.66,
+       1.14,
+       -12.46
+      ],
+      "fov": 36
+     }
+    ]
+   }
+  },
+  {
+   "id": "s03_gavin_blank",
+   "start": 7.5,
+   "duration": 2.3,
+   "desc": "Close on Gavin, locked off. He looks up from his phone with a blank stare. Holds. v5b: lengthened to 2.3 s for gavin_m2_react_01 \"...Bro.\" (blank, flat).",
+   "camera": {
+    "space": "anchor",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       3.15,
+       1.3,
+       -12.1
+      ],
+      "target": [
+       4,
+       1.2,
+       -12.46
+      ],
+      "fov": 34
+     }
+    ]
+   }
+  },
+  {
+   "id": "s04_shelly_deadpan",
+   "start": 9.8,
+   "duration": 2.5,
+   "desc": "Medium on Shelly, flat. Deadpan (shelly_m2_youre_eating).",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.002,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       3.55,
+       1.58,
+       -12
+      ],
+      "target": [
+       3.3,
+       1.55,
+       -10.95
+      ],
+      "fov": 40
+     }
+    ]
+   }
+  },
+  {
+   "id": "s05_frank_bite",
+   "start": 12.3,
+   "duration": 3.5,
+   "desc": "Close on Frank. Long wet bite (frank_m2_fill_the_tank).",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.003,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       3.55,
+       1.25,
+       -12.05
+      ],
+      "target": [
+       2.64,
+       1.15,
+       -12.46
+      ],
+      "fov": 34,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 3.5,
+      "pos": [
+       3.45,
+       1.22,
+       -12.1
+      ],
+      "target": [
+       2.64,
+       1.15,
+       -12.46
+      ],
+      "fov": 32
+     }
+    ]
+   }
+  },
+  {
+   "id": "s06_gavin_grossed",
+   "start": 15.8,
+   "duration": 2.6,
+   "desc": "Close on Gavin. Visibly grossed out, leans back. v5b: lengthened to 2.6 s for gavin_m2_react_02 \"I can hear it chewing.\" (disgusted).",
+   "camera": {
+    "space": "anchor",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       3.15,
+       1.3,
+       -12.1
+      ],
+      "target": [
+       4,
+       1.2,
+       -12.46
+      ],
+      "fov": 34
+     }
+    ]
+   }
+  },
+  {
+   "id": "s07_frank_yell",
+   "start": 18.4,
+   "duration": 4.3,
+   "desc": "Medium on Frank. He turns and yells over his shoulder toward the hall (frank_m2_crack_eggs). v5c: lengthened to 4.3 s so the recorded line fits plus a beat.",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.003,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       3.9,
+       1.35,
+       -11.3
+      ],
+      "target": [
+       2.7,
+       1.1,
+       -12.46
+      ],
+      "fov": 44
+     }
+    ]
+   }
+  },
+  {
+   "id": "s08_two_shot_costco",
+   "start": 22.7,
+   "duration": 14.9,
+   "desc": "Two-shot, Frank and Shelly across the table. The Costco exchange (frank_m2_cost_nothing, shelly_m2_its_costco, frank_m2_bought_costco). v5c: lengthened to 14.9 s so the recorded line fits plus a beat.",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.003,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       4.55,
+       1.5,
+       -10.55
+      ],
+      "target": [
+       2.95,
+       1.2,
+       -12
+      ],
+      "fov": 52,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 11,
+      "pos": [
+       4.45,
+       1.48,
+       -10.7
+      ],
+      "target": [
+       2.95,
+       1.2,
+       -12
+      ],
+      "fov": 50
+     }
+    ]
+   }
+  },
+  {
+   "id": "s09_frank_fingers",
+   "start": 37.6,
+   "duration": 5.6,
+   "desc": "Close on Frank and his hand. He licks his fingers one at a time (frank_m2_forty_grand). v5c: lengthened to 5.6 s so the recorded line fits plus a beat.",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.003,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       3.5,
+       1.2,
+       -11.95
+      ],
+      "target": [
+       2.66,
+       1.08,
+       -12.42
+      ],
+      "fov": 36
+     }
+    ]
+   }
+  },
+  {
+   "id": "s10_gavin_pushback",
+   "start": 43.2,
+   "duration": 3.6,
+   "desc": "Close on Gavin. More grossed out. Pushes back. v5b: lengthened to 3.3 s for gavin_m2_react_03 \"EVERY FINGER. HE DID EVERY FINGER.\" (yelled: bigger head and shoulder moves). v5c: lengthened to 3.6 s so the recorded line fits plus a beat.",
+   "camera": {
+    "space": "anchor",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       3.1,
+       1.32,
+       -11.95
+      ],
+      "target": [
+       4,
+       1.18,
+       -12.46
+      ],
+      "fov": 38
+     }
+    ]
+   }
+  },
+  {
+   "id": "s11_shelly_frank",
+   "start": 46.8,
+   "duration": 10.3,
+   "desc": "Medium on Shelly (shelly_cp_my_day), then reverse on Frank (frank_m2_not_your_day). v5c: lengthened to 10.3 s so the recorded line fits plus a beat.",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.002,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       3.5,
+       1.58,
+       -12
+      ],
+      "target": [
+       3.3,
+       1.55,
+       -10.95
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "cuts": [
+    {
+     "t": 1.9,
+     "desc": "reverse on Frank",
+     "camera": {
+      "space": "anchor",
+      "handheld": 0.002,
+      "keys": [
+       {
+        "t": 0,
+        "pos": [
+         3.75,
+         1.32,
+         -11.8
+        ],
+        "target": [
+         2.66,
+         1.14,
+         -12.46
+        ],
+        "fov": 40
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "s12_gavin_leaves",
+   "start": 57.1,
+   "duration": 3.5,
+   "desc": "Wide, locked off, from the foyer looking at the front door. Gavin walks in from the house, goes out the front door and leaves it wide open. v5b: Gavin yells gavin_m2_react_04 \"I'M OUT. TEXT ME IF HE DIES.\" while walking out, walk speed unchanged. v5c: lengthened to 3.5 s so the recorded line fits plus a beat.",
+   "camera": {
+    "space": "anchor",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -0.9,
+       1.7,
+       -4.1
+      ],
+      "target": [
+       0,
+       1.1,
+       0.1
+      ],
+      "fov": 70
+     }
+    ]
+   }
+  },
+  {
+   "id": "s13_shelly_door",
+   "start": 60.6,
+   "duration": 2,
+   "desc": "Medium on Shelly (shelly_cp_close_door). v5: no fade any more, cuts straight on to Frank.",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.002,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       3.5,
+       1.58,
+       -12
+      ],
+      "target": [
+       3.3,
+       1.55,
+       -10.95
+      ],
+      "fov": 40
+     }
+    ]
+   }
+  },
+  {
+   "id": "s14_frank_maine",
+   "start": 62.6,
+   "duration": 4.5,
+   "desc": "Medium on Frank, same angle as the shot 11 reverse. Mouth full, chewing, he waves the egg roll at Shelly (roll stays in his palm, fingers closed). frank_m2_go_to_maine.",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.002,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       3.75,
+       1.32,
+       -11.8
+      ],
+      "target": [
+       2.66,
+       1.14,
+       -12.46
+      ],
+      "fov": 40,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 4.5,
+      "pos": [
+       3.71,
+       1.315,
+       -11.84
+      ],
+      "target": [
+       2.66,
+       1.14,
+       -12.46
+      ],
+      "fov": 38.5
+     }
+    ]
+   }
+  },
+  {
+   "id": "s15_shelly_turns",
+   "start": 67.1,
+   "duration": 5.3,
+   "desc": "Medium-wide on Shelly from his front-right, the nook-to-lanai glass door on his left (frame right) with the pool beyond. Beat, then he turns head, shoulders, hips toward the glass, feet planted, and says shelly_m2_happy_place. Slow drift.",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.002,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       1.55,
+       1.88,
+       -14.22
+      ],
+      "target": [
+       3.3,
+       1.36,
+       -10.95
+      ],
+      "fov": 34,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 5.3,
+      "pos": [
+       1.62,
+       1.86,
+       -14.08
+      ],
+      "target": [
+       3.3,
+       1.38,
+       -10.95
+      ],
+      "fov": 30
+     }
+    ]
+   }
+  },
+  {
+   "id": "s16_ots_pool",
+   "start": 72.4,
+   "duration": 4.2,
+   "desc": "Over Shelly's right shoulder, through the lanai glass door to the backyard pool. Slow push in, eyes on the pool, shelly_m2_deep_end; hold, fade out.",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.002,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       4.02,
+       1.8,
+       -10.38
+      ],
+      "target": [
+       2.0,
+       1.3,
+       -13.4
+      ],
+      "fov": 42,
+      "ease": "easeOutSine"
+     },
+     {
+      "t": 4.2,
+      "pos": [
+       3.87,
+       1.785,
+       -10.68
+      ],
+      "target": [
+       2.0,
+       1.3,
+       -13.4
+      ],
+      "fov": 37.5
+     }
+    ]
+   }
+  }
+ ],
+ "dialogue": [
+  {
+   "id": "frank_m2_getting_hungry",
+   "speaker": "FRANK",
+   "t": 3.2,
+   "duration": 3.87,
+   "delivery": "slurping, eyes closed",
+   "voice": {
+    "path": "audio/voice/level-1/frank_m2_getting_hungry.mp3",
+    "exists": true,
+    "seconds": 3.87,
+    "fallback": "subtitle_only",
+    "note": "recorded; v5c plays the real audio"
+   },
+   "subtitle": {
+    "text": "Mmmm. Michael. Getting hungry!",
+    "showFrom": 0,
+    "showTo": 4.02
+   }
+  },
+  {
+   "id": "gavin_m2_react_01",
+   "speaker": "GAVIN",
+   "t": 7.65,
+   "duration": 0.65,
+   "delivery": "close-up, looks up from his phone, blank",
+   "voice": {
+    "path": "audio/voice/level-1/gavin_m2_react_01.mp3",
+    "exists": true,
+    "seconds": 0.65,
+    "fallback": "subtitle_only",
+    "note": "recorded; v5c plays the real audio"
+   },
+   "subtitle": {
+    "text": "...Bro.",
+    "showFrom": 0,
+    "showTo": 0.8
+   }
+  },
+  {
+   "id": "shelly_m2_youre_eating",
+   "speaker": "SHELLY",
+   "t": 9.9,
+   "duration": 1.54,
+   "delivery": "deadpan",
+   "voice": {
+    "path": "audio/voice/level-1/shelly_m2_youre_eating.mp3",
+    "exists": true,
+    "seconds": 1.54,
+    "fallback": "subtitle_only",
+    "note": "recorded; v5c plays the real audio"
+   },
+   "subtitle": {
+    "text": "You're literally eating right now.",
+    "showFrom": 0,
+    "showTo": 1.69
+   }
+  },
+  {
+   "id": "frank_m2_fill_the_tank",
+   "speaker": "FRANK",
+   "t": 12.5,
+   "duration": 1.78,
+   "delivery": "long, wet bite",
+   "voice": {
+    "path": "audio/voice/level-1/frank_m2_fill_the_tank.mp3",
+    "exists": true,
+    "seconds": 1.78,
+    "fallback": "subtitle_only",
+    "note": "recorded; v5c plays the real audio"
+   },
+   "subtitle": {
+    "text": "Time to fill the tank!",
+    "showFrom": 0,
+    "showTo": 1.93
+   }
+  },
+  {
+   "id": "gavin_m2_react_02",
+   "speaker": "GAVIN",
+   "t": 15.95,
+   "duration": 1.18,
+   "delivery": "close-up, leans back, disgusted",
+   "voice": {
+    "path": "audio/voice/level-1/gavin_m2_react_02.mp3",
+    "exists": true,
+    "seconds": 1.18,
+    "fallback": "subtitle_only",
+    "note": "recorded; v5c plays the real audio"
+   },
+   "subtitle": {
+    "text": "I can hear it chewing.",
+    "showFrom": 0,
+    "showTo": 1.33
+   }
+  },
+  {
+   "id": "frank_m2_crack_eggs",
+   "speaker": "FRANK",
+   "t": 18.6,
+   "duration": 3.63,
+   "delivery": "yelling over his shoulder",
+   "voice": {
+    "path": "audio/voice/level-1/frank_m2_crack_eggs.mp3",
+    "exists": true,
+    "seconds": 3.63,
+    "fallback": "subtitle_only",
+    "note": "recorded; v5c plays the real audio"
+   },
+   "subtitle": {
+    "text": "Hey Christine! Why don't you go crack some eggs!",
+    "showFrom": 0,
+    "showTo": 3.78
+   }
+  },
+  {
+   "id": "frank_m2_cost_nothing",
+   "speaker": "FRANK",
+   "t": 22.9,
+   "duration": 9.38,
+   "voice": {
+    "path": "audio/voice/level-1/frank_m2_cost_nothing.mp3",
+    "exists": true,
+    "seconds": 9.38,
+    "fallback": "subtitle_only",
+    "note": "recorded; v5c plays the real audio"
+   },
+   "subtitle": {
+    "text": "You know what this egg roll cost me, Michael? Nothing. I own the restaurant. And the building. And the parking lot.",
+    "showFrom": 0,
+    "showTo": 9.53
+   }
+  },
+  {
+   "id": "shelly_m2_its_costco",
+   "speaker": "SHELLY",
+   "t": 32.58,
+   "duration": 1.88,
+   "voice": {
+    "path": "audio/voice/level-1/shelly_m2_its_costco.mp3",
+    "exists": true,
+    "seconds": 1.88,
+    "fallback": "subtitle_only",
+    "note": "recorded; v5c plays the real audio"
+   },
+   "subtitle": {
+    "text": "It's from Costco. I watched you buy it.",
+    "showFrom": 0,
+    "showTo": 2.03
+   }
+  },
+  {
+   "id": "frank_m2_bought_costco",
+   "speaker": "FRANK",
+   "t": 34.76,
+   "duration": 2.35,
+   "voice": {
+    "path": "audio/voice/level-1/frank_m2_bought_costco.mp3",
+    "exists": true,
+    "seconds": 2.35,
+    "fallback": "subtitle_only",
+    "note": "recorded; v5c plays the real audio"
+   },
+   "subtitle": {
+    "text": "I bought Costco a long time ago, Michael.",
+    "showFrom": 0,
+    "showTo": 2.5
+   }
+  },
+  {
+   "id": "frank_m2_forty_grand",
+   "speaker": "FRANK",
+   "t": 37.8,
+   "duration": 4.94,
+   "delivery": "licks his fingers, one at a time",
+   "voice": {
+    "path": "audio/voice/level-1/frank_m2_forty_grand.mp3",
+    "exists": true,
+    "seconds": 4.94,
+    "fallback": "subtitle_only",
+    "note": "recorded; v5c plays the real audio"
+   },
+   "subtitle": {
+    "text": "Made forty grand today. Sitting down. On the toilet.",
+    "showFrom": 0,
+    "showTo": 5.09
+   }
+  },
+  {
+   "id": "gavin_m2_react_03",
+   "speaker": "GAVIN",
+   "t": 43.35,
+   "duration": 3.03,
+   "delivery": "close-up, pushes his chair back, YELLING",
+   "voice": {
+    "path": "audio/voice/level-1/gavin_m2_react_03.mp3",
+    "exists": true,
+    "seconds": 3.03,
+    "fallback": "subtitle_only",
+    "note": "recorded; v5c plays the real audio"
+   },
+   "subtitle": {
+    "text": "EVERY FINGER. HE DID EVERY FINGER.",
+    "showFrom": 0,
+    "showTo": 3.18
+   }
+  },
+  {
+   "id": "shelly_cp_my_day",
+   "speaker": "SHELLY",
+   "t": 46.9,
+   "duration": 0.89,
+   "voice": {
+    "path": "audio/voice/shelly/shelly_cp_my_day.mp3",
+    "exists": true,
+    "seconds": 0.89,
+    "fallback": "subtitle_only",
+    "note": "recorded; v5c plays the real audio"
+   },
+   "subtitle": {
+    "text": "It's my day.",
+    "showFrom": 0,
+    "showTo": 1.04
+   }
+  },
+  {
+   "id": "frank_m2_not_your_day",
+   "speaker": "FRANK",
+   "t": 48.7,
+   "duration": 7.89,
+   "voice": {
+    "path": "audio/voice/level-1/frank_m2_not_your_day.mp3",
+    "exists": true,
+    "seconds": 7.89,
+    "fallback": "subtitle_only",
+    "note": "recorded; v5c plays the real audio"
+   },
+   "subtitle": {
+    "text": "It is not your day. There's a trail of Tesla juice from the entrance sign to my mailbox.",
+    "showFrom": 0,
+    "showTo": 8.04
+   }
+  },
+  {
+   "id": "gavin_m2_react_04",
+   "speaker": "GAVIN",
+   "t": 58.1,
+   "duration": 2.01,
+   "delivery": "wide shot; walks out YELLING, leaves the door wide open",
+   "voice": {
+    "path": "audio/voice/level-1/gavin_m2_react_04.mp3",
+    "exists": true,
+    "seconds": 2.01,
+    "fallback": "subtitle_only",
+    "note": "recorded; v5c plays the real audio"
+   },
+   "subtitle": {
+    "text": "I'M OUT. TEXT ME IF HE DIES.",
+    "showFrom": 0,
+    "showTo": 2.16
+   },
+   "note": "starts once Gavin is in view in the foyer (he is hidden behind the left wall until about 44.6 s)"
+  },
+  {
+   "id": "shelly_cp_close_door",
+   "speaker": "SHELLY",
+   "t": 60.7,
+   "duration": 1.28,
+   "voice": {
+    "path": "audio/voice/shelly/shelly_cp_close_door.mp3",
+    "exists": true,
+    "seconds": 1.28,
+    "fallback": "subtitle_only",
+    "note": "recorded; v5c plays the real audio"
+   },
+   "subtitle": {
+    "text": "Close the fuckin' door!",
+    "showFrom": 0,
+    "showTo": 1.43
+   }
+  },
+  {
+   "id": "frank_m2_go_to_maine",
+   "speaker": "FRANK",
+   "t": 63.1,
+   "duration": 3.16,
+   "delivery": "mouth full, waving the egg roll at him",
+   "voice": {
+    "path": "audio/voice/level-1/frank_m2_go_to_maine.mp3",
+    "exists": true,
+    "seconds": 3.16,
+    "fallback": "subtitle_only",
+    "note": "recorded; v5c plays the real audio"
+   },
+   "subtitle": {
+    "text": "Why don't you go hang out with your fucking idiot friends in Maine.",
+    "showFrom": 0,
+    "showTo": 3.31
+   }
+  },
+  {
+   "id": "shelly_m2_happy_place",
+   "speaker": "SHELLY",
+   "t": 69.0,
+   "duration": 2.72,
+   "delivery": "beat; turns and looks out at the pool",
+   "voice": {
+    "path": "audio/voice/level-1/shelly_m2_happy_place.mp3",
+    "exists": true,
+    "seconds": 2.72,
+    "fallback": "subtitle_only",
+    "note": "recorded; v5c plays the real audio"
+   },
+   "subtitle": {
+    "text": "...Maine. Where all the best things in life happen.",
+    "showFrom": 0,
+    "showTo": 2.87
+   }
+  },
+  {
+   "id": "shelly_m2_deep_end",
+   "speaker": "SHELLY",
+   "t": 72.6,
+   "duration": 1.91,
+   "delivery": "right after, eyes still on the pool",
+   "voice": {
+    "path": "audio/voice/level-1/shelly_m2_deep_end.mp3",
+    "exists": true,
+    "seconds": 1.91,
+    "fallback": "subtitle_only",
+    "note": "recorded; v5c plays the real audio"
+   },
+   "subtitle": {
+    "text": "Only way to Maine is through the deep end.",
+    "showFrom": 0,
+    "showTo": 2.06
+   }
+  }
+ ],
+ "events": [
+  {
+   "t": 0.0,
+   "type": "fade",
+   "from": 1,
+   "to": 0,
+   "duration": 0.6
+  },
+  {
+   "t": 75.8,
+   "type": "fade",
+   "from": 0,
+   "to": 1,
+   "duration": 0.8
+  }
+ ],
+ "audio": [
+  {
+   "id": "kitchen_room_tone",
+   "kind": "sfx",
+   "file": "audio/sfx/kitchen_room_tone_loop.ogg",
+   "exists": false,
+   "optional": true,
+   "start": 0.0,
+   "end": 76.6,
+   "loop": true,
+   "volume": 0.25
+  },
+  {
+   "id": "front_door_open",
+   "kind": "sfx",
+   "file": "audio/sfx/door_open.ogg",
+   "exists": false,
+   "optional": true,
+   "start": 58.7,
+   "volume": 0.6
+  }
+ ],
+ "voice": [
+  {
+   "ref": "frank_m2_getting_hungry",
+   "file": "audio/voice/level-1/frank_m2_getting_hungry.mp3",
+   "exists": true
+  },
+  {
+   "ref": "shelly_m2_youre_eating",
+   "file": "audio/voice/level-1/shelly_m2_youre_eating.mp3",
+   "exists": true
+  },
+  {
+   "ref": "frank_m2_fill_the_tank",
+   "file": "audio/voice/level-1/frank_m2_fill_the_tank.mp3",
+   "exists": true
+  },
+  {
+   "ref": "frank_m2_crack_eggs",
+   "file": "audio/voice/level-1/frank_m2_crack_eggs.mp3",
+   "exists": true
+  },
+  {
+   "ref": "frank_m2_cost_nothing",
+   "file": "audio/voice/level-1/frank_m2_cost_nothing.mp3",
+   "exists": true
+  },
+  {
+   "ref": "shelly_m2_its_costco",
+   "file": "audio/voice/level-1/shelly_m2_its_costco.mp3",
+   "exists": true
+  },
+  {
+   "ref": "frank_m2_bought_costco",
+   "file": "audio/voice/level-1/frank_m2_bought_costco.mp3",
+   "exists": true
+  },
+  {
+   "ref": "frank_m2_forty_grand",
+   "file": "audio/voice/level-1/frank_m2_forty_grand.mp3",
+   "exists": true
+  },
+  {
+   "ref": "shelly_cp_my_day",
+   "file": "audio/voice/shelly/shelly_cp_my_day.mp3",
+   "exists": true
+  },
+  {
+   "ref": "frank_m2_not_your_day",
+   "file": "audio/voice/level-1/frank_m2_not_your_day.mp3",
+   "exists": true
+  },
+  {
+   "ref": "shelly_cp_close_door",
+   "file": "audio/voice/shelly/shelly_cp_close_door.mp3",
+   "exists": true
+  },
+  {
+   "ref": "frank_m2_go_to_maine",
+   "file": "audio/voice/level-1/frank_m2_go_to_maine.mp3",
+   "exists": true
+  },
+  {
+   "ref": "shelly_m2_happy_place",
+   "file": "audio/voice/level-1/shelly_m2_happy_place.mp3",
+   "exists": true
+  },
+  {
+   "ref": "shelly_m2_deep_end",
+   "file": "audio/voice/level-1/shelly_m2_deep_end.mp3",
+   "exists": true
+  },
+  {
+   "ref": "gavin_m2_react_01",
+   "file": "audio/voice/level-1/gavin_m2_react_01.mp3",
+   "exists": true
+  },
+  {
+   "ref": "gavin_m2_react_02",
+   "file": "audio/voice/level-1/gavin_m2_react_02.mp3",
+   "exists": true
+  },
+  {
+   "ref": "gavin_m2_react_03",
+   "file": "audio/voice/level-1/gavin_m2_react_03.mp3",
+   "exists": true
+  },
+  {
+   "ref": "gavin_m2_react_04",
+   "file": "audio/voice/level-1/gavin_m2_react_04.mp3",
+   "exists": true
+  }
+ ],
+ "onEnd": {
+  "action": "handoff_to_on_foot_gameplay",
+  "player": {
+   "actor": "shelly",
+   "useFinalPose": true,
+   "pos": [
+    3.3,
+    0,
+    -10.95
+   ],
+   "yaw": 3.63,
+   "note": "Shelly stays where he stood (south side of the kitchen table) but now faces the nook-to-lanai glass door and the pool (yaw 3.63, about 28 deg left of facing the table). Apply this yaw under the end fade; his feet did not move."
+  },
+  "objective": {
+   "id": "go_to_pool",
+   "text": "Go to the pool",
+   "target": "backyard pool (through the nook-to-lanai door, door_nook_lanai)",
+   "note": "missions.md Part B: after the scene the objective is simply the pool. Nobody explains the portal."
+  },
+  "worldNodes": {
+   "keepFinalState": true,
+   "note": "front door stays open; keep the nook-to-lanai door glass see-through"
+  },
+  "camera": {
+   "mode": "gameplay_follow",
+   "note": "return to the normal on-foot camera behind Shelly (now looking toward the pool)"
+  },
+  "controls": "enable",
+  "hud": "show",
+  "restoreEnvironment": true
+ },
+ "skipBehavior": {
+  "action": "jump_to_end_state",
+  "note": "skip = fade 150 ms, put everyone in the end state (Gavin gone, front door open, Shelly by the table turned toward the lanai door / pool) and do the onEnd handoff"
+ },
+ "version": {
+  "v": "5c",
+  "date": "2026-12-16",
+  "note": "v5b retimed so every recorded line plays in full plus a natural beat (Lenny: 'Yes, to both. Wait until we have the new Gavin lines recorded.', 6:36 AM ET). 76.6 s. v5b backed up in _v5b_bak/."
+ }
+}

@@ -1,0 +1,652 @@
+{
+ "schema": "gta-cutscene/1",
+ "id": "level2_moose_intro",
+ "title": "Level 2: moose intro (dishwasher moose blocks the trail)",
+ "level": "level-2",
+ "mission": "mission_2_step_2",
+ "duration": 10.5,
+ "skippable": true,
+ "skip": {
+  "allowed": true,
+  "button": "SKIP",
+  "position": "top_right",
+  "fadeMs": 150,
+  "showAfterMs": 0
+ },
+ "subtitles": {
+  "enabled": true,
+  "position": "bottom_center",
+  "showSpeakerName": true
+ },
+ "letterbox": true,
+ "aspect": "any (phone portrait + landscape): cameras keep the action centered",
+ "trigger": {
+  "type": "reach_moose_glade",
+  "level": "level-2",
+  "when": "Shelly walks north up the south trail from the portal tree toward Four Hands' cabin and reaches the moose glade (about local z 86), Mission 2 step 2. Play once, right before the moose fistfight.",
+  "note": "Mission numbering: the story files put the moose at Mission 2 step 2 (Level 2); the request called it Mission 3 step 2."
+ },
+ "world": {
+  "model": "web/models/l2/uncle_four_hands_woods_south_web.glb",
+  "gameLoaded": true,
+  "fullPath": "assets/level-2/buildings/uncle_four_hands_woods_south/uncle_four_hands_woods_south_web.glb",
+  "previewFallback": "cutscenes/level-2/moose-intro/woods_south_lod0_web.glb",
+  "note": "South woods (portal/spawn tree, south trail, moose glade). Positions are the south woods' own local glTF frame (local -Z north, toward the cabin). If the game places this piece with world_placement.json (position [362,-92.29,2880.5], rotY 0.60007), use that same transform as the anchor. The requested folder uncle_four_hands_woods is the NORTH woods, which no longer has the spawn tree or moose glade (moved to the south woods Dec 14). Preview uses a LOD0-only copy in this folder (LOD1/LOD2 groups and the collision hull removed)."
+ },
+ "anchor": {
+  "type": "world",
+  "note": "positions are south-woods local glTF coordinates"
+ },
+ "environment": {
+  "timeOfDay": "late afternoon, heading toward sunset",
+  "restoreOnEnd": true,
+  "skyGradient": [
+   [
+    0,
+    "#f2c48a"
+   ],
+   [
+    0.3,
+    "#f6d3a0"
+   ],
+   [
+    0.5,
+    "#e8c9a8"
+   ],
+   [
+    0.7,
+    "#a9c3dc"
+   ],
+   [
+    1,
+    "#6f9cc9"
+   ]
+  ],
+  "fog": {
+   "color": "#e6c49a",
+   "near": 25,
+   "far": 140
+  },
+  "hemi": {
+   "sky": "#ffe0b8",
+   "ground": "#4d4636",
+   "intensity": 1.25
+  },
+  "sun": {
+   "color": "#ffc27a",
+   "glow": "#ffb060",
+   "intensity": 2.2,
+   "position": [
+    -30,
+    22,
+    -60
+   ],
+   "note": "low warm sun in the north-west, ahead of Shelly toward the cabin; it sets later near the cabin (Mission 2 step 3)"
+  },
+  "fill": {
+   "color": "#b9c8e0",
+   "intensity": 0.55,
+   "position": [
+    30,
+    30,
+    60
+   ]
+  }
+ },
+ "actors": [
+  {
+   "id": "shelly",
+   "type": "character",
+   "model": {
+    "path": "web/models/l2/shelly_moose_intro_perf.glb",
+    "exists": false,
+    "fullPath": "cutscenes/level-2/moose-intro/shelly_perf.glb",
+    "previewFallback": "cutscenes/level-2/moose-intro/shelly_perf.glb",
+    "note": "Shelly in his Costco work clothes (assets/characters/shelly/shelly_web.glb, not modified; no scuba), one baked clip 'perf' (0-10.5 s): walk, eased stop on the thud with a small flinch, idle breathing, looks up at the moose, chin up and slight head tilt on his line."
+   },
+   "modelYaw": 0,
+   "scale": 1,
+   "animation": [
+    {
+     "t": 0,
+     "clip": "perf",
+     "loop": false
+    }
+   ],
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       12.7,
+       -2.25,
+       84.1
+      ],
+      "yaw": 3.1416
+     },
+     {
+      "t": 0.25,
+      "pos": [
+       12.7,
+       -2.22,
+       83.78
+      ],
+      "yaw": 3.1416
+     },
+     {
+      "t": 0.5,
+      "pos": [
+       12.7,
+       -2.19,
+       83.46
+      ],
+      "yaw": 3.1416
+     },
+     {
+      "t": 0.75,
+      "pos": [
+       12.7,
+       -2.165,
+       83.16
+      ],
+      "yaw": 3.1416
+     },
+     {
+      "t": 0.95,
+      "pos": [
+       12.7,
+       -2.15,
+       82.95
+      ],
+      "yaw": 3.1416
+     },
+     {
+      "t": 1.15,
+      "pos": [
+       12.7,
+       -2.14,
+       82.8
+      ],
+      "yaw": 3.1416
+     },
+     {
+      "t": 10.0,
+      "pos": [
+       12.7,
+       -2.14,
+       82.8
+      ],
+      "yaw": 3.1416
+     }
+    ]
+   },
+   "note": "walks north (-Z) toward the cabin at about 1.3 m/s, easing to a stop at 1.15 s when the ground thuds. Faces -Z (yaw pi), toward the moose."
+  },
+  {
+   "id": "moose",
+   "type": "character",
+   "model": {
+    "path": "web/models/l2/dishwasher_moose_intro_perf.glb",
+    "exists": false,
+    "fullPath": "cutscenes/level-2/moose-intro/moose_perf.glb",
+    "previewFallback": "cutscenes/level-2/moose-intro/moose_perf.glb",
+    "note": "Dishwasher moose (assets/level-2/characters/dishwasher_moose/dishwasher_moose_web.glb, not modified) with one baked clip 'perf' (0-10.5 s): walk cycle timed to its steps, eased settle to idle, two weighty stomps with body dips (1.2 s, 1.6 s), breathing, tail swish; the door (bone door_jaw, a skinned part of the mesh, not a separate node) creaks open from 6.3 s and flaps open on the last word at 8.05 s, then stays ajar."
+   },
+   "modelYaw": 0,
+   "scale": 1,
+   "animation": [
+    {
+     "t": 0,
+     "clip": "perf",
+     "loop": false
+    }
+   ],
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       12.3,
+       -1.97,
+       76.6
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 0.3,
+      "pos": [
+       12.3,
+       -1.975,
+       76.95
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 0.6,
+      "pos": [
+       12.3,
+       -1.985,
+       77.32
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 0.9,
+      "pos": [
+       12.3,
+       -1.995,
+       77.68
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 1.15,
+      "pos": [
+       12.3,
+       -2.0,
+       77.95
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 1.35,
+      "pos": [
+       12.3,
+       -2.0,
+       78.1
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 10.0,
+      "pos": [
+       12.3,
+       -2.0,
+       78.1
+      ],
+      "yaw": 0
+     }
+    ]
+   },
+   "note": "walks south (+Z) toward Shelly at about 1.2 m/s and stops at 1.35 s. Model front (door) faces +Z, so yaw 0 faces Shelly."
+  }
+ ],
+ "shots": [
+  {
+   "id": "s1_shelly_walk_stop",
+   "start": 0,
+   "duration": 1.5,
+   "desc": "Shelly walking north on the trail toward the cabin, camera ahead of him drifting back. The ground thuds (1.2 s) and he stops.",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.004,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       11.3,
+       -0.75,
+       79.9
+      ],
+      "target": [
+       12.7,
+       -1.1,
+       84.0
+      ],
+      "fov": 50,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 1.5,
+      "pos": [
+       11.1,
+       -0.7,
+       79.6
+      ],
+      "target": [
+       12.7,
+       -1.05,
+       82.8
+      ],
+      "fov": 48
+     }
+    ]
+   }
+  },
+  {
+   "id": "s2_moose_hooves",
+   "start": 1.5,
+   "duration": 2.0,
+   "desc": "Low on the moose's hooves in the pine needles / trail dirt as it plants its last heavy step; slow rise.",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.003,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       12.0,
+       -1.72,
+       79.55
+      ],
+      "target": [
+       12.5,
+       -1.8,
+       78.3
+      ],
+      "fov": 50,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 2.0,
+      "pos": [
+       11.6,
+       -0.45,
+       80.5
+      ],
+      "target": [
+       12.45,
+       -0.8,
+       78.2
+      ],
+      "fov": 48
+     }
+    ]
+   }
+  },
+  {
+   "id": "s3_slide_along_side",
+   "start": 3.5,
+   "duration": 2.5,
+   "desc": "Slow slide along the moose's side: steel dishwasher body, control panel and bolted-on antlers.",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.002,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       9.3,
+       -0.35,
+       79.0
+      ],
+      "target": [
+       12.3,
+       -0.55,
+       77.9
+      ],
+      "fov": 48,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 2.5,
+      "pos": [
+       9.6,
+       -0.05,
+       80.5
+      ],
+      "target": [
+       12.3,
+       -0.25,
+       78.2
+      ],
+      "fov": 46
+     }
+    ]
+   }
+  },
+  {
+   "id": "s4_moose_front_growl",
+   "start": 6.0,
+   "duration": 2.5,
+   "desc": "Low, menacing hero angle on the moose's front. The door creaks open like a mouth; moose_m3_intro; the door flaps open on the last word.",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.003,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       12.9,
+       -1.35,
+       81.1
+      ],
+      "target": [
+       12.3,
+       -0.55,
+       78.1
+      ],
+      "fov": 46,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 2.5,
+      "pos": [
+       12.75,
+       -1.3,
+       80.6
+      ],
+      "target": [
+       12.3,
+       -0.5,
+       78.1
+      ],
+      "fov": 44
+     }
+    ]
+   }
+  },
+  {
+   "id": "s5_shelly_answer",
+   "start": 8.5,
+   "duration": 2.0,
+   "desc": "Quick cut to Shelly: shelly_cp_threaten. Hand off to the fight.",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.002,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       13.5,
+       -0.75,
+       80.6
+      ],
+      "target": [
+       12.7,
+       -0.6,
+       82.8
+      ],
+      "fov": 38,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 2.0,
+      "pos": [
+       13.45,
+       -0.75,
+       80.65
+      ],
+      "target": [
+       12.7,
+       -0.6,
+       82.8
+      ],
+      "fov": 37
+     }
+    ]
+   }
+  }
+ ],
+ "dialogue": [
+  {
+   "id": "moose_m3_intro",
+   "speaker": "MOOSE",
+   "t": 6.3,
+   "duration": 1.93,
+   "delivery": "low wet growl; door flaps open on the last word",
+   "voice": {
+    "path": "audio/voice/level-2/moose_m3_intro.mp3",
+    "exists": true,
+    "status": "recorded",
+    "fallback": "subtitle_only",
+    "note": "Recorded by Game Audio, arrived Dec 16, 2026 6:49 AM ET. Speech runs about 0.13-1.80 s into the file; the last word 'loaded' ends about 8.1 s, where the door flaps open.",
+    "seconds": 1.93
+   },
+   "subtitle": {
+    "text": "Load me... or get loaded.",
+    "showFrom": 0,
+    "showTo": 2.05
+   }
+  },
+  {
+   "id": "shelly_cp_threaten",
+   "speaker": "SHELLY",
+   "t": 8.6,
+   "duration": 1.67,
+   "delivery": "deadpan, chin up",
+   "voice": {
+    "path": "audio/voice/shelly/shelly_cp_threaten.mp3",
+    "exists": true,
+    "seconds": 1.67,
+    "fallback": "subtitle_only",
+    "note": "recorded (Fish Shelly1 catchphrase bank)"
+   },
+   "subtitle": {
+    "text": "Don't threaten me with a good time.",
+    "showFrom": 0,
+    "showTo": 1.8
+   }
+  }
+ ],
+ "events": [
+  {
+   "t": 0,
+   "type": "fade",
+   "from": 1,
+   "to": 0,
+   "duration": 0.4
+  },
+  {
+   "t": 1.2,
+   "type": "shake",
+   "amplitude": 0.035,
+   "duration": 0.35,
+   "note": "ground thud as the moose's hoof lands"
+  },
+  {
+   "t": 1.6,
+   "type": "shake",
+   "amplitude": 0.025,
+   "duration": 0.3,
+   "note": "second, lighter thud"
+  },
+  {
+   "t": 10.3,
+   "type": "fade",
+   "from": 0,
+   "to": 1,
+   "duration": 0.2
+  }
+ ],
+ "audio": [
+  {
+   "id": "woods_ambience",
+   "kind": "sfx",
+   "file": "audio/sfx/woods_ambience_loop.ogg",
+   "exists": false,
+   "optional": true,
+   "start": 0,
+   "end": 10.5,
+   "loop": true,
+   "volume": 0.3
+  },
+  {
+   "id": "moose_stomp_01",
+   "kind": "sfx",
+   "file": "audio/sfx/moose_stomp_thud.ogg",
+   "exists": false,
+   "optional": true,
+   "start": 1.2,
+   "volume": 0.9
+  },
+  {
+   "id": "moose_stomp_02",
+   "kind": "sfx",
+   "file": "audio/sfx/moose_stomp_thud.ogg",
+   "exists": false,
+   "optional": true,
+   "start": 1.6,
+   "volume": 0.7
+  },
+  {
+   "id": "dishwasher_door_creak",
+   "kind": "sfx",
+   "file": "audio/sfx/dishwasher_door_creak.ogg",
+   "exists": false,
+   "optional": true,
+   "start": 6.3,
+   "volume": 0.6
+  },
+  {
+   "id": "dishwasher_door_flap",
+   "kind": "sfx",
+   "file": "audio/sfx/dishwasher_door_flap.ogg",
+   "exists": false,
+   "optional": true,
+   "start": 8.05,
+   "volume": 0.8
+  }
+ ],
+ "voice": [
+  {
+   "ref": "moose_m3_intro",
+   "file": "audio/voice/level-2/moose_m3_intro.mp3",
+   "exists": true,
+   "status": "recorded"
+  },
+  {
+   "ref": "shelly_cp_threaten",
+   "file": "audio/voice/shelly/shelly_cp_threaten.mp3",
+   "exists": true
+  }
+ ],
+ "onEnd": {
+  "action": "handoff_to_moose_fight",
+  "player": {
+   "actor": "shelly",
+   "useFinalPose": true,
+   "pos": [
+    12.7,
+    -2.14,
+    82.8
+   ],
+   "yaw": 3.1416,
+   "note": "Shelly stands on the trail facing north (-Z), toward the moose"
+  },
+  "enemies": [
+   {
+    "actor": "moose",
+    "pos": [
+     12.3,
+     -2.0,
+     78.1
+    ],
+    "yaw": 0,
+    "pose": "idle, door ajar",
+    "note": "moose stands facing south (+Z), toward Shelly, about 4.7 m away; start the fight from this pose"
+   }
+  ],
+  "camera": {
+   "mode": "gameplay_follow",
+   "note": "return to the normal on-foot camera behind Shelly, moose in front of him"
+  },
+  "controls": "enable",
+  "hud": "show",
+  "restoreEnvironment": true
+ },
+ "skipBehavior": {
+  "action": "jump_to_end_state",
+  "note": "skip = fade 150 ms, put Shelly and the moose in their end poses facing each other, then do the onEnd handoff to the fight"
+ }
+}

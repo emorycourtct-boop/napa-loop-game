@@ -14,6 +14,7 @@ import { Particles, Debris, setDebrisGround } from './effects.js';
 import { Sfx, Shake } from './fx.js';
 import { makeSay } from './lines.js';
 import { makeBox, circleVsObb } from './collision.js';
+import { playCutscene, cutscenePlaying } from './cutscene.js';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -31,8 +32,11 @@ const FOUR_HANDS_MODEL = 'models/four_hands_web.glb';
 
 const style = document.createElement('style');
 style.textContent = [
-  'body.level2 #hint, body.level2 #titleCard, body.level2 #objective, body.level2 #objBtn, body.level2 #objPanel, body.level2 #btnPick, body.level2 #btnAttack, body.level2 #divePad, body.level2 #air, body.level2 #gearIcon, body.level2 #weaponName, body.level2 #armorPips, body.level2 #btnReset, body.level2 .modeLinks { display: none !important; }',
+  'body.level2 #hint, body.level2 #titleCard, body.level2 #objBtn, body.level2 #objPanel, body.level2 #btnPick, body.level2 #btnAttack, body.level2 #divePad, body.level2 #air, body.level2 #gearIcon, body.level2 #weaponName, body.level2 #armorPips, body.level2 #btnReset, body.level2 .modeLinks { display: none !important; }',
   'body.level2.foot #phealth { display: flex; }',
+  'body.level2 #objective { display: block; max-width: 52vw; }',
+  'body.level2 #subtitle { bottom: auto; top: calc(max(8px, env(safe-area-inset-top)) + 250px); max-width: 80vw; pointer-events: none; }',   // keep subtitles off the OPEN / SPRINT buttons
+  'body.level2.foot #btnSprint { display: block; }',   // SPRINT hold button, 2x speed like Level 1
   'body.level2.foot #health, body.level2.foot #speed { display: none; }',
   'body.level2 #minimap { position: fixed; display: block; right: max(10px, env(safe-area-inset-right)); top: calc(max(10px, env(safe-area-inset-top)) + 52px); left: auto; width: 128px; height: 128px; border-radius: 50%; border: 3px solid rgba(255,255,255,.75); background: rgba(20,30,24,.55); z-index: 4; }',
   'body.level2.car #btnAction { top: calc(max(10px, env(safe-area-inset-top)) + 192px) !important; }',
@@ -163,10 +167,13 @@ async function main() {
 
   // ---------- hero, Four Hands, woods, cabin ----------
   const hero = new Character(L2);
+  const FH_CHAIR = [345.12, 2880.5];   // middle of the two Adirondack chairs (shed/fire pit model, world xz)
+  let fhG_anims = [];
   const fourHands = { x: 0, z: 0, yaw: 0, hitT: 9, r: 0.45, group: null, mixer: null };
   const trees = { types: ['spruce', 'fir', 'maple', 'birch'], parts: [], meshes: [], lastX: 1e9, lastZ: 1e9, dirty: true };
   let loaded = 0; const total = 9;
   const tick = (what) => { loaded++; setLoad(0.15 + 0.8 * loaded / total, what); };
+  let mooseGltf = null;
   const [woodsG, cabinG, shedG, scubaG, fhG] = await Promise.all([
     loader.loadAsync(BASE + W.woods.file).then((g) => (tick('Loading the woods'), g)),
     loader.loadAsync(BASE + W.cabin.file).then((g) => (tick('Loading the cabin'), g)),
@@ -187,15 +194,32 @@ async function main() {
   scene.add(woods);
   const camRay = new THREE.Raycaster(), _ro = new THREE.Vector3(), _rd = new THREE.Vector3();
   const camBlockers = [woods, cabinG.scene, shedG.scene];
-  scene.add(place(cabinG.scene, W.cabin.position, W.cabin.rotY));
+  let cabinBox = null;
+  const CABIN_ROT = W.cabin.rotY + Math.PI;   // Lenny, Dec 16: the cabin was facing the wrong way, turn it 180 degrees
+  scene.add(place(cabinG.scene, W.cabin.position, CABIN_ROT));
   scene.add(place(shedG.scene, W.cabin.position, W.cabin.rotY));
   { // cabin walls stop people and cars (box from the cabin model's footprint)
-    const c = Math.cos(W.cabin.rotY), s = Math.sin(W.cabin.rotY), lx = -0.1, lz = -0.5;
-    world.boxes.push(makeBox(W.cabin.position[0] + c * lx + s * lz, W.cabin.position[2] - s * lx + c * lz, 5.0, 2.9, W.cabin.rotY, 'house'));
+    const c = Math.cos(CABIN_ROT), s = Math.sin(CABIN_ROT), lx = -0.1, lz = -0.5;
+    cabinBox = makeBox(W.cabin.position[0] + c * lx + s * lz, W.cabin.position[2] - s * lx + c * lz, 5.0, 2.9, CABIN_ROT, 'house'); world.boxes.push(cabinBox);
   }
   const scubaPile = place(scubaG.scene, W.scuba.position, W.scuba.rotY);
   scubaPile.visible = false; scene.add(scubaPile);
   scene.add(hero.group);
+
+  // ---------- dishwasher moose (missions.md Mission 2 step 2), at the Forge moose_spawn in the moose glade ----------
+  const moose = { x: 0, z: 0, yaw: 0, r: 0.9, group: null, mixer: null, hitT: 9 };
+  try {
+    const mg = await loader.loadAsync(BASE + 'dishwasher_moose.glb');
+    moose.group = mg.scene;
+    const MS = (W.moose && W.moose.spawn) || [411.83, -94.22, 2933.77];
+    moose.x = MS[0]; moose.z = MS[2];
+    moose.yaw = Math.atan2(spawn[0] - moose.x, spawn[2] - moose.z);   // faces Shelly coming down the trail from the portal tree
+    scene.add(moose.group);
+    moose.mixer = new THREE.AnimationMixer(mg.scene); moose.clips = mg.animations;
+    const idle = mg.animations.find((a) => /^idle$/i.test(a.name)) || mg.animations[0];
+    if (idle) moose.mixer.clipAction(idle).play();
+    world.circles.push(moose);
+  } catch (e) { console.warn('moose failed', e); }
 
   // Four Hands: idling near the spawn, facing Shelly
   {
@@ -204,12 +228,14 @@ async function main() {
     if (h < 1.4 || h > 2.4) g.scale.setScalar(1.85 / Math.max(0.01, h));
     const holder = new THREE.Group(); holder.add(g); scene.add(holder);
     fourHands.group = holder;
-    fourHands.x = spawn[0] + Math.sin(SPAWN_YAW) * 6 + Math.cos(SPAWN_YAW) * 2.5;
-    fourHands.z = spawn[2] + Math.cos(SPAWN_YAW) * 6 - Math.sin(SPAWN_YAW) * 2.5;
-    fourHands.yaw = Math.atan2(spawn[0] - fourHands.x, spawn[2] - fourHands.z);
+    // Lenny, Dec 16: Four Hands waits by the Adirondack chairs at his cabin (west side, by the fire pit), not at the portal tree.
+    // His model has no chair-sit pose (clips: idle, walk, run, sit_in_car), so he stands idle beside the chairs, facing the fire pit (west).
+    fourHands.x = FH_CHAIR[0] + 1.1; fourHands.z = FH_CHAIR[1] - 1.0;
+    fourHands.yaw = -Math.PI / 2;
     fourHands.mixer = new THREE.AnimationMixer(g);
     const idle = fhG.animations.find((a) => /idle/i.test(a.name)) || fhG.animations[0];
     if (idle) fourHands.mixer.clipAction(idle).play();
+    fhG_anims = fhG.animations;
     world.circles.push(fourHands);
   }
 
@@ -247,7 +273,7 @@ async function main() {
       if (dd < 50 * 50) treeCircles.push({ x, z, r: 0.3 * s + 0.1 });
     }
     for (let t = 0; t < 4; t++) for (const im of trees.meshes[t]) { im.count = counts[t]; im.instanceMatrix.needsUpdate = true; }
-    world.circles = [fourHands, ...treeCircles];
+    world.circles = [fourHands, ...(moose.group && !mooseState.dead ? [moose] : []), ...(alicia.group ? [alicia] : []), ...treeCircles];
     trees.lastX = px; trees.lastZ = pz; trees.dirty = false;
   }
 
@@ -313,7 +339,10 @@ async function main() {
   const vehicles = W.cars.map((c) => {
     const car = new Car(L2);
     car.hx = c.dims[0] / 2; car.hz = c.dims[1] / 2; car.r = Math.hypot(car.hx, car.hz);
-    car.place(c.position[0], c.position[2], c.rotY);
+    // nose toward the road instead (the Forge placement says "nose toward the house"); Dom's tow truck already faces the road
+    const faceRoad = c.id !== 'dom_tow_truck';
+    c.gameRotY = faceRoad ? c.rotY + Math.PI : c.rotY;
+    car.place(c.position[0], c.position[2], c.gameRotY);
     car.groundY = c.position[1];
     return { id: c.id, data: c, car, damage: null, state: null, stolen: false, exploded: false, burnT: 0, turret: c.turret ? {} : null, gPitch: 0, gRoll: 0 };
   });
@@ -510,6 +539,7 @@ async function main() {
   function action() {
     if (deadT >= 0 || !started) return;
     if (cur) exitCar();
+    else if (interiorOn && nearSpot) { if (!nearSpot.opened) openSpot(nearSpot); }
     else if (!hero.swimming) { const v = nearestCar(); if (v) enterCar(v); }
   }
   input.onAction = action;
@@ -563,6 +593,7 @@ async function main() {
       g.fillStyle = v.exploded ? '#333' : v.turret ? '#ff5a3c' : '#5fb4ff';
       g.beginPath(); g.arc(a, b, 3.2 * dpr, 0, Math.PI * 2); g.fill();
     }
+    if (moose.group) { const [a, b] = P(moose.x, moose.z); g.fillStyle = '#c98cff'; g.beginPath(); g.arc(a, b, 3.2 * dpr, 0, Math.PI * 2); g.fill(); }
     { const [a, b] = P(fourHands.x, fourHands.z); g.fillStyle = '#ffe14d'; g.beginPath(); g.arc(a, b, 3 * dpr, 0, Math.PI * 2); g.fill(); }
     g.restore();
     // player arrow (points where Shelly / the car faces)
@@ -571,6 +602,559 @@ async function main() {
     g.fillStyle = '#fff'; g.strokeStyle = '#000'; g.lineWidth = dpr;
     g.beginPath(); g.moveTo(0, -7 * dpr); g.lineTo(5 * dpr, 6 * dpr); g.lineTo(0, 3 * dpr); g.lineTo(-5 * dpr, 6 * dpr); g.closePath(); g.fill(); g.stroke();
     g.restore();
+  }
+
+
+  // ---------- temporary rails (Dec 16): from the tree exit, keep Shelly on the south trail past the moose clearing to Four Hands' cabin ----------
+  // The end point is RAILS.end: move it later to where the chase ends.
+  const RAILS = {
+    path: [[446.82, 2982.41], [444.36, 2979.24], [442.98, 2975.34], [441.13, 2971.76], [438.08, 2969], [435.23, 2966.1], [433.8, 2962.24], [432.05, 2958.59], [429.27, 2955.64], [426.79, 2952.49], [425.4, 2948.6], [423.5, 2945.05], [420.5, 2942.25], [417.21, 2939.66], [414.07, 2936.96], [411.61, 2933.8], [410.37, 2929.8], [409.02, 2925.87], [407.72, 2921.92], [405.5, 2918.59], [402.28, 2915.94], [399.09, 2913.28], [395.77, 2910.71], [393.62, 2907.33], [391.88, 2903.68], [390.25, 2899.94], [387.2, 2897.18], [384.29, 2894.33], [381.53, 2891.37], [379.34, 2888.02], [376.19, 2885.33], [371.62, 2883.61], [367.65, 2881.48]],
+    halfWidth: 5.0,
+    soft: 1.2,
+    glade: { x: 417.33, z: 2939.58, r: 11 },
+    end: { x: 362, z: 2880.5, r: 9 },   // TEMPORARY end: Four Hands' cabin. Free roam starts within r metres. Move this when the chase is built.
+  };
+  RAILS.path.push([RAILS.end.x, RAILS.end.z]);
+  RAILS.mode = 'south';
+  // chase route: cabin -> chairs side -> north trail (Forge north woods trail middle) -> on past its open north end
+  const NORTH = [[349.25, 2874.69], [346.73, 2871.56], [344.07, 2868.54], [340.96, 2865.82], [337.29, 2863.48], [333.86, 2860.98], [331.84, 2857.51], [331.01, 2853.23], [331.46, 2848.08], [331.41, 2843.27], [330.92, 2838.76], [330.8, 2833.99], [330.11, 2829.62], [329.24, 2825.37], [327.48, 2821.73], [324.27, 2819.08], [319.51, 2817.48], [312.81, 2817.22], [303.52, 2818.73], [297.83, 2817.78], [291.32, 2817.38], [290.15, 2813.34], [287.31, 2810.44], [282.12, 2809.14], [277.04, 2807.77], [273.28, 2805.5]];
+  RAILS.chasePath = [[360.7, 2876.6], [356.0, 2875.6], ...NORTH];   // starts just outside the cabin door (north side), not inside the cabin
+  {
+    const a = NORTH[NORTH.length - 2], b = NORTH[NORTH.length - 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    for (let k = 1; k <= 8; k++) RAILS.chasePath.push([b[0] + (b[0] - a[0]) / l * 15 * k, b[1] + (b[1] - a[1]) / l * 15 * k]);
+  }
+  let railsOn = true;
+  const OBJ_M2 = "Break into Uncle Four Hands' tiny cabin and steal his tactical flashlight, so he can keep going through the dark woods to Uncle Paul's house, the Taj Ma\"Paul\".";   // story/missions.md, Mission 2 "Goal", copied exactly
+  function setObjective(text) { const el = $('objective'); if (!el) return; el.textContent = text || ''; el.classList.toggle('show', !!text); }
+  function nearestOnPath(x, z) {
+    let best = { d: Infinity };
+    const P = RAILS.mode === 'chase' ? RAILS.chasePath : RAILS.path;
+    for (let i = 0; i < P.length - 1; i++) {
+      const [ax, az] = P[i], [bx, bz] = P[i + 1], dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz || 1;
+      let t = ((x - ax) * dx + (z - az) * dz) / l2; t = Math.max(0, Math.min(1, t));
+      const px = ax + t * dx, pz = az + t * dz, d = Math.hypot(x - px, z - pz);
+      if (d < best.d) best = { d, px, pz, i, t, tx: dx / Math.sqrt(l2), tz: dz / Math.sqrt(l2) };
+    }
+    return best;
+  }
+  function railsOutside(x, z) {
+    const n = nearestOnPath(x, z);
+    let out = n.d - RAILS.halfWidth, nx = n.d > 1e-4 ? (n.px - x) / n.d : 0, nz = n.d > 1e-4 ? (n.pz - z) / n.d : 0;
+    const gd = Math.hypot(x - RAILS.glade.x, z - RAILS.glade.z), gout = gd - RAILS.glade.r;
+    if (gout < out) { out = gout; nx = gd > 1e-4 ? (RAILS.glade.x - x) / gd : 0; nz = gd > 1e-4 ? (RAILS.glade.z - z) / gd : 0; }
+    return { out, nx, nz, n };
+  }
+  function applyRails(dt) {
+    if (!railsOn || mode !== 'foot' || interiorOn) return;   // no rail pushing while Shelly searches inside the cabin
+    const E = RAILS.end;
+    // rails stay on until the chase ends (story.stage === 'free'); reaching the cabin no longer releases them
+    if (RAILS.mode !== 'chase' && story.stage === 'moose' && !story.fightOn) { /* */ }
+    // while the moose is alive, don't let Shelly past the clearing toward the cabin
+    if (story.stage === 'moose') {
+      const P = RAILS.path, prog = (x, z) => { const n = nearestOnPath(x, z); return n.i + n.t; };
+      const lim = prog(RAILS.glade.x, RAILS.glade.z) + 2.2;   // a little past the middle of the clearing
+      const hp = prog(hero.x, hero.z);
+      if (hp > lim) {
+        const k = Math.floor(lim), t = lim - k, a = P[k], b = P[Math.min(k + 1, P.length - 1)];
+        hero.x = a[0] + (b[0] - a[0]) * t; hero.z = a[1] + (b[1] - a[1]) * t;
+      }
+    }
+    // around the cabin (after the moose, before the chase) Shelly can walk the yard: door on the north side, the chairs, the fire pit
+    if (RAILS.mode !== 'chase' && story.stage !== 'moose') {
+      const dc = Math.hypot(hero.x - W.cabin.position[0], hero.z - W.cabin.position[2]);
+      if (Math.hypot(hero.x - RAILS.end.x, hero.z - RAILS.end.z) < 26) {
+        const R = 21;
+        if (dc > R) { hero.x = W.cabin.position[0] + (hero.x - W.cabin.position[0]) / dc * R; hero.z = W.cabin.position[2] + (hero.z - W.cabin.position[2]) / dc * R; }
+        return;
+      }
+    }
+    const o = railsOutside(hero.x, hero.z);
+    if (o.out > 0) {
+      const push = Math.min(o.out, RAILS.soft) / RAILS.soft * 2.5 + Math.max(0, o.out - RAILS.soft) * 6;
+      const step = Math.min(o.out, push * dt);
+      hero.x += o.nx * step; hero.z += o.nz * step;
+      if (o.out - step > RAILS.soft + 0.8) { const extra = o.out - step - RAILS.soft - 0.8; hero.x += o.nx * extra; hero.z += o.nz * extra; }
+    }
+  }
+  const arrow = new THREE.Group();
+  {
+    const mat = new THREE.MeshBasicMaterial({ color: 0xffd23c });
+    const shaft = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.08, 0.7), mat); shaft.position.z = -0.1;
+    const head = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.6, 4), mat); head.rotation.x = Math.PI / 2; head.rotation.y = Math.PI / 4; head.position.z = 0.55;
+    arrow.add(shaft, head); arrow.scale.setScalar(0.8); for (const m of [shaft, head]) m.material = new THREE.MeshBasicMaterial({ color: 0xffd23c, depthTest: false }); arrow.traverse((o) => { o.renderOrder = 20; }); arrow.visible = false; scene.add(arrow);
+  }
+  let arrowBob = 0;
+  const hudArrow = document.createElement('div'); hudArrow.id = 'l2Arrow';
+  hudArrow.innerHTML = '<svg viewBox="0 0 60 70" width="46" height="54"><path d="M30 3 L56 36 L41 36 L41 66 L19 66 L19 36 L4 36 Z" fill="#ffd23c" stroke="#5a3d00" stroke-width="4" stroke-linejoin="round"/></svg>';
+  hudArrow.style.cssText = 'position:fixed; left:50%; top:27%; display:none; pointer-events:none; z-index:4; filter:drop-shadow(0 2px 3px rgba(0,0,0,.6));';
+  document.body.appendChild(hudArrow);
+  function updateArrow(dt) {
+    if (!railsOn || !started) { arrow.visible = false; hudArrow.style.display = 'none'; return; }
+    const n = nearestOnPath(hero.x, hero.z), P = RAILS.mode === 'chase' ? RAILS.chasePath : RAILS.path;
+    // just ahead of Shelly (about 4.5 m), so it stays on screen on a tall phone
+    let left = Math.min(4.5, Math.max(2.5, (RAILS.mode === 'chase' ? 99 : Math.hypot(RAILS.end.x - hero.x, RAILS.end.z - hero.z)) - 1.5)), i = n.i, cx = n.px, cz = n.pz, tx = n.tx, tz = n.tz;
+    while (i < P.length - 1 && left > 0) {
+      const seg = Math.hypot(P[i + 1][0] - cx, P[i + 1][1] - cz);
+      const ux = (P[i + 1][0] - cx) / (seg || 1), uz = (P[i + 1][1] - cz) / (seg || 1);
+      if (seg > 1e-3) { tx = ux; tz = uz; }
+      if (seg >= left) { cx += ux * left; cz += uz * left; left = 0; }
+      else { left -= seg; cx = P[i + 1][0]; cz = P[i + 1][1]; i++; }
+    }
+    arrowBob += dt * 3;
+    arrow.position.set(hero.x + (cx - hero.x) * 0.25, (hero.groundY || 0) + 2.45 + Math.sin(arrowBob) * 0.12, hero.z + (cz - hero.z) * 0.45);
+    arrow.rotation.set(0, Math.atan2(tx, tz), 0);
+    arrow.visible = false;   // 3D arrow kept hidden: on a tall phone it slid under the minimap
+    hudArrow.style.display = 'block';
+    let rel = Math.atan2(tx, tz) - camYaw;   // 0 = straight ahead, away from the camera
+    hudArrow.style.transform = 'translate(-50%,-50%) rotate(' + (-rel) + 'rad)';
+  }
+
+
+  // ================= Mission 2 story (Dec 16, approved by Lenny: "Yes, build them") =================
+  // Order from story/missions.md: moose fight -> sunset scene (fade stand-in) -> peptides talk -> flashlight -> chase north -> free roam.
+  const story = { stage: 'moose', mooseHP: 100, fightOn: false, said: {}, t: 0, talkStep: -1, talkT: 0, argueT: 0, argueI: 0,
+    hasLight: false, chaseDist: 0, chaseLineT: 0, chaseLineI: 0, caught: 0, sunsetDone: false, fadeT: -1 };
+  const CHASE_END_M = 200;   // Four Hands runs out of breath after 200 m of chase (picked within 150-250 m)
+  const CABIN_DOOR = (() => { const c = Math.cos(CABIN_ROT), s = Math.sin(CABIN_ROT), lx = -1.3, lz = -2.6; return [W.cabin.position[0] + c * lx + s * lz, W.cabin.position[2] - s * lx + c * lz]; })();
+  const CABIN_IN = (() => { const c = Math.cos(CABIN_ROT), s = Math.sin(CABIN_ROT), lx = -1.3, lz = -1.2; return [W.cabin.position[0] + c * lx + s * lz, W.cabin.position[2] - s * lx + c * lz]; })();
+
+  // north woods (chase route), same placement as the south woods
+  let northG = null;
+  loader.loadAsync(BASE + 'woods_north.glb').then((g) => { northG = instancify(keepLod0(g.scene)); place(northG, W.woods.position, W.woods.rotY); scene.add(northG); camBlockers.push(northG); }).catch((e) => console.warn('north woods failed', e));
+
+  // Alicia, standing by Four Hands and the chairs
+  const alicia = { x: FH_CHAIR[0] - 1.3, z: FH_CHAIR[1] + 1.5, yaw: Math.PI / 2, r: 0.4, group: null, mixer: null };
+  loader.loadAsync(BASE + 'alicia.glb').then((g) => {
+    const box = new THREE.Box3().setFromObject(g.scene), h = box.max.y - box.min.y;
+    if (h < 1.2 || h > 2.2) g.scene.scale.setScalar(1.56 / Math.max(0.01, h));
+    alicia.group = new THREE.Group(); alicia.group.add(g.scene); scene.add(alicia.group);
+    alicia.mixer = new THREE.AnimationMixer(g.scene);
+    const idle = g.animations.find((a) => /idle/i.test(a.name)); if (idle) alicia.mixer.clipAction(idle).play();
+    world.circles.push(alicia);
+  }).catch((e) => console.warn('alicia failed', e));
+
+  // cabin interior + flashlight in the nightstand drawer spot
+  let interior = null, flashProp = null, interiorOn = false;
+  const flashHolder = new THREE.Group();
+  loader.loadAsync(BASE + 'uncle_four_hands_cabin_interior_web.glb').then((g) => {
+    interior = keepLod0(g.scene); place(interior, W.cabin.position, CABIN_ROT); interior.visible = false; scene.add(interior); camBlockers.push(interior);
+    const fl = interior.getObjectByName('tactical_flashlight_in_drawer');
+    if (fl) { flashProp = fl; fl.visible = false; }   // no longer the real flashlight (missions.md step 5: the real one is under the pillows)
+    for (const nm of ['interior_collision', 'interior_ceiling']) { const o = interior.getObjectByName(nm); if (o) o.visible = false; }
+    setupSpots();
+    loadCabinProps();
+  }).catch((e) => console.warn('interior failed', e));
+  // held flashlight + its light cone
+  const heldLight = new THREE.SpotLight(0xfff1c8, 0, 48, 0.42, 0.45, 1.1);
+  const heldTarget = new THREE.Object3D(); scene.add(heldLight, heldTarget); heldLight.target = heldTarget;
+  let heldModel = null;
+  loader.loadAsync(BASE + 'tactical_flashlight.glb').then((g) => { heldModel = g.scene; heldModel.visible = false; hero.look.armR.add(heldModel); heldModel.position.set(0, -0.55, 0.05); heldModel.rotation.set(Math.PI / 2, 0, 0); heldModel.scale.setScalar(1.3); }).catch(() => {});
+
+  // ---------- UI: fade, title card, moose health, attack button ----------
+  const fadeEl = document.createElement('div'); fadeEl.id = 'l2Fade';
+  fadeEl.innerHTML = '<div class="card"></div>';
+  document.body.appendChild(fadeEl);
+  const mooseBar = document.createElement('div'); mooseBar.id = 'mooseBar'; mooseBar.innerHTML = '<div></div>'; document.body.appendChild(mooseBar);
+  const st2 = document.createElement('style');
+  st2.textContent = [
+    '#l2Fade { position: fixed; inset: 0; z-index: 50; background: #000; opacity: 0; pointer-events: none; transition: opacity .8s; display: flex; align-items: center; justify-content: center; }',
+    '#l2Fade .card { color: #fff; font-weight: 800; font-size: 19px; text-align: center; padding: 0 28px; line-height: 1.35; opacity: 0; transition: opacity .6s; }',
+    '#l2Fade.card .card { opacity: 1; }',
+    '#mooseBar { position: fixed; left: 50%; transform: translateX(-50%); top: calc(max(10px, env(safe-area-inset-top)) + 8px); width: 150px; height: 10px; border-radius: 6px; background: rgba(0,0,0,.5); border: 2px solid rgba(255,255,255,.7); display: none; z-index: 5; }',
+    '#mooseBar.show { display: block; }',
+    '#mooseBar div { height: 100%; width: 100%; background: #d8402f; border-radius: 4px; }',
+    'body.level2.foot.fight #btnAttack { display: block !important; }',
+    'body.level2.foot.fight #btnAction { display: none !important; }',
+  ].join('\n');
+  document.head.appendChild(st2);
+
+  // ---------- moose clips ----------
+  const mooseAct = {};
+  if (moose.mixer) {
+    moose.group.traverse((o) => { if (o.isMesh) o.frustumCulled = false; });
+    // reload clips from the mixer root
+  }
+  let mooseCur = null;
+  function moosePlay(name, once = false, fade = 0.15) {
+    if (!moose.mixer || mooseCur === name) return;
+    if (!mooseAct[name]) {
+      const clip = moose.clips && moose.clips.find((a) => a.name === name);
+      if (!clip) return;
+      mooseAct[name] = moose.mixer.clipAction(clip);
+    }
+    const a = mooseAct[name];
+    a.reset(); a.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, Infinity); a.clampWhenFinished = once;
+    if (mooseCur && mooseAct[mooseCur]) a.crossFadeFrom(mooseAct[mooseCur], fade, false);
+    a.play(); mooseCur = name;
+  }
+  const mooseState = { mode: 'idle', t: 0, cool: 1.5, hitDone: false, vx: 0, vz: 0, home: [moose.x, moose.z], hurtT: 9, dead: false };
+
+  function sayOnce(key) { if (story.said[key]) return 0; story.said[key] = true; return say(key); }
+
+  // Shelly punches: reuse the swing animation; a hit lands in front of him
+  let attackWas = false, punchCool = 0;
+  let attackLatch = false; $('btnAttack').addEventListener('pointerdown', () => { attackLatch = true; });   // a quick tap still counts
+  function heroPunch() {
+    if (punchCool > 0 || hero.dead) return;
+    if (!hero.attack()) return;
+    punchCool = 0.45;
+    sfx.whoosh();
+    if (story.fightOn && !mooseState.dead) {
+      const dx = moose.x - hero.x, dz = moose.z - hero.z, d = Math.hypot(dx, dz);
+      const facing = (dx * Math.sin(hero.yaw) + dz * Math.cos(hero.yaw)) / (d || 1);
+      if (d < 2.6 && facing > 0.2) {
+        story.mooseHP = Math.max(0, story.mooseHP - 12.5);
+        mooseState.hurtT = 0; sfx.hit(0.8); particles.dust(moose.x, groundAt(moose.x, moose.z) + 1.0, moose.z, 4);
+        moose.x += dx / (d || 1) * 0.35; moose.z += dz / (d || 1) * 0.35;
+        if (story.mooseHP <= 0) mooseDie(); else moosePlay('hit_react', true);
+      }
+    }
+  }
+  function mooseDie() {
+    mooseState.dead = true; mooseState.mode = 'dead'; moosePlay('death', true, 0.1);
+    say('moose_m3_drunk_already');
+    story.fightOn = false; story.stage = 'toCabin';
+    mooseBar.classList.remove('show'); document.body.classList.remove('fight');
+    world.circles = world.circles.filter((c) => c !== moose);
+  }
+
+  function stepMoose(dt) {
+    if (!moose.group) return;
+    const S = mooseState;
+    S.hurtT += dt; punchCool -= dt;
+    const dx = hero.x - moose.x, dz = hero.z - moose.z, d = Math.hypot(dx, dz);
+    if (S.dead) return;
+    if (story.stage !== 'moose') return;
+    // moose intro: the real cutscene (js/cutscene.js). It plays moose_m3_intro and shelly_cp_threaten itself.
+    if (!story.fightOn && story.introSeq) { moosePlay('idle'); if (d < 25) moose.yaw = Math.atan2(dx, dz); return; }
+    if (!story.fightOn && d < 13 && mode === 'foot' && introStage >= 2) {
+      story.introSeq = { step: 0 };
+      const startFight = () => { story.introSeq = null; story.fightOn = true; mooseBar.classList.add('show'); document.body.classList.add('fight'); say('moose_m3_fill_me'); S.cool = 1.2; };
+      playCutscene('level2_moose_intro', (r) => {
+        story.introResult = { skipped: !!(r && r.skipped), player: r && r.player, moose: r && r.enemies && r.enemies[0] };
+        if (r && r.player) { hero.place(r.player.x, r.player.z, r.player.yaw); heroToGround(); camYaw = r.player.yaw; camInit = false; }
+        if (r && r.enemies && r.enemies[0]) { const e = r.enemies[0]; moose.x = e.x; moose.z = e.z; moose.yaw = e.yaw; }
+        if (hero.group) hero.group.visible = mode === 'foot';
+        if (moose.group) moose.group.visible = true;
+        startFight();
+      }).catch((e) => { console.warn('moose intro cutscene failed', e); startFight(); });
+      return;
+    }
+    if (!story.fightOn) { moosePlay('idle'); if (d < 25) moose.yaw = Math.atan2(dx, dz); return; }
+    // face Shelly unless charging
+    const turnTo = (x, z, rate) => { const want = Math.atan2(x - moose.x, z - moose.z); let dd = want - moose.yaw; dd = Math.atan2(Math.sin(dd), Math.cos(dd)); moose.yaw += dd * Math.min(1, rate * dt); };
+    S.t += dt;
+    if (S.mode === 'idle') {
+      moosePlay('idle'); turnTo(hero.x, hero.z, 4); S.cool -= dt;
+      if (S.cool <= 0 && d < 16) {
+        S.mode = 'charge'; S.t = 0; S.hitDone = false; S.cx = dx / (d || 1); S.cz = dz / (d || 1);
+        moosePlay('charge');
+        if (!story.said.timefill && story.mooseHP <= 50) sayOnce('moose_m3_time_to_fill');
+      }
+    } else if (S.mode === 'charge') {
+      turnTo(moose.x + S.cx, moose.z + S.cz, 3);
+      const sp = 8.5;
+      moose.x += S.cx * sp * dt; moose.z += S.cz * sp * dt;
+      const dd = Math.hypot(hero.x - moose.x, hero.z - moose.z);
+      if (!S.hitDone && dd < 1.6 && mode === 'foot') {
+        S.hitDone = true;
+        if (!hero.swimming) { hero.hurt(8, moose.x, moose.z, 6); sfx.hurt(); shake.add(0.4); if (hero.health <= 0) killHero(); }
+      }
+      // keep the moose in its clearing
+      const gx = moose.x - RAILS.glade.x, gz = moose.z - RAILS.glade.z, gd = Math.hypot(gx, gz);
+      if (S.t > 1.6 || (gd > RAILS.glade.r - 1 && !S.hitDone && S.t > 0.4) || gd > RAILS.glade.r + 1) { S.mode = 'recover'; S.t = 0; }
+    } else if (S.mode === 'recover') {
+      moosePlay('idle'); turnTo(hero.x, hero.z, 3);
+      if (S.t > 1.1) { S.mode = 'idle'; S.cool = 1.0 + Math.random() * 0.8; }
+    }
+    // don't overlap Shelly
+    const ddx = moose.x - hero.x, ddz = moose.z - hero.z, dl = Math.hypot(ddx, ddz);
+    if (dl < 1.2 && dl > 1e-3) { moose.x = hero.x + ddx / dl * 1.2; moose.z = hero.z + ddz / dl * 1.2; }
+  }
+
+  // ---------- sunset stand-in: fade to black + short title card ----------
+  const SUNSET_CARD = 'Sunset near Four Hands\' cabin';
+  function startSunset() {
+    story.stage = 'sunset'; story.fadeT = 0;
+    fadeEl.style.opacity = '1';
+  }
+  function stepSunset(dt) {
+    if (story.fadeT < 0) return;
+    story.fadeT += dt;
+    const t = story.fadeT;
+    if (t > 0.9 && !story.cardShown) { story.cardShown = true; fadeEl.querySelector('.card').textContent = SUNSET_CARD; fadeEl.classList.add('card'); }
+    if (t > 1.0 && !story.sunsetLight) { story.sunsetLight = true; setDusk(1); }
+    if (t > 4.0 && !story.fadeOut) { story.fadeOut = true; fadeEl.classList.remove('card'); fadeEl.style.opacity = '0'; }
+    if (t > 4.9) {
+      story.fadeT = -1; story.stage = 'talk';
+      // sunset scene lines (voice-lines.md), played as Shelly watches
+      const seq = ['fourhands_m3_flashlight_brag_01', 'alicia_m3_nobody_wants_it', 'fourhands_m3_flashlight_brag_02', 'shelly_m3_need_flashlight'];
+      let at = 300; story.sunsetLinesEnd = 0;
+      for (const k of seq) { setTimeout(() => say(k), at); at += 4200; }
+      story.talkReadyAt = simT + at / 1000;
+    }
+  }
+  const hemiL = scene.children.find((o) => o.isHemisphereLight), sunL = scene.children.find((o) => o.isDirectionalLight);
+  function setDusk(k) {   // 0 = late afternoon, 1 = sunset, 2 = dark
+    const sky = new THREE.Color(k < 1 ? 0xb7b9c4 : 0xb7b9c4).lerp(new THREE.Color(0xd98a5a), Math.min(1, k)).lerp(new THREE.Color(0x070a14), Math.max(0, k - 1));
+    scene.background.copy(sky); scene.fog.color.copy(sky);
+    if (hemiL) hemiL.intensity = 1.6 - 0.45 * Math.min(1, k) - 1.0 * Math.max(0, k - 1);
+    if (sunL) { sunL.intensity = 1.6 - 0.3 * Math.min(1, k) - 1.2 * Math.max(0, k - 1); sunL.color.setHex(k < 1 ? 0xffd2a8 : 0xff9a5a); }
+    scene.fog.near = k >= 2 ? 6 : 45; scene.fog.far = k >= 2 ? 40 : 300;
+  }
+
+  // ---------- talk (peptides fight), argument loop ----------
+  const TALK = ['shelly_m3_peptides', 'alicia_m3_thank_you', 'fourhands_m3_peptides_explained', 'alicia_m3_loses_it', 'fourhands_m3_dont_do_that'];
+  const ARGUE = ['fourhands_m3_argue_01', 'alicia_m3_argue_01', 'fourhands_m3_argue_02', 'alicia_m3_argue_02', 'fourhands_m3_argue_03', 'alicia_m3_argue_03'];
+  function stepTalk(dt) {
+    if (story.stage === 'talk' && simT > (story.talkReadyAt || 0) && mode === 'foot') {
+      const d = Math.min(Math.hypot(hero.x - fourHands.x, hero.z - fourHands.z), Math.hypot(hero.x - alicia.x, hero.z - alicia.z));
+      if (d < 6) { story.stage = 'talking'; story.talkStep = 0; story.talkT = 0; say(TALK[0]); }
+    } else if (story.stage === 'talking') {
+      story.talkT += dt;
+      if (story.talkT > 4.6) {
+        story.talkT = 0; story.talkStep++;
+        if (story.talkStep < TALK.length) say(TALK[story.talkStep]);
+        else { story.stage = 'arguing'; story.argueT = 0; story.argueI = 0; }
+      }
+    }
+    if (story.stage === 'arguing' && !interiorOn) {   // outside chatter pauses while Shelly searches the cabin
+      if (story.argueT < 3.2) story.argueT = 3.2;
+      story.argueT -= dt;
+      if (story.argueT <= 0) { say(ARGUE[story.argueI % ARGUE.length]); story.argueI++; story.argueT = 4.2; }
+    }
+  }
+
+
+  // ---------- cabin search: 5 spots (story/missions.md Mission 2 step 5, Lenny Dec 16) ----------
+  // Easy to change: edit this list. kind: 'door' swings on its hinge, 'drawer' slides to its _open empty, 'pillow' lifts.
+  // node names are from the interior model; 'front_door' means the cabin's own front door (there is no closet in the model).
+  const CABIN_SPOTS = [
+    { id: 'closet',    kind: 'door',   node: 'front_door',          label: 'Six identical tactical vests on hangers, nothing else.' },
+    { id: 'kitchen',   kind: 'drawer', node: 'drawer_kitchen_01',   label: 'A can of baked beans and a framed "master degree" printed on regular printer paper.' },
+    { id: 'bathroom',  kind: 'door',   node: 'door_bathroom',       swing: -Math.PI / 2, label: 'One scented candle and one rose on the sink.' },
+    { id: 'nightstand',kind: 'drawer', node: 'drawer_nightstand_01', label: 'A backup flashlight. Shelly clicks it; dead batteries.' },
+    { id: 'pillows',   kind: 'pillow', node: null, local: [3.95, -0.45], label: 'The tactical flashlight.', flashlight: true },
+  ];
+  const BEDROOM_LINE = 'shelly_m3_cabin_smell';   // plays once, first time Shelly walks into the bedroom
+  const BEDROOM_ZONE = { x0: 2.2, x1: 4.4, z0: -1.7, z1: 0.56 };   // interior_bedroom footprint, local cabin coords
+  const spots = [];
+  let nearSpot = null, bedroomSaid = false;
+  const pillows = [];   // fallback blocks only
+  let pillowLift = null;
+  const PILLOW_Y = 0.95 + 0.56;   // mattress top under the pillows
+  function toLocal(x, z) { const c = Math.cos(CABIN_ROT), sn = Math.sin(CABIN_ROT), dx = x - W.cabin.position[0], dz = z - W.cabin.position[2]; return [c * dx - sn * dz, sn * dx + c * dz]; }
+  function fromLocal(lx, lz) { const c = Math.cos(CABIN_ROT), sn = Math.sin(CABIN_ROT); return [W.cabin.position[0] + c * lx + sn * lz, W.cabin.position[2] - sn * lx + c * lz]; }
+  function note(text) { const el = $('subtitle'); el.textContent = text; el.dataset.key = 'note'; el.classList.add('show'); clearTimeout(note.t); note.t = setTimeout(() => el.classList.remove('show'), 4500); }
+  function hingeFor(door, hinge) {
+    if (!hinge) {   // front door: no hinge empty, put one on the door's left edge
+      hinge = new THREE.Group();
+      const box = new THREE.Box3().setFromObject(door);
+      const inv = new THREE.Matrix4().copy(door.parent.matrixWorld).invert();
+      const edge = new THREE.Vector3(box.min.x, box.min.y, (box.min.z + box.max.z) / 2).applyMatrix4(inv);
+      hinge.position.copy(edge); door.parent.add(hinge);
+    }
+    hinge.attach(door);
+    return hinge;
+  }
+  function setupSpots() {
+    interior.updateMatrixWorld(true);
+    for (const S of CABIN_SPOTS) {
+      const sp = { ...S, open: 0, opened: false };
+      if (S.node === 'front_door') {
+        sp.obj = cabinG.scene.getObjectByName('cabin_door_LOD0');
+        if (sp.obj) { interior.attach(sp.obj); sp.hinge = hingeFor(sp.obj, null); sp.swing = Math.PI / 2; }
+      } else if (S.node) {
+        sp.obj = interior.getObjectByName(S.node);
+        if (sp.obj && S.kind === 'door') { sp.hinge = hingeFor(sp.obj, interior.getObjectByName(S.node + '_hinge')); sp.swing = S.swing || Math.PI / 2; sp.baseRot = sp.hinge.rotation.y; }
+        if (sp.obj && S.kind === 'drawer') { sp.closed = sp.obj.position.clone(); const o = interior.getObjectByName(S.node + '_open'); sp.openPos = o ? o.position.clone() : sp.closed.clone().add(new THREE.Vector3(0, 0, -0.35)); }
+      }
+      if (S.kind === 'pillow') {
+        pillowLift = new THREE.Group(); pillowLift.position.set(S.local[0], PILLOW_Y, S.local[1]); interior.add(pillowLift);
+      }
+      if (S.local) sp.local = S.local;
+      else if (sp.obj) { const v = new THREE.Vector3(); interior.updateMatrixWorld(true); sp.obj.getWorldPosition(v); const l = interior.worldToLocal(v.clone()); sp.local = [l.x, l.z]; }
+      else sp.local = [0, 0];
+      if (S.node === 'front_door') sp.local = [-1.3, -1.2];
+      if (S.node === 'door_bathroom') sp.local = [2.55, 0.1];
+      if (S.node === 'door_bedroom') sp.local = [1.6, -1.3];
+      if (S.kind === 'drawer' && sp.obj) { if (S.node === 'drawer_nightstand_01') sp.local = [sp.local[0] - 0.9, sp.local[1]]; else sp.local = [sp.local[0], sp.local[1] - 0.9]; }
+      spots.push(sp);
+    }
+  }
+  function openSpot(sp) {
+    sp.opened = true;
+    note(sp.label);
+    if (sp.flashlight && !story.hasLight && story.stage === 'arguing') takeFlashlight();
+    sfx.ting ? sfx.ting(700, 0.2) : sfx.hit(0.2);
+  }
+  function stepSpots(dt) {
+    nearSpot = null;
+    if (!interiorOn || !interior) return;
+    let bd = 1.5;
+    for (const sp of spots) {
+      if (sp.open < 1 && sp.opened) sp.open = Math.min(1, sp.open + dt * 2.2);
+      const k = sp.open * sp.open * (3 - 2 * sp.open);
+      if (sp.kind === 'door' && sp.hinge) sp.hinge.rotation.y = (sp.baseRot || 0) + sp.swing * k;
+      if (sp.kind === 'drawer' && sp.obj) sp.obj.position.lerpVectors(sp.closed, sp.openPos, k);
+      if (sp.kind === 'pillow') {
+        if (pillowLift) { pillowLift.rotation.x = -1.0 * k; pillowLift.position.y = PILLOW_Y + 0.12 * k; }
+        for (const m of pillows) { m.rotation.z = -0.9 * k; m.position.y = 0.95 + 0.62 + 0.18 * k; }
+      }
+      if (sp.reveal) for (const m of sp.reveal) m.visible = !!sp.opened;
+      const [wx, wz] = fromLocal(sp.local[0], sp.local[1]);
+      const d = Math.hypot(hero.x - wx, hero.z - wz);
+      if (d < 1.5 && !sp.opened && d < bd) { bd = d; nearSpot = sp; }   // nearest spot that is still closed
+    }
+    const [lx, lz] = toLocal(hero.x, hero.z);
+    if (!bedroomSaid && lx > BEDROOM_ZONE.x0 && lx < BEDROOM_ZONE.x1 && lz > BEDROOM_ZONE.z0 && lz < BEDROOM_ZONE.z1) { bedroomSaid = true; say(BEDROOM_LINE); }
+  }
+
+  // ---------- cabin search props (Forge 2, copied into models/l2/) ----------
+  async function loadCabinProps() {
+    const get = async (n, ext = '_web.glb') => { try { return (await loader.loadAsync(BASE + n + ext)).scene; } catch (e) { console.warn('prop missing', n); return null; } };
+    const spot = (id) => spots.find((s) => s.id === id);
+    const put = (obj, parent, x, y, z, ry = 0) => { if (!obj) return null; obj.position.set(x, y, z); obj.rotation.y = ry; parent.add(obj); return obj; };
+    const [vest, beans, frame, candle, rose, backup, real, pillowM] = await Promise.all(['tactical_vest_hanger', 'baked_beans_can', 'master_degree_frame', 'scented_candle', 'single_rose', 'backup_flashlight', 'tactical_flashlight', 'cabin_pillow'].map((n) => get(n, n === 'tactical_flashlight' ? '.glb' : '_web.glb')));
+    if (pillowLift) {
+      if (pillowM) { pillowM.rotation.y = Math.PI / 2; pillowLift.add(pillowM); }
+      else { const mat = new THREE.MeshLambertMaterial({ color: 0xf2f2ee }); for (const dz of [-0.28, 0.28]) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.12, 0.5), mat); m.position.set(0, 0.06, dz); pillowLift.add(m); pillows.push(m); } }
+    }
+    interior.updateMatrixWorld(true);
+    // 1. front closet = the front door: six vests on hangers in a row just inside the door, shown once it opens
+    const cl = spot('closet');
+    if (cl && vest) {
+      cl.reveal = [];
+      for (let i = 0; i < 6; i++) {
+        const v = i ? vest.clone(true) : vest;
+        v.scale.setScalar(0.8);
+        put(v, interior, -3.86, 2.45, -1.45 + i * 0.27, Math.PI / 2);   // hung in a row on the west wall beside the front door
+        v.visible = false; cl.reveal.push(v);
+      }
+    }
+    // 2. kitchen drawer: beans can + framed degree, ride with the drawer
+    const ki = spot('kitchen');
+    if (ki && ki.obj) {
+      ki.obj.updateMatrixWorld(true);
+      const inv = new THREE.Matrix4().copy(ki.obj.matrixWorld).invert();
+      const at = (o, x, y, z, ry) => { if (!o) return; const p = interior.localToWorld(new THREE.Vector3(x, y, z)).applyMatrix4(inv); put(o, ki.obj, p.x, p.y, p.z, ry); };
+      at(beans, -1.55, 1.66, 1.33);
+      at(frame, -1.36, 1.66, 1.36, Math.PI);
+    }
+    // 3. bathroom: candle + rose on the sink (top of the vanity), shown once the door opens
+    const ba = spot('bathroom');
+    if (ba) { ba.reveal = []; for (const [o, x] of [[candle, 2.33], [rose, 2.57]]) { if (!o) continue; put(o, interior, x, 1.69, 1.45); o.visible = false; ba.reveal.push(o); } }
+    // 4. nightstand drawer: backup flashlight, rides with the drawer
+    const ns = spot('nightstand');
+    if (ns && ns.obj && backup) {
+      ns.obj.updateMatrixWorld(true);
+      const p = interior.localToWorld(new THREE.Vector3(4.14, 1.33, -1.2)).applyMatrix4(new THREE.Matrix4().copy(ns.obj.matrixWorld).invert());
+      put(backup, ns.obj, p.x, p.y, p.z, Math.PI / 2);
+    }
+    // 5. under the pillows: THE tactical flashlight, shown when the pillows lift
+    const pi = spot('pillows');
+    if (pi && real) { const g = new THREE.Group(); real.rotation.set(Math.PI / 2, 0, 0.6); g.add(real); put(g, interior, 3.95, 0.95 + 0.6, -0.45); g.visible = false; pi.reveal = [g]; }
+  }
+
+  // ---------- cabin interior + flashlight ----------
+  function setInterior(on) {
+    if (interiorOn === on || !interior) return;
+    interiorOn = on; interior.visible = on;
+    cabinG.scene.visible = !on;
+    if (cabinBox) { if (on) world.boxes = world.boxes.filter((b) => b !== cabinBox); else if (!world.boxes.includes(cabinBox)) world.boxes.push(cabinBox); }
+  }
+  function stepCabin(dt) {
+    if (!interior) return;
+    const din = Math.hypot(hero.x - CABIN_IN[0], hero.z - CABIN_IN[1]);
+    const ddoor = Math.hypot(hero.x - CABIN_DOOR[0], hero.z - CABIN_DOOR[1]);
+    if (!interiorOn && ddoor < 2.6 && story.stage !== 'moose' && story.stage !== 'toCabin' && story.stage !== 'sunset' && !story.hasLight && mode === 'foot') {
+      setInterior(true);
+      if (interiorOn) { hero.x = CABIN_IN[0]; hero.z = CABIN_IN[1]; }
+    }
+    if (interiorOn && din > 2.2) {
+      const cc = Math.cos(CABIN_ROT), cs = Math.sin(CABIN_ROT), hlz = cs * (hero.x - W.cabin.position[0]) + cc * (hero.z - W.cabin.position[2]);
+      if (hlz < -1.95 && Math.hypot(hero.x - CABIN_DOOR[0], hero.z - CABIN_DOOR[1]) < 2.2) { setInterior(false); hero.x = CABIN_DOOR[0]; hero.z = CABIN_DOOR[1] - 1.2; }
+      else {
+        const c = Math.cos(CABIN_ROT), sn = Math.sin(CABIN_ROT), dx = hero.x - W.cabin.position[0], dz = hero.z - W.cabin.position[2];
+        let lx = c * dx - sn * dz, lz = sn * dx + c * dz;
+        lx = Math.max(-4.3, Math.min(4.1, lx)); lz = Math.max(-2.6, Math.min(1.6, lz));
+        hero.x = W.cabin.position[0] + c * lx + sn * lz; hero.z = W.cabin.position[2] - sn * lx + c * lz;
+      }
+    }
+    if (flashProp) flashProp.visible = false;
+    stepSpots(dt);
+  }
+  function takeFlashlight() {
+    story.hasLight = true; if (flashProp) flashProp.visible = false;
+    if (heldModel) heldModel.visible = true;
+    story.stage = 'hasLight';
+    sfx.ting ? sfx.ting(900, 0.3) : sfx.hit(0.3);
+  }
+
+  // ---------- chase ----------
+  const chase = { active: false, ended: false, lastX: 0, lastZ: 0 };
+  const FH_RUN = 5.3;
+  let fhRun = null, fhIdle = null;
+  function startChase() {
+    chase.active = true; story.stage = 'chase';
+    chase.lastX = hero.x; chase.lastZ = hero.z; chase.walked = 0;
+    story.chaseLineT = 0.2; story.chaseLineI = 0;
+    setDusk(2);
+    railsOn = true; RAILS.mode = 'chase';
+    if (fourHands.mixer && !fhRun) {
+      const rc = fhG_anims.find((a) => /^run$/i.test(a.name)); if (rc) fhRun = fourHands.mixer.clipAction(rc);
+      const ic = fhG_anims.find((a) => /idle/i.test(a.name)); if (ic) fhIdle = fourHands.mixer.clipAction(ic);
+    }
+    if (fhRun) { fhRun.reset().play(); if (fhIdle) fhIdle.crossFadeTo(fhRun, 0.2, false); }
+  }
+  const CHASE_LINES = ['fourhands_m4_chase_01', 'fourhands_m4_chase_02', 'fourhands_m4_chase_03', 'fourhands_m4_chase_04', 'fourhands_m4_chase_05'];
+  function stepChase(dt) {
+    if (story.stage === 'hasLight' && !interiorOn && mode === 'foot') startChase();
+    if (!chase.active) return;
+    story.chaseLineT -= dt;
+    if (story.chaseLineT <= 0) { say(CHASE_LINES[story.chaseLineI % CHASE_LINES.length]); story.chaseLineI++; story.chaseLineT = 6.5; }
+    // progress: distance Shelly has covered since the chase began
+    // progress = furthest point reached along the chase route (north), so dying and restarting at the tree doesn't count
+    if (!hero.dead && deadT < 0) { const n = nearestOnPath(hero.x, hero.z); let prog = 0; const P = RAILS.chasePath;
+      for (let i = 0; i < n.i; i++) prog += Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]);
+      prog += n.t * Math.hypot(P[n.i + 1][0] - P[n.i][0], P[n.i + 1][1] - P[n.i][1]);
+      chase.walked = Math.max(chase.walked, prog); }
+    // Four Hands runs after Shelly
+    const dx = hero.x - fourHands.x, dz = hero.z - fourHands.z, d = Math.hypot(dx, dz);
+    if (d > 1.3) {
+      const sp = Math.min(FH_RUN, d / dt * 0.5 + 2.0) * (d > 14 ? 1.25 : 1);   // catches up when far behind
+      fourHands.x += dx / d * sp * dt; fourHands.z += dz / d * sp * dt;
+      fourHands.yaw = Math.atan2(dx, dz);
+    } else if (mode === 'foot' && !hero.swimming && story.caught <= 0) {
+      story.caught = 2.5; hero.hurt(6, fourHands.x, fourHands.z, 7); sfx.hurt(); if (hero.health <= 0) killHero();
+    }
+    story.caught -= dt;
+    if (chase.walked >= CHASE_END_M) endChase();
+  }
+  function endChase() {
+    chase.active = false; chase.ended = true; story.stage = 'free';
+    railsOn = false; setObjective(''); arrow.visible = false; hudArrow.style.display = 'none';
+    say('fourhands_m4_out_of_breath');
+    if (fhRun) fhRun.fadeOut(0.3); if (fhIdle) fhIdle.reset().fadeIn(0.3).play();
+    fourHands.tired = true;
+  }
+
+  function stepStory(dt) {
+    stepMoose(dt);
+    // sunset trigger: moose beaten, Shelly close to the cabin
+    if (story.stage === 'toCabin' && Math.hypot(hero.x - W.cabin.position[0], hero.z - W.cabin.position[2]) < 24) startSunset();
+    stepSunset(dt);
+    stepTalk(dt);
+    stepCabin(dt);
+    stepChase(dt);
+    if (alicia.mixer) { alicia.mixer.update(dt); alicia.group.position.set(alicia.x, groundAt(alicia.x, alicia.z), alicia.z); alicia.group.rotation.y = alicia.yaw; }
+    // flashlight beam
+    if (story.hasLight && mode === 'foot') {
+      heldLight.intensity = 60;
+      const gy = hero.groundY || 0;
+      heldLight.position.set(hero.x, gy + 1.1, hero.z);
+      heldTarget.position.set(hero.x + Math.sin(hero.yaw) * 12, gy + 0.2, hero.z + Math.cos(hero.yaw) * 12);
+    } else heldLight.intensity = 0;
   }
 
   // ---------- first streaming around the spawn ----------
@@ -589,6 +1173,7 @@ async function main() {
     started = true; sfx.unlock();
     $('loading').classList.add('done');
     introT = 0;
+    if (railsOn) setObjective(OBJ_M2);
   }
   function stepIntro(dt) {
     if (introT < 0) return;
@@ -613,8 +1198,12 @@ async function main() {
     if (mode === 'foot') {
       camYaw -= look * 0.006;
       let mv = forced ? (forced.move || { x: 0, y: 0, len: 0 }) : input.move;
+      if (((ctl().attack && !attackWas) || attackLatch) && story.fightOn) heroPunch();
+      attackLatch = false;
+      attackWas = ctl().attack;
       if (stepOutT > 0 || (started && introStage === 0)) { stepOutT -= dt; mv = { x: 0, y: 0.6, len: 0.6 }; camYaw = SPAWN_YAW; }   // walking out of the tree trunk
       hero.step(dt, deadT >= 0 ? { x: 0, y: 0, len: 0 } : mv, camYaw, world, world.cars, 0);
+      if (started) applyRails(dt);
       heroToGround();
     } else {
       const v = cur, car = v.car;
@@ -648,6 +1237,11 @@ async function main() {
       if (v.damage.wrecked && !v.exploded) { v.burnT += dt; if (v.burnT >= CONFIG.EXPLODE_DELAY) explode(v); }
     }
     stepShots(dt);
+    if (moose.mixer) {
+      moose.mixer.update(dt);
+      moose.group.position.set(moose.x, groundAt(moose.x, moose.z), moose.z);
+      moose.group.rotation.set(0, moose.yaw, 0);
+    }
     // Four Hands: idle, with a short flinch when hit
     if (fourHands.mixer) {
       fourHands.mixer.update(dt);
@@ -655,8 +1249,11 @@ async function main() {
       const k = fourHands.hitT < 0.6 ? Math.sin(fourHands.hitT / 0.6 * Math.PI) : 0;
       const g = fourHands.group;
       g.position.set(fourHands.x, groundAt(fourHands.x, fourHands.z), fourHands.z);
-      g.rotation.set(-0.35 * k, fourHands.yaw, 0.2 * k, 'YXZ');
+      g.rotation.set(fourHands.tired ? 0.6 : -0.35 * k, fourHands.yaw, 0.2 * k, 'YXZ');
     }
+    updateArrow(dt);
+    stepStory(dt);
+    if (story.fightOn || story.stage === 'moose') mooseBar.firstChild.style.width = story.mooseHP + '%';
     particles.update(dt); debris.update(dt); explosions.update(dt); shake.update(dt);
     // streaming (every half second)
     streamT += dt;
@@ -666,21 +1263,56 @@ async function main() {
       if (trees.dirty || Math.hypot(px - trees.lastX, pz - trees.lastZ) > 22) rebuildTrees(px, pz);
     }
   }
+  // ---------- spot camera: near a cabin spot (OPEN showing) and while it opens, shift the camera to the side so Shelly
+  // doesn't block the door / drawer / pillows and the item inside; then ease back to the normal follow camera ----------
+  const SPOT_VIEW = {   // interior-local camera position and look-at point for each spot
+    closet:    { cam: [-1.6, 2.4, -0.6],  look: [-3.9, 2.1, -0.75] },
+    kitchen:   { cam: [-2.7, 2.9, -0.5],  look: [-1.45, 1.7, 0.9] },
+    bathroom:  { cam: [3.3, 2.6, -0.9],   look: [2.45, 1.7, 1.4] },
+    nightstand:{ cam: [2.6, 2.5, -0.4],   look: [4.05, 1.35, -1.2] },
+    pillows:   { cam: [3.0, 3.0, 0.6],    look: [3.95, 1.55, -0.45] },
+  };
+  let spotCamK = 0, spotCamSpot = null, spotCamHold = 0;
+  function stepSpotCam(dt) {
+    let target = null;
+    if (interiorOn && interior) {
+      if (spotCamSpot && spotCamSpot.opened && spotCamHold > 0) {
+        const [wx, wz] = fromLocal(spotCamSpot.local[0], spotCamSpot.local[1]);
+        if (Math.hypot(hero.x - wx, hero.z - wz) < 2.3) { spotCamHold -= dt; target = spotCamSpot; } else spotCamHold = 0;
+      }
+      if (!target && nearSpot && !nearSpot.opened) { target = nearSpot; spotCamSpot = nearSpot; spotCamHold = 3.5; }
+    }
+    const want = target && SPOT_VIEW[target.id] ? 1 : 0;
+    spotCamK += (want - spotCamK) * (1 - Math.exp(-(want ? 3.5 : 2.2) * dt));
+    if (!interiorOn) spotCamK = 0;
+  }
+  const _sv = new THREE.Vector3(), _sl = new THREE.Vector3();
   function updateCamera(dt) {
+    stepSpotCam(dt);
     if (camOverride) { camera.position.set(camOverride[0], camOverride[1], camOverride[2]); camera.lookAt(camOverride[3], camOverride[4], camOverride[5]); return; }
     let tx, ty, tz, dist, height;
     if (mode === 'car') { const c = cur.car; tx = c.x; tz = c.z; ty = c.groundY + 1.2; dist = cur.turret ? 9.5 : 8; height = cur.turret ? 3.8 : 3.2; }
-    else { tx = hero.x; tz = hero.z; ty = (hero.groundY || 0) + 1.5; dist = 5.6; height = 1.4; }
+    else { tx = hero.x; tz = hero.z; ty = (hero.groundY || 0) + 1.5; dist = interiorOn ? 2.6 : 5.6; height = interiorOn ? 1.3 : 1.4; }
     // keep the camera out of the big trees, the cabin and the houses: pull it in when something is in the way
     _rd.set(-Math.sin(camYaw) * dist, height + ty - ty, -Math.cos(camYaw) * dist); const full = _rd.length(); _rd.normalize();
     camRay.set(_ro.set(tx, ty, tz), _rd); camRay.far = full;
     const hit = camRay.intersectObjects(camBlockers, true)[0];
     if (hit) { const f = Math.max(1.2, hit.distance - 0.35) / full; dist *= f; height *= f; }
-    const cx = tx - Math.sin(camYaw) * dist, cz = tz - Math.cos(camYaw) * dist;
-    const cy = Math.max(ty + height, groundAt(cx, cz) + 1.0);
-    const k = camInit ? 1 - Math.exp(-10 * dt) : 1; camInit = true;
+    let cx = tx - Math.sin(camYaw) * dist, cz = tz - Math.cos(camYaw) * dist;
+    let cy = Math.max(ty + height, groundAt(cx, cz) + 1.0);
+    let lx = tx, ly = ty, lz = tz;
+    if (spotCamK > 0.001 && spotCamSpot && SPOT_VIEW[spotCamSpot.id] && interior) {
+      const V = SPOT_VIEW[spotCamSpot.id];
+      interior.updateMatrixWorld();
+      _sv.copy(interior.localToWorld(new THREE.Vector3(...V.cam))); _sl.copy(interior.localToWorld(new THREE.Vector3(...V.look)));
+      const e = spotCamK * spotCamK * (3 - 2 * spotCamK);
+      cx += (_sv.x - cx) * e; cy += (_sv.y - cy) * e; cz += (_sv.z - cz) * e;
+      lx += (_sl.x - lx) * e; ly += (_sl.y - ly) * e; lz += (_sl.z - lz) * e;
+    }
+    const k = camInit ? 1 - Math.exp(-10 * dt) : 1;
     camPos.set(camPos.x + (cx - camPos.x) * k, camPos.y + (cy - camPos.y) * k, camPos.z + (cz - camPos.z) * k);
-    camLook.set(tx, ty, tz);
+    if (!camInit) camLook.set(lx, ly, lz); camInit = true;
+    camLook.set(camLook.x + (lx - camLook.x) * k, camLook.y + (ly - camLook.y) * k, camLook.z + (lz - camLook.z) * k);
     shake.offset(shakeOff);
     camera.position.copy(camPos).add(shakeOff);
     camera.lookAt(camLook);
@@ -688,7 +1320,7 @@ async function main() {
   const speedEl = $('speedNum'), healthEl = $('healthFill'), pHealthEl = $('pHealthFill'), actionEl = $('btnAction');
   let shownAction = '';
   function hud() {
-    const want = deadT >= 0 || !started ? '' : cur ? 'EXIT CAR' : (!hero.swimming && nearestCar()) ? 'ENTER CAR' : '';
+    const want = deadT >= 0 || !started ? '' : cur ? 'EXIT CAR' : (interiorOn && nearSpot && !nearSpot.opened) ? 'OPEN' : (!hero.swimming && nearestCar()) ? 'ENTER CAR' : '';
     if (want !== shownAction) { shownAction = want; actionEl.textContent = want; actionEl.classList.toggle('show', !!want); }
     if (cur) { speedEl.textContent = Math.round(cur.car.speed * 3.6); healthEl.style.width = Math.round(cur.damage.health) + '%'; }
     if (pHealthEl) pHealthEl.style.width = Math.round(hero.health) + '%';
@@ -697,7 +1329,7 @@ async function main() {
   let last = performance.now(), frames = 0, fpsT = 0, fps = 0;
   function frame(now) {
     const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000)); last = now;
-    if (!paused) step(dt);
+    if (!paused && !cutscenePlaying()) step(dt);   // the game waits while a cutscene plays
     updateCamera(dt); hud();
     mmT += dt; if (mmT > 0.1) { mmT = 0; drawMinimap(); }
     renderer.render(scene, camera);
@@ -708,7 +1340,7 @@ async function main() {
 
   // ---------- debug hooks (testing) ----------
   const game = {
-    level: 2, W, world, vehicles, hero, fourHands, mailboxes, hits, renderer, scene, camera,
+    level: 2, W, world, vehicles, hero, fourHands, moose, cabinRot: () => CABIN_ROT, mailboxes, hits, renderer, scene, camera,
     get mode() { return mode; }, get cur() { return cur ? cur.id : null; }, get fps() { return fps; },
     get started() { return started; },
     start: startGame,
@@ -718,7 +1350,7 @@ async function main() {
         houses: W.houses.filter((h) => h.state === 'ready').length, cars: vehicles.filter((v) => v.state === 'ready').map((v) => v.id),
         stolen: vehicles.filter((v) => v.stolen).map((v) => v.id), trees: trees.meshes.map((l) => l[0] ? l[0].count : 0),
         calls: renderer.info.render.calls, tris: renderer.info.render.triangles, fps: Math.round(fps), hits: { ...hits },
-        subtitle: $('subtitle').dataset.key || '', scubaPile: scubaPile.visible, wasted: deadT >= 0 };
+        subtitle: $('subtitle').dataset.key || '', rails: railsOn, story: story.stage, mooseHP: story.mooseHP, chaseWalked: Math.round(chase.walked || 0), interior: interiorOn, objective: $('objective').textContent, scubaPile: scubaPile.visible, wasted: deadT >= 0 };
     },
     teleport(x, z, yaw = 0) { if (cur) exitCar(); hero.place(x, z, yaw); heroToGround(); camYaw = yaw; camInit = false; streamT = 1; },
     async ready() { const px = hero.x, pz = hero.z; await streamTiles(px, pz, true); streamHouses(px, pz); streamCars(px, pz);
@@ -733,7 +1365,8 @@ async function main() {
     setCamYaw(y) { camYaw = y; },
     view(v) { camOverride = v; },
     turret() { const v = vehicles.find((w) => w.turret); const T = v.turret; return T && T.yaw ? { yaw: +T.yawA.toFixed(3), pitch: +T.pitchA.toFixed(3), shots: T.shots, target: T.target ? { x: +T.target.x.toFixed(1), z: +T.target.z.toFixed(1) } : null } : null; },
-    groundAt,
+    groundAt, RAILS, story, mooseState, alicia, chaseInfo: () => ({ endM: CHASE_END_M, walked: chase.walked, active: chase.active }), door: CABIN_DOOR, spots, openSpotById: (id) => { const sp = spots.find((s) => s.id === id); if (sp) openSpot(sp); return !!sp; }, spotInfo: () => spots.map((s) => ({ id: s.id, local: s.local && s.local.map((v) => +v.toFixed(2)), world: s.local && fromLocal(s.local[0], s.local[1]).map((v) => +v.toFixed(2)), opened: s.opened, open: +s.open.toFixed(2), hingeY: s.hinge ? +s.hinge.rotation.y.toFixed(2) : null, drawer: s.obj && s.kind === 'drawer' ? s.obj.position.toArray().map((v) => +v.toFixed(2)) : null })), bedroomSaid: () => bedroomSaid, nearSpot: () => nearSpot && nearSpot.id, localOf: () => toLocal(hero.x, hero.z).map((v) => +v.toFixed(2)), setStory: (k, v) => { story[k] = v; }, punch: () => heroPunch(),
+    railsInfo() { const o = railsOutside(hero.x, hero.z); return { on: railsOn, outside: +o.out.toFixed(2), distToEnd: +Math.hypot(hero.x - RAILS.end.x, hero.z - RAILS.end.z).toFixed(2), arrow: arrow.visible }; },
   };
   window.__game = game;
 

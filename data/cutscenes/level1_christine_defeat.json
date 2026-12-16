@@ -1,0 +1,3480 @@
+{
+ "schema": "gta-cutscene/1",
+ "id": "level1_christine_defeat",
+ "title": "Level 1 end: Christine down the drain -> portal -> Four Hands' woods",
+ "level": "level-1",
+ "nextLevel": "level-2",
+ "mission": "m1_steps_7_8",
+ "duration": 25,
+ "skippable": true,
+ "skip": {
+  "allowed": true,
+  "button": "SKIP",
+  "position": "top_right",
+  "fadeMs": 150,
+  "showAfterMs": 0
+ },
+ "subtitles": {
+  "enabled": true,
+  "position": "bottom_center",
+  "showSpeakerName": true
+ },
+ "letterbox": true,
+ "aspect": "any (phone portrait + landscape): cameras keep the action centered",
+ "trigger": {
+  "type": "boss_third_switch_hit",
+  "id": "level1_christine_defeat",
+  "level": "level-1",
+  "when": "Third drain-switch hit in the Christine fight (web/js/partb.js pressSwitch(), B.bossHits >= 3). Fire it instead of the in-game defeat sequence (defeatT) and the swim to the portal.",
+  "ctx": "{ cavernOffset: CAVERN_OFFSET, drain: drain spot, playerPos }",
+  "note": "Play once. Shelly's in-game position at the trigger is not used: shot 1 stages him on the switch."
+ },
+ "multiSet": {
+  "note": "NEW: this cutscene uses two sets. Each shot and actor has a \"set\"; show only that set's world, actors and environment during its shots. Shots 1-7 = pool, shots 8-10 = woods (the cut happens under the white flash at 16.5 s). Load the woods set while shots 1-7 play."
+ },
+ "sets": [
+  {
+   "id": "pool",
+   "label": "parents' pool cavern (pool_deep_dive)",
+   "world": {
+    "model": "web/models/l1/pool_deep_dive_web.glb",
+    "gameLoaded": true,
+    "fullPath": "assets/levels/pool_deep_dive/pool_deep_dive_web.glb",
+    "exists": true,
+    "hideNodes": [
+     "section_top",
+     "water_surface",
+     "section_mid"
+    ],
+    "note": "Already loaded by partb.js. Only section_bottom (+ light_shafts, portal) matter down here."
+   },
+   "anchor": {
+    "type": "level_root",
+    "node": "pool_deep_dive",
+    "gameOffset": [
+     0,
+     -150,
+     0
+    ],
+    "note": "positions are pool_deep_dive coordinates; in partb.js add CAVERN_OFFSET (0,-150,0) (the cavern group). The drain and Christine use partb.js spots (drain -2,-59.9,7)."
+   },
+   "environment": {
+    "timeOfDay": "underwater (parents' pool cavern, ~59 m down)",
+    "restoreOnEnd": true,
+    "skyGradient": [
+     [
+      0,
+      "#06232b"
+     ],
+     [
+      0.5,
+      "#0b3a46"
+     ],
+     [
+      1,
+      "#14596a"
+     ]
+    ],
+    "fog": {
+     "color": "#0d4652",
+     "near": 2,
+     "far": 30,
+     "note": "simple underwater fog (the cavern glb has none). Game: use its own cavern fog if it has one."
+    },
+    "hemi": {
+     "sky": "#a8eef6",
+     "ground": "#3a6e70",
+     "intensity": 2.5
+    },
+    "sun": {
+     "color": "#d4f6ff",
+     "glow": "#9fe6f0",
+     "intensity": 1.7,
+     "position": [
+      6,
+      60,
+      12
+     ]
+    },
+    "fill": {
+     "color": "#6cc8d4",
+     "intensity": 1.1,
+     "position": [
+      -20,
+      10,
+      30
+     ]
+    },
+    "note": "Bright enough to read the characters on a phone. Light shafts in the glb are emissive (keep emissive when converting materials)."
+   },
+   "worldNodeVisibility": [
+    {
+     "node": "portal",
+     "from": 12.15,
+     "note": "partb.js keeps the portal hidden until the boss is beaten"
+    }
+   ],
+   "worldNodeSpin": [
+    {
+     "node": "portal",
+     "from": 12.15,
+     "radPerSec": 0.8,
+     "note": "same spin as partb.js"
+    }
+   ]
+  },
+  {
+   "id": "woods",
+   "label": "Four Hands' woods SOUTH, portal tree (Level 2 start)",
+   "world": {
+    "model": "web/models/l2/uncle_four_hands_woods_south_web.glb",
+    "gameLoaded": false,
+    "fullPath": "assets/level-2/buildings/uncle_four_hands_woods_south/uncle_four_hands_woods_south_web.glb",
+    "exists": false,
+    "previewFallback": "assets/level-2/buildings/uncle_four_hands_woods_south/uncle_four_hands_woods_south_web.glb",
+    "hideNodes": [
+     "woods_south_collision",
+     "uncle_four_hands_woods_south_LOD1",
+     "uncle_four_hands_woods_south_LOD2"
+    ],
+    "note": "Level 2 south woods piece (the portal tree moved here; the old spawn tree in uncle_four_hands_woods is gone). Shares the cabin-site origin; its notes say Level 2 loads it with uncle_four_hands_cabin_site and uncle_four_hands_woods, but those are 80+ m away and never on screen here, so the cutscene only needs this file. Hide woods_south_collision and the LOD1/LOD2 duplicate groups. spawn_tree is inside this glb."
+   },
+   "anchor": {
+    "type": "portal_tree_spawn",
+    "pose": {
+     "x": 12.893,
+     "y": 5.696,
+     "z": 132.512,
+     "yaw": -2.925
+    },
+    "fromNode": {
+     "model": "woods world",
+     "node": "player_spawn",
+     "parent": "spawn_tree",
+     "snapToGround": true
+    },
+    "axes": "+Z = player_spawn facing (down the trail), +X = left, +Y up; origin on the ground under player_spawn",
+    "note": "EVERY woods position in this file (Shelly, gear pile, glow, cameras) is relative to this anchor. If the tree moves again, re-placing the scene = change only this pose (or compute it from the new tree's player_spawn). Current pose = player_spawn of spawn_tree in uncle_four_hands_woods_south (tree at 13, 5.62, 133; ~133 m south of the cabin, facing ~12 deg west of north up the trail). The old spawn tree in uncle_four_hands_woods is gone. Y values on keys follow the current ground slope (a few cm); the game should snap characters/props to its ground."
+   },
+   "environment": {
+    "timeOfDay": "late afternoon (Level 2 start; Lenny OK with dusk opening -> late afternoon Level 2)",
+    "restoreOnEnd": true,
+    "skyGradient": [
+     [
+      0,
+      "#b9c7b0"
+     ],
+     [
+      0.48,
+      "#e8dcc0"
+     ],
+     [
+      0.52,
+      "#f2d9a8"
+     ],
+     [
+      0.6,
+      "#c9dbe8"
+     ],
+     [
+      0.8,
+      "#8fb3d9"
+     ],
+     [
+      1,
+      "#5f8cc4"
+     ]
+    ],
+    "fog": {
+     "color": "#cdd6c4",
+     "near": 35,
+     "far": 190
+    },
+    "hemi": {
+     "sky": "#e6eefc",
+     "ground": "#5d5a3c",
+     "intensity": 1.55
+    },
+    "sun": {
+     "color": "#ffd9a0",
+     "glow": "#ffcc80",
+     "intensity": 1.9,
+     "position": [
+      -60,
+      38,
+      70
+     ]
+    },
+    "fill": {
+     "color": "#b8cce8",
+     "intensity": 0.65,
+     "position": [
+      40,
+      30,
+      -60
+     ]
+    }
+   }
+  }
+ ],
+ "world": {
+  "model": "web/models/l1/pool_deep_dive_web.glb",
+  "gameLoaded": true,
+  "fullPath": "assets/levels/pool_deep_dive/pool_deep_dive_web.glb",
+  "exists": true,
+  "hideNodes": [
+   "section_top",
+   "water_surface",
+   "section_mid"
+  ],
+  "note": "first set (pool); see sets[] for both worlds"
+ },
+ "anchor": {
+  "type": "level_root",
+  "node": "pool_deep_dive",
+  "gameOffset": [
+   0,
+   -150,
+   0
+  ],
+  "note": "positions are pool_deep_dive coordinates; in partb.js add CAVERN_OFFSET (0,-150,0) (the cavern group). The drain and Christine use partb.js spots (drain -2,-59.9,7)."
+ },
+ "environment": {
+  "timeOfDay": "underwater (parents' pool cavern, ~59 m down)",
+  "restoreOnEnd": true,
+  "skyGradient": [
+   [
+    0,
+    "#06232b"
+   ],
+   [
+    0.5,
+    "#0b3a46"
+   ],
+   [
+    1,
+    "#14596a"
+   ]
+  ],
+  "fog": {
+   "color": "#0d4652",
+   "near": 2,
+   "far": 30,
+   "note": "simple underwater fog (the cavern glb has none). Game: use its own cavern fog if it has one."
+  },
+  "hemi": {
+   "sky": "#a8eef6",
+   "ground": "#3a6e70",
+   "intensity": 2.5
+  },
+  "sun": {
+   "color": "#d4f6ff",
+   "glow": "#9fe6f0",
+   "intensity": 1.7,
+   "position": [
+    6,
+    60,
+    12
+   ]
+  },
+  "fill": {
+   "color": "#6cc8d4",
+   "intensity": 1.1,
+   "position": [
+    -20,
+    10,
+    30
+   ]
+  },
+  "note": "Bright enough to read the characters on a phone. Light shafts in the glb are emissive (keep emissive when converting materials)."
+ },
+ "actors": [
+  {
+   "id": "shelly_scuba_pool",
+   "set": "pool",
+   "type": "character",
+   "model": {
+    "path": "web/models/l1/shelly_scuba_web.glb",
+    "exists": true,
+    "fullPath": "assets/characters/shelly/shelly_scuba_web.glb",
+    "bytes": 952212,
+    "note": "Shelly (he/him) in the wetsuit with the clubhouse scuba gear (mask, tank+BCD, regulator, fins are bone-attached nodes)."
+   },
+   "animationSources": [
+    {
+     "path": "web/models/l1/shelly_scuba_cd_clips.glb",
+     "exists": false,
+     "fullPath": "cutscenes/level-1/christine-defeat/_clips/shelly_scuba_cd_clips.glb",
+     "previewFallback": "cutscenes/level-1/christine-defeat/_clips/shelly_scuba_cd_clips.glb",
+     "bytes": 234752,
+     "clips": [
+      "dive_swim",
+      "dive_slam",
+      "dive_hover",
+      "gear_drop",
+      "walk_fins"
+     ],
+     "note": "Animation-only library (skeleton, no mesh) for the same 53-bone rig. Bind these clips to the shelly_scuba_web.glb mixer by bone name."
+    }
+   ],
+   "scale": 1,
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -2.12,
+       -58.241,
+       8.73
+      ],
+      "yaw": 3.142,
+      "rot": [
+       1.65,
+       0,
+       0
+      ],
+      "ease": "easeOutQuad"
+     },
+     {
+      "t": 0.95,
+      "pos": [
+       -2.17,
+       -58.991,
+       7.83
+      ],
+      "yaw": 3.142,
+      "rot": [
+       1.9,
+       0,
+       0
+      ]
+     },
+     {
+      "t": 1.0999999999999999,
+      "pos": [
+       -2.17,
+       -58.941,
+       7.88
+      ],
+      "yaw": 3.142,
+      "rot": [
+       1.9,
+       0,
+       0
+      ],
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 2,
+      "pos": [
+       -2.47,
+       -58.391,
+       8.53
+      ],
+      "yaw": 3.142,
+      "rot": [
+       1.4,
+       0,
+       0
+      ],
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 6,
+      "pos": [
+       -3.3,
+       -57.8,
+       9.6
+      ],
+      "yaw": 2.678,
+      "rot": [
+       0.05,
+       0,
+       0
+      ],
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 9.5,
+      "pos": [
+       -3.3,
+       -57.7,
+       9.6
+      ],
+      "yaw": 2.678,
+      "rot": [
+       0.04,
+       0,
+       0
+      ],
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 10.5,
+      "pos": [
+       -3.3,
+       -57.64,
+       9.6
+      ],
+      "yaw": 2.678,
+      "rot": [
+       0.02,
+       0,
+       0.01
+      ],
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 11.5,
+      "pos": [
+       -3.3,
+       -57.68,
+       9.6
+      ],
+      "yaw": 2.678,
+      "rot": [
+       0.04,
+       0,
+       0
+      ],
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 12.7,
+      "pos": [
+       -3.3,
+       -57.62,
+       9.6
+      ],
+      "yaw": 2.678,
+      "rot": [
+       0.04,
+       0,
+       0
+      ],
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 13.3,
+      "pos": [
+       -3.15,
+       -57.65,
+       9.3
+      ],
+      "yaw": 3.008,
+      "rot": [
+       0.9,
+       0,
+       0
+      ],
+      "ease": "easeInQuad"
+     },
+     {
+      "t": 14,
+      "pos": [
+       -0.9,
+       -57.3,
+       7
+      ],
+      "yaw": 3.008,
+      "rot": [
+       1.45,
+       0,
+       0
+      ]
+     },
+     {
+      "t": 15.3,
+      "pos": [
+       0.5,
+       -57.8,
+       3.8
+      ],
+      "yaw": -3,
+      "rot": [
+       1.8,
+       0,
+       0
+      ]
+     },
+     {
+      "t": 16.5,
+      "pos": [
+       0,
+       -59,
+       0.3
+      ],
+      "yaw": 3.008,
+      "rot": [
+       2.2,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "animation": [
+    {
+     "t": 0,
+     "clip": "dive_swim",
+     "loop": true,
+     "speed": 1.3
+    },
+    {
+     "t": 0.367,
+     "clip": "dive_slam",
+     "loop": false,
+     "blend": 0.18
+    },
+    {
+     "t": 1.817,
+     "clip": "dive_hover",
+     "loop": true,
+     "blend": 0.6
+    },
+    {
+     "t": 13,
+     "clip": "dive_swim",
+     "loop": true,
+     "blend": 0.5,
+     "speed": 1.6
+    }
+   ]
+  },
+  {
+   "id": "christine",
+   "set": "pool",
+   "type": "character",
+   "model": {
+    "path": "web/models/l1/christine_web.glb",
+    "exists": true,
+    "fullPath": "assets/characters/christine/christine_web.glb",
+    "webCopyStale": true,
+    "needsClips": [
+     "drain_defeat",
+     "tentacle_attack",
+     "idle",
+     "move"
+    ],
+    "bytes": 1380808,
+    "previewFallback": "assets/characters/christine/christine_web.glb",
+    "note": "Squid Christine. The REAL drain_defeat clip (3.0 s, Game Asset Forge) is only in the assets copy: re-copy assets/characters/christine/christine_web.glb over web/models/l1/christine_web.glb (the current web copy has only idle/move/sit_in_car)."
+   },
+   "scale": 1.6,
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       1.6,
+       -58.3,
+       1.4
+      ],
+      "yaw": -0.571,
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "scale": 1.6
+     },
+     {
+      "t": 1.2,
+      "pos": [
+       1.55,
+       -58.3,
+       1.5
+      ],
+      "yaw": -0.571,
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "ease": "easeInQuad"
+     },
+     {
+      "t": 3.5,
+      "pos": [
+       0.7,
+       -58.75,
+       2.9
+      ],
+      "yaw": -0.582,
+      "rot": [
+       -0.25,
+       0,
+       0.05
+      ],
+      "ease": "easeInQuad"
+     },
+     {
+      "t": 5.4,
+      "pos": [
+       -1.3,
+       -59.55,
+       5.9
+      ],
+      "yaw": -0.582,
+      "rot": [
+       -0.55,
+       0,
+       -0.08
+      ],
+      "ease": "easeOutQuad"
+     },
+     {
+      "t": 6.15,
+      "pos": [
+       -2,
+       -59.9,
+       7
+      ],
+      "yaw": -0.282,
+      "rot": [
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "t": 9.5,
+      "pos": [
+       -2,
+       -59.9,
+       7
+      ],
+      "yaw": -0.282,
+      "rot": [
+       0,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "visible": [
+    [
+     0,
+     9.4
+    ]
+   ],
+   "animation": [
+    {
+     "t": 0,
+     "clip": "idle",
+     "loop": true
+    },
+    {
+     "t": 1.1,
+     "clip": "tentacle_attack",
+     "loop": true,
+     "blend": 0.3,
+     "speed": 1.4
+    },
+    {
+     "t": 4.6,
+     "clip": "move",
+     "loop": true,
+     "blend": 0.4,
+     "speed": 1.8
+    },
+    {
+     "t": 6.1,
+     "clip": "drain_defeat",
+     "loop": false,
+     "blend": 0.15
+    }
+   ],
+   "note": "drain_defeat starts at 6.1 s with her origin exactly on the drain centre (it pulls her straight down through her origin): below the floor by ~8.5 s, gone by 9.1 s. Hide her from 9.4 s."
+  },
+  {
+   "id": "drain_switch",
+   "set": "pool",
+   "type": "prop",
+   "clips": true,
+   "model": {
+    "path": "web/models/l1/pool_drain_switch_web.glb",
+    "exists": true,
+    "fullPath": "assets/props/pool_drain_switch/pool_drain_switch_web.glb",
+    "gameLoaded": true,
+    "bytes": 298320,
+    "note": "Drain + pump switch. The game already has it at this spot (partb.js); reuse the game one if it is loaded."
+   },
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -2,
+       -59.9,
+       7
+      ],
+      "yaw": 0
+     }
+    ]
+   },
+   "animation": [
+    {
+     "t": 0.83,
+     "clip": "switch_press",
+     "loop": false
+    },
+    {
+     "t": 1.4,
+     "clip": "suction_spin",
+     "loop": true
+    }
+   ],
+   "hideNodes": [
+    {
+     "node": "suction_fx",
+     "to": 1
+    },
+    {
+     "node": "suction_fx",
+     "from": 11.8
+    },
+    {
+     "node": "suction_fx_floor",
+     "to": 1
+    },
+    {
+     "node": "suction_fx_floor",
+     "from": 11.8
+    }
+   ],
+   "note": "Third hit: switch_press at contact, suction cone + floor swirl on until the drain goes quiet at 11.8 s."
+  },
+  {
+   "id": "shelly_scuba_woods",
+   "set": "woods",
+   "type": "character",
+   "model": {
+    "path": "web/models/l1/shelly_scuba_web.glb",
+    "exists": true,
+    "fullPath": "assets/characters/shelly/shelly_scuba_web.glb",
+    "bytes": 952212,
+    "note": "Shelly (he/him) in the wetsuit with the clubhouse scuba gear (mask, tank+BCD, regulator, fins are bone-attached nodes)."
+   },
+   "animationSources": [
+    {
+     "path": "web/models/l1/shelly_scuba_cd_clips.glb",
+     "exists": false,
+     "fullPath": "cutscenes/level-1/christine-defeat/_clips/shelly_scuba_cd_clips.glb",
+     "previewFallback": "cutscenes/level-1/christine-defeat/_clips/shelly_scuba_cd_clips.glb",
+     "bytes": 234752,
+     "clips": [
+      "dive_swim",
+      "dive_slam",
+      "dive_hover",
+      "gear_drop",
+      "walk_fins"
+     ],
+     "note": "Animation-only library (skeleton, no mesh) for the same 53-bone rig. Bind these clips to the shelly_scuba_web.glb mixer by bone name."
+    }
+   ],
+   "scale": 1,
+   "track": {
+    "keys": [
+     {
+      "t": 16.5,
+      "pos": [
+       0,
+       0,
+       0
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 16.6,
+      "pos": [
+       0,
+       0,
+       0
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 16.7,
+      "pos": [
+       0,
+       0,
+       0
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 16.767,
+      "pos": [
+       0,
+       0,
+       0.001
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 16.834,
+      "pos": [
+       0,
+       0.001,
+       0.006
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 16.901,
+      "pos": [
+       0,
+       0.002,
+       0.018
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 16.968,
+      "pos": [
+       0,
+       0.004,
+       0.04
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 17.035,
+      "pos": [
+       0,
+       0.008,
+       0.073
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 17.102,
+      "pos": [
+       0,
+       0.013,
+       0.118
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 17.169,
+      "pos": [
+       0,
+       0.019,
+       0.175
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 17.236,
+      "pos": [
+       0,
+       0.026,
+       0.242
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 17.303,
+      "pos": [
+       0,
+       0.034,
+       0.318
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 17.37,
+      "pos": [
+       0,
+       0.043,
+       0.4
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 17.437,
+      "pos": [
+       0,
+       0.052,
+       0.484
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 17.504,
+      "pos": [
+       0,
+       0.061,
+       0.568
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 17.571,
+      "pos": [
+       0,
+       0.07,
+       0.651
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 17.638,
+      "pos": [
+       0,
+       0.079,
+       0.735
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 17.705,
+      "pos": [
+       0,
+       0.088,
+       0.819
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 17.772,
+      "pos": [
+       0,
+       0.097,
+       0.903
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 17.839,
+      "pos": [
+       0,
+       0.106,
+       0.986
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 17.906,
+      "pos": [
+       0,
+       0.109,
+       1.07
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 17.973,
+      "pos": [
+       0,
+       0.111,
+       1.154
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 18.04,
+      "pos": [
+       0,
+       0.114,
+       1.238
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 18.107,
+      "pos": [
+       0,
+       0.112,
+       1.321
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 18.174,
+      "pos": [
+       0,
+       0.11,
+       1.405
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 18.241,
+      "pos": [
+       0,
+       0.108,
+       1.489
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 18.308,
+      "pos": [
+       0,
+       0.106,
+       1.57
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 18.375,
+      "pos": [
+       0,
+       0.104,
+       1.644
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 18.442,
+      "pos": [
+       0,
+       0.102,
+       1.71
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 18.509,
+      "pos": [
+       0,
+       0.101,
+       1.765
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 18.576,
+      "pos": [
+       0,
+       0.1,
+       1.808
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 18.643,
+      "pos": [
+       0,
+       0.099,
+       1.84
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 18.71,
+      "pos": [
+       0,
+       0.099,
+       1.86
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 18.777,
+      "pos": [
+       0,
+       0.098,
+       1.871
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 18.844,
+      "pos": [
+       0,
+       0.098,
+       1.875
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 25,
+      "pos": [
+       0,
+       0.098,
+       1.875
+      ],
+      "yaw": 0
+     }
+    ]
+   },
+   "visible": [
+    [
+     16.5,
+     22.5
+    ]
+   ],
+   "animation": [
+    {
+     "t": 16.5,
+     "clip": "idle",
+     "loop": true
+    },
+    {
+     "t": 16.6,
+     "clip": "walk_fins",
+     "loop": true,
+     "blend": 0.3,
+     "timeKeys": [
+      [
+       16.6,
+       0.35
+      ],
+      [
+       16.7,
+       0.35
+      ],
+      [
+       16.767,
+       0.3506
+      ],
+      [
+       16.834,
+       0.3544
+      ],
+      [
+       16.901,
+       0.3642
+      ],
+      [
+       16.968,
+       0.3818
+      ],
+      [
+       17.035,
+       0.4084
+      ],
+      [
+       17.102,
+       0.4445
+      ],
+      [
+       17.169,
+       0.49
+      ],
+      [
+       17.236,
+       0.5439
+      ],
+      [
+       17.303,
+       0.6047
+      ],
+      [
+       17.37,
+       0.6701
+      ],
+      [
+       17.437,
+       0.737
+      ],
+      [
+       17.504,
+       0.804
+      ],
+      [
+       17.571,
+       0.871
+      ],
+      [
+       17.638,
+       0.938
+      ],
+      [
+       17.705,
+       1.005
+      ],
+      [
+       17.772,
+       1.072
+      ],
+      [
+       17.839,
+       1.139
+      ],
+      [
+       17.906,
+       1.206
+      ],
+      [
+       17.973,
+       1.273
+      ],
+      [
+       18.04,
+       1.34
+      ],
+      [
+       18.107,
+       1.407
+      ],
+      [
+       18.174,
+       1.474
+      ],
+      [
+       18.241,
+       1.5409
+      ],
+      [
+       18.308,
+       1.6056
+      ],
+      [
+       18.375,
+       1.6654
+      ],
+      [
+       18.442,
+       1.7181
+      ],
+      [
+       18.509,
+       1.7621
+      ],
+      [
+       18.576,
+       1.7967
+      ],
+      [
+       18.643,
+       1.8217
+      ],
+      [
+       18.71,
+       1.8379
+      ],
+      [
+       18.777,
+       1.8465
+      ],
+      [
+       18.844,
+       1.8497
+      ]
+     ],
+     "note": "clip time follows timeKeys [[t, clipTime]] (linear between keys): walk driven by distance walked"
+    },
+    {
+     "t": 18.900000000000002,
+     "clip": "idle",
+     "loop": true,
+     "blend": 0.4
+    },
+    {
+     "t": 19.5,
+     "clip": "gear_drop",
+     "loop": false,
+     "blend": 0.2
+    }
+   ],
+   "hideNodes": [
+    {
+     "node": "mask",
+     "from": 20.083
+    },
+    {
+     "node": "tank_bcd",
+     "from": 21.125
+    },
+    {
+     "node": "regulator",
+     "from": 21.125
+    },
+    {
+     "node": "fins_r",
+     "from": 21.625
+    },
+    {
+     "node": "fins_l",
+     "from": 21.958
+    }
+   ],
+   "note": "Walks out of the crack in full gear (walk clip, track speed = clip stance speed), stops, then gear_drop (3.0 s, baked): pulls the mask off and drops it, shrugs the tank off backward, steps forward out of the fins. The worn gear nodes are hidden at their release frames and the loose gear_* props take over at the same pose."
+  },
+  {
+   "id": "shelly",
+   "set": "woods",
+   "type": "character",
+   "model": {
+    "path": "web/models/l1/shelly_web.glb",
+    "exists": true,
+    "fullPath": "assets/characters/shelly/shelly_web.glb",
+    "bytes": 700224,
+    "note": "Shelly in his red Costco polo (Level 2 look). Hide any mesh named Icosphere. Copy to the Level 2 models folder too if Level 2 loads from there."
+   },
+   "scale": 1,
+   "track": {
+    "keys": [
+     {
+      "t": 22.5,
+      "pos": [
+       0,
+       0.09,
+       2.355
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 23.25,
+      "pos": [
+       0,
+       0.09,
+       2.355
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 23.35,
+      "pos": [
+       0,
+       0.09,
+       2.355
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 23.417,
+      "pos": [
+       0,
+       0.09,
+       2.355
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 23.484,
+      "pos": [
+       0,
+       0.09,
+       2.36
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 23.551,
+      "pos": [
+       0,
+       0.089,
+       2.372
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 23.618,
+      "pos": [
+       0,
+       0.089,
+       2.394
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 23.685,
+      "pos": [
+       0,
+       0.089,
+       2.428
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 23.752,
+      "pos": [
+       0,
+       0.088,
+       2.473
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 23.819,
+      "pos": [
+       0,
+       0.087,
+       2.53
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 23.886,
+      "pos": [
+       0,
+       0.086,
+       2.597
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 23.953,
+      "pos": [
+       0,
+       0.085,
+       2.673
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 24.02,
+      "pos": [
+       0,
+       0.084,
+       2.755
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 24.087,
+      "pos": [
+       0,
+       0.082,
+       2.838
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 24.154,
+      "pos": [
+       0,
+       0.081,
+       2.922
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 24.221,
+      "pos": [
+       0,
+       0.08,
+       3.006
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 24.288,
+      "pos": [
+       0,
+       0.082,
+       3.09
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 24.355,
+      "pos": [
+       0,
+       0.083,
+       3.173
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 24.422,
+      "pos": [
+       0,
+       0.085,
+       3.257
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 24.489,
+      "pos": [
+       0,
+       0.086,
+       3.341
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 24.556,
+      "pos": [
+       0,
+       0.088,
+       3.425
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 24.623,
+      "pos": [
+       0,
+       0.089,
+       3.508
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 24.69,
+      "pos": [
+       0,
+       0.091,
+       3.592
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 24.757,
+      "pos": [
+       0,
+       0.092,
+       3.676
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 24.824,
+      "pos": [
+       0,
+       0.094,
+       3.76
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 24.891,
+      "pos": [
+       0,
+       0.095,
+       3.843
+      ],
+      "yaw": 0
+     },
+     {
+      "t": 24.958,
+      "pos": [
+       0,
+       0.097,
+       3.927
+      ],
+      "yaw": 0
+     }
+    ]
+   },
+   "visible": [
+    [
+     22.5,
+     1000000000
+    ]
+   ],
+   "animationSources": [
+    {
+     "path": "web/models/l1/shelly_cd_clips.glb",
+     "exists": false,
+     "fullPath": "cutscenes/level-1/christine-defeat/_clips/shelly_cd_clips.glb",
+     "previewFallback": "cutscenes/level-1/christine-defeat/_clips/shelly_cd_clips.glb",
+     "bytes": 54988,
+     "clips": [
+      "walk_planted"
+     ],
+     "note": "Animation-only library for shelly_web.glb (same rig): a walk with IK-planted feet at 1.25 m/s."
+    }
+   ],
+   "animation": [
+    {
+     "t": 22.5,
+     "clip": "idle",
+     "loop": true,
+     "offset": 0.4
+    },
+    {
+     "t": 23.25,
+     "clip": "walk_planted",
+     "loop": true,
+     "blend": 0.3,
+     "timeKeys": [
+      [
+       23.25,
+       0.35
+      ],
+      [
+       23.35,
+       0.35
+      ],
+      [
+       23.417,
+       0.3506
+      ],
+      [
+       23.484,
+       0.3544
+      ],
+      [
+       23.551,
+       0.3642
+      ],
+      [
+       23.618,
+       0.3818
+      ],
+      [
+       23.685,
+       0.4084
+      ],
+      [
+       23.752,
+       0.4445
+      ],
+      [
+       23.819,
+       0.49
+      ],
+      [
+       23.886,
+       0.5439
+      ],
+      [
+       23.953,
+       0.6047
+      ],
+      [
+       24.02,
+       0.6701
+      ],
+      [
+       24.087,
+       0.737
+      ],
+      [
+       24.154,
+       0.804
+      ],
+      [
+       24.221,
+       0.871
+      ],
+      [
+       24.288,
+       0.938
+      ],
+      [
+       24.355,
+       1.005
+      ],
+      [
+       24.422,
+       1.072
+      ],
+      [
+       24.489,
+       1.139
+      ],
+      [
+       24.556,
+       1.206
+      ],
+      [
+       24.623,
+       1.273
+      ],
+      [
+       24.69,
+       1.34
+      ],
+      [
+       24.757,
+       1.407
+      ],
+      [
+       24.824,
+       1.474
+      ],
+      [
+       24.891,
+       1.541
+      ],
+      [
+       24.958,
+       1.608
+      ]
+     ]
+    }
+   ],
+   "note": "Hard cut at 22.5 s: same framing, he is suddenly in the polo, no explanation (Lenny approved). Walks off down the trail at the clip stance speed."
+  },
+  {
+   "id": "gear_mask",
+   "set": "woods",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l1/shelly_scuba_web.glb",
+    "exists": true,
+    "fullPath": "assets/characters/shelly/shelly_scuba_web.glb",
+    "bytes": 952212,
+    "nodes": [
+     "mask"
+    ],
+    "note": "Only these nodes of shelly_scuba_web.glb, with their node transform reset (mesh in its own node frame). Same mesh as the worn gear, so the hand-off is seamless."
+   },
+   "track": {
+    "keys": [
+     {
+      "t": 19.5,
+      "pos": [
+       -0.469,
+       1.47,
+       1.959
+      ],
+      "quat": [
+       0.7071,
+       0,
+       0,
+       0.7071
+      ]
+     },
+     {
+      "t": 19.75,
+      "pos": [
+       -0.469,
+       1.47,
+       1.958
+      ],
+      "quat": [
+       0.7097,
+       0,
+       0,
+       0.7045
+      ]
+     },
+     {
+      "t": 19.792,
+      "pos": [
+       -0.469,
+       1.469,
+       1.958
+      ],
+      "quat": [
+       0.7167,
+       0,
+       0,
+       0.6974
+      ]
+     },
+     {
+      "t": 19.833,
+      "pos": [
+       -0.469,
+       1.468,
+       1.957
+      ],
+      "quat": [
+       0.7263,
+       0,
+       0,
+       0.6874
+      ]
+     },
+     {
+      "t": 19.875,
+      "pos": [
+       -0.469,
+       1.467,
+       1.956
+      ],
+      "quat": [
+       0.7372,
+       0,
+       0,
+       0.6756
+      ]
+     },
+     {
+      "t": 19.917,
+      "pos": [
+       -0.469,
+       1.465,
+       1.956
+      ],
+      "quat": [
+       0.748,
+       0,
+       0,
+       0.6637
+      ]
+     },
+     {
+      "t": 19.958,
+      "pos": [
+       -0.469,
+       1.465,
+       1.955
+      ],
+      "quat": [
+       0.7572,
+       0,
+       0,
+       0.6532
+      ]
+     },
+     {
+      "t": 20,
+      "pos": [
+       -0.469,
+       1.464,
+       1.954
+      ],
+      "quat": [
+       0.7636,
+       0,
+       0,
+       0.6457
+      ]
+     },
+     {
+      "t": 20.042,
+      "pos": [
+       -0.469,
+       1.464,
+       1.954
+      ],
+      "quat": [
+       0.766,
+       0,
+       0,
+       0.6428
+      ]
+     },
+     {
+      "t": 20.167,
+      "pos": [
+       -0.479,
+       1.378,
+       2.037
+      ],
+      "quat": [
+       0.8374,
+       0.1356,
+       -0.0048,
+       0.5295
+      ]
+     },
+     {
+      "t": 20.208,
+      "pos": [
+       -0.453,
+       1.24,
+       2.093
+      ],
+      "quat": [
+       0.9005,
+       0.3029,
+       0.0504,
+       0.3079
+      ]
+     },
+     {
+      "t": 20.25,
+      "pos": [
+       -0.427,
+       1.183,
+       2.069
+      ],
+      "quat": [
+       0.9192,
+       0.3403,
+       0.1557,
+       0.1226
+      ]
+     },
+     {
+      "t": 20.292,
+      "pos": [
+       -0.407,
+       1.181,
+       2.048
+      ],
+      "quat": [
+       -0.9111,
+       -0.3294,
+       -0.2478,
+       0.0083
+      ]
+     },
+     {
+      "t": 20.333,
+      "pos": [
+       -0.397,
+       1.19,
+       2.043
+      ],
+      "quat": [
+       -0.9004,
+       -0.3208,
+       -0.2872,
+       0.0612
+      ]
+     },
+     {
+      "t": 20.375,
+      "pos": [
+       -0.436,
+       1.149,
+       1.975
+      ],
+      "quat": [
+       -0.8941,
+       -0.2744,
+       -0.3497,
+       0.0549
+      ]
+     },
+     {
+      "t": 20.417,
+      "pos": [
+       -0.454,
+       1.163,
+       1.85
+      ],
+      "quat": [
+       -0.8309,
+       -0.1555,
+       -0.5187,
+       0.128
+      ]
+     },
+     {
+      "t": 20.458,
+      "pos": [
+       -0.439,
+       1.201,
+       1.819
+      ],
+      "quat": [
+       -0.7602,
+       -0.0831,
+       -0.6153,
+       0.1915
+      ]
+     },
+     {
+      "t": 20.5,
+      "pos": [
+       -0.444,
+       1.184,
+       1.824
+      ],
+      "quat": [
+       -0.7628,
+       -0.0919,
+       -0.614,
+       0.1807
+      ]
+     },
+     {
+      "t": 20.542,
+      "pos": [
+       -0.45,
+       1.141,
+       1.828
+      ],
+      "quat": [
+       -0.7693,
+       -0.1157,
+       -0.61,
+       0.1508
+      ]
+     },
+     {
+      "t": 20.583,
+      "pos": [
+       -0.455,
+       1.072,
+       1.833
+      ],
+      "quat": [
+       -0.7768,
+       -0.1511,
+       -0.6022,
+       0.1057
+      ]
+     },
+     {
+      "t": 20.625,
+      "pos": [
+       -0.461,
+       0.976,
+       1.837
+      ],
+      "quat": [
+       -0.7824,
+       -0.194,
+       -0.5897,
+       0.0495
+      ]
+     },
+     {
+      "t": 20.667,
+      "pos": [
+       -0.466,
+       0.853,
+       1.842
+      ],
+      "quat": [
+       0.7838,
+       0.2407,
+       0.5723,
+       0.0134
+      ]
+     },
+     {
+      "t": 20.708,
+      "pos": [
+       -0.471,
+       0.704,
+       1.847
+      ],
+      "quat": [
+       0.78,
+       0.2874,
+       0.5503,
+       0.0784
+      ]
+     },
+     {
+      "t": 20.75,
+      "pos": [
+       -0.477,
+       0.528,
+       1.851
+      ],
+      "quat": [
+       0.7712,
+       0.3306,
+       0.5255,
+       0.1407
+      ]
+     },
+     {
+      "t": 20.792,
+      "pos": [
+       -0.482,
+       0.326,
+       1.856
+      ],
+      "quat": [
+       0.7591,
+       0.3676,
+       0.5003,
+       0.1959
+      ]
+     },
+     {
+      "t": 20.833,
+      "pos": [
+       -0.488,
+       0.097,
+       1.86
+      ],
+      "quat": [
+       0.7464,
+       0.3961,
+       0.4781,
+       0.2398
+      ]
+     },
+     {
+      "t": 20.875,
+      "pos": [
+       -0.493,
+       -0.159,
+       1.865
+      ],
+      "quat": [
+       0.7365,
+       0.4144,
+       0.4623,
+       0.2687
+      ]
+     },
+     {
+      "t": 20.917,
+      "pos": [
+       -0.499,
+       -0.44,
+       1.869
+      ],
+      "quat": [
+       0.7326,
+       0.421,
+       0.4563,
+       0.2791
+      ]
+     },
+     {
+      "t": 20.958,
+      "pos": [
+       -0.499,
+       -0.419,
+       1.869
+      ],
+      "quat": [
+       0.7326,
+       0.421,
+       0.4563,
+       0.2791
+      ]
+     },
+     {
+      "t": 21,
+      "pos": [
+       -0.499,
+       -0.41,
+       1.869
+      ],
+      "quat": [
+       0.7326,
+       0.421,
+       0.4563,
+       0.2791
+      ]
+     },
+     {
+      "t": 21.042,
+      "pos": [
+       -0.499,
+       -0.419,
+       1.869
+      ],
+      "quat": [
+       0.7326,
+       0.421,
+       0.4563,
+       0.2791
+      ]
+     },
+     {
+      "t": 22.458,
+      "pos": [
+       -0.499,
+       -0.44,
+       1.869
+      ],
+      "quat": [
+       0.7326,
+       0.421,
+       0.4563,
+       0.2791
+      ]
+     }
+    ]
+   },
+   "visible": [
+    [
+     20.083,
+     1000000000
+    ]
+   ],
+   "persistAfterEnd": true,
+   "standInPart": "scuba_gear_pile",
+   "note": "Mask: follows his right hand from the grab, dropped at his right foot."
+  },
+  {
+   "id": "gear_tank",
+   "set": "woods",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l1/shelly_scuba_web.glb",
+    "exists": true,
+    "fullPath": "assets/characters/shelly/shelly_scuba_web.glb",
+    "bytes": 952212,
+    "nodes": [
+     "tank_bcd",
+     "regulator"
+    ],
+    "note": "Only these nodes of shelly_scuba_web.glb, with their node transform reset (mesh in its own node frame). Same mesh as the worn gear, so the hand-off is seamless."
+   },
+   "track": {
+    "keys": [
+     {
+      "t": 19.5,
+      "pos": [
+       -0.048,
+       0.843,
+       1.57
+      ],
+      "quat": [
+       0,
+       0,
+       0,
+       1
+      ]
+     },
+     {
+      "t": 21,
+      "pos": [
+       -0.048,
+       0.841,
+       1.573
+      ],
+      "quat": [
+       -0.0039,
+       0,
+       0,
+       1
+      ]
+     },
+     {
+      "t": 21.042,
+      "pos": [
+       -0.048,
+       0.835,
+       1.58
+      ],
+      "quat": [
+       -0.0136,
+       0,
+       0,
+       0.9999
+      ]
+     },
+     {
+      "t": 21.083,
+      "pos": [
+       -0.048,
+       0.828,
+       1.59
+      ],
+      "quat": [
+       -0.0262,
+       0,
+       0,
+       0.9997
+      ]
+     },
+     {
+      "t": 21.125,
+      "pos": [
+       -0.048,
+       0.822,
+       1.6
+      ],
+      "quat": [
+       -0.0388,
+       0,
+       0,
+       0.9992
+      ]
+     },
+     {
+      "t": 21.167,
+      "pos": [
+       -0.048,
+       0.813,
+       1.586
+      ],
+      "quat": [
+       -0.0463,
+       0,
+       0,
+       0.9989
+      ]
+     },
+     {
+      "t": 21.208,
+      "pos": [
+       -0.048,
+       0.785,
+       1.573
+      ],
+      "quat": [
+       -0.0663,
+       0,
+       0,
+       0.9978
+      ]
+     },
+     {
+      "t": 21.25,
+      "pos": [
+       -0.048,
+       0.739,
+       1.56
+      ],
+      "quat": [
+       -0.0952,
+       0,
+       0,
+       0.9955
+      ]
+     },
+     {
+      "t": 21.292,
+      "pos": [
+       -0.048,
+       0.675,
+       1.546
+      ],
+      "quat": [
+       -0.1294,
+       0,
+       0,
+       0.9916
+      ]
+     },
+     {
+      "t": 21.333,
+      "pos": [
+       -0.048,
+       0.592,
+       1.533
+      ],
+      "quat": [
+       -0.1652,
+       0,
+       0,
+       0.9862
+      ]
+     },
+     {
+      "t": 21.375,
+      "pos": [
+       -0.048,
+       0.49,
+       1.52
+      ],
+      "quat": [
+       -0.1991,
+       0,
+       0,
+       0.98
+      ]
+     },
+     {
+      "t": 21.417,
+      "pos": [
+       -0.048,
+       0.37,
+       1.506
+      ],
+      "quat": [
+       -0.2274,
+       0,
+       0,
+       0.9738
+      ]
+     },
+     {
+      "t": 21.458,
+      "pos": [
+       -0.048,
+       0.232,
+       1.493
+      ],
+      "quat": [
+       -0.2469,
+       0,
+       0,
+       0.969
+      ]
+     },
+     {
+      "t": 21.5,
+      "pos": [
+       -0.048,
+       0.075,
+       1.48
+      ],
+      "quat": [
+       -0.2542,
+       0,
+       0,
+       0.9672
+      ]
+     },
+     {
+      "t": 21.542,
+      "pos": [
+       -0.042,
+       0.084,
+       1.442
+      ],
+      "quat": [
+       -0.2769,
+       0,
+       0,
+       0.9609
+      ]
+     },
+     {
+      "t": 21.583,
+      "pos": [
+       -0.036,
+       0.105,
+       1.405
+      ],
+      "quat": [
+       -0.3362,
+       0,
+       0,
+       0.9418
+      ]
+     },
+     {
+      "t": 21.625,
+      "pos": [
+       -0.029,
+       0.135,
+       1.367
+      ],
+      "quat": [
+       -0.4177,
+       0,
+       0,
+       0.9086
+      ]
+     },
+     {
+      "t": 21.667,
+      "pos": [
+       -0.023,
+       0.177,
+       1.33
+      ],
+      "quat": [
+       -0.5071,
+       0,
+       0,
+       0.8619
+      ]
+     },
+     {
+      "t": 21.708,
+      "pos": [
+       -0.017,
+       0.229,
+       1.292
+      ],
+      "quat": [
+       -0.5914,
+       0,
+       0,
+       0.8064
+      ]
+     },
+     {
+      "t": 21.75,
+      "pos": [
+       -0.011,
+       0.291,
+       1.255
+      ],
+      "quat": [
+       -0.66,
+       0,
+       0,
+       0.7512
+      ]
+     },
+     {
+      "t": 21.792,
+      "pos": [
+       -0.004,
+       0.363,
+       1.217
+      ],
+      "quat": [
+       -0.7055,
+       0,
+       0,
+       0.7087
+      ]
+     },
+     {
+      "t": 21.833,
+      "pos": [
+       0.002,
+       0.444,
+       1.18
+      ],
+      "quat": [
+       -0.722,
+       0,
+       0,
+       0.6918
+      ]
+     },
+     {
+      "t": 21.875,
+      "pos": [
+       0.002,
+       0.467,
+       1.18
+      ],
+      "quat": [
+       -0.722,
+       0,
+       0,
+       0.6918
+      ]
+     },
+     {
+      "t": 21.917,
+      "pos": [
+       0.002,
+       0.482,
+       1.18
+      ],
+      "quat": [
+       -0.722,
+       0,
+       0,
+       0.6918
+      ]
+     },
+     {
+      "t": 22,
+      "pos": [
+       0.002,
+       0.467,
+       1.18
+      ],
+      "quat": [
+       -0.722,
+       0,
+       0,
+       0.6918
+      ]
+     },
+     {
+      "t": 22.458,
+      "pos": [
+       0.002,
+       0.444,
+       1.18
+      ],
+      "quat": [
+       -0.722,
+       0,
+       0,
+       0.6918
+      ]
+     }
+    ]
+   },
+   "visible": [
+    [
+     21.125,
+     1000000000
+    ]
+   ],
+   "persistAfterEnd": true,
+   "standInPart": "scuba_gear_pile",
+   "note": "Tank + BCD + regulator: shrugged off, slides down his back and tips over behind him (toward the tree)."
+  },
+  {
+   "id": "gear_fin_r",
+   "set": "woods",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l1/shelly_scuba_web.glb",
+    "exists": true,
+    "fullPath": "assets/characters/shelly/shelly_scuba_web.glb",
+    "bytes": 952212,
+    "nodes": [
+     "fins_r"
+    ],
+    "note": "Only these nodes of shelly_scuba_web.glb, with their node transform reset (mesh in its own node frame). Same mesh as the worn gear, so the hand-off is seamless."
+   },
+   "track": {
+    "keys": [
+     {
+      "t": 19.5,
+      "pos": [
+       0.779,
+       0.214,
+       1.527
+      ],
+      "quat": [
+       0,
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "t": 21.542,
+      "pos": [
+       0.779,
+       0.215,
+       1.527
+      ],
+      "quat": [
+       0,
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "t": 21.583,
+      "pos": [
+       0.779,
+       0.216,
+       1.527
+      ],
+      "quat": [
+       0,
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "t": 22.458,
+      "pos": [
+       0.779,
+       0.217,
+       1.527
+      ],
+      "quat": [
+       0,
+       1,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "visible": [
+    [
+     21.625,
+     1000000000
+    ]
+   ],
+   "persistAfterEnd": true,
+   "standInPart": "scuba_gear_pile",
+   "note": "Right fin, left on the ground when he steps out."
+  },
+  {
+   "id": "gear_fin_l",
+   "set": "woods",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l1/shelly_scuba_web.glb",
+    "exists": true,
+    "fullPath": "assets/characters/shelly/shelly_scuba_web.glb",
+    "bytes": 952212,
+    "nodes": [
+     "fins_l"
+    ],
+    "note": "Only these nodes of shelly_scuba_web.glb, with their node transform reset (mesh in its own node frame). Same mesh as the worn gear, so the hand-off is seamless."
+   },
+   "track": {
+    "keys": [
+     {
+      "t": 19.5,
+      "pos": [
+       0.951,
+       0.235,
+       1.527
+      ],
+      "quat": [
+       0,
+       -1,
+       0,
+       0
+      ]
+     },
+     {
+      "t": 21.75,
+      "pos": [
+       0.951,
+       0.237,
+       1.527
+      ],
+      "quat": [
+       0,
+       -1,
+       0,
+       0
+      ]
+     },
+     {
+      "t": 21.792,
+      "pos": [
+       0.95,
+       0.242,
+       1.528
+      ],
+      "quat": [
+       0,
+       -1,
+       0,
+       0
+      ]
+     },
+     {
+      "t": 21.833,
+      "pos": [
+       0.95,
+       0.248,
+       1.53
+      ],
+      "quat": [
+       0,
+       -1,
+       0,
+       0
+      ]
+     },
+     {
+      "t": 21.875,
+      "pos": [
+       0.949,
+       0.254,
+       1.532
+      ],
+      "quat": [
+       0,
+       -1,
+       0,
+       0
+      ]
+     },
+     {
+      "t": 21.917,
+      "pos": [
+       0.948,
+       0.26,
+       1.534
+      ],
+      "quat": [
+       0,
+       -1,
+       0,
+       0
+      ]
+     },
+     {
+      "t": 22.458,
+      "pos": [
+       0.947,
+       0.266,
+       1.537
+      ],
+      "quat": [
+       0,
+       -1,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "visible": [
+    [
+     21.958,
+     1000000000
+    ]
+   ],
+   "persistAfterEnd": true,
+   "standInPart": "scuba_gear_pile",
+   "note": "Left fin, left on the ground when he steps out."
+  }
+ ],
+ "shots": [
+  {
+   "id": "s01_wide_slam",
+   "set": "pool",
+   "start": 0,
+   "duration": 2,
+   "desc": "Wide, slightly low. Shelly dives on the glowing drain switch and slams it the third time. Christine hovers behind.",
+   "camera": {
+    "space": "anchor",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.9,
+       -58,
+       10
+      ],
+      "target": [
+       -1.1,
+       -58.55,
+       5.6
+      ],
+      "fov": 56,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 2,
+      "pos": [
+       0.75,
+       -58.05,
+       9.85
+      ],
+      "target": [
+       -1.15,
+       -58.6,
+       5.7
+      ],
+      "fov": 54
+     }
+    ],
+    "handheld": 0.01
+   }
+  },
+  {
+   "id": "s02_drain_close",
+   "set": "pool",
+   "start": 2,
+   "duration": 1.5,
+   "desc": "Close on the drain grate. Suction kicks on, sand and bubbles whip into it.",
+   "camera": {
+    "space": "anchor",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -3.25,
+       -59.35,
+       8.35
+      ],
+      "target": [
+       -2,
+       -59.85,
+       7
+      ],
+      "fov": 46,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 1.5,
+      "pos": [
+       -3,
+       -59.42,
+       8.05
+      ],
+      "target": [
+       -2,
+       -59.86,
+       7
+      ],
+      "fov": 42
+     }
+    ],
+    "handheld": 0.006
+   }
+  },
+  {
+   "id": "s03_christine_dragged",
+   "set": "pool",
+   "start": 3.5,
+   "duration": 3,
+   "desc": "Medium on Christine, slow push in. Tentacles stretch toward the drain; she is dragged in tentacle-first.",
+   "camera": {
+    "space": "anchor",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       4.6,
+       -58.3,
+       8
+      ],
+      "target": [
+       0.6,
+       -57.8,
+       3.4
+      ],
+      "fov": 50,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 3,
+      "pos": [
+       2.6,
+       -58.6,
+       9.4
+      ],
+      "target": [
+       -1.6,
+       -58.6,
+       6.6
+      ],
+      "fov": 44
+     }
+    ],
+    "handheld": 0.01
+   }
+  },
+  {
+   "id": "s04_christine_sinks",
+   "set": "pool",
+   "start": 6.5,
+   "duration": 3,
+   "desc": "Close on Christine, tilting down with her as she sinks into the drain, screaming.",
+   "camera": {
+    "space": "anchor",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.3,
+       -58,
+       9.4
+      ],
+      "target": [
+       -2,
+       -58.2,
+       7
+      ],
+      "fov": 46,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 1,
+      "pos": [
+       0.3,
+       -58.05,
+       9.4
+      ],
+      "target": [
+       -2,
+       -58.4,
+       7
+      ],
+      "fov": 46,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 2.4,
+      "pos": [
+       0.25,
+       -58.3,
+       9.3
+      ],
+      "target": [
+       -2,
+       -59.6,
+       7
+      ],
+      "fov": 46,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 3,
+      "pos": [
+       0.25,
+       -58.35,
+       9.3
+      ],
+      "target": [
+       -2,
+       -59.75,
+       7
+      ],
+      "fov": 46
+     }
+    ],
+    "handheld": 0.012
+   }
+  },
+  {
+   "id": "s05_shelly_deadpan",
+   "set": "pool",
+   "start": 9.5,
+   "duration": 2,
+   "desc": "Locked-off medium on Shelly. Mask on, deadpan, bubbles rise. Nothing.",
+   "camera": {
+    "space": "anchor",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -1.793,
+       -56.25,
+       7.185
+      ],
+      "target": [
+       -3.3,
+       -56.4,
+       9.6
+      ],
+      "fov": 36
+     }
+    ]
+   }
+  },
+  {
+   "id": "s06_wide_portal",
+   "set": "pool",
+   "start": 11.5,
+   "duration": 2.5,
+   "desc": "Wide. The drain goes quiet. The portal swirl at the bottom flares up.",
+   "camera": {
+    "space": "anchor",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       3,
+       -55.5,
+       9
+      ],
+      "target": [
+       -1.9,
+       -57.6,
+       5.9
+      ],
+      "fov": 64,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 2.5,
+      "pos": [
+       2.8,
+       -55.6,
+       8.8
+      ],
+      "target": [
+       -1.4,
+       -57.95,
+       5
+      ],
+      "fov": 62
+     }
+    ],
+    "handheld": 0.008
+   }
+  },
+  {
+   "id": "s07_follow_into_portal",
+   "set": "pool",
+   "start": 14,
+   "duration": 2.5,
+   "desc": "Following behind Shelly. He swims into the portal. White flash.",
+   "camera": {
+    "space": "anchor",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -0.912,
+       -55.517,
+       9.691
+      ],
+      "target": [
+       -0.784,
+       -57.619,
+       6.135
+      ],
+      "fov": 54,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 1.3,
+      "pos": [
+       0.54,
+       -55.665,
+       6.107
+      ],
+      "target": [
+       0.655,
+       -58.393,
+       2.647
+      ],
+      "fov": 54,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 2.5,
+      "pos": [
+       0.092,
+       -56.512,
+       2.222
+      ],
+      "target": [
+       0.194,
+       -59.866,
+       -1.142
+      ],
+      "fov": 54,
+      "ease": "easeInOutSine"
+     }
+    ],
+    "interp": "catmull",
+    "handheld": 0.012
+   }
+  },
+  {
+   "id": "s08_wide_portal_tree",
+   "set": "woods",
+   "start": 16.5,
+   "duration": 3,
+   "desc": "Wide on the portal tree. Glow in the crack; Shelly steps out in full scuba gear, fins slapping.",
+   "camera": {
+    "space": "anchor",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -1.7,
+       1.486,
+       6
+      ],
+      "target": [
+       0.1,
+       1.557,
+       1
+      ],
+      "fov": 50,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 3,
+      "pos": [
+       -1.6,
+       1.457,
+       5.7
+      ],
+      "target": [
+       0.1,
+       1.405,
+       1.6
+      ],
+      "fov": 48
+     }
+    ],
+    "handheld": 0.006
+   }
+  },
+  {
+   "id": "s09_gear_drop",
+   "set": "woods",
+   "start": 19.5,
+   "duration": 3.5,
+   "desc": "Medium, locked off. He drops the tank, mask and fins in a pile at the base of the tree. Hard cut and he is in his Costco polo (no explanation).",
+   "camera": {
+    "space": "anchor",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -1.5,
+       1.322,
+       5.475
+      ],
+      "target": [
+       0,
+       0.951,
+       1.775
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "hardCut": {
+    "t": 22.5,
+    "note": "jump cut, same framing: scuba Shelly is replaced by polo Shelly, gear stays on the ground"
+   }
+  },
+  {
+   "id": "s10_wide_pile_walk_off",
+   "set": "woods",
+   "start": 23,
+   "duration": 2,
+   "desc": "Wide, holds on the gear pile. Shelly walks off down the trail; hand back to gameplay.",
+   "camera": {
+    "space": "anchor",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -1.45,
+       2.211,
+       1.35
+      ],
+      "target": [
+       0.55,
+       0.387,
+       3.4
+      ],
+      "fov": 66,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 2,
+      "pos": [
+       -1.45,
+       2.21,
+       1.4
+      ],
+      "target": [
+       0.5,
+       0.493,
+       3.7
+      ],
+      "fov": 65
+     }
+    ]
+   }
+  }
+ ],
+ "dialogue": [
+  {
+   "id": "christine_m2_defeat",
+   "speaker": "CHRISTINE",
+   "t": 6.55,
+   "duration": 2.75,
+   "delivery": "sinking, screaming at the top of her lungs",
+   "voice": {
+    "path": "audio/voice/level-1/christine_m2_defeat.mp3",
+    "exists": false,
+    "fallback": "subtitle_only",
+    "note": "NOT recorded yet; the subtitle carries the line"
+   },
+   "subtitle": {
+    "text": "WHO SHIT IN MY PANTS!?",
+    "showFrom": 0,
+    "showTo": 2.75
+   }
+  }
+ ],
+ "events": [
+  {
+   "t": 0,
+   "type": "fade",
+   "from": 1,
+   "to": 0,
+   "duration": 0.35
+  },
+  {
+   "t": 0,
+   "type": "bubbles",
+   "set": "pool",
+   "kind": "rise",
+   "from": 0,
+   "to": 16.4,
+   "followActor": "shelly_scuba_pool",
+   "followBone": "head",
+   "count": 26,
+   "life": 2.2,
+   "rise": 0.9,
+   "size": 0.07,
+   "seed": 21,
+   "note": "regulator exhaust bubbles from Shelly"
+  },
+  {
+   "t": 0.95,
+   "type": "suction",
+   "set": "pool",
+   "from": 1,
+   "to": 11.7,
+   "tail": 0.6,
+   "at": [
+    -2,
+    -59.85,
+    7
+   ],
+   "radius": 2.4,
+   "height": 0.9,
+   "count": 70,
+   "life": 1.1,
+   "size": 0.09,
+   "seed": 7,
+   "note": "stand-in suction: bubbles + sand spiral into the drain while it is on"
+  },
+  {
+   "t": 0.95,
+   "type": "shake",
+   "set": "pool",
+   "amplitude": 0.05,
+   "duration": 0.5
+  },
+  {
+   "t": 6.1,
+   "type": "shake",
+   "set": "pool",
+   "amplitude": 0.04,
+   "duration": 2.6
+  },
+  {
+   "t": 12.15,
+   "type": "portal_flare",
+   "set": "pool",
+   "at": [
+    0,
+    -58.7,
+    0
+   ],
+   "lightAt": [
+    0,
+    -58,
+    0
+   ],
+   "size": 6,
+   "aspect": 0.5,
+   "opacity": 0.55,
+   "color": "#7fe8ff",
+   "inner": "rgba(235,255,255,1)",
+   "outer": "rgba(60,200,255,0)",
+   "intensity": 9,
+   "distance": 18,
+   "hold": true,
+   "dim": {
+    "t": 14,
+    "over": 0.8,
+    "factor": 0.6
+   },
+   "note": "portal flares up when it opens, then keeps glowing; dims to 60% as Shelly dives at it (dim: multiply opacity and light by 1 -> factor, smoothstep over `over` s from t)"
+  },
+  {
+   "t": 16.1,
+   "type": "flash",
+   "attack": 0.35,
+   "hold": 0.15,
+   "release": 0.5,
+   "color": "#ffffff",
+   "note": "white flash; peaks over the cut to the woods at 16.5 s"
+  },
+  {
+   "t": 16.5,
+   "type": "glow",
+   "set": "woods",
+   "at": [
+    0,
+    1.243,
+    0.4
+   ],
+   "lightAt": [
+    0,
+    1.396,
+    0.9
+   ],
+   "size": 2.2,
+   "aspect": 1.5,
+   "opacity": 0.75,
+   "end": 18.6,
+   "color": "#9fe9ff",
+   "inner": "rgba(225,250,255,0.95)",
+   "outer": "rgba(80,190,255,0)",
+   "intensity": 5,
+   "distance": 7,
+   "fadeIn": 0.3,
+   "note": "portal glow in the tree crack, fades out after he is clear"
+  }
+ ],
+ "audio": [
+  {
+   "id": "drain_suction",
+   "kind": "sfx",
+   "file": "audio/sfx/drain_suction.ogg",
+   "exists": false,
+   "optional": true,
+   "start": 0.95,
+   "end": 11.8,
+   "loop": true,
+   "volume": 0.6
+  },
+  {
+   "id": "portal_whoosh",
+   "kind": "sfx",
+   "file": "audio/sfx/portal_whoosh.ogg",
+   "exists": false,
+   "optional": true,
+   "start": 15.9,
+   "volume": 0.8
+  },
+  {
+   "id": "woods_ambience",
+   "kind": "sfx",
+   "file": "audio/sfx/woods_ambience_loop.ogg",
+   "exists": false,
+   "optional": true,
+   "start": 16.5,
+   "end": 25,
+   "loop": true,
+   "volume": 0.4
+  },
+  {
+   "id": "gear_thuds",
+   "kind": "sfx",
+   "file": "audio/sfx/gear_drop_thuds.ogg",
+   "exists": false,
+   "optional": true,
+   "start": 20.458,
+   "volume": 0.7
+  }
+ ],
+ "voice": [
+  {
+   "ref": "christine_m2_defeat",
+   "file": "audio/voice/level-1/christine_m2_defeat.mp3",
+   "exists": false
+  }
+ ],
+ "onEnd": {
+  "action": "level_handoff",
+  "level": "level2",
+  "spawn": "four_hands_south_woods",
+  "player": {
+   "actor": "shelly",
+   "useFinalPose": true,
+   "finalPoseAnchor": {
+    "pos": [
+     0,
+     0.097,
+     3.927
+    ],
+    "yaw": 0,
+    "note": "anchor space (portal tree anchor)"
+   },
+   "finalPoseWorldCurrentTree": {
+    "x": 12.049,
+    "y": 5.793,
+    "z": 128.677,
+    "yaw": -2.925,
+    "note": "world coords for spawn_tree in uncle_four_hands_woods_south"
+   },
+   "outfit": "costco_polo",
+   "note": "Shelly is on the dirt trail a few metres in front of the portal tree (player_spawn), facing down the trail, walking. Start Level 2 on-foot control from this pose."
+  },
+  "persist": {
+   "actors": [
+    "gear_mask",
+    "gear_tank",
+    "gear_fin_r",
+    "gear_fin_l"
+   ],
+   "note": "the scuba gear pile stays at the base of the tree for all of Level 2 (stand-in until the real pile prop exists)"
+  },
+  "camera": {
+   "mode": "gameplay_follow",
+   "note": "shot 10 looks down the trail from behind; release freeCam to the normal on-foot follow camera"
+  },
+  "controls": "enable",
+  "hud": "show",
+  "restoreEnvironment": false,
+  "environmentNote": "Level 2 owns the late-afternoon light from here on",
+  "game": "equivalent to partb.js finishBoss() + endLevel(): game.levelHandoff(\"level2\", { spawn: \"four_hands_south_woods\" })"
+ },
+ "skipBehavior": {
+  "action": "jump_to_end_state",
+  "note": "skip = fade 150 ms, then the same end state: Christine gone, boss beaten, Level 1 ended, Shelly in the polo at the final pose, gear pile at its final spots, Level 2 handoff"
+ },
+ "standIns": [
+  {
+   "id": "scuba_gear_pile",
+   "actors": [
+    "gear_mask",
+    "gear_tank",
+    "gear_fin_r",
+    "gear_fin_l"
+   ],
+   "label": "STAND-IN: gear pile = loose pieces of Shelly's worn scuba gear",
+   "toBeReplacedBy": "Game Asset Forge 2 (Level 2): \"Scuba gear pile prop at the base of the portal tree\" (levels.md)"
+  },
+  {
+   "id": "suction_fx",
+   "label": "simple sprite bubbles/sand for the suction (drain glb has the cone + floor swirl)",
+   "toBeReplacedBy": "optional: the game's own particle fx"
+  }
+ ]
+}
