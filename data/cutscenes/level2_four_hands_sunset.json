@@ -1,0 +1,885 @@
+{
+ "schema": "gta-cutscene/1",
+ "id": "level2_four_hands_sunset",
+ "title": "Level 2: sunset at Uncle Four Hands' cabin (the tactical flashlight)",
+ "level": "level-2",
+ "mission": "mission_3_step_3",
+ "duration": 20.7,
+ "skippable": true,
+ "skip": {
+  "allowed": true,
+  "button": "SKIP",
+  "position": "top_right",
+  "fadeMs": 150,
+  "showAfterMs": 0
+ },
+ "subtitles": {
+  "enabled": true,
+  "position": "bottom_center",
+  "showSpeakerName": true
+ },
+ "letterbox": true,
+ "aspect": "any (phone portrait + landscape): every shot keeps the important characters inside the centre 9:16 strip of the 16:9 frame",
+ "trigger": {
+  "type": "reach_cabin_treeline",
+  "level": "level-2",
+  "zone": {
+   "shape": "circle",
+   "center": [
+    378.5,
+    -92.4,
+    2896.5
+   ],
+   "radius": 5,
+   "woodsSouthLocal": [
+    4.6,
+    22.5
+   ],
+   "note": "World coordinates. On the south trail where it leaves the trees, just SE of Shelly's peek spot and about 10 m SE of the clearing edge. woodsSouthLocal is the same spot in the uncle_four_hands_woods_south glb's own frame (x, z)."
+  },
+  "when": "Mission 3 step 3: Shelly walks north-west up the south trail (after the moose) and reaches the edge of the trees by Four Hands' cabin. Play once.",
+  "note": "The cutscene places Shelly at his peek spot (375.1, 2892.6), 4.7 m from the zone centre, under the fade-in."
+ },
+ "world": {
+  "model": "assets/level-2-part-2/environment/terrain/tile_1_0/tile_1_0_web.glb",
+  "gameLoaded": true,
+  "previewExtras": [
+   {
+    "path": "assets/level-2/buildings/uncle_four_hands_cabin/uncle_four_hands_cabin_web.glb",
+    "position": [
+     362,
+     -92.29,
+     2880.5
+    ],
+    "rotY": 3.1416
+   },
+   {
+    "path": "assets/level-2-part-2/props/four_hands_shed_firepit/four_hands_shed_firepit_web.glb",
+    "position": [
+     362,
+     -92.29,
+     2880.5
+    ],
+    "rotY": 3.1416
+   },
+   {
+    "path": "assets/level-2/buildings/uncle_four_hands_woods_south/uncle_four_hands_woods_south_web.glb",
+    "position": [
+     362,
+     -92.29,
+     2880.5
+    ],
+    "rotY": 0.60007
+   },
+   {
+    "path": "assets/level-2/buildings/uncle_four_hands_woods/uncle_four_hands_woods_web.glb",
+    "position": [
+     362,
+     -92.29,
+     2880.5
+    ],
+    "rotY": 0.60007
+   },
+   {
+    "path": "assets/level-2/cars/four_hands_ed_truck/four_hands_ed_truck_web.glb",
+    "position": [
+     378,
+     -92.29,
+     2873.8
+    ],
+    "rotY": 1.5708
+   },
+   {
+    "instances": {
+     "placement": "assets/level-2-part-2/environment/terrain/tile_1_0/tile_1_0_placement.json",
+     "center": [
+      360,
+      2885
+     ],
+     "radius": 60,
+     "types": {
+      "tree_spruce": "assets/level-2-part-2/environment/trees/tree_spruce/tree_spruce_web.glb",
+      "tree_fir": "assets/level-2-part-2/environment/trees/tree_fir/tree_fir_web.glb",
+      "tree_maple": "assets/level-2-part-2/environment/trees/tree_maple/tree_maple_web.glb",
+      "tree_birch": "assets/level-2-part-2/environment/trees/tree_birch/tree_birch_web.glb",
+      "sapling": "assets/level-2-part-2/environment/trees/sapling/sapling_web.glb",
+      "fern": "assets/level-2-part-2/environment/undergrowth/fern/fern_web.glb",
+      "shrub": "assets/level-2-part-2/environment/undergrowth/shrub/shrub_web.glb",
+      "stump": "assets/level-2-part-2/environment/undergrowth/stump/stump_web.glb",
+      "slash_pile": "assets/level-2-part-2/environment/undergrowth/slash_pile/slash_pile_web.glb",
+      "brush_pile": "assets/level-2-part-2/environment/undergrowth/slash_pile/slash_pile_web.glb"
+     }
+    }
+   }
+  ],
+  "note": "Game-loaded world: terrain tile_1_0 plus the level-2 cabin, shed/fire pit/chairs, south and north woods and the ED truck at their world_placement transforms, and the tile's tree/undergrowth instances. world.previewExtras is only for the preview player (it loads those pieces itself); the game already has them."
+ },
+ "anchor": {
+  "type": "world",
+  "note": "all positions are world coordinates (level-2 placement: terrain tile_1_0, cabin, shed/fire pit, woods and truck at their world_placement transforms)"
+ },
+ "environment": {
+  "restoreOnEnd": false,
+  "skyGradient": [
+   [
+    0,
+    "#ff9a4a"
+   ],
+   [
+    0.25,
+    "#f7b36a"
+   ],
+   [
+    0.45,
+    "#d98f7a"
+   ],
+   [
+    0.65,
+    "#7f6f93"
+   ],
+   [
+    1,
+    "#2f3c66"
+   ]
+  ],
+  "fog": {
+   "color": "#c98a6a",
+   "near": 30,
+   "far": 220
+  },
+  "hemi": {
+   "sky": "#ffb985",
+   "ground": "#3b3328",
+   "intensity": 1.15
+  },
+  "sun": {
+   "color": "#ff9548",
+   "glow": "#ffa050",
+   "intensity": 1.9,
+   "position": [
+    -80,
+    10,
+    -15
+   ],
+   "note": "low warm sun just above the western drop, behind the couple from the trees"
+  },
+  "fill": {
+   "color": "#8d9ccc",
+   "intensity": 0.4,
+   "position": [
+    40,
+    30,
+    30
+   ]
+  },
+  "timeOfDay": "sunset, starting to get dark",
+  "note": "Keep these values after the cutscene: Level 2 is at sunset here and goes fully dark after Shelly gets the flashlight (story)."
+ },
+ "actors": [
+  {
+   "id": "four_hands",
+   "type": "character",
+   "model": {
+    "path": "web/models/l2/four_hands_sunset_perf.glb",
+    "exists": false,
+    "fullPath": "cutscenes/level-2/four-hands-sunset/four_hands_perf.glb",
+    "previewFallback": "cutscenes/level-2/four-hands-sunset/four_hands_perf.glb",
+    "note": "Uncle Four Hands (assets/level-2/characters/four_hands/four_hands_web.glb, not modified) with one baked clip 'perf' (0-20.7 s, 24 fps): seated in the Adirondack chair (the sit pose refit to the chair: pelvis on the seat, back toward the backrest, feet flat), flashlight in his LEFT fist the whole time (fingers closed, thumb on the switch). Rests it on the armrest, raises it for the clicks (thumb presses at 3.5, 5.05, 5.55, 6.5, 8.4, 13.45 s), lowers a little while Alicia talks, lifts it high for 'Not on my watch!', then holds it up at shoulder height. Breathing, head looks at the light, at Alicia and at the sunset."
+   },
+   "modelYaw": 0,
+   "scale": 1,
+   "animation": [
+    {
+     "t": 0,
+     "clip": "perf",
+     "loop": false
+    }
+   ],
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       345.04,
+       -92.286,
+       2881.055
+      ],
+      "yaw": -1.5708
+     }
+    ]
+   },
+   "note": "Sits in adirondack_chair_1 of four_hands_shed_firepit (world 345.04, -92.286, 2881.055), facing west (yaw -pi/2) toward the sunset. The clip's root is the chair's own origin, so put the actor exactly on the chair."
+  },
+  {
+   "id": "alicia",
+   "type": "character",
+   "model": {
+    "path": "web/models/l2/alicia_sunset_perf.glb",
+    "exists": false,
+    "fullPath": "cutscenes/level-2/four-hands-sunset/alicia_perf.glb",
+    "previewFallback": "cutscenes/level-2/four-hands-sunset/alicia_perf.glb",
+    "note": "Alicia (assets/level-2/characters/alicia/alicia_web.glb, not modified) with one baked clip 'perf' (0-20.7 s): standing, arms crossed (right hand on her left upper arm, left hand tucked under her right arm) over her trembling idle, slow weight shifts, looks at Four Hands; on her line a small head shake and a tilt, then an eye-roll tilt back; glances away at the sunset during 'Not on my watch!' with a shoulder drop, then back."
+   },
+   "modelYaw": 0,
+   "scale": 1,
+   "animation": [
+    {
+     "t": 0,
+     "clip": "perf",
+     "loop": false
+    }
+   ],
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       342.9,
+       -92.29,
+       2882.2
+      ],
+      "yaw": 2.06
+     }
+    ]
+   },
+   "note": "Stands about 2.4 m in front-left of Four Hands, beside the fire pit, facing him (yaw 2.06)."
+  },
+  {
+   "id": "shelly",
+   "type": "character",
+   "model": {
+    "path": "web/models/l2/shelly_sunset_perf.glb",
+    "exists": false,
+    "fullPath": "cutscenes/level-2/four-hands-sunset/shelly_perf.glb",
+    "previewFallback": "cutscenes/level-2/four-hands-sunset/shelly_perf.glb",
+    "note": "Shelly in his red Costco polo (assets/characters/shelly/shelly_web.glb, not modified, no scuba) with one baked clip 'perf' (0-20.7 s): slight peeking crouch at the tree line, watching the couple, leans in while he mutters his line with small head beats, nod and right-fist clench on 'It's my day', then straightens up to a normal stand by 20.5 s so the game's idle can take over."
+   },
+   "modelYaw": 0,
+   "scale": 1,
+   "animation": [
+    {
+     "t": 0,
+     "clip": "perf",
+     "loop": false
+    }
+   ],
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       375.1,
+       -92.35,
+       2892.6
+      ],
+      "yaw": -1.93
+     }
+    ]
+   },
+   "note": "At the edge of the south woods where the trail meets the clearing, between the maple (w_maple_b_302) and the spruce (w_spruce_b_290), facing the couple (yaw -1.93, WNW). About 32 m from Four Hands."
+  },
+  {
+   "id": "flashlight",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l2/tactical_flashlight_web.glb",
+    "exists": false,
+    "fullPath": "assets/level-2/props/tactical_flashlight/tactical_flashlight_web.glb",
+    "previewFallback": "assets/level-2/props/tactical_flashlight/tactical_flashlight_web.glb",
+    "note": "Real tactical flashlight from Game Asset Forge (13 cm, origin at body centre, lens toward local -Z, light_fx empty at the lens). Not modified."
+   },
+   "attach": {
+    "actor": "four_hands",
+    "bone": "hand_l",
+    "offset": [
+     0.0081,
+     0.1068,
+     0.0154
+    ],
+    "rot": [
+     2.6253,
+     0.8114,
+     1.9373
+    ]
+   },
+   "note": "In Four Hands' left fist the whole scene: barrel across the palm, fingers closed round it, lens out of the thumb side. offset/rot are in the hand_l bone's local space (metres / radians, X then Y then Z)."
+  },
+  {
+   "id": "flashlight_beam",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l2/four_hands_flashlight_beam.glb",
+    "exists": false,
+    "fullPath": "cutscenes/level-2/four-hands-sunset/flashlight_beam.glb",
+    "previewFallback": "cutscenes/level-2/four-hands-sunset/flashlight_beam.glb",
+    "note": "Made for this cutscene (50 KB): a 7 m soft cone plus a brighter 4 m core and a small lens glow; apex at the origin, pointing along local -Z; brightness fades along the beam in the vertex colours."
+   },
+   "unlit": {
+    "color": "#fff6e6",
+    "opacity": 0.22,
+    "additive": true
+   },
+   "attach": {
+    "actor": "flashlight",
+    "node": "light_fx",
+    "offset": [
+     0,
+     0,
+     0
+    ],
+    "rot": [
+     -1.5708,
+     0,
+     0
+    ],
+    "visibleWindows": [
+     [
+      3.5,
+      5.05
+     ],
+     [
+      5.55,
+      5.68
+     ],
+     [
+      5.8,
+      5.93
+     ],
+     [
+      6.05,
+      6.18
+     ],
+     [
+      6.3,
+      6.43
+     ],
+     [
+      6.5,
+      8.4
+     ],
+     [
+      13.45,
+      20.7
+     ]
+    ]
+   },
+   "note": "Fake light: unlit, additive, no depth write, drawn after everything. Attached to the flashlight's light_fx empty (rot -90 deg about X, because light_fx's lens axis comes out as local -Y in the glb), so it follows the lens. visibleWindows = the clicks (on, strobe, on, off, on). A real point/spot light is optional; skip it on phones."
+  }
+ ],
+ "shots": [
+  {
+   "id": "s1_tree_line_reveal",
+   "start": 0,
+   "duration": 3,
+   "desc": "From behind Shelly in the trees at the south trail exit, slow push past the maple's trunk and branches: the setting sun, Four Hands in the Adirondack chair, Alicia standing with her arms crossed, the cabin on the right. No dialogue, wind and birds.",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.003,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       377.75,
+       -90.55,
+       2892.85
+      ],
+      "target": [
+       344.6,
+       -91.35,
+       2881.2
+      ],
+      "fov": 44,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 3,
+      "pos": [
+       376.95,
+       -90.6,
+       2892.5
+      ],
+      "target": [
+       344.3,
+       -91.45,
+       2881.3
+      ],
+      "fov": 15
+     }
+    ]
+   },
+   "note": "The ED truck is parked north-east of the cabin, behind this camera's shoulder, so it isn't in this shot. It shows in shot 2, behind Four Hands next to the cabin."
+  },
+  {
+   "id": "s2_four_hands_clicks",
+   "start": 3,
+   "duration": 5.5,
+   "desc": "Medium shot from the fire-pit side: Four Hands in the chair raises the flashlight and clicks it on and off; the beam toggles with the line (on, strobe, on). The cabin and the ED truck sit behind him.",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.002,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       342.25,
+       -90.95,
+       2881.45
+      ],
+      "target": [
+       345,
+       -91.2,
+       2881.22
+      ],
+      "fov": 36,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 5.5,
+      "pos": [
+       342.6,
+       -90.97,
+       2881.4
+      ],
+      "target": [
+       345,
+       -91.17,
+       2881.24
+      ],
+      "fov": 33
+     }
+    ]
+   }
+  },
+  {
+   "id": "s3_alicia_unimpressed",
+   "start": 8.5,
+   "duration": 2.7,
+   "desc": "Alicia, arms crossed, the sunset behind her. 'Brandon, nobody wants your flashlight.' Small head shake, then an eye-roll tilt.",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.002,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       344.4,
+       -90.9,
+       2881.8
+      ],
+      "target": [
+       342.95,
+       -91.05,
+       2882.2
+      ],
+      "fov": 38,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 2.7,
+      "pos": [
+       344.25,
+       -90.9,
+       2881.85
+      ],
+      "target": [
+       342.95,
+       -91,
+       2882.2
+      ],
+      "fov": 35
+     }
+    ]
+   }
+  },
+  {
+   "id": "s4_flashlight_to_the_sky",
+   "start": 11.2,
+   "duration": 3.7,
+   "desc": "Low angle from behind his left shoulder, looking up into the sunset: Four Hands lifts the flashlight high against the sky, Alicia at the edge of frame. 'Good. 'Cause nobody's touching it. Not on my watch!' He clicks the beam on into the sky on 'Not on my watch!'",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.002,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       346.25,
+       -91.5,
+       2882.3
+      ],
+      "target": [
+       345.25,
+       -91,
+       2881.2
+      ],
+      "fov": 50,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 3.7,
+      "pos": [
+       346.12,
+       -91.52,
+       2882.18
+      ],
+      "target": [
+       345.25,
+       -90.97,
+       2881.2
+      ],
+      "fov": 46
+     }
+    ]
+   }
+  },
+  {
+   "id": "s5_shelly_peeks",
+   "start": 14.9,
+   "duration": 3.8,
+   "desc": "Close-up of Shelly peeking from between the maple and a spruce at the tree line, muttering to himself: 'If I'm making it to the Taj Ma'Paul, I need that flashlight. It's my day.'",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.002,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       368.5,
+       -90.8,
+       2890
+      ],
+      "target": [
+       375.1,
+       -90.85,
+       2892.6
+      ],
+      "fov": 19,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 3.8,
+      "pos": [
+       368.9,
+       -90.8,
+       2890.15
+      ],
+      "target": [
+       375.1,
+       -90.82,
+       2892.6
+      ],
+      "fov": 16
+     }
+    ]
+   }
+  },
+  {
+   "id": "s6_shelly_pov_zoom",
+   "start": 18.7,
+   "duration": 2,
+   "desc": "Shelly's point of view: slow zoom onto the glowing flashlight in Four Hands' hand, then fade out.",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.0015,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       374.75,
+       -90.72,
+       2892.47
+      ],
+      "target": [
+       345.05,
+       -91.15,
+       2881.45
+      ],
+      "fov": 12,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 2,
+      "pos": [
+       374.75,
+       -90.72,
+       2892.47
+      ],
+      "target": [
+       345.05,
+       -91.12,
+       2881.45
+      ],
+      "fov": 5.5
+     }
+    ]
+   }
+  }
+ ],
+ "dialogue": [
+  {
+   "id": "fourhands_m3_flashlight_brag_01",
+   "speaker": "FOUR HANDS",
+   "t": 3.25,
+   "duration": 4.99,
+   "delivery": "proud, clicking it on and off",
+   "voice": {
+    "path": "audio/voice/level-2/fourhands_m3_flashlight_brag_01.mp3",
+    "exists": true,
+    "status": "recorded",
+    "fallback": "subtitle_only",
+    "seconds": 4.99,
+    "note": "Words (cutscene time): 'Twelve hundred lumens' 3.38-4.81, 'Strobe mode' 5.60-6.34, 'Tactical' 6.52-6.99, 'That's my flashlight' 7.35-8.24. Beam: on 3.5, off 5.05, strobe 5.55-6.43, on 6.5, off 8.4."
+   },
+   "subtitle": {
+    "text": "Twelve hundred lumens. Strobe mode. Tactical. That's my flashlight.",
+    "showFrom": 0,
+    "showTo": 5.14
+   }
+  },
+  {
+   "id": "alicia_m3_nobody_wants_it",
+   "speaker": "ALICIA",
+   "t": 8.65,
+   "duration": 2.22,
+   "delivery": "flat, arms crossed",
+   "voice": {
+    "path": "audio/voice/level-2/alicia_m3_nobody_wants_it.mp3",
+    "exists": true,
+    "status": "recorded",
+    "fallback": "subtitle_only",
+    "seconds": 2.22,
+    "note": "Speech ends about 10.6 s; eye-roll tilt right after."
+   },
+   "subtitle": {
+    "text": "Brandon, nobody wants your flashlight.",
+    "showFrom": 0,
+    "showTo": 2.37
+   }
+  },
+  {
+   "id": "fourhands_m3_flashlight_brag_02",
+   "speaker": "FOUR HANDS",
+   "t": 11.35,
+   "duration": 3.16,
+   "delivery": "defiant, flashlight raised",
+   "voice": {
+    "path": "audio/voice/level-2/fourhands_m3_flashlight_brag_02.mp3",
+    "exists": true,
+    "status": "recorded",
+    "fallback": "subtitle_only",
+    "seconds": 3.16,
+    "note": "'Not on my watch!' starts 13.43 s; the beam clicks on at 13.45 s and stays on to the end."
+   },
+   "subtitle": {
+    "text": "Good. 'Cause nobody's touching it. Not on my watch!",
+    "showFrom": 0,
+    "showTo": 3.31
+   }
+  },
+  {
+   "id": "shelly_m3_need_flashlight",
+   "speaker": "SHELLY",
+   "t": 15,
+   "duration": 3.27,
+   "delivery": "to himself, quiet and determined",
+   "voice": {
+    "path": "audio/voice/level-2/shelly_m3_need_flashlight.mp3",
+    "exists": true,
+    "status": "recorded",
+    "fallback": "subtitle_only",
+    "seconds": 3.27,
+    "note": "'It's my day' about 17.54-18.08 s; small nod and fist clench."
+   },
+   "subtitle": {
+    "text": "If I'm making it to the Taj Ma'Paul, I need that flashlight. It's my day.",
+    "showFrom": 0,
+    "showTo": 3.42
+   }
+  }
+ ],
+ "events": [
+  {
+   "t": 0,
+   "type": "fade",
+   "from": 1,
+   "to": 0,
+   "duration": 0.5
+  },
+  {
+   "t": 19.9,
+   "type": "fade",
+   "from": 0,
+   "to": 1,
+   "duration": 0.8
+  }
+ ],
+ "audio": [
+  {
+   "id": "evening_woods_ambience",
+   "kind": "sfx",
+   "file": "audio/sfx/evening_woods_wind_birds_loop.ogg",
+   "exists": false,
+   "optional": true,
+   "start": 0,
+   "end": 20.7,
+   "loop": true,
+   "volume": 0.35,
+   "note": "wind in the trees and a few evening birds; louder in shot 1"
+  },
+  {
+   "id": "flashlight_click_1",
+   "kind": "sfx",
+   "file": "audio/sfx/flashlight_click.ogg",
+   "exists": false,
+   "optional": true,
+   "start": 3.5,
+   "volume": 0.8
+  },
+  {
+   "id": "flashlight_click_2",
+   "kind": "sfx",
+   "file": "audio/sfx/flashlight_click.ogg",
+   "exists": false,
+   "optional": true,
+   "start": 5.05,
+   "volume": 0.8
+  },
+  {
+   "id": "flashlight_click_3",
+   "kind": "sfx",
+   "file": "audio/sfx/flashlight_click.ogg",
+   "exists": false,
+   "optional": true,
+   "start": 5.55,
+   "volume": 0.8
+  },
+  {
+   "id": "flashlight_click_4",
+   "kind": "sfx",
+   "file": "audio/sfx/flashlight_click.ogg",
+   "exists": false,
+   "optional": true,
+   "start": 6.5,
+   "volume": 0.8
+  },
+  {
+   "id": "flashlight_click_5",
+   "kind": "sfx",
+   "file": "audio/sfx/flashlight_click.ogg",
+   "exists": false,
+   "optional": true,
+   "start": 8.4,
+   "volume": 0.8
+  },
+  {
+   "id": "flashlight_click_6",
+   "kind": "sfx",
+   "file": "audio/sfx/flashlight_click.ogg",
+   "exists": false,
+   "optional": true,
+   "start": 13.45,
+   "volume": 0.8
+  },
+  {
+   "id": "strobe_buzz",
+   "kind": "sfx",
+   "file": "audio/sfx/flashlight_strobe_tick.ogg",
+   "exists": false,
+   "optional": true,
+   "start": 5.55,
+   "end": 6.45,
+   "loop": true,
+   "volume": 0.4
+  }
+ ],
+ "music": {
+  "cue": null,
+  "note": "No music (none requested). Ambience only."
+ },
+ "voice": [
+  {
+   "ref": "fourhands_m3_flashlight_brag_01",
+   "file": "audio/voice/level-2/fourhands_m3_flashlight_brag_01.mp3",
+   "exists": true,
+   "status": "recorded"
+  },
+  {
+   "ref": "alicia_m3_nobody_wants_it",
+   "file": "audio/voice/level-2/alicia_m3_nobody_wants_it.mp3",
+   "exists": true,
+   "status": "recorded"
+  },
+  {
+   "ref": "fourhands_m3_flashlight_brag_02",
+   "file": "audio/voice/level-2/fourhands_m3_flashlight_brag_02.mp3",
+   "exists": true,
+   "status": "recorded"
+  },
+  {
+   "ref": "shelly_m3_need_flashlight",
+   "file": "audio/voice/level-2/shelly_m3_need_flashlight.mp3",
+   "exists": true,
+   "status": "recorded"
+  }
+ ],
+ "onEnd": {
+  "action": "handoff_to_on_foot_gameplay",
+  "player": {
+   "actor": "shelly",
+   "useFinalPose": true,
+   "pos": [
+    375.1,
+    -92.35,
+    2892.6
+   ],
+   "yaw": -1.93,
+   "note": "Shelly stands at the tree line facing the couple (WNW)"
+  },
+  "npcs": [
+   {
+    "actor": "four_hands",
+    "pos": [
+     345.04,
+     -92.286,
+     2881.055
+    ],
+    "yaw": -1.5708,
+    "pose": "seated in adirondack_chair_1, flashlight held up in his left hand",
+    "note": "keep him seated with the flashlight until the peptides scene"
+   },
+   {
+    "actor": "alicia",
+    "pos": [
+     342.9,
+     -92.29,
+     2882.2
+    ],
+    "yaw": 2.06,
+    "pose": "standing, arms crossed",
+    "note": "idle in place"
+   }
+  ],
+  "objective": {
+   "text": "Walk up to Four Hands and Alicia",
+   "target": [
+    343.9,
+    -92.29,
+    2881.8
+   ],
+   "radius": 3,
+   "note": "next: the peptides scene (Mission 3 step 4)"
+  },
+  "camera": {
+   "mode": "gameplay_follow",
+   "note": "normal on-foot camera behind Shelly, couple ahead"
+  },
+  "controls": "enable",
+  "hud": "show",
+  "restoreEnvironment": false
+ },
+ "skipBehavior": {
+  "action": "jump_to_end_state",
+  "note": "skip = fade 150 ms, put Shelly at the tree line facing the couple, Four Hands seated holding the flashlight up, Alicia arms crossed, then do the onEnd handoff"
+ },
+ "notes": "Preview: /workspace/previews/level2_four_hands_sunset_preview_v1.mp4 (player: cutscenes/_preview-tool/preview_fhs.html). Placeholders: the ambience and click sound files don't exist yet (optional). No music."
+}

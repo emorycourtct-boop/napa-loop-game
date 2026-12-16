@@ -64,9 +64,9 @@ const CSS = [
   '#csTop { top: 0; } #csBot { bottom: 0; }',
   '#csSub { position: absolute; left: 5%; right: 5%; bottom: calc(var(--bar) + 12px); text-align: center; color: #fff; font-size: clamp(15px, 4.3vmin, 26px); font-weight: 700; line-height: 1.25; text-shadow: -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000, 0 3px 6px #000; display: none; }',
   '#csSub small { display: block; font-size: 0.6em; color: #ffd27a; letter-spacing: 2px; margin-bottom: 2px; }',
-  '#csTitle { position: absolute; left: 0; right: 0; top: 36%; text-align: center; color: #ffe9c9; font-size: clamp(26px, 9vmin, 58px); letter-spacing: 6px; font-weight: 900; text-shadow: 0 3px 14px #000; opacity: 0; }',
+  '#csTitle { position: absolute; left: 4%; right: 4%; top: 36%; overflow-wrap: break-word; text-align: center; color: #ffe9c9; font-size: clamp(26px, 9vmin, 58px); letter-spacing: 6px; font-weight: 900; text-shadow: 0 3px 14px #000; opacity: 0; }',
   '#csCredits { position: absolute; inset: 0; }',
-  '#csCredits .cc { position: absolute; color: #f4efe6; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-weight: 300; text-shadow: 0 2px 6px rgba(0,0,0,.75), 0 0 2px rgba(0,0,0,.6); line-height: 1.25; }',
+  '#csCredits .cc { position: absolute; color: #f4efe6; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-weight: 300; text-shadow: 0 2px 6px rgba(0,0,0,.75), 0 0 2px rgba(0,0,0,.6); line-height: 1.25; overflow-wrap: break-word; white-space: normal; }',
   '#csFade { position: absolute; inset: 0; background: #000; opacity: 0; }',
   '#csFlash { position: absolute; inset: 0; background: #fff; opacity: 0; }',
   '#csSkip { position: absolute; right: max(10px, env(safe-area-inset-right)); top: max(8px, env(safe-area-inset-top)); pointer-events: auto; font: 800 14px Arial, sans-serif; letter-spacing: 1px; color: #fff; background: rgba(0,0,0,.55); border: 1.5px solid rgba(255,255,255,.75); border-radius: 18px; padding: 7px 16px; display: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }',
@@ -490,7 +490,7 @@ class Run {
       U.lastSub = subKey; U.sub.style.display = o.sub ? 'block' : 'none';
       if (o.sub) { U.sub.textContent = ''; if (this.cs.subtitles.showSpeakerName !== false) { const sm = document.createElement('small'); sm.textContent = o.sub.speaker; U.sub.appendChild(sm); } U.sub.appendChild(document.createTextNode(o.sub.text)); }
     }
-    U.title.style.opacity = o.title ? o.title.alpha : 0; if (o.title && U.title.textContent !== o.title.text) U.title.textContent = o.title.text;
+    U.title.style.opacity = o.title ? o.title.alpha : 0; if (o.title && (U.title.textContent !== o.title.text || U.titleFitW !== window.innerWidth)) { U.title.textContent = o.title.text; U.title.style.fontSize = ''; U.titleFitW = window.innerWidth; if (o.title.text) this.fitCreditWidth(U.title, window.innerWidth); }
     if (!this.skipping) U.fade.style.opacity = o.fade;
     U.flash.style.opacity = o.flash;
     // credits: px values are for an 854x480 frame; positions follow the screen height, sizes are capped so text fits a portrait phone
@@ -509,7 +509,25 @@ class Run {
         if (c.lines) for (const ln of c.lines) { const row = document.createElement('div'); for (const r of ln) { const sp = document.createElement('span'); sp.textContent = r.text; if (r.big) { sp.style.fontSize = ((L.bigSizePx || L.sizePx || 32) * kFont) + 'px'; sp.style.letterSpacing = (2 * kFont) + 'px'; } row.appendChild(sp); } d.appendChild(row); }
         else d.textContent = c.text;
         box.appendChild(d);
+        this.fitCreditWidth(d, W);
       }
+    }
+  }
+
+  // keep a credit card inside the screen with a margin: wrap first (done by max-width), then shrink the font if a line is still too wide
+  fitCreditWidth(d, W) {
+    const m = Math.max(12, Math.round(W * 0.04));
+    const left = d.getBoundingClientRect().left;
+    const avail = W - m - Math.max(left, m);
+    if (avail <= 20) return;
+    d.style.maxWidth = Math.min(parseFloat(d.style.maxWidth) || avail, avail) + 'px';
+    const widest = () => { const rg = document.createRange(); let w = 0; for (const n of d.childNodes) { rg.selectNodeContents(n); for (const r of rg.getClientRects()) w = Math.max(w, r.width); } return d.childNodes.length ? w : d.getBoundingClientRect().width; };
+    for (let i = 0; i < 10; i++) {
+      const w = widest(); if (w <= avail + 0.5) break;
+      const f = Math.max(0.5, avail / w) * 0.98;
+      d.style.fontSize = (parseFloat(getComputedStyle(d).fontSize) * f) + 'px';
+      for (const sp of d.querySelectorAll('span')) if (sp.style.fontSize) sp.style.fontSize = (parseFloat(sp.style.fontSize) * f) + 'px';
+      if (d.style.letterSpacing) d.style.letterSpacing = (parseFloat(d.style.letterSpacing) * f) + 'px';
     }
   }
 

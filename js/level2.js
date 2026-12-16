@@ -872,28 +872,68 @@ async function main() {
     if (dl < 1.2 && dl > 1e-3) { moose.x = hero.x + ddx / dl * 1.2; moose.z = hero.z + ddz / dl * 1.2; }
   }
 
-  // ---------- sunset stand-in: fade to black + short title card ----------
-  const SUNSET_CARD = 'Sunset near Four Hands\' cabin';
+  // ---------- sunset: the real Four Hands sunset cutscene (level2_four_hands_sunset), replaces the fade + title card stand-in ----------
+  // Trigger reach_cabin_treeline: 5 m circle at world (378.5, 2896.5). Plays once, skippable, subtitles on.
+  const SUNSET_TRIGGER = { x: 378.5, z: 2896.5, r: 5, reach: 6.5 };   // 5 m circle; the rails path passes 5.3-5.7 m from its centre, so reaching it counts within 6.5 m
+  const SUNSET_END = { x: 375.1, z: 2892.6 };                 // Shelly at the tree line, facing Four Hands and Alicia
+  const FH_SEAT = { x: 345.04, z: 2881.055, yaw: -1.5708 };   // seated in the Adirondack chair, facing west
+  const ALICIA_SPOT = { x: 342.9, z: 2882.2, yaw: 2.06 };
+  const OBJ_WALK_UP = 'Walk up to Four Hands and Alicia';
+  let fhStand = null, fhSit = null, fhSitMixer = null, fhFlash = null;
+  async function seatFourHands() {
+    // seated pose = the last frame of the cutscene's own Four Hands performance; flashlight in his left hand (same grip as the cutscene)
+    try {
+      if (!fhSit) {
+        const g = await loader.loadAsync(BASE + 'four_hands_sunset_perf.glb');
+        fhSit = g.scene;
+        const clip = g.animations.find((c) => c.name === 'perf') || g.animations[0];
+        if (clip) { fhSitMixer = new THREE.AnimationMixer(fhSit); fhSitMixer.clipAction(clip).play(); fhSitMixer.setTime(Math.max(0, clip.duration - 1e-3)); }
+        fhSit.traverse((o) => { if (o.isMesh) o.frustumCulled = false; });
+        const fl = (await loader.loadAsync(BASE + 'tactical_flashlight_web.glb')).scene;
+        keepLod0(fl);
+        let bone = null; fhSit.traverse((o) => { if (!bone && o.isBone && o.name === 'hand_l') bone = o; });
+        if (bone) {
+          fhFlash = new THREE.Group(); bone.add(fhFlash);
+          fhFlash.position.set(0.0081, 0.1068, 0.0154);
+          fhFlash.rotateX(2.6253).rotateY(0.8114).rotateZ(1.9373);
+          fhFlash.add(fl);
+        }
+      }
+      if (fhSit && fourHands.group && fhSit.parent !== fourHands.group) {
+        if (!fhStand) fhStand = fourHands.group.children[0];
+        if (fhStand) fhStand.visible = false;
+        fourHands.group.add(fhSit);
+      }
+      fourHands.seated = true;
+    } catch (e) { console.warn('seated Four Hands failed', e); }
+  }
+  function standFourHands() {   // chase: back to the standing/running model
+    if (!fourHands.seated) return;
+    fourHands.seated = false;
+    if (fhSit && fhSit.parent) fhSit.parent.remove(fhSit);
+    if (fhStand) fhStand.visible = true;
+  }
   function startSunset() {
-    story.stage = 'sunset'; story.fadeT = 0;
-    fadeEl.style.opacity = '1';
+    if (story.sunsetStarted) return;
+    story.sunsetStarted = true;
+    story.stage = 'sunset';
+    const hide = [hero.group, moose.group, fourHands.group, alicia.group].filter(Boolean);
+    const finish = (r) => {
+      story.sunsetResult = { skipped: !!(r && r.skipped) };
+      const yaw = Math.atan2(FH_SEAT.x - SUNSET_END.x, FH_SEAT.z - SUNSET_END.z);
+      hero.place(SUNSET_END.x, SUNSET_END.z, yaw); heroToGround(); camYaw = yaw; camInit = false;
+      fourHands.x = FH_SEAT.x; fourHands.z = FH_SEAT.z; fourHands.yaw = FH_SEAT.yaw;
+      alicia.x = ALICIA_SPOT.x; alicia.z = ALICIA_SPOT.z; alicia.yaw = ALICIA_SPOT.yaw;
+      seatFourHands();
+      setDusk(1);   // Level 2 stays at sunset after the scene
+      if (hero.group) hero.group.visible = mode === 'foot';
+      story.sunsetDone = true; story.stage = 'talk'; story.talkReadyAt = simT + 0.3;
+      setObjective(OBJ_WALK_UP);
+    };
+    // the cutscene's positions are world coordinates, so no woods anchor offset
+    playCutscene('level2_four_hands_sunset', finish, { anchor: { x: 0, y: 0, z: 0, yaw: 0 }, hide }).catch((e) => { console.warn('sunset cutscene failed', e); finish(null); });
   }
-  function stepSunset(dt) {
-    if (story.fadeT < 0) return;
-    story.fadeT += dt;
-    const t = story.fadeT;
-    if (t > 0.9 && !story.cardShown) { story.cardShown = true; fadeEl.querySelector('.card').textContent = SUNSET_CARD; fadeEl.classList.add('card'); }
-    if (t > 1.0 && !story.sunsetLight) { story.sunsetLight = true; setDusk(1); }
-    if (t > 4.0 && !story.fadeOut) { story.fadeOut = true; fadeEl.classList.remove('card'); fadeEl.style.opacity = '0'; }
-    if (t > 4.9) {
-      story.fadeT = -1; story.stage = 'talk';
-      // sunset scene lines (voice-lines.md), played as Shelly watches
-      const seq = ['fourhands_m3_flashlight_brag_01', 'alicia_m3_nobody_wants_it', 'fourhands_m3_flashlight_brag_02', 'shelly_m3_need_flashlight'];
-      let at = 300; story.sunsetLinesEnd = 0;
-      for (const k of seq) { setTimeout(() => say(k), at); at += 4200; }
-      story.talkReadyAt = simT + at / 1000;
-    }
-  }
+
   const hemiL = scene.children.find((o) => o.isHemisphereLight), sunL = scene.children.find((o) => o.isDirectionalLight);
   function setDusk(k) {   // 0 = late afternoon, 1 = sunset, 2 = dark
     const sky = new THREE.Color(k < 1 ? 0xb7b9c4 : 0xb7b9c4).lerp(new THREE.Color(0xd98a5a), Math.min(1, k)).lerp(new THREE.Color(0x070a14), Math.max(0, k - 1));
@@ -909,7 +949,7 @@ async function main() {
   function stepTalk(dt) {
     if (story.stage === 'talk' && simT > (story.talkReadyAt || 0) && mode === 'foot') {
       const d = Math.min(Math.hypot(hero.x - fourHands.x, hero.z - fourHands.z), Math.hypot(hero.x - alicia.x, hero.z - alicia.z));
-      if (d < 6) { story.stage = 'talking'; story.talkStep = 0; story.talkT = 0; say(TALK[0]); }
+      if (d < 6) { story.stage = 'talking'; story.talkStep = 0; story.talkT = 0; say(TALK[0]); if (railsOn) setObjective(OBJ_M2); }
     } else if (story.stage === 'talking') {
       story.talkT += dt;
       if (story.talkT > 4.6) {
@@ -1097,6 +1137,7 @@ async function main() {
   let fhRun = null, fhIdle = null;
   function startChase() {
     chase.active = true; story.stage = 'chase';
+    standFourHands();
     chase.lastX = hero.x; chase.lastZ = hero.z; chase.walked = 0;
     story.chaseLineT = 0.2; story.chaseLineI = 0;
     setDusk(2);
@@ -1142,8 +1183,7 @@ async function main() {
   function stepStory(dt) {
     stepMoose(dt);
     // sunset trigger: moose beaten, Shelly close to the cabin
-    if (story.stage === 'toCabin' && Math.hypot(hero.x - W.cabin.position[0], hero.z - W.cabin.position[2]) < 24) startSunset();
-    stepSunset(dt);
+    if (story.stage === 'toCabin' && !story.sunsetStarted && Math.hypot(hero.x - SUNSET_TRIGGER.x, hero.z - SUNSET_TRIGGER.z) < SUNSET_TRIGGER.reach) startSunset();
     stepTalk(dt);
     stepCabin(dt);
     stepChase(dt);
@@ -1249,7 +1289,8 @@ async function main() {
       const k = fourHands.hitT < 0.6 ? Math.sin(fourHands.hitT / 0.6 * Math.PI) : 0;
       const g = fourHands.group;
       g.position.set(fourHands.x, groundAt(fourHands.x, fourHands.z), fourHands.z);
-      g.rotation.set(fourHands.tired ? 0.6 : -0.35 * k, fourHands.yaw, 0.2 * k, 'YXZ');
+      if (fourHands.seated) g.rotation.set(0, fourHands.yaw, 0);
+      else g.rotation.set(fourHands.tired ? 0.6 : -0.35 * k, fourHands.yaw, 0.2 * k, 'YXZ');
     }
     updateArrow(dt);
     stepStory(dt);
