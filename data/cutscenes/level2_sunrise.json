@@ -1,0 +1,796 @@
+{
+ "schema": "gta-cutscene/1",
+ "id": "level2_sunrise",
+ "title": "Level 2: sunrise after the chase",
+ "level": "level-2",
+ "mission": "mission_2_step_8_end",
+ "duration": 10,
+ "skippable": true,
+ "skip": {
+  "allowed": true,
+  "button": "SKIP",
+  "position": "top_right",
+  "fadeMs": 150,
+  "showAfterMs": 0
+ },
+ "subtitles": {
+  "enabled": true,
+  "position": "bottom_center",
+  "showSpeakerName": true
+ },
+ "letterbox": true,
+ "aspect": "any (phone portrait + landscape)",
+ "world": {
+  "model": "assets/level-2-part-2/environment/terrain/tile_1_1/tile_1_1_web.glb",
+  "gameLoaded": true,
+  "previewExtras": [
+   {
+    "path": "assets/level-2/buildings/uncle_four_hands_woods/uncle_four_hands_woods_web.glb",
+    "position": [
+     362,
+     -92.29,
+     2880.5
+    ],
+    "rotY": 0.60007
+   },
+   {
+    "path": "assets/level-2-part-2/environment/terrain/tile_1_0/tile_1_0_web.glb",
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "rotY": 0
+   },
+   {
+    "instances": {
+     "placement": "assets/level-2-part-2/environment/terrain/tile_1_0/tile_1_0_placement.json",
+     "types": {
+      "tree_spruce": "assets/level-2-part-2/environment/trees/tree_spruce/tree_spruce_web.glb",
+      "tree_fir": "assets/level-2-part-2/environment/trees/tree_fir/tree_fir_web.glb",
+      "tree_maple": "assets/level-2-part-2/environment/trees/tree_maple/tree_maple_web.glb",
+      "tree_birch": "assets/level-2-part-2/environment/trees/tree_birch/tree_birch_web.glb",
+      "sapling": "assets/level-2-part-2/environment/trees/sapling/sapling_web.glb",
+      "fern": "assets/level-2-part-2/environment/undergrowth/fern/fern_web.glb",
+      "shrub": "assets/level-2-part-2/environment/undergrowth/shrub/shrub_web.glb",
+      "stump": "assets/level-2-part-2/environment/undergrowth/stump/stump_web.glb",
+      "slash_pile": "assets/level-2-part-2/environment/undergrowth/slash_pile/slash_pile_web.glb",
+      "brush_pile": "assets/level-2-part-2/environment/undergrowth/slash_pile/slash_pile_web.glb"
+     },
+     "center": [
+      250,
+      2792
+     ],
+     "radius": 260
+    }
+   },
+   {
+    "instances": {
+     "placement": "assets/level-2-part-2/environment/terrain/tile_1_1/tile_1_1_placement.json",
+     "types": {
+      "tree_spruce": "assets/level-2-part-2/environment/trees/tree_spruce/tree_spruce_web.glb",
+      "tree_fir": "assets/level-2-part-2/environment/trees/tree_fir/tree_fir_web.glb",
+      "tree_maple": "assets/level-2-part-2/environment/trees/tree_maple/tree_maple_web.glb",
+      "tree_birch": "assets/level-2-part-2/environment/trees/tree_birch/tree_birch_web.glb",
+      "sapling": "assets/level-2-part-2/environment/trees/sapling/sapling_web.glb",
+      "fern": "assets/level-2-part-2/environment/undergrowth/fern/fern_web.glb",
+      "shrub": "assets/level-2-part-2/environment/undergrowth/shrub/shrub_web.glb",
+      "stump": "assets/level-2-part-2/environment/undergrowth/stump/stump_web.glb",
+      "slash_pile": "assets/level-2-part-2/environment/undergrowth/slash_pile/slash_pile_web.glb",
+      "brush_pile": "assets/level-2-part-2/environment/undergrowth/slash_pile/slash_pile_web.glb"
+     },
+     "center": [
+      250,
+      2792
+     ],
+     "radius": 260
+    }
+   }
+  ]
+ },
+ "anchor": {
+  "type": "world",
+  "note": "world coordinates"
+ },
+ "environment": {
+  "timeOfDay": "night to sunrise to morning",
+  "restoreOnEnd": false,
+  "note": "Starts in the night of the chase end (lifted a little so the treeline and horizon glow read on a phone), sunrise time-lapse 3.5-7 s, warm golden morning light from 8.2 s on. The morning sun is moved to the west side so it lights Shelly's face in shot 3 (the aerial shots look east, so the sun there is the glow on the horizon). Keep the last key (morning) for the rest of Level 2.",
+  "skyGradient": [
+   [
+    0,
+    "#d8703c"
+   ],
+   [
+    0.42,
+    "#5e3f64"
+   ],
+   [
+    0.5,
+    "#2c3c70"
+   ],
+   [
+    0.62,
+    "#202c5e"
+   ],
+   [
+    0.78,
+    "#182456"
+   ],
+   [
+    1,
+    "#0d1438"
+   ]
+  ],
+  "fog": {
+   "color": "#232c52",
+   "near": 80,
+   "far": 560
+  },
+  "hemi": {
+   "sky": "#566aa0",
+   "ground": "#161824",
+   "intensity": 2.4
+  },
+  "sun": {
+   "color": "#b4c6f2",
+   "glow": "#5a2c1c",
+   "intensity": 1.8,
+   "position": [
+    60,
+    -30,
+    10
+   ]
+  },
+  "fill": {
+   "color": "#34467a",
+   "intensity": 0.5,
+   "position": [
+    -25,
+    15,
+    30
+   ]
+  },
+  "sunDisc": {
+   "intensity": 0,
+   "sharpness": 6000
+  },
+  "keys": [
+   {
+    "t": 0,
+    "skyGradient": [
+     [
+      0,
+      "#d8703c"
+     ],
+     [
+      0.42,
+      "#5e3f64"
+     ],
+     [
+      0.5,
+      "#2c3c70"
+     ],
+     [
+      0.62,
+      "#202c5e"
+     ],
+     [
+      0.78,
+      "#182456"
+     ],
+     [
+      1,
+      "#0d1438"
+     ]
+    ],
+    "fog": {
+     "color": "#232c52",
+     "near": 80,
+     "far": 560
+    },
+    "hemi": {
+     "sky": "#566aa0",
+     "ground": "#161824",
+     "intensity": 2.4
+    },
+    "sun": {
+     "color": "#b4c6f2",
+     "glow": "#5a2c1c",
+     "intensity": 1.8,
+     "position": [
+      60,
+      -30,
+      10
+     ]
+    },
+    "fill": {
+     "color": "#34467a",
+     "intensity": 0.5,
+     "position": [
+      -25,
+      15,
+      30
+     ]
+    },
+    "sunDisc": {
+     "intensity": 0,
+     "sharpness": 6000
+    }
+   },
+   {
+    "t": 3.5,
+    "skyGradient": [
+     [
+      0,
+      "#d8703c"
+     ],
+     [
+      0.42,
+      "#5e3f64"
+     ],
+     [
+      0.5,
+      "#2c3c70"
+     ],
+     [
+      0.62,
+      "#202c5e"
+     ],
+     [
+      0.78,
+      "#182456"
+     ],
+     [
+      1,
+      "#0d1438"
+     ]
+    ],
+    "fog": {
+     "color": "#232c52",
+     "near": 80,
+     "far": 560
+    },
+    "hemi": {
+     "sky": "#566aa0",
+     "ground": "#161824",
+     "intensity": 2.4
+    },
+    "sun": {
+     "color": "#b4c6f2",
+     "glow": "#5a2c1c",
+     "intensity": 1.8,
+     "position": [
+      60,
+      -30,
+      10
+     ]
+    },
+    "fill": {
+     "color": "#34467a",
+     "intensity": 0.5,
+     "position": [
+      -25,
+      15,
+      30
+     ]
+    },
+    "sunDisc": {
+     "intensity": 0,
+     "sharpness": 6000
+    },
+    "ease": "easeInOutSine"
+   },
+   {
+    "t": 6.6,
+    "skyGradient": [
+     [
+      0,
+      "#ffb24a"
+     ],
+     [
+      0.42,
+      "#ff8a4e"
+     ],
+     [
+      0.5,
+      "#d98aa0"
+     ],
+     [
+      0.62,
+      "#8a6aa8"
+     ],
+     [
+      0.78,
+      "#4a4a90"
+     ],
+     [
+      1,
+      "#1e2a60"
+     ]
+    ],
+    "fog": {
+     "color": "#c08a88",
+     "near": 60,
+     "far": 600
+    },
+    "hemi": {
+     "sky": "#b09ab8",
+     "ground": "#3a3038",
+     "intensity": 1.7
+    },
+    "sun": {
+     "color": "#ffb060",
+     "glow": "#ff9a48",
+     "intensity": 1.8,
+     "position": [
+      100,
+      -3,
+      0
+     ]
+    },
+    "fill": {
+     "color": "#6a6aa8",
+     "intensity": 0.4,
+     "position": [
+      -25,
+      15,
+      30
+     ]
+    },
+    "sunDisc": {
+     "intensity": 2.2,
+     "sharpness": 5000
+    },
+    "ease": "easeInOutSine"
+   },
+   {
+    "t": 8.2,
+    "skyGradient": [
+     [
+      0,
+      "#ffd49a"
+     ],
+     [
+      0.42,
+      "#ffdcae"
+     ],
+     [
+      0.5,
+      "#f6dcc8"
+     ],
+     [
+      0.62,
+      "#c8d4ee"
+     ],
+     [
+      0.78,
+      "#8fb4e4"
+     ],
+     [
+      1,
+      "#4a7cc4"
+     ]
+    ],
+    "fog": {
+     "color": "#e2d6c8",
+     "near": 100,
+     "far": 900
+    },
+    "hemi": {
+     "sky": "#ffe2c0",
+     "ground": "#7a6448",
+     "intensity": 2.1
+    },
+    "sun": {
+     "color": "#ffc27a",
+     "glow": "#ffb870",
+     "intensity": 3.3,
+     "position": [
+      -80,
+      30,
+      45
+     ]
+    },
+    "fill": {
+     "color": "#ffd2a8",
+     "intensity": 0.6,
+     "position": [
+      60,
+      15,
+      -30
+     ]
+    },
+    "sunDisc": {
+     "intensity": 1.2,
+     "sharpness": 5000
+    }
+   },
+   {
+    "t": 10,
+    "skyGradient": [
+     [
+      0,
+      "#ffd49a"
+     ],
+     [
+      0.42,
+      "#ffdcae"
+     ],
+     [
+      0.5,
+      "#f6dcc8"
+     ],
+     [
+      0.62,
+      "#c8d4ee"
+     ],
+     [
+      0.78,
+      "#8fb4e4"
+     ],
+     [
+      1,
+      "#4a7cc4"
+     ]
+    ],
+    "fog": {
+     "color": "#e2d6c8",
+     "near": 100,
+     "far": 900
+    },
+    "hemi": {
+     "sky": "#ffe2c0",
+     "ground": "#7a6448",
+     "intensity": 2.1
+    },
+    "sun": {
+     "color": "#ffc27a",
+     "glow": "#ffb870",
+     "intensity": 3.3,
+     "position": [
+      -80,
+      30,
+      45
+     ]
+    },
+    "fill": {
+     "color": "#ffd2a8",
+     "intensity": 0.6,
+     "position": [
+      60,
+      15,
+      -30
+     ]
+    },
+    "sunDisc": {
+     "intensity": 1.2,
+     "sharpness": 5000
+    }
+   }
+  ]
+ },
+ "actors": [
+  {
+   "id": "shelly",
+   "type": "character",
+   "model": {
+    "path": "web/models/l2/shelly_sunrise_perf.glb",
+    "exists": false,
+    "fullPath": "cutscenes/level-2/sunrise/shelly_perf.glb",
+    "previewFallback": "cutscenes/level-2/sunrise/shelly_perf.glb",
+    "note": "Shelly in his red Costco polo (derived from assets/characters/shelly/shelly_web.glb, not modified, no scuba; same base as cutscenes/level-2/four-hands-sunset/shelly_perf.glb): one baked clip 'perf' 0-10 s, 24 fps. Stands in idle with breathing and small weight shifts, right arm bent holding the flashlight up in front of his chest, looks down at it from 7.7 to 8.6 s, thumb presses the switch at 8.75 s, keeps looking at it."
+   },
+   "modelYaw": 0,
+   "scale": 1,
+   "animation": [
+    {
+     "t": 0,
+     "clip": "perf",
+     "loop": false
+    }
+   ],
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       197.95,
+       -101.32,
+       2760.02
+      ],
+      "yaw": -2.114
+     }
+    ]
+   },
+   "note": "Stands on the path about 5 m further north-west along the chase route than where the chase-end scene leaves him (202.23, -100.62, 2762.60), facing the way he was walking (yaw -2.114 = 4.1692, NNW, toward Paul's). Only in shot 3."
+  },
+  {
+   "id": "flashlight",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l2/tactical_flashlight_web.glb",
+    "exists": false,
+    "fullPath": "assets/level-2/props/tactical_flashlight/tactical_flashlight_web.glb",
+    "previewFallback": "assets/level-2/props/tactical_flashlight/tactical_flashlight_web.glb"
+   },
+   "attach": {
+    "actor": "shelly",
+    "bone": "hand_r",
+    "offset": [
+     -0.019,
+     0.104,
+     -0.004
+    ],
+    "rot": [
+     1.3248,
+     0.2494,
+     -2.4172
+    ]
+   },
+   "note": "Stolen tactical flashlight in Shelly's right fist, fingers closed around it, lens angled down toward the ground in front of him. Same grip offsets as the chase-end scene."
+  },
+  {
+   "id": "flashlight_beam",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l2/sunrise_flashlight_beam.glb",
+    "exists": false,
+    "fullPath": "cutscenes/level-2/sunrise/flashlight_beam.glb",
+    "previewFallback": "cutscenes/level-2/sunrise/flashlight_beam.glb"
+   },
+   "unlit": {
+    "color": "#fff6e6",
+    "opacity": 0.05,
+    "additive": true
+   },
+   "attach": {
+    "actor": "flashlight",
+    "node": "light_fx",
+    "offset": [
+     0,
+     0,
+     0
+    ],
+    "rot": [
+     -1.5708,
+     0,
+     0
+    ],
+    "visibleWindows": [
+     [
+      7.0,
+      8.75
+     ]
+    ]
+   },
+   "note": "Fake beam, faint in daylight (opacity 0.05). On from the cut to 8.75 s, then gone: the click."
+  }
+ ],
+ "shots": [
+  {
+   "id": "s1_night_over_treetops",
+   "start": 0,
+   "duration": 3.5,
+   "desc": "Fade up from black on a high, wide shot over the dark treetops of the north woods, looking east. Deep blue sky, thin orange glow on the horizon. Slow drift.",
+   "camera": {
+    "space": "anchor",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       215,
+       -25,
+       2790
+      ],
+      "target": [
+       560,
+       -76,
+       2790
+      ],
+      "fov": 50,
+      "ease": "linear"
+     },
+     {
+      "t": 3.5,
+      "pos": [
+       217,
+       -26,
+       2790.3
+      ],
+      "target": [
+       560,
+       -75,
+       2790
+      ],
+      "fov": 50
+     }
+    ],
+    "show": []
+   }
+  },
+  {
+   "id": "s2_sun_comes_up",
+   "start": 3.5,
+   "duration": 3.5,
+   "desc": "Same view, slow drift on: the sun comes up over the eastern ridge in a quick time-lapse, orange dawn, then morning light spreading over the trees.",
+   "camera": {
+    "space": "anchor",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       217,
+       -26,
+       2790.3
+      ],
+      "target": [
+       560,
+       -75,
+       2790
+      ],
+      "fov": 50,
+      "ease": "linear"
+     },
+     {
+      "t": 3.5,
+      "pos": [
+       219,
+       -26.5,
+       2790.5
+      ],
+      "target": [
+       560,
+       -74,
+       2790
+      ],
+      "fov": 50
+     }
+    ],
+    "show": []
+   }
+  },
+  {
+   "id": "s3_shelly_clicks_it_off",
+   "start": 7.0,
+   "duration": 3.0,
+   "desc": "Cut to Shelly on the path in profile, camera at chest height looking slightly up: warm morning sky behind him, trees framing him. Framed so Shelly and the flashlight stay inside the upright-phone safe area. Flashlight still on in his right fist. He looks down at it and clicks it off (beam gone at 8.75 s), holds a beat, gameplay takes over.",
+   "camera": {
+    "space": "anchor",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       199.61,
+       -100.12,
+       2755.73
+      ],
+      "target": [
+       197.48,
+       -99.87,
+       2759.84
+      ],
+      "fov": 36,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 3.0,
+      "pos": [
+       199.5,
+       -100.14,
+       2756.01
+      ],
+      "target": [
+       197.48,
+       -99.9,
+       2759.84
+      ],
+      "fov": 34
+     }
+    ],
+    "show": [
+     "shelly",
+     "flashlight",
+     "flashlight_beam"
+    ]
+   }
+  }
+ ],
+ "dialogue": [],
+ "events": [
+  {
+   "t": 0,
+   "type": "fade",
+   "from": 1,
+   "to": 0,
+   "duration": 1.2
+  },
+  {
+   "t": 9.6,
+   "type": "fade",
+   "from": 0,
+   "to": 1,
+   "duration": 0.4
+  }
+ ],
+ "audio": [
+  {
+   "id": "morning_woods_ambience",
+   "kind": "sfx",
+   "file": "audio/sfx/morning_woods_birds_loop.ogg",
+   "exists": false,
+   "optional": true,
+   "start": 3.5,
+   "end": 10,
+   "loop": true,
+   "volume": 0.3,
+   "fadeIn": 2.0,
+   "note": "morning birds coming in with the light"
+  },
+  {
+   "id": "flashlight_click",
+   "kind": "sfx",
+   "file": "audio/sfx/flashlight_click.ogg",
+   "exists": false,
+   "optional": true,
+   "start": 8.75,
+   "volume": 0.8
+  }
+ ],
+ "voice": [],
+ "trigger": {
+  "type": "after_cutscene",
+  "after": "level2_four_hands_out_of_breath",
+  "level": "level-2",
+  "when": "Right after the Four Hands out-of-breath chase-end cutscene finishes or is skipped (it ends on a fade to black). Play once, at the end of Mission 2 step 8.",
+  "note": "Chain it: when level2_four_hands_out_of_breath reaches its end (or skip), start level2_sunrise from black instead of handing back to gameplay."
+ },
+ "onEnd": {
+  "action": "handoff_to_on_foot_gameplay",
+  "player": {
+   "actor": "shelly",
+   "useFinalPose": true,
+   "pos": [
+    197.95,
+    -101.32,
+    2760.02
+   ],
+   "yaw": -2.114,
+   "note": "Shelly stands on the path facing north-north-west, the way to Paul's"
+  },
+  "timeOfDay": {
+   "set": "morning",
+   "keepForRestOfLevel": true,
+   "note": "use the last environment.keys entry (morning) as the Level 2 lighting from here on"
+  },
+  "flashlight": {
+   "held": true,
+   "on": false,
+   "note": "still in his hand, switched off; the player can turn it on again"
+  },
+  "npcs": [
+   {
+    "actor": "four_hands",
+    "note": "left behind, bent over and winded where the chase-end scene left him (216.52, -98.81, 2771.23); out of sight"
+   }
+  ],
+  "objective": {
+   "id": "go_to_taj_ma_paul",
+   "text": "Head through the dark woods to Uncle Paul's house, the Taj Ma\"Paul\"",
+   "target": null,
+   "note": "Same objective id and text as the chase-end scene's onEnd (Mission 3 step 4, free roam toward the Taj Ma Paul). By morning the woods are lit."
+  },
+  "camera": {
+   "mode": "gameplay_follow",
+   "note": "normal on-foot camera behind Shelly"
+  },
+  "controls": "enable",
+  "hud": "show",
+  "restoreEnvironment": false
+ },
+ "skipBehavior": {
+  "action": "jump_to_end_state",
+  "note": "skip = fade 150 ms, then the same onEnd: Shelly on the path facing NNW, morning light, flashlight off"
+ },
+ "notes": "Preview: /workspace/previews/level2_sunrise_preview_v3.mp4 (player: cutscenes/_preview-tool/preview_sunrise.html). No dialogue."
+}

@@ -198,6 +198,25 @@ async function main() {
   const CABIN_ROT = W.cabin.rotY + Math.PI;   // Lenny, Dec 16: the cabin was facing the wrong way, turn it 180 degrees
   scene.add(place(cabinG.scene, W.cabin.position, CABIN_ROT));
   scene.add(place(shedG.scene, W.cabin.position, W.cabin.rotY));
+  // Lenny, Dec 16 phone test: the shed sat behind the chairs, on Shelly's left. Move it to his right as he walks up to the cabin,
+  // closer to the road (the road passes about 9 m east of it), with its doors facing the trail. Fire pit and chairs stay put.
+  const SHED_SPOT = { x: 382.3, z: 2881.0, faceX: 377.5, faceZ: 2887.5 };
+  let shedBox = null;
+  {
+    let shed = null; shedG.scene.traverse((o) => { if (!shed && /^shed\.?0*01$/.test(o.name)) shed = o; });
+    if (shed) {
+      const holder = new THREE.Group(); scene.add(holder);
+      shed.removeFromParent(); holder.add(shed); shed.position.set(0, 0, 0); shed.rotation.set(0, 0, 0); shed.updateMatrixWorld(true);
+      const bb = new THREE.Box3().setFromObject(shed), ctr = bb.getCenter(new THREE.Vector3()), hx = (bb.max.x - bb.min.x) / 2, hz = (bb.max.z - bb.min.z) / 2;
+      const yaw = Math.atan2(-(SHED_SPOT.faceX - SHED_SPOT.x), -(SHED_SPOT.faceZ - SHED_SPOT.z));   // doors are on the shed's local -Z side
+      const c = Math.cos(yaw), sn = Math.sin(yaw);
+      let gy = Infinity;   // sit on the lowest corner so no corner floats; the rest tucks in a few cm
+      for (const ax of [-hx, hx]) for (const az of [-hz, hz]) gy = Math.min(gy, groundAt(SHED_SPOT.x + c * (ax + ctr.x) + sn * (az + ctr.z), SHED_SPOT.z - sn * (ax + ctr.x) + c * (az + ctr.z)));
+      holder.position.set(SHED_SPOT.x, gy - bb.min.y - 0.03, SHED_SPOT.z); holder.rotation.y = yaw;
+      camBlockers.push(holder);
+      shedBox = makeBox(SHED_SPOT.x + c * ctr.x + sn * ctr.z, SHED_SPOT.z - sn * ctr.x + c * ctr.z, hx, hz, yaw, 'shed'); world.boxes.push(shedBox);
+    } else console.warn('shed node not found');
+  }
   { // cabin walls stop people and cars (box from the cabin model's footprint)
     const c = Math.cos(CABIN_ROT), s = Math.sin(CABIN_ROT), lx = -0.1, lz = -0.5;
     cabinBox = makeBox(W.cabin.position[0] + c * lx + s * lz, W.cabin.position[2] - s * lx + c * lz, 5.0, 2.9, CABIN_ROT, 'house'); world.boxes.push(cabinBox);
@@ -239,6 +258,113 @@ async function main() {
     world.circles.push(fourHands);
   }
 
+  // ---------- woods enemies: two high Mainers on the trail between the moose glade and the cabin (Lenny, Dec 16 phone test) ----------
+  // Forge 2's high_mainer_a / high_mainer_c (lod1 _web copies: meshopt + WebP). They wake up once the moose is beaten, swing at Shelly
+  // when he comes close, take 3 punches, and wander back to their spot if he runs past (no softlock; the rails and the sunset trigger stay as they are).
+  const ENEMY_DEFS = [
+    { id: 'mainer_a', file: 'high_mainer_a_lod1_web.glb', home: [409.9, 2925.4] },   // on the trail, about 20 m past the moose glade
+    { id: 'mainer_c', file: 'high_mainer_c_lod1_web.glb', home: [397.9, 2911.4] },   // on the trail, about 25 m before the sunset trigger
+  ];
+  const ENEMY = { hp: 100, punch: 34, dmg: 6, sight: 10, leash: 14, walk: 1.6, run: 3.4, reach: 1.45, hitR: 1.9, cool: 1.7 };
+  const enemies = [];
+  let enemyEngaged = null;
+  function enemyPlay(e, name, fade = 0.2) {
+    if (e.cur === name || !e.acts[name]) return;
+    const a = e.acts[name];
+    if (e.cur && e.acts[e.cur]) e.acts[e.cur].fadeOut(fade);
+    a.reset().fadeIn(fade).play(); e.cur = name;
+  }
+  for (const d of ENEMY_DEFS) {
+    const e = { ...d, x: d.home[0], z: d.home[1], yaw: 0, r: 0.4, hp: ENEMY.hp, state: 'idle', t: 0, cool: 0, hitDone: false, hurtT: 9, deadT: 0, group: null, mixer: null, acts: {}, cur: null, bar: null };
+    e.yaw = Math.atan2(417.3 - e.x, 2939.6 - e.z);   // facing back down the trail, toward the moose glade
+    enemies.push(e);
+    loader.loadAsync(BASE + d.file).then((g) => {
+      const holder = new THREE.Group(); holder.add(g.scene); scene.add(holder);
+      g.scene.traverse((o) => { if (o.isMesh) o.frustumCulled = false; });
+      e.mixer = new THREE.AnimationMixer(g.scene);
+      for (const c of g.animations) e.acts[c.name] = e.mixer.clipAction(c);
+      if (e.acts.attack_swing) { e.acts.attack_swing.setLoop(THREE.LoopOnce); e.acts.attack_swing.clampWhenFinished = true; }
+      enemyPlay(e, 'idle', 0);
+      e.group = holder;
+      e.group.position.set(e.x, groundAt(e.x, e.z), e.z); e.group.rotation.y = e.yaw;
+      world.circles.push(e);
+    }).catch((err) => console.warn('woods enemy failed', d.id, err));
+  }
+  function enemyBar(e) {
+    if (!e.bar) { e.bar = document.createElement('div'); e.bar.className = 'enemyHp'; e.bar.innerHTML = '<div></div>'; document.body.appendChild(e.bar); }
+    return e.bar;
+  }
+  function hitEnemy(e, ux, uz) {
+    e.hp = Math.max(0, e.hp - ENEMY.punch); e.hurtT = 0;
+    sfx.hit(0.7); particles.dust(e.x, groundAt(e.x, e.z) + 1.1, e.z, 4); shake.add(0.12);
+    e.x += ux * 0.45; e.z += uz * 0.45;
+    if (e.hp <= 0) {
+      e.state = 'dead'; e.deadT = 0; enemyPlay(e, 'idle', 0.15);
+      world.circles = world.circles.filter((c) => c !== e);
+    } else if (e.state === 'swing') { e.state = 'chase'; e.cool = 0.7; }   // a punch interrupts his swing
+  }
+  const _eh = new THREE.Vector3();
+  function stepEnemies(dt) {
+    const active = story.stage === 'toCabin' && mode === 'foot' && !hero.dead && deadT < 0;
+    let best = 1e9; enemyEngaged = null;
+    for (const e of enemies) {
+      if (!e.group) continue;
+      e.mixer.update(dt); e.hurtT += dt; e.cool -= dt;
+      const dx = hero.x - e.x, dz = hero.z - e.z, d = Math.hypot(dx, dz);
+      const gy = groundAt(e.x, e.z);
+      if (e.state === 'dead') {
+        e.deadT += dt; const k = Math.min(1, e.deadT / 0.6), kk = k * k;
+        if (e.deadT > 0.4 && e.mixer.timeScale) e.mixer.timeScale = 0;   // freeze the pose once he's down
+        e.group.position.set(e.x, gy + 0.12 * kk, e.z);
+        e.group.rotation.set(-Math.PI / 2 * kk, e.yaw, 0, 'YXZ');      // falls flat on his back
+        if (e.bar) e.bar.style.display = 'none';
+        continue;
+      }
+      const hx = e.home[0] - e.x, hz = e.home[1] - e.z, homeD = Math.hypot(hx, hz);
+      const face = (tx, tz, rate) => { const want = Math.atan2(tx, tz); let a = want - e.yaw; a = Math.atan2(Math.sin(a), Math.cos(a)); e.yaw += a * Math.min(1, rate * dt); };
+      const moveDir = (ux, uz, sp) => { e.x += ux * sp * dt; e.z += uz * sp * dt; };
+      if (e.state === 'idle') {
+        enemyPlay(e, 'idle');
+        if (active && d < ENEMY.sight) e.state = 'chase';
+        else if (homeD > 0.6) e.state = 'home';
+        else if (d < 25) face(dx, dz, 2);
+      } else if (e.state === 'home') {
+        if (active && d < ENEMY.sight * 0.7 && homeD < ENEMY.leash * 0.5) e.state = 'chase';
+        else if (homeD < 0.4) e.state = 'idle';
+        else { enemyPlay(e, 'walk'); face(hx, hz, 5); moveDir(hx / homeD, hz / homeD, ENEMY.walk); }
+      } else if (e.state === 'chase') {
+        if (!active || d > ENEMY.sight + 6 || homeD > ENEMY.leash) e.state = 'home';   // he wanders off when Shelly gets away
+        else if (d < ENEMY.reach && e.cool <= 0) { e.state = 'swing'; e.t = 0; e.hitDone = false; enemyPlay(e, 'attack_swing', 0.1); e.acts.attack_swing && e.acts.attack_swing.reset().play(); }
+        else if (d > ENEMY.reach * 0.85) { const sp = d > 4 ? ENEMY.run : ENEMY.walk; enemyPlay(e, d > 4 ? 'run' : 'walk'); face(dx, dz, 7); moveDir(dx / d, dz / d, Math.min(sp, (d - ENEMY.reach * 0.8) / dt)); }
+        else { enemyPlay(e, 'idle'); face(dx, dz, 7); }
+      } else if (e.state === 'swing') {
+        e.t += dt; face(dx, dz, 3);
+        if (!e.hitDone && e.t > 0.55) {
+          e.hitDone = true;
+          const facing = (dx * Math.sin(e.yaw) + dz * Math.cos(e.yaw)) / (d || 1);
+          if (active && d < ENEMY.hitR && facing > 0.3) { hero.hurt(ENEMY.dmg, e.x, e.z, 4); sfx.hurt(); shake.add(0.25); if (hero.health <= 0) killHero(); }
+          else sfx.whoosh();
+        }
+        if (e.t > 1.15) { e.state = 'chase'; e.cool = ENEMY.cool; enemyPlay(e, 'idle', 0.15); }
+      }
+      const lean = e.hurtT < 0.35 ? Math.sin(e.hurtT / 0.35 * Math.PI) * 0.35 : 0;   // stagger back when punched
+      e.group.position.set(e.x, groundAt(e.x, e.z), e.z);
+      e.group.rotation.set(-lean, e.yaw, 0, 'YXZ');
+      // health bar over his head (shows once he's fighting or hurt)
+      const show = (e.state === 'chase' || e.state === 'swing' || e.hp < ENEMY.hp) && d < 18 && story.stage === 'toCabin';
+      const bar = enemyBar(e);
+      if (show) {
+        _eh.set(e.x, gy + 2.15, e.z).project(camera);
+        if (_eh.z < 1) { bar.style.display = 'block'; bar.style.left = ((_eh.x + 1) / 2 * innerWidth) + 'px'; bar.style.top = ((1 - _eh.y) / 2 * innerHeight) + 'px'; bar.firstChild.style.width = e.hp + '%'; bar.classList.toggle('hurt', e.hurtT < 0.25); }
+        else bar.style.display = 'none';
+      } else bar.style.display = 'none';
+      if (active && (e.state === 'chase' || e.state === 'swing') && d < 9 && d < best) { best = d; enemyEngaged = e; }
+    }
+    const fight = story.fightOn || !!enemyEngaged;
+    if (document.body.classList.contains('fight') !== fight) document.body.classList.toggle('fight', fight);
+  }
+  function resetEnemies() { for (const e of enemies) if (e.state !== 'dead') { e.x = e.home[0]; e.z = e.home[1]; e.state = 'idle'; e.hp = ENEMY.hp; } }
+
   // ---------- trees around the player (one InstancedMesh per tree part) ----------
   const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _p = new THREE.Vector3(), _Y = new THREE.Vector3(0, 1, 0);
   for (let t = 0; t < trees.types.length; t++) {
@@ -273,7 +399,7 @@ async function main() {
       if (dd < 50 * 50) treeCircles.push({ x, z, r: 0.3 * s + 0.1 });
     }
     for (let t = 0; t < 4; t++) for (const im of trees.meshes[t]) { im.count = counts[t]; im.instanceMatrix.needsUpdate = true; }
-    world.circles = [fourHands, ...(moose.group && !mooseState.dead ? [moose] : []), ...(alicia.group ? [alicia] : []), ...treeCircles];
+    world.circles = [fourHands, ...(moose.group && !mooseState.dead ? [moose] : []), ...(alicia.group ? [alicia] : []), ...enemies.filter((e) => e.group && e.state !== 'dead'), ...treeCircles];
     trees.lastX = px; trees.lastZ = pz; trees.dirty = false;
   }
 
@@ -552,11 +678,15 @@ async function main() {
   $('btnSound').addEventListener('click', () => { sfx.on = !sfx.on; $('btnSound').innerHTML = sfx.on ? '&#128266;' : '&#128263;'; });
   $('btnFull').addEventListener('click', () => { const d = document.documentElement; (d.requestFullscreen || d.webkitRequestFullscreen || (() => {})).call(d); });
 
-  function heroToGround() { hero.groundY = groundAt(hero.x, hero.z); hero.group.position.y += hero.groundY; }
+  // Inside the cabin the ground is the cabin floor (interior model y 0.95), not the terrain under it (which dips about 0.3 m below
+  // the floor there, so Shelly used to sink through it).
+  const INTERIOR_FLOOR_Y = 0.95;
+  function heroToGround() { hero.groundY = (interiorOn && interior) ? interior.position.y + INTERIOR_FLOOR_Y : groundAt(hero.x, hero.z); hero.group.position.y += hero.groundY; }
   function killHero() { if (deadT >= 0) return; hero.health = 0; hero.dead = true; deadT = 0; $('wasted').classList.add('show'); }
   function respawn() {
     deadT = -1; hero.dead = false; hero.health = 100; $('wasted').classList.remove('show');
     hero.place(spawn[0], spawn[2], SPAWN_YAW); heroToGround(); camYaw = SPAWN_YAW;
+    resetEnemies();
   }
 
   // ---------- minimap ----------
@@ -594,6 +724,7 @@ async function main() {
       g.beginPath(); g.arc(a, b, 3.2 * dpr, 0, Math.PI * 2); g.fill();
     }
     if (moose.group) { const [a, b] = P(moose.x, moose.z); g.fillStyle = '#c98cff'; g.beginPath(); g.arc(a, b, 3.2 * dpr, 0, Math.PI * 2); g.fill(); }
+    for (const e of enemies) if (e.group && e.state !== 'dead') { const [a, b] = P(e.x, e.z); g.fillStyle = '#ff4a3a'; g.beginPath(); g.arc(a, b, 2.8 * dpr, 0, Math.PI * 2); g.fill(); }
     { const [a, b] = P(fourHands.x, fourHands.z); g.fillStyle = '#ffe14d'; g.beginPath(); g.arc(a, b, 3 * dpr, 0, Math.PI * 2); g.fill(); }
     g.restore();
     // player arrow (points where Shelly / the car faces)
@@ -764,6 +895,9 @@ async function main() {
     '#mooseBar.show { display: block; }',
     '#mooseBar div { height: 100%; width: 100%; background: #d8402f; border-radius: 4px; }',
     'body.level2.foot.fight #btnAttack { display: block !important; }',
+    '.enemyHp { position: fixed; width: 56px; height: 7px; margin-left: -28px; margin-top: -4px; border-radius: 4px; background: rgba(0,0,0,.55); border: 1.5px solid rgba(255,255,255,.8); display: none; z-index: 4; pointer-events: none; }',
+    '.enemyHp div { height: 100%; width: 100%; background: #e0412e; border-radius: 3px; }',
+    '.enemyHp.hurt div { background: #fff; }',
     'body.level2.foot.fight #btnAction { display: none !important; }',
   ].join('\n');
   document.head.appendChild(st2);
@@ -808,6 +942,12 @@ async function main() {
         moose.x += dx / (d || 1) * 0.35; moose.z += dz / (d || 1) * 0.35;
         if (story.mooseHP <= 0) mooseDie(); else moosePlay('hit_react', true);
       }
+    }
+    for (const e of enemies) {
+      if (!e.group || e.state === 'dead') continue;
+      const dx = e.x - hero.x, dz = e.z - hero.z, d = Math.hypot(dx, dz);
+      const facing = (dx * Math.sin(hero.yaw) + dz * Math.cos(hero.yaw)) / (d || 1);
+      if (d < 2.2 && facing > 0.2) { hitEnemy(e, dx / (d || 1), dz / (d || 1)); break; }
     }
   }
   function mooseDie() {
@@ -917,7 +1057,7 @@ async function main() {
     if (story.sunsetStarted) return;
     story.sunsetStarted = true;
     story.stage = 'sunset';
-    const hide = [hero.group, moose.group, fourHands.group, alicia.group].filter(Boolean);
+    const hide = [hero.group, moose.group, fourHands.group, alicia.group, ...enemies.filter((e) => e.state !== 'dead').map((e) => e.group)].filter(Boolean);
     const finish = (r) => {
       story.sunsetResult = { skipped: !!(r && r.skipped) };
       const yaw = Math.atan2(FH_SEAT.x - SUNSET_END.x, FH_SEAT.z - SUNSET_END.z);
@@ -1170,18 +1310,61 @@ async function main() {
       story.caught = 2.5; hero.hurt(6, fourHands.x, fourHands.z, 7); sfx.hurt(); if (hero.health <= 0) killHero();
     }
     story.caught -= dt;
-    if (chase.walked >= CHASE_END_M) endChase();
+    // chase end: the out-of-breath cutscene at the 200 m point (radius 4 around Four Hands' stop point), replaces the old plain endChase()
+    if (chase.walked >= CHASE_END_M || Math.hypot(hero.x - CHASE_END_ZONE.x, hero.z - CHASE_END_ZONE.z) < CHASE_END_ZONE.r) startChaseEnd();
   }
-  function endChase() {
-    chase.active = false; chase.ended = true; story.stage = 'free';
+
+  // ---------- chase end (level2_four_hands_out_of_breath, 11.4 s) -> sunrise (level2_sunrise, 10 s, plays after it via its after_cutscene trigger) ----------
+  const CHASE_END_ZONE = { x: 216.52, z: 2771.23, r: 4 };
+  const CHASE_END_SHELLY = { x: 202.23, z: 2762.60, yaw: 4.1692 };
+  const SUNRISE_SHELLY = { x: 197.95, z: 2760.02, yaw: -2.114 };
+  const FH_WINDED = { x: 216.52, z: 2771.23, yaw: -2.114 };
+  const OBJ_TAJ = 'Head through the dark woods to Uncle Paul\'s house, the Taj Ma"Paul"';
+  // morning = the sunrise cutscene's last environment key (used if the scene could not give it)
+  const MORNING = { sky: 0xf6dcc8, fog: 0xe2d6c8, hemiSky: 0xffe2c0, hemiGround: 0x7a6448, hemiI: 2.1, sunColor: 0xffc27a, sunI: 3.3, sunPos: [-80, 30, 45] };
+  function setMorning(look) {   // morning light for the rest of Level 2 (onEnd.timeOfDay: morning, keepForRestOfLevel)
+    const g = look && look.skyGradient ? look.skyGradient.reduce((b, s) => (Math.abs(s[0] - 0.5) < Math.abs(b[0] - 0.5) ? s : b)) : null;
+    const sky = g ? g[1] : new THREE.Color(MORNING.sky);
+    scene.background.copy(sky);
+    scene.fog.color.copy(look && look.fog ? look.fog.color : new THREE.Color(MORNING.fog));
+    scene.fog.near = 60; scene.fog.far = 300;   // the game's own draw distance (tiles stream within 300 m)
+    if (hemiL) { hemiL.color.copy(look && look.hemi ? look.hemi.sky : new THREE.Color(MORNING.hemiSky)); hemiL.groundColor.copy(look && look.hemi ? look.hemi.ground : new THREE.Color(MORNING.hemiGround)); hemiL.intensity = look && look.hemi ? look.hemi.intensity : MORNING.hemiI; }
+    if (sunL) { sunL.color.copy(look && look.sun ? look.sun.color : new THREE.Color(MORNING.sunColor)); sunL.intensity = look && look.sun ? look.sun.intensity : MORNING.sunI; sunL.position.fromArray(look && look.sun ? look.sun.position : MORNING.sunPos); }
+    story.timeOfDay = 'morning';
+  }
+  function applyChaseEnd() {
+    if (story.chaseEndDone) return;
+    story.chaseEndDone = true;
+    hero.place(CHASE_END_SHELLY.x, CHASE_END_SHELLY.z, CHASE_END_SHELLY.yaw); heroToGround(); camYaw = CHASE_END_SHELLY.yaw; camInit = false;
+    fourHands.x = FH_WINDED.x; fourHands.z = FH_WINDED.z; fourHands.yaw = FH_WINDED.yaw; fourHands.tired = true;   // left behind, bent over and winded
+    if (fhRun) fhRun.stop(); if (fhIdle) fhIdle.reset().play();
+    story.mission2Complete = true; story.mission = 3; story.objectiveId = 'go_to_taj_ma_paul';
+    story.stage = 'free'; setObjective(OBJ_TAJ);   // woods stay dark (setDusk(2) from the chase)
+  }
+  function applySunrise(r) {
+    if (story.sunriseDone) return;
+    story.sunriseDone = true;
+    hero.place(SUNRISE_SHELLY.x, SUNRISE_SHELLY.z, SUNRISE_SHELLY.yaw); heroToGround(); camYaw = SUNRISE_SHELLY.yaw; camInit = false;
+    setMorning(r && r.endLook);
+    story.hasLight = true; story.lightOn = false; if (heldModel) heldModel.visible = true;   // flashlight still in his hand, switched off
+    story.objectiveId = 'go_to_taj_ma_paul'; story.stage = 'free'; setObjective(OBJ_TAJ);
+  }
+  function startChaseEnd() {
+    if (story.chaseEndStarted) return;
+    story.chaseEndStarted = true;
+    chase.active = false; chase.ended = true; story.stage = 'chaseEnd';
     railsOn = false; setObjective(''); arrow.visible = false; hudArrow.style.display = 'none';
-    say('fourhands_m4_out_of_breath');
-    if (fhRun) fhRun.fadeOut(0.3); if (fhIdle) fhIdle.reset().fadeIn(0.3).play();
-    fourHands.tired = true;
+    const hide = [hero.group, fourHands.group, moose.group, alicia.group, ...enemies.filter((e) => e.state !== 'dead').map((e) => e.group)].filter(Boolean);
+    const onScene = (r) => { if (r && r.id === 'level2_four_hands_out_of_breath') applyChaseEnd(r); else if (r && r.id === 'level2_sunrise') applySunrise(r); };
+    // world-coordinate scenes (no woods anchor); the sunrise is chained by playCutscene (trigger after_cutscene), also after a skip
+    playCutscene('level2_four_hands_out_of_breath', onScene, { anchor: { x: 0, y: 0, z: 0, yaw: 0 }, hide, groundAt })
+      .catch((e) => { console.warn('chase end / sunrise cutscene failed', e); applyChaseEnd(null); applySunrise(null); });
   }
+  function endChase() { startChaseEnd(); }   // old name kept for anything that still calls it
 
   function stepStory(dt) {
     stepMoose(dt);
+    stepEnemies(dt);
     // sunset trigger: moose beaten, Shelly close to the cabin
     if (story.stage === 'toCabin' && !story.sunsetStarted && Math.hypot(hero.x - SUNSET_TRIGGER.x, hero.z - SUNSET_TRIGGER.z) < SUNSET_TRIGGER.reach) startSunset();
     stepTalk(dt);
@@ -1189,7 +1372,7 @@ async function main() {
     stepChase(dt);
     if (alicia.mixer) { alicia.mixer.update(dt); alicia.group.position.set(alicia.x, groundAt(alicia.x, alicia.z), alicia.z); alicia.group.rotation.y = alicia.yaw; }
     // flashlight beam
-    if (story.hasLight && mode === 'foot') {
+    if (story.hasLight && story.lightOn !== false && mode === 'foot') {
       heldLight.intensity = 60;
       const gy = hero.groundY || 0;
       heldLight.position.set(hero.x, gy + 1.1, hero.z);
@@ -1203,7 +1386,21 @@ async function main() {
   streamHouses(spawn[0], spawn[2]); streamCars(spawn[0], spawn[2]);
   rebuildTrees(spawn[0], spawn[2]);
   hero.place(spawn[0], spawn[2], SPAWN_YAW); heroToGround();
-  hero.gear.toggle(true);   // he comes out of the tree still in the scuba gear
+  hero.gear.toggle(false);   // the old stand-in gear (yellow tanks stuck on his hips) is not used any more
+  // Lenny, Dec 16: Shelly enters Level 2 in the real scuba suit (Level 1's shelly_scuba_web.glb: wetsuit, mask, tank + BCD, regulator, fins),
+  // and goes back to his normal look when he says "I'm not walking through Maine in flippers."
+  let scubaOn = false;
+  const normalLook = hero.look, normalKids = hero.group.children.map((k) => [k, k.visible]);   // remember what was showing (fur pelts etc. stay hidden)
+  await hero.useScubaModel('models/l1/shelly_scuba_web.glb');
+  if (hero.scubaHolder) { scubaOn = true; hero.gear.toggle(false); }
+  function takeOffScuba() {
+    if (!scubaOn) return;
+    scubaOn = false;
+    hero.scubaHolder.visible = false;
+    for (const [k, v] of normalKids) k.visible = v;
+    hero.look = normalLook;
+    hero.gear.toggle(false);
+  }
   setMode('foot');
 
   // ---------- intro (missions.md, Mission 2 step 1 + voice-lines.md) ----------
@@ -1219,7 +1416,7 @@ async function main() {
     if (introT < 0) return;
     introT += dt;
     if (introStage === 0 && introT > 0.3) { introStage = 1; introT = 0; stepOutT = 1.7; introDur = say('shelly_m3_tree_exit'); }   // he steps out of the portal tree
-    else if (introStage === 1 && introT > introDur + 0.3) { introStage = 2; introT = 0; say('shelly_m3_ditch_gear'); hero.gear.toggle(false); scubaPile.visible = true; sfx.crash(0.15); }
+    else if (introStage === 1 && introT > introDur + 0.3) { introStage = 2; introT = 0; say('shelly_m3_ditch_gear'); takeOffScuba(); scubaPile.visible = true; sfx.crash(0.15); }
   }
   let introDur = 2.5, stepOutT = 0;
 
@@ -1238,7 +1435,7 @@ async function main() {
     if (mode === 'foot') {
       camYaw -= look * 0.006;
       let mv = forced ? (forced.move || { x: 0, y: 0, len: 0 }) : input.move;
-      if (((ctl().attack && !attackWas) || attackLatch) && story.fightOn) heroPunch();
+      if (((ctl().attack && !attackWas) || attackLatch) && (story.fightOn || enemyEngaged)) heroPunch();
       attackLatch = false;
       attackWas = ctl().attack;
       if (stepOutT > 0 || (started && introStage === 0)) { stepOutT -= dt; mv = { x: 0, y: 0.6, len: 0.6 }; camYaw = SPAWN_YAW; }   // walking out of the tree trunk
@@ -1333,15 +1530,33 @@ async function main() {
     if (camOverride) { camera.position.set(camOverride[0], camOverride[1], camOverride[2]); camera.lookAt(camOverride[3], camOverride[4], camOverride[5]); return; }
     let tx, ty, tz, dist, height;
     if (mode === 'car') { const c = cur.car; tx = c.x; tz = c.z; ty = c.groundY + 1.2; dist = cur.turret ? 9.5 : 8; height = cur.turret ? 3.8 : 3.2; }
-    else { tx = hero.x; tz = hero.z; ty = (hero.groundY || 0) + 1.5; dist = interiorOn ? 2.6 : 5.6; height = interiorOn ? 1.3 : 1.4; }
+    else { tx = hero.x; tz = hero.z; ty = (hero.groundY || 0) + 1.5; dist = interiorOn ? 2.4 : 5.6; height = interiorOn ? 1.75 : 1.4; }
     // keep the camera out of the big trees, the cabin and the houses: pull it in when something is in the way
     _rd.set(-Math.sin(camYaw) * dist, height + ty - ty, -Math.cos(camYaw) * dist); const full = _rd.length(); _rd.normalize();
     camRay.set(_ro.set(tx, ty, tz), _rd); camRay.far = full;
-    const hit = camRay.intersectObjects(camBlockers, true)[0];
-    if (hit) { const f = Math.max(1.2, hit.distance - 0.35) / full; dist *= f; height *= f; }
+    const inCabin = interiorOn && interior && mode !== 'car';
+    if (!inCabin) {
+      const hit = camRay.intersectObjects(camBlockers, true)[0];
+      if (hit) { const f = Math.max(1.2, hit.distance - 0.35) / full; dist *= f; height *= f; }
+    }
     let cx = tx - Math.sin(camYaw) * dist, cz = tz - Math.cos(camYaw) * dist;
     let cy = Math.max(ty + height, groundAt(cx, cz) + 1.0);
     let lx = tx, ly = ty, lz = tz;
+    if (inCabin) {
+      // Inside the cabin (Lenny's phone test: camera too tight). The room is only about 3.4 m deep, so instead of letting the
+      // walls and the hidden ceiling/collision meshes pull the camera into Shelly's head, sit it a bit higher than the wall
+      // tops (the cabin roof and the interior ceiling are hidden while inside) and keep it inside the room's footprint, so it
+      // looks down over his shoulder into the room and never ends up outside an outer wall.
+      const c = Math.cos(CABIN_ROT), sn = Math.sin(CABIN_ROT), ox = W.cabin.position[0], oz = W.cabin.position[2];
+      let clx = c * (cx - ox) - sn * (cz - oz), clz = sn * (cx - ox) + c * (cz - oz);
+      // stay in the same room as Shelly (bedroom and bathroom walls at local x 2.1 reach the ceiling)
+      const hlx = c * (tx - ox) - sn * (tz - oz), hlz = sn * (tx - ox) + c * (tz - oz);
+      const Z = hlx < 2.1 ? [-3.85, 1.85, -1.45, 1.45] : hlz < 0.58 ? [2.35, 4.1, -1.45, 0.4] : [2.35, 4.1, 0.8, 1.45];
+      clx = Math.max(Z[0], Math.min(Z[1], clx)); clz = Math.max(Z[2], Math.min(Z[3], clz));
+      if (Math.hypot(clx - hlx, clz - hlz) < 1.6) clz = Math.abs(Z[2] - hlz) > Math.abs(Z[3] - hlz) ? Z[2] : Z[3];   // backed against a wall: slide to the roomier side
+      cx = ox + c * clx + sn * clz; cz = oz - sn * clx + c * clz;
+      cy = interior.position.y + INTERIOR_FLOOR_Y + 2.3; ly = ty - 0.35;   // just under the wall tops
+    }
     if (spotCamK > 0.001 && spotCamSpot && SPOT_VIEW[spotCamSpot.id] && interior) {
       const V = SPOT_VIEW[spotCamSpot.id];
       interior.updateMatrixWorld();
@@ -1406,7 +1621,9 @@ async function main() {
     setCamYaw(y) { camYaw = y; },
     view(v) { camOverride = v; },
     turret() { const v = vehicles.find((w) => w.turret); const T = v.turret; return T && T.yaw ? { yaw: +T.yawA.toFixed(3), pitch: +T.pitchA.toFixed(3), shots: T.shots, target: T.target ? { x: +T.target.x.toFixed(1), z: +T.target.z.toFixed(1) } : null } : null; },
-    groundAt, RAILS, story, mooseState, alicia, chaseInfo: () => ({ endM: CHASE_END_M, walked: chase.walked, active: chase.active }), door: CABIN_DOOR, spots, openSpotById: (id) => { const sp = spots.find((s) => s.id === id); if (sp) openSpot(sp); return !!sp; }, spotInfo: () => spots.map((s) => ({ id: s.id, local: s.local && s.local.map((v) => +v.toFixed(2)), world: s.local && fromLocal(s.local[0], s.local[1]).map((v) => +v.toFixed(2)), opened: s.opened, open: +s.open.toFixed(2), hingeY: s.hinge ? +s.hinge.rotation.y.toFixed(2) : null, drawer: s.obj && s.kind === 'drawer' ? s.obj.position.toArray().map((v) => +v.toFixed(2)) : null })), bedroomSaid: () => bedroomSaid, nearSpot: () => nearSpot && nearSpot.id, localOf: () => toLocal(hero.x, hero.z).map((v) => +v.toFixed(2)), setStory: (k, v) => { story[k] = v; }, punch: () => heroPunch(),
+    scubaOn: () => scubaOn, groundAt, RAILS, story, enemies, shedBox: () => shedBox, interiorFloor: () => (interior ? interior.position.y + INTERIOR_FLOOR_Y : null), floorCheck() { if (!interior) return null; const rc = new THREE.Raycaster(new THREE.Vector3(hero.x, hero.group.position.y + 1.2, hero.z), new THREE.Vector3(0, -1, 0), 0, 3); const h = rc.intersectObject(interior, true)[0]; return { feet: +hero.group.position.y.toFixed(3), floorHit: h ? +h.point.y.toFixed(3) : null, terrain: +groundAt(hero.x, hero.z).toFixed(3), hit: h ? h.object.name : null }; }, camDist() { return +camera.position.distanceTo(new THREE.Vector3(hero.x, hero.group.position.y + 1.2, hero.z)).toFixed(2); }, mooseState, alicia, chaseInfo: () => ({ endM: CHASE_END_M, walked: chase.walked, active: chase.active }), door: CABIN_DOOR, spots, openSpotById: (id) => { const sp = spots.find((s) => s.id === id); if (sp) openSpot(sp); return !!sp; }, spotInfo: () => spots.map((s) => ({ id: s.id, local: s.local && s.local.map((v) => +v.toFixed(2)), world: s.local && fromLocal(s.local[0], s.local[1]).map((v) => +v.toFixed(2)), opened: s.opened, open: +s.open.toFixed(2), hingeY: s.hinge ? +s.hinge.rotation.y.toFixed(2) : null, drawer: s.obj && s.kind === 'drawer' ? s.obj.position.toArray().map((v) => +v.toFixed(2)) : null })), bedroomSaid: () => bedroomSaid, nearSpot: () => nearSpot && nearSpot.id, localOf: () => toLocal(hero.x, hero.z).map((v) => +v.toFixed(2)), setStory: (k, v) => { story[k] = v; }, punch: () => heroPunch(),
+    // test hook: jump to the end of the dark chase (flashlight in hand, near the 200 m point) so the chase-end cutscene triggers
+    debugChaseEnd() { takeOffScuba(); story.hasLight = true; if (heldModel) heldModel.visible = true; if (!chase.active && !chase.ended) startChase(); game.teleport(204.4, 2763.9, -2.114); fourHands.x = 214; fourHands.z = 2769.5; return game.state(); },
     railsInfo() { const o = railsOutside(hero.x, hero.z); return { on: railsOn, outside: +o.out.toFixed(2), distToEnd: +Math.hypot(hero.x - RAILS.end.x, hero.z - RAILS.end.z).toFixed(2), arrow: arrow.visible }; },
   };
   window.__game = game;

@@ -12,7 +12,7 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { gltfLoader, keepLod0 } from './gltf.js';
 
 const JSON_DIR = 'data/cutscenes/';
-export const CUTSCENE_IDS = ['level1_opening', 'level1_egg_roll', 'level1_christine_defeat', 'level2_moose_intro'];
+export const CUTSCENE_IDS = ['level1_opening', 'level1_egg_roll', 'level1_christine_defeat', 'level2_moose_intro', 'level2_four_hands_sunset', 'level2_four_hands_out_of_breath', 'level2_sunrise'];
 // The json files name models by their web path (web/models/...). Remaps for files the game ships under another name:
 // the Level 2 south woods ship as models/l2/woods_south.glb (0.66 MB slim copy of uncle_four_hands_woods_south_web.glb, same frame).
 const REMAP = { 'models/l2/uncle_four_hands_woods_south_web.glb': 'models/l2/woods_south.glb' };
@@ -62,7 +62,7 @@ const CSS = [
   '#csRoot.on { display: block; }',
   '#csRoot .csBar { position: absolute; left: 0; right: 0; height: var(--bar); background: #000; }',
   '#csTop { top: 0; } #csBot { bottom: 0; }',
-  '#csSub { position: absolute; left: 5%; right: 5%; bottom: calc(var(--bar) + 12px); text-align: center; color: #fff; font-size: clamp(15px, 4.3vmin, 26px); font-weight: 700; line-height: 1.25; text-shadow: -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000, 0 3px 6px #000; display: none; }',
+  '#csSub { position: absolute; left: max(5%, 14px, env(safe-area-inset-left)); right: max(5%, 14px, env(safe-area-inset-right)); overflow-wrap: anywhere; word-break: normal; box-sizing: border-box; bottom: calc(var(--bar) + 12px); text-align: center; color: #fff; font-size: clamp(15px, 4.3vmin, 26px); font-weight: 700; line-height: 1.25; text-shadow: -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000, 0 3px 6px #000; display: none; }',
   '#csSub small { display: block; font-size: 0.6em; color: #ffd27a; letter-spacing: 2px; margin-bottom: 2px; }',
   '#csTitle { position: absolute; left: 4%; right: 4%; top: 36%; overflow-wrap: break-word; text-align: center; color: #ffe9c9; font-size: clamp(26px, 9vmin, 58px); letter-spacing: 6px; font-weight: 900; text-shadow: 0 3px 14px #000; opacity: 0; }',
   '#csCredits { position: absolute; inset: 0; }',
@@ -158,6 +158,31 @@ function glowTexture(inner = 'rgba(255,255,255,1)', outer = 'rgba(255,255,255,0)
 
 // ================================================================ the player
 // env = { scene, camera, renderer } of the running game.
+// the blended look of environment.keys at time t: { skyGradient: [[h, Color]], fog, hemi, sun{color, glow, intensity, position}, fill, rim, sunDisc }
+export function envLookAt(env, t) {
+  const K = env.keys && env.keys.length ? env.keys : [{ t: 0 }];
+  let i = 0; while (i < K.length - 2 && t >= K[i + 1].t) i++;
+  let A = K[i], B = K[Math.min(i + 1, K.length - 1)];
+  let u = B.t > A.t ? Math.min(1, Math.max(0, (t - A.t) / (B.t - A.t))) : 0;
+  if (t <= K[0].t) u = 0;
+  if (t >= K[K.length - 1].t) { A = B = K[K.length - 1]; u = 0; }
+  u = (EASE[A.ease || 'linear'] || EASE.linear)(u);
+  const col = (x, y) => new THREE.Color(x).lerp(new THREE.Color(y), u), num = (x, y) => lerp(x ?? 0, y ?? 0, u);
+  const out = {};
+  const ga = A.skyGradient || env.skyGradient, gb = B.skyGradient || env.skyGradient;
+  if (ga && gb) out.skyGradient = ga.map((s, j) => { const sb = gb[Math.min(j, gb.length - 1)]; return [lerp(s[0], sb[0], u), col(s[1], sb[1])]; });
+  if (env.fog || A.fog) { const fa = Object.assign({}, env.fog, A.fog), fb = Object.assign({}, env.fog, B.fog); out.fog = { color: col(fa.color, fb.color), near: num(fa.near, fb.near), far: num(fa.far, fb.far) }; }
+  if (env.hemi || A.hemi) { const ha = Object.assign({}, env.hemi, A.hemi), hb = Object.assign({}, env.hemi, B.hemi); out.hemi = { sky: col(ha.sky, hb.sky), ground: col(ha.ground, hb.ground), intensity: num(ha.intensity, hb.intensity) }; }
+  for (const k of ['sun', 'fill', 'rim']) {
+    if (!env[k] && !A[k]) continue;
+    const la = Object.assign({}, env[k], A[k]), lb = Object.assign({}, env[k], B[k]);
+    out[k] = { color: col(la.color, lb.color), glow: col(la.glow || la.color, lb.glow || lb.color), intensity: num(la.intensity, lb.intensity), position: la.position.map((v, j) => lerp(v, lb.position[j], u)) };
+  }
+  const da = A.sunDisc || env.sunDisc || {}, db = B.sunDisc || env.sunDisc || {};
+  out.sunDisc = { intensity: num(da.intensity || 0, db.intensity || 0), sharpness: num(da.sharpness || 6000, db.sharpness || 6000) };
+  return out;
+}
+
 class Run {
   constructor(env, cs, adapter) {
     this.env = env; this.cs = cs; this.ad = adapter || {};
@@ -193,6 +218,12 @@ class Run {
       this.sets.set(sd.id, { def: sd, anchor, world, ownWorld, env: sd.environment || cs.environment, wasVisible: world ? world.visible : true });
     }
     for (const a of cs.actors || []) await this.makeActor(a);
+    // lights[]: spotlights that follow a prop (flashlight_spot rides the flashlight beam and lights Four Hands' face)
+    this.spots = [];
+    for (const L of cs.lights || []) {
+      const sp = new THREE.SpotLight(new THREE.Color(L.color || '#fff4dc'), 0, L.distance || 30, (L.angleDeg ?? 14) * Math.PI / 180, L.penumbra ?? 0.5, L.decay ?? 1);
+      sp.name = 'cs_light_' + L.id; this.root.add(sp); this.root.add(sp.target); this.spots.push({ L, sp });
+    }
     this.buildFx();
     // voices
     this.voiceBufs = new Map();
@@ -224,6 +255,11 @@ class Run {
       m = g.scene.clone(true); keepLod0(m);
       m.traverse((o) => { if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(cheapMaterial) : cheapMaterial(o.material); });
       if (a.clips || (g.animations.length && a.animation)) { rec.mixer = new THREE.AnimationMixer(m); for (const clip of g.animations) rec.clips[clip.name] = clip; }
+    }
+    if (a.unlit) {
+      // glow props (flashlight beam): unlit, additive, no depth write, both sides, drawn last, no fog; vertex colours fade it along its length
+      const u = a.unlit;
+      m.traverse((o) => { if (o.isMesh) { const hasVC = !!o.geometry.getAttribute('color'); o.material = new THREE.MeshBasicMaterial({ color: new THREE.Color(u.color || '#ffffff'), vertexColors: hasVC, transparent: true, opacity: u.opacity ?? 1, blending: u.additive === false ? THREE.NormalBlending : THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: u.fog ?? false }); o.renderOrder = 3; o.frustumCulled = false; } });
     }
     if (a.scale && a.type !== 'character') m.scale.setScalar(a.scale);
     if (a.type === 'character') { m.rotation.y = a.modelYaw || 0; m.scale.setScalar(a.scale || 1); }
@@ -273,9 +309,10 @@ class Run {
     if (this.sky) { this.root.remove(this.sky); this.sky.geometry.dispose(); this.sky.material.dispose(); this.sky = null; }
     if (!env) return;
     const scene = this.env.scene, anchor = this.setFor(this.curSet).anchor;
-    const add = (l) => { anchor.add(l); this.lights.push(l); if (l.target) { anchor.add(l.target); this.lights.push(l.target); } };
-    if (env.hemi) add(new THREE.HemisphereLight(new THREE.Color(env.hemi.sky), new THREE.Color(env.hemi.ground), env.hemi.intensity));
-    for (const k of ['sun', 'fill', 'rim']) if (env[k]) { const d = new THREE.DirectionalLight(new THREE.Color(env[k].color), env[k].intensity); d.position.fromArray(env[k].position); add(d); }
+    const add = (l) => { anchor.add(l); this.lights.push(l); if (l.target) { anchor.add(l.target); this.lights.push(l.target); } return l; };
+    this.envL = {}; this.envBase = env; this.envKeys = null;
+    if (env.hemi) this.envL.hemi = add(new THREE.HemisphereLight(new THREE.Color(env.hemi.sky), new THREE.Color(env.hemi.ground), env.hemi.intensity));
+    for (const k of ['sun', 'fill', 'rim']) if (env[k]) { const d = new THREE.DirectionalLight(new THREE.Color(env[k].color), env[k].intensity); d.position.fromArray(env[k].position); this.envL[k] = add(d); }
     for (const p of env.pointLights || []) { const l = new THREE.PointLight(new THREE.Color(p.color), p.intensity, p.distance || 0, p.decay ?? 1.2); l.position.fromArray(p.position); add(l); }
     if (env.interior) { scene.fog = null; scene.background = new THREE.Color(env.background || '#d9d6cf'); return; }
     if (env.fog) { scene.fog = new THREE.Fog(new THREE.Color(env.fog.color), env.fog.near, env.fog.far); scene.background = new THREE.Color(env.fog.color); }
@@ -288,11 +325,37 @@ class Run {
         uniforms: { uSun: { value: sun }, uSunColor: { value: new THREE.Color(env.sun ? (env.sun.glow || env.sun.color) : '#000000') } },
         vertexShader: 'varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
         fragmentShader: 'varying vec3 vDir; uniform vec3 uSun; uniform vec3 uSunColor; void main(){ float h = clamp(vDir.y * 0.5 + 0.5, 0.0, 1.0); vec3 col = ' + v3(stops[0][1]) + ';\n' + body + '\n float s = max(dot(normalize(vDir), uSun), 0.0); col += uSunColor * (pow(s, 24.0) * 0.55 + pow(s, 400.0) * 1.4); gl_FragColor = vec4(col, 1.0); }' });
+      if (env.keys && env.keys.length) this.buildEnvKeys(env, mat);
       this.sky = new THREE.Mesh(new THREE.SphereGeometry(400, 24, 12), mat); this.sky.renderOrder = -10; this.sky.frustumCulled = false;
       // the sky dome turns with the anchor group so the sun direction stays in anchor space
       this.root.add(this.sky); this.sky.rotation.y = anchor.rotation.y;
       scene.background = null;
     }
+  }
+
+  // environment.keys (FORMAT.md, sunrise): time-of-day keyframes blended each frame; same as _preview-tool/player.js buildEnvKeys/applyEnvAt
+  buildEnvKeys(env, mat) {
+    const n = env.skyGradient.length;
+    for (const k of env.keys) if (k.skyGradient && k.skyGradient.length !== n) throw new Error('environment.keys: every skyGradient needs ' + n + ' stops');
+    const u = mat.uniforms;
+    u.uH = { value: Array.from({ length: 8 }, (_, i) => env.skyGradient[Math.min(i, n - 1)][0]) };
+    u.uC = { value: Array.from({ length: 8 }, () => new THREE.Color()) };
+    u.uN = { value: n }; u.uDisc = { value: 0 }; u.uDiscPow = { value: 6000 };
+    mat.fragmentShader = 'varying vec3 vDir; uniform vec3 uSun; uniform vec3 uSunColor; uniform float uH[8]; uniform vec3 uC[8]; uniform int uN; uniform float uDisc; uniform float uDiscPow; void main(){ float h = clamp(vDir.y * 0.5 + 0.5, 0.0, 1.0); vec3 col = uC[0];\n for (int i = 1; i < 8; i++) { if (i >= uN) break; col = mix(col, uC[i], smoothstep(uH[i - 1], uH[i], h)); }\n float s = max(dot(normalize(vDir), uSun), 0.0); col += uSunColor * (pow(s, 24.0) * 0.55 + pow(s, 400.0) * 1.4); col += uSunColor * uDisc * smoothstep(1.0 - 1.0 / uDiscPow, 1.0 - 0.5 / uDiscPow, s); gl_FragColor = vec4(col, 1.0); }';
+    mat.needsUpdate = true;
+    this.envKeys = env.keys;
+  }
+  applyEnvAt(t) {
+    const K = this.envKeys; if (!K || !this.sky) return;
+    const lk = envLookAt(this.envBase, t);
+    const uu = this.sky.material.uniforms, scene = this.env.scene;
+    uu.uDisc.value = lk.sunDisc.intensity || 0; uu.uDiscPow.value = lk.sunDisc.sharpness || 6000;
+    for (let j = 0; j < 8; j++) { const g = lk.skyGradient[Math.min(j, lk.skyGradient.length - 1)]; uu.uH.value[j] = g[0]; uu.uC.value[j].copy(g[1]); }
+    if (scene.fog && lk.fog) { scene.fog.color.copy(lk.fog.color); scene.fog.near = lk.fog.near; scene.fog.far = lk.fog.far; }
+    const L = this.envL;
+    if (L.hemi && lk.hemi) { L.hemi.color.copy(lk.hemi.sky); L.hemi.groundColor.copy(lk.hemi.ground); L.hemi.intensity = lk.hemi.intensity; }
+    for (const k of ['sun', 'fill', 'rim']) { const l = L[k], v = lk[k]; if (!l || !v) continue; l.color.copy(v.color); l.intensity = v.intensity; l.position.fromArray(v.position);
+      if (k === 'sun') { uu.uSun.value.fromArray(v.position).normalize(); uu.uSunColor.value.copy(v.glow); } }
   }
 
   poseAt(rec, t) {
@@ -339,6 +402,7 @@ class Run {
       }
       this.applyEnv(this.setFor(setId).env);
     }
+    this.applyEnvAt(t);
     const set = this.setFor(setId);
     // world nodes: hidden nodes, material overrides, yaw keys (worldNodes) and the per-set visibility/spin lists
     if (set.world) {
@@ -379,7 +443,7 @@ class Run {
     for (const [, rec] of this.actors) {
       const at = rec.def.attach; if (!at || rec.skip) continue;
       const host = this.actors.get(at.actor); if (!host || !host.model) continue;
-      if (!rec.bone) host.model.traverse((o) => { if (!rec.bone && o.isBone && o.name === at.bone) rec.bone = o; });
+      if (!rec.bone) host.model.traverse((o) => { if (!rec.bone && (at.node ? o.name === at.node : o.isBone && o.name === at.bone)) rec.bone = o; });
       const bone = rec.bone; if (!bone) continue;
       const anchor = rec.set.anchor;
       host.holder.updateMatrixWorld(true);
@@ -391,9 +455,27 @@ class Run {
         const grip = rec.gripObj || (rec.gripObj = rec.model.getObjectByName(at.gripNode));
         if (grip) { anchor.updateMatrixWorld(true); const gw = anchor.worldToLocal(grip.getWorldPosition(_v1)); rec.holder.position.sub(gw.sub(rec.holder.position)); }
       }
-      rec.holder.visible = rec.holder.visible && host.holder.visible && (at.visibleFrom ?? -1e9) <= t && t < (at.visibleTo ?? 1e9);
+      let on = (at.visibleFrom ?? -1e9) <= t && t < (at.visibleTo ?? 1e9);
+      if (at.visibleWindows) on = on && at.visibleWindows.some(([a0, a1]) => a0 <= t && t < a1);   // flashlight clicks
+      rec.holder.visible = rec.holder.visible && host.holder.visible && on;
     }
     this.root.updateMatrixWorld(true);
+    // spotlights following a prop: position on the prop, aimed down its local -Z, faded in/out per window
+    for (const { L, sp } of this.spots || []) {
+      let k = 0;
+      for (const w of L.windows || [{ from: 0, to: 1e9 }]) {
+        const fi = w.fadeIn ?? L.fade ?? 0.2, fo = w.fadeOut ?? L.fade ?? 0.2;
+        if (t >= w.from - fi && t <= w.to + fo) { const a = fi > 0 ? Math.min(1, (t - (w.from - fi)) / fi) : 1, b = fo > 0 ? Math.min(1, ((w.to + fo) - t) / fo) : 1; k = Math.max(k, Math.max(0, Math.min(a, b))); }
+      }
+      const src = this.actors.get(L.follow);
+      sp.intensity = (L.intensity ?? 20) * k * (src && src.holder.visible === false && L.followVisibility ? 0 : 1);
+      if (src) {
+        const o = src.holder.getWorldPosition(_v1), dir = _v2.set(0, 0, -1).applyQuaternion(src.holder.getWorldQuaternion(_q1));
+        this.root.worldToLocal(o); sp.position.copy(o);
+        const tw = src.holder.getWorldPosition(new THREE.Vector3()).add(dir.multiplyScalar(10)); this.root.worldToLocal(tw); sp.target.position.copy(tw);
+        sp.updateMatrixWorld(true); sp.target.updateMatrixWorld(true);
+      }
+    }
     // camera
     let cam = shot.camera, lt = t - shot.start;
     for (const c of shot.cuts || []) if (lt >= c.t) { cam = c.camera; lt = t - shot.start - c.t; }
@@ -415,6 +497,8 @@ class Run {
       const k = e.amplitude * (1 - a / e.duration) ** 2, n = (f) => Math.sin(a * f) * Math.cos(a * f * 0.7 + 1);
       pos.x += n(61) * k; pos.y += n(47) * k; tgt.y += n(53) * k * 0.6; tgt.x += n(39) * k * 0.6;
     }
+    // optional ground floor from the game (Level 2 terrain): never put the camera under the ground the game actually draws
+    if (this.ad.cameraFloor) { const gy = this.ad.cameraFloor(pos.x, pos.z); if (gy != null && isFinite(gy) && pos.y < gy + 0.45) pos.y = gy + 0.45; }
     this.cam.position.copy(pos); this.cam.lookAt(tgt);
     // portrait phones: the shots are framed for a wide screen, so widen the view until it covers about a 3:4 frame's width
     let vf = fov; const asp = this.cam.aspect || 1;
@@ -488,8 +572,8 @@ class Run {
     const subKey = o.sub ? o.sub.speaker + '|' + o.sub.text : '';
     if (subKey !== U.lastSub) {
       U.lastSub = subKey; U.sub.style.display = o.sub ? 'block' : 'none';
-      if (o.sub) { U.sub.textContent = ''; if (this.cs.subtitles.showSpeakerName !== false) { const sm = document.createElement('small'); sm.textContent = o.sub.speaker; U.sub.appendChild(sm); } U.sub.appendChild(document.createTextNode(o.sub.text)); }
-    }
+      if (o.sub) { U.sub.textContent = ''; U.sub.style.fontSize = ''; U.sub.style.maxWidth = ''; if (this.cs.subtitles.showSpeakerName !== false) { const sm = document.createElement('small'); sm.textContent = o.sub.speaker; U.sub.appendChild(sm); } U.sub.appendChild(document.createTextNode(o.sub.text)); this.fitCreditWidth(U.sub, window.innerWidth); U.subFitW = window.innerWidth; }
+    } else if (o.sub && U.subFitW !== window.innerWidth) { U.sub.style.fontSize = ''; U.sub.style.maxWidth = ''; this.fitCreditWidth(U.sub, window.innerWidth); U.subFitW = window.innerWidth; }
     U.title.style.opacity = o.title ? o.title.alpha : 0; if (o.title && (U.title.textContent !== o.title.text || U.titleFitW !== window.innerWidth)) { U.title.textContent = o.title.text; U.title.style.fontSize = ''; U.titleFitW = window.innerWidth; if (o.title.text) this.fitCreditWidth(U.title, window.innerWidth); }
     if (!this.skipping) U.fade.style.opacity = o.fade;
     U.flash.style.opacity = o.flash;
@@ -612,6 +696,8 @@ async function play(id, opts) {
     // the end state: everything at its last pose (front door open, Gavin gone, ...)
     run.seek(cs.duration);
     const result = { id, skipped, onEnd: cs.onEnd || {} };
+    if (result.onEnd.timeOfDay && cs.environment) result.endLook = envLookAt(cs.environment, cs.duration);   // keep the last key's lighting (sunrise: morning)
+    if (result.onEnd.flashlight) result.flashlight = result.onEnd.flashlight;
     try { if (ad.end) await ad.end(run, result); } catch (e) { console.error('cutscene end failed', id, e); }
     if (!run.holding) { renderer.render = origRender; run.restoreGameLook(); run.dispose(); }
     current = null;
@@ -619,7 +705,8 @@ async function play(id, opts) {
     if (run.holding) document.body.classList.add('cs-hold');
     U.sub.style.display = 'none'; U.title.style.opacity = 0; U.flash.style.opacity = 0; U.credits.textContent = ''; U.lastSub = U.lastCred = '#';
     // come back from black (the end fade or the skip fade) over the new game state
-    if (parseFloat(U.fade.style.opacity) > 0.01) { U.fade.style.transition = 'opacity .45s'; requestAnimationFrame(() => { U.fade.style.opacity = '0'; }); setTimeout(() => { if (!current) U.root.classList.remove('on'); U.fade.style.transition = 'none'; }, 520); }
+    if (opts.holdBlack) { U.fade.style.transition = 'none'; U.fade.style.opacity = '1'; }
+    else if (parseFloat(U.fade.style.opacity) > 0.01) { U.fade.style.transition = 'opacity .45s'; requestAnimationFrame(() => { U.fade.style.opacity = '0'; }); setTimeout(() => { if (!current) U.root.classList.remove('on'); U.fade.style.transition = 'none'; }, 520); }
     else U.root.classList.remove('on');
     resolveDone(result);
   }
@@ -763,6 +850,15 @@ export function installCutscenes(game) {
   window.__cutscene = { play: playCutscene, skip: game.skipCutscene, state: game.cutsceneState, preload: preloadCutscene, freeze: freezeCutscene };
 }
 
+// State of the playing cutscene (null when none) and a skip call, for games without installCutscenes (Level 2) and for tests.
+export function cutsceneState() {
+  if (!current) return null;
+  const r = current, sky = r.sky && r.sky.material.uniforms;
+  return { id: r.cs.id, t: +r.t.toFixed(2), playing: !!r.playing, spots: (r.spots || []).map(({ L, sp }) => ({ id: L.id, intensity: +sp.intensity.toFixed(2) })),
+    props: [...r.actors].filter(([, a]) => a.def.type === 'prop').map(([id, a]) => ({ id, visible: !!a.holder.visible })), sunDisc: sky && sky.uDisc ? +sky.uDisc.value.toFixed(2) : null };
+}
+export function skipCutscene() { if (current && current.skipNow) current.skipNow(); }
+
 // Test helper: hold the playing cutscene on time t (null = carry on from there).
 export function freezeCutscene(t) { if (current) current.frozen = t == null ? null : Math.max(0, Math.min(current.cs.duration - 1e-3, t)); return !!current; }
 
@@ -782,6 +878,7 @@ export async function preloadCutscene(id) {
 //   Level 2: playCutscene('level2_moose_intro', (r) => { ...place Shelly + the moose from r.player / r.enemies[0], start the fight... })
 //   opts: { scene, camera, renderer } (default: window.__game's), anchor {x, y, z, yaw} (default: the south woods placement W.woods),
 //         hide: [Object3D] kept invisible while it plays (default: Level 2's hero.group and moose.group)
+//         groundAt(x, z): the game's ground height, keeps the camera above the terrain; chain: false = don't play an after_cutscene scene
 export async function playCutscene(id, onDone, opts = {}) {
   const g = window.__game || {};
   if (id.startsWith('level1_') && g.cutscenePlayer && g.level === 'level-1') {
@@ -794,10 +891,25 @@ export async function playCutscene(id, onDone, opts = {}) {
   anchor = anchor || { x: 0, y: 0, z: 0, yaw: 0 };
   const hide = opts.hide || [g.hero && g.hero.group, g.moose && g.moose.group, g.fourHands && g.fourHands.group];
   const toWorld = (p, yaw) => { const c = Math.cos(anchor.yaw), s = Math.sin(anchor.yaw); return { x: anchor.x + c * p[0] + s * p[2], y: anchor.y + p[1], z: anchor.z - s * p[0] + c * p[2], yaw: (yaw || 0) + anchor.yaw }; };
-  const res = await play(id, { env, adapter: { anchor: () => anchor, hideWhilePlaying: () => hide, end() {} } });
+  // trigger.type "after_cutscene": a scene that plays straight after this one ends or is skipped (sunrise after the chase end)
+  const nextId = opts.chain === false ? null : await findAfterCutscene(id);
+  if (nextId) preloadCutscene(nextId);
+  const res = await play(id, { env, holdBlack: !!nextId, adapter: { anchor: () => anchor, hideWhilePlaying: () => hide, cameraFloor: opts.groundAt || null, end() {} } });
   const oe = res.onEnd || {};
   if (oe.player && oe.player.pos) res.player = toWorld(oe.player.pos, oe.player.yaw);
   res.enemies = (oe.enemies || []).map((e) => ({ actor: e.actor, ...toWorld(e.pos, e.yaw) }));
+  res.npcs = (oe.npcs || []).filter((n) => n.pos).map((n) => ({ actor: n.actor, pose: n.pose, ...toWorld(n.pos, n.yaw) }));
+  if (nextId) res.next = nextId;
   if (onDone) { try { onDone(res); } catch (e) { console.error(e); } }
-  return res;
+  if (!nextId) return res;
+  try { return await playCutscene(nextId, onDone, opts); }
+  catch (e) { const U = overlay(); U.fade.style.opacity = '0'; U.root.classList.remove('on'); throw e; }
+}
+async function findAfterCutscene(id) {
+  const lv = id.split('_')[0] + '_';
+  for (const cid of CUTSCENE_IDS) {
+    if (cid === id || !cid.startsWith(lv)) continue;
+    try { const c = await loadJson(cid); if (c.trigger && c.trigger.type === 'after_cutscene' && c.trigger.after === id) return cid; } catch (e) { /* not there */ }
+  }
+  return null;
 }

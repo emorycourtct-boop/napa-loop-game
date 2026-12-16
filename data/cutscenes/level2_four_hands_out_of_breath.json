@@ -1,0 +1,918 @@
+{
+ "schema": "gta-cutscene/1",
+ "id": "level2_four_hands_out_of_breath",
+ "title": "Level 2: end of the dark chase, Four Hands runs out of breath",
+ "level": "level-2",
+ "mission": "mission_2_steps_6_8 (dark chase, end of Mission 2)",
+ "duration": 11.4,
+ "skippable": true,
+ "skip": {
+  "allowed": true,
+  "button": "SKIP",
+  "position": "top_right",
+  "fadeMs": 150,
+  "showAfterMs": 0
+ },
+ "subtitles": {
+  "enabled": true,
+  "position": "bottom_center",
+  "showSpeakerName": true
+ },
+ "letterbox": true,
+ "aspect": "any (phone portrait + landscape): key characters kept inside the centre 9:16 strip of the 16:9 frame",
+ "world": {
+  "model": "assets/level-2-part-2/environment/terrain/tile_1_1/tile_1_1_web.glb",
+  "gameLoaded": true,
+  "previewExtras": [
+   {
+    "path": "assets/level-2/buildings/uncle_four_hands_woods/uncle_four_hands_woods_web.glb",
+    "position": [
+     362,
+     -92.29,
+     2880.5
+    ],
+    "rotY": 0.60007
+   },
+   {
+    "path": "assets/level-2-part-2/environment/terrain/tile_1_0/tile_1_0_web.glb",
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "rotY": 0
+   },
+   {
+    "instances": {
+     "placement": "assets/level-2-part-2/environment/terrain/tile_1_0/tile_1_0_placement.json",
+     "types": {
+      "tree_spruce": "assets/level-2-part-2/environment/trees/tree_spruce/tree_spruce_web.glb",
+      "tree_fir": "assets/level-2-part-2/environment/trees/tree_fir/tree_fir_web.glb",
+      "tree_maple": "assets/level-2-part-2/environment/trees/tree_maple/tree_maple_web.glb",
+      "tree_birch": "assets/level-2-part-2/environment/trees/tree_birch/tree_birch_web.glb",
+      "sapling": "assets/level-2-part-2/environment/trees/sapling/sapling_web.glb",
+      "fern": "assets/level-2-part-2/environment/undergrowth/fern/fern_web.glb",
+      "shrub": "assets/level-2-part-2/environment/undergrowth/shrub/shrub_web.glb",
+      "stump": "assets/level-2-part-2/environment/undergrowth/stump/stump_web.glb",
+      "slash_pile": "assets/level-2-part-2/environment/undergrowth/slash_pile/slash_pile_web.glb",
+      "brush_pile": "assets/level-2-part-2/environment/undergrowth/slash_pile/slash_pile_web.glb"
+     },
+     "center": [
+      211,
+      2768
+     ],
+     "radius": 100
+    }
+   },
+   {
+    "instances": {
+     "placement": "assets/level-2-part-2/environment/terrain/tile_1_1/tile_1_1_placement.json",
+     "types": {
+      "tree_spruce": "assets/level-2-part-2/environment/trees/tree_spruce/tree_spruce_web.glb",
+      "tree_fir": "assets/level-2-part-2/environment/trees/tree_fir/tree_fir_web.glb",
+      "tree_maple": "assets/level-2-part-2/environment/trees/tree_maple/tree_maple_web.glb",
+      "tree_birch": "assets/level-2-part-2/environment/trees/tree_birch/tree_birch_web.glb",
+      "sapling": "assets/level-2-part-2/environment/trees/sapling/sapling_web.glb",
+      "fern": "assets/level-2-part-2/environment/undergrowth/fern/fern_web.glb",
+      "shrub": "assets/level-2-part-2/environment/undergrowth/shrub/shrub_web.glb",
+      "stump": "assets/level-2-part-2/environment/undergrowth/stump/stump_web.glb",
+      "slash_pile": "assets/level-2-part-2/environment/undergrowth/slash_pile/slash_pile_web.glb",
+      "brush_pile": "assets/level-2-part-2/environment/undergrowth/slash_pile/slash_pile_web.glb"
+     },
+     "center": [
+      211,
+      2768
+     ],
+     "radius": 100
+    }
+   }
+  ]
+ },
+ "anchor": {
+  "type": "world",
+  "note": "world coordinates"
+ },
+ "environment": {
+  "timeOfDay": "night, pitch dark (after Shelly leaves the cabin with the flashlight)",
+  "restoreOnEnd": false,
+  "skyGradient": [
+   [
+    0,
+    "#0c1428"
+   ],
+   [
+    0.42,
+    "#070c1a"
+   ],
+   [
+    0.5,
+    "#050812"
+   ],
+   [
+    0.75,
+    "#03050c"
+   ],
+   [
+    1,
+    "#020308"
+   ]
+  ],
+  "fog": {
+   "color": "#04060c",
+   "near": 8,
+   "far": 45
+  },
+  "hemi": {
+   "sky": "#3d5080",
+   "ground": "#0b0d14",
+   "intensity": 0.9
+  },
+  "sun": {
+   "color": "#a8bcee",
+   "glow": "#000000",
+   "intensity": 0.8,
+   "position": [
+    25,
+    45,
+    -15
+   ],
+   "note": "moonlight, cool and dim, from high south-east"
+  },
+  "fill": {
+   "color": "#2c3c66",
+   "intensity": 0.2,
+   "position": [
+    -25,
+    15,
+    30
+   ]
+  },
+  "note": "Night: moonlight plus Shelly's flashlight beam are the only light. Keep night after the cutscene (free roam stays dark).",
+  "rim": {
+   "color": "#a8c0ff",
+   "intensity": 3.0,
+   "position": [
+    -8,
+    6,
+    10
+   ]
+  }
+ },
+ "actors": [
+  {
+   "id": "four_hands",
+   "type": "character",
+   "model": {
+    "path": "web/models/l2/four_hands_chase_end_perf.glb",
+    "exists": false,
+    "fullPath": "cutscenes/level-2/four-hands-out-of-breath/four_hands_perf.glb",
+    "previewFallback": "cutscenes/level-2/four-hands-out-of-breath/four_hands_perf.glb",
+    "note": "Uncle Four Hands, shirtless, blue shorts (derived from assets/level-2/characters/four_hands/four_hands_web.glb, not modified): one baked clip 'perf' 0-11.4 s, 24 fps. Runs, staggers, slows and stops, blends into bent over with both hands on his knees by about 1.7 s, heavy breathing (fast chest and shoulder heave, small head bob), lifts his head a little toward Shelly when Shelly speaks."
+   },
+   "modelYaw": 0,
+   "scale": 1,
+   "animation": [
+    {
+     "t": 0,
+     "clip": "perf",
+     "loop": false
+    }
+   ],
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       218.919,
+       -98.45,
+       2772.681
+      ],
+      "yaw": -2.114
+     },
+     {
+      "t": 0.2,
+      "pos": [
+       218.319,
+       -98.524,
+       2772.319
+      ],
+      "yaw": -2.114
+     },
+     {
+      "t": 0.4,
+      "pos": [
+       217.763,
+       -98.599,
+       2771.983
+      ],
+      "yaw": -2.114
+     },
+     {
+      "t": 0.6,
+      "pos": [
+       217.292,
+       -98.677,
+       2771.699
+      ],
+      "yaw": -2.114
+     },
+     {
+      "t": 0.8,
+      "pos": [
+       216.933,
+       -98.737,
+       2771.482
+      ],
+      "yaw": -2.114
+     },
+     {
+      "t": 1,
+      "pos": [
+       216.676,
+       -98.779,
+       2771.327
+      ],
+      "yaw": -2.114
+     },
+     {
+      "t": 1.2,
+      "pos": [
+       216.539,
+       -98.802,
+       2771.244
+      ],
+      "yaw": -2.114
+     },
+     {
+      "t": 1.3,
+      "pos": [
+       216.522,
+       -98.805,
+       2771.234
+      ],
+      "yaw": -2.114
+     },
+     {
+      "t": 11.4,
+      "pos": [
+       216.522,
+       -98.805,
+       2771.234
+      ],
+      "yaw": -2.114
+     }
+    ]
+   },
+   "note": "Runs north-west after Shelly and stops at (273.28, -92.14, 2805.5), facing along the route (yaw -2.114). Stays bent over to the end."
+  },
+  {
+   "id": "shelly",
+   "type": "character",
+   "model": {
+    "path": "web/models/l2/shelly_chase_end_perf.glb",
+    "exists": false,
+    "fullPath": "cutscenes/level-2/four-hands-out-of-breath/shelly_perf.glb",
+    "previewFallback": "cutscenes/level-2/four-hands-out-of-breath/shelly_perf.glb",
+    "note": "Shelly in his red Costco polo (derived from assets/characters/shelly/shelly_web.glb, not modified, no scuba): one baked clip 'perf' 0-11.4 s. Runs with the flashlight in his right fist, slows and stops, raises the right arm to aim the flashlight while turned back toward Four Hands (5.9-6.7 s), holds it, lowers it as he turns back (8.7-9.3 s), walks."
+   },
+   "modelYaw": 0,
+   "scale": 1,
+   "animation": [
+    {
+     "t": 0,
+     "clip": "perf",
+     "loop": false
+    }
+   ],
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       212.242,
+       -99.503,
+       2768.65
+      ],
+      "yaw": -2.114
+     },
+     {
+      "t": 0.4,
+      "pos": [
+       211.454,
+       -99.62,
+       2768.174
+      ],
+      "yaw": -2.114
+     },
+     {
+      "t": 0.8,
+      "pos": [
+       210.667,
+       -99.71,
+       2767.699
+      ],
+      "yaw": -2.114
+     },
+     {
+      "t": 1.2,
+      "pos": [
+       209.878,
+       -99.796,
+       2767.223
+      ],
+      "yaw": -2.114
+     },
+     {
+      "t": 1.6,
+      "pos": [
+       209.09,
+       -99.857,
+       2766.747
+      ],
+      "yaw": -2.114
+     },
+     {
+      "t": 2,
+      "pos": [
+       208.303,
+       -99.913,
+       2766.272
+      ],
+      "yaw": -2.114
+     },
+     {
+      "t": 2.4,
+      "pos": [
+       207.52,
+       -99.958,
+       2765.799
+      ],
+      "yaw": -2.114
+     },
+     {
+      "t": 2.8,
+      "pos": [
+       206.789,
+       -100.0,
+       2765.358
+      ],
+      "yaw": -2.114
+     },
+     {
+      "t": 3.2,
+      "pos": [
+       206.173,
+       -100.035,
+       2764.986
+      ],
+      "yaw": -2.114
+     },
+     {
+      "t": 3.6,
+      "pos": [
+       205.688,
+       -100.069,
+       2764.693
+      ],
+      "yaw": -2.114
+     },
+     {
+      "t": 4,
+      "pos": [
+       205.29,
+       -100.101,
+       2764.453
+      ],
+      "yaw": -2.114
+     },
+     {
+      "t": 4.4,
+      "pos": [
+       204.914,
+       -100.145,
+       2764.226
+      ],
+      "yaw": -2.114
+     },
+     {
+      "t": 4.8,
+      "pos": [
+       204.59,
+       -100.202,
+       2764.03
+      ],
+      "yaw": -2.114
+     },
+     {
+      "t": 5.2,
+      "pos": [
+       204.423,
+       -100.232,
+       2763.93
+      ],
+      "yaw": -2.114
+     },
+     {
+      "t": 5.6,
+      "pos": [
+       204.395,
+       -100.237,
+       2763.913
+      ],
+      "yaw": -2.114
+     },
+     {
+      "t": 5.7,
+      "pos": [
+       204.395,
+       -100.237,
+       2763.913
+      ],
+      "yaw": -2.114
+     },
+     {
+      "t": 5.95,
+      "pos": [
+       204.395,
+       -100.237,
+       2763.913
+      ],
+      "yaw": -2.114,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 6.85,
+      "pos": [
+       204.395,
+       -100.237,
+       2763.913
+      ],
+      "yaw": 1.0276
+     },
+     {
+      "t": 8.75,
+      "pos": [
+       204.395,
+       -100.237,
+       2763.913
+      ],
+      "yaw": 1.0276,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 9.45,
+      "pos": [
+       204.395,
+       -100.237,
+       2763.913
+      ],
+      "yaw": 4.1692
+     },
+     {
+      "t": 9.7,
+      "pos": [
+       204.117,
+       -100.286,
+       2763.745
+      ],
+      "yaw": 4.1692
+     },
+     {
+      "t": 10,
+      "pos": [
+       203.783,
+       -100.345,
+       2763.543
+      ],
+      "yaw": 4.1692
+     },
+     {
+      "t": 10.4,
+      "pos": [
+       203.338,
+       -100.424,
+       2763.274
+      ],
+      "yaw": 4.1692
+     },
+     {
+      "t": 10.8,
+      "pos": [
+       202.893,
+       -100.503,
+       2763.006
+      ],
+      "yaw": 4.1692
+     },
+     {
+      "t": 11.1,
+      "pos": [
+       202.559,
+       -100.563,
+       2762.804
+      ],
+      "yaw": 4.1692
+     },
+     {
+      "t": 11.4,
+      "pos": [
+       202.225,
+       -100.619,
+       2762.603
+      ],
+      "yaw": 4.1692
+     }
+    ]
+   },
+   "note": "Runs away from Four Hands along the route (yaw -2.114), slowing from about 2.3 m/s, stops 14.2 m ahead of Four Hands at (261.15, -92.80, 2798.18). Eased 180 degree turn to face Four Hands (yaw 1.028) from 5.95 to 6.85 s, eased turn back 8.75-9.45 s, walks off north-west at 1.3 m/s."
+  },
+  {
+   "id": "flashlight",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l2/tactical_flashlight_web.glb",
+    "exists": false,
+    "fullPath": "assets/level-2/props/tactical_flashlight/tactical_flashlight_web.glb",
+    "previewFallback": "assets/level-2/props/tactical_flashlight/tactical_flashlight_web.glb"
+   },
+   "attach": {
+    "actor": "shelly",
+    "bone": "hand_r",
+    "offset": [
+     -0.019,
+     0.104,
+     -0.004
+    ],
+    "rot": [
+     1.2373,
+     0.1723,
+     -2.3989
+    ]
+   },
+   "note": "Stolen tactical flashlight in Shelly's right fist, fingers closed around it, lens out of the thumb side."
+  },
+  {
+   "id": "flashlight_beam",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l2/four_hands_chase_beam.glb",
+    "exists": false,
+    "fullPath": "cutscenes/level-2/four-hands-out-of-breath/flashlight_beam_long.glb",
+    "previewFallback": "cutscenes/level-2/four-hands-out-of-breath/flashlight_beam_long.glb",
+    "note": "Longer copy of the sunset flashlight_beam.glb for the dark woods: 16 m soft cone plus 10 m core and lens glow, apex at origin, along local -Z."
+   },
+   "unlit": {
+    "color": "#fff6e6",
+    "opacity": 0.16,
+    "additive": true
+   },
+   "attach": {
+    "actor": "flashlight",
+    "node": "light_fx",
+    "offset": [
+     0,
+     0,
+     0
+    ],
+    "rot": [
+     -1.5708,
+     0,
+     0
+    ],
+    "visibleWindows": [
+     [
+      0,
+      8.75
+     ],
+     [
+      9.35,
+      11.4
+     ]
+    ]
+   },
+   "note": "On the whole scene. Bobs with Shelly's running arm."
+  }
+ ],
+ "shots": [
+  {
+   "id": "s1_behind_four_hands",
+   "start": 0,
+   "duration": 1.5,
+   "desc": "v2: low shot behind and beside Four Hands. He is large in the foreground, runs in, staggers to a stop and bends over, hands on knees. Shelly's flashlight beam bobs away small ahead of him.",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.003,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       220.6,
+       -97.4,
+       2773.7
+      ],
+      "target": [
+       211.0,
+       -98.6,
+       2768.0
+      ],
+      "fov": 66,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 0.7,
+      "pos": [
+       220.3,
+       -97.6,
+       2773.5
+      ],
+      "target": [
+       210.5,
+       -98.7,
+       2767.6
+      ],
+      "fov": 66,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 1.5,
+      "pos": [
+       218.78,
+       -98.51,
+       2772.29
+      ],
+      "target": [
+       208.0,
+       -98.8,
+       2766.3
+      ],
+      "fov": 60
+     }
+    ]
+   }
+  },
+  {
+   "id": "s2_four_hands_out_of_breath",
+   "start": 1.5,
+   "duration": 4.05,
+   "desc": "Close side shot of Four Hands bent over, hands on knees, cool moonlight rim so his face and sweaty torso read, heavy breathing. fourhands_m4_out_of_breath.",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.002,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       217.25,
+       -97.51,
+       2768.87
+      ],
+      "target": [
+       216.52,
+       -97.6,
+       2771.23
+      ],
+      "fov": 38,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 4.05,
+      "pos": [
+       217.15,
+       -97.55,
+       2768.95
+      ],
+      "target": [
+       216.52,
+       -97.6,
+       2771.23
+      ],
+      "fov": 36
+     }
+    ]
+   }
+  },
+  {
+   "id": "s3_shelly_turns_back",
+   "start": 5.55,
+   "duration": 3.2,
+   "desc": "v2: tighter lens over Shelly's shoulder. Shelly stops, turns back, aims the flashlight straight at Four Hands; the beam and a spotlight light Four Hands' face and chest in the dark. shelly_cp_threaten.",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.002,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       202.9,
+       -98.64,
+       2763.2
+      ],
+      "target": [
+       215.6,
+       -97.8,
+       2771.4
+      ],
+      "fov": 34
+     }
+    ]
+   }
+  },
+  {
+   "id": "s4_shelly_walks_off",
+   "start": 8.75,
+   "duration": 2.65,
+   "desc": "v2: low, near Four Hands, looking north. Four Hands is a dark bent-over silhouette at the left; Shelly walks away from the camera into the trees, shrinks and goes dark until only the bobbing beam is left, then fade to black.",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.002,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       219.87,
+       -98.31,
+       2771.5
+      ],
+      "target": [
+       204.0,
+       -99.4,
+       2763.7
+      ],
+      "fov": 55
+     }
+    ]
+   }
+  }
+ ],
+ "dialogue": [
+  {
+   "id": "fourhands_m4_out_of_breath",
+   "speaker": "FOUR HANDS",
+   "t": 1.7,
+   "duration": 3.6,
+   "delivery": "bent over, wheezing",
+   "voice": {
+    "path": "audio/voice/level-2/fourhands_m4_out_of_breath.mp3",
+    "exists": true,
+    "status": "recorded",
+    "fallback": "subtitle_only",
+    "seconds": 3.605
+   },
+   "subtitle": {
+    "text": "That's... my... flashlight... ...masters degree.",
+    "showFrom": 0,
+    "showTo": 3.8,
+    "note": "Spelled 'masters degree' per Lenny (Dec 16, 2026), even if the recording sounds like 'master'."
+   }
+  },
+  {
+   "id": "shelly_cp_threaten",
+   "speaker": "SHELLY",
+   "t": 6.9,
+   "duration": 1.67,
+   "delivery": "over his shoulder, deadpan",
+   "voice": {
+    "path": "audio/voice/shelly/shelly_cp_threaten.mp3",
+    "exists": true,
+    "status": "recorded",
+    "fallback": "subtitle_only",
+    "seconds": 1.672
+   },
+   "subtitle": {
+    "text": "Don't threaten me with a good time.",
+    "showFrom": 0,
+    "showTo": 1.8
+   }
+  }
+ ],
+ "events": [
+  {
+   "t": 0,
+   "type": "fade",
+   "from": 1,
+   "to": 0,
+   "duration": 0.4
+  },
+  {
+   "t": 10.7,
+   "type": "fade",
+   "from": 0,
+   "to": 1,
+   "duration": 0.7
+  },
+  {
+   "t": 11.4,
+   "type": "mission_complete",
+   "mission": "mission_2",
+   "note": "END OF MISSION 2"
+  }
+ ],
+ "audio": [],
+ "voice": [
+  {
+   "ref": "fourhands_m4_out_of_breath",
+   "file": "audio/voice/level-2/fourhands_m4_out_of_breath.mp3",
+   "exists": true,
+   "status": "recorded"
+  },
+  {
+   "ref": "shelly_cp_threaten",
+   "file": "audio/voice/shelly/shelly_cp_threaten.mp3",
+   "exists": true,
+   "status": "recorded"
+  }
+ ],
+ "music": {
+  "cue": null,
+  "note": "No music or sound effects (no existing file fits the dark chase)."
+ },
+ "trigger": {
+  "type": "chase_distance",
+  "level": "level-2",
+  "distanceM": 200,
+  "zone": {
+   "shape": "circle",
+   "center": [
+    216.52,
+    -98.81,
+    2771.23
+   ],
+   "radius": 4
+  },
+  "when": "Mission 2 steps 6-8: during the dark chase north from Four Hands' cabin, when Shelly has run 200 m along RAILS.chasePath (level2.js CHASE_END_M = 200, where endChase() is called). Play once, instead of the plain endChase().",
+  "note": "World coordinates. Four Hands stops here, at the 200 m point on the chase route, on the extended north-west stretch past the open north end of the north woods trail. Shelly stops 14 m further along at (204.40, -100.24, 2763.91)."
+ },
+ "onEnd": {
+  "action": "handoff_to_on_foot_gameplay",
+  "player": {
+   "actor": "shelly",
+   "useFinalPose": true,
+   "pos": [
+    202.23,
+    -100.62,
+    2762.6
+   ],
+   "yaw": 4.1692,
+   "note": "Shelly is walking north-west away along the chase route, flashlight in his right hand. yaw 4.1692 is the same facing as -2.114."
+  },
+  "mission": {
+   "complete": "mission_2",
+   "start": "mission_3",
+   "note": "END OF MISSION 2. Mission 3 'Good Shit' starts with free roam."
+  },
+  "objective": {
+   "id": "go_to_taj_ma_paul",
+   "text": "Head through the dark woods to Uncle Paul's house, the Taj Ma\"Paul\"",
+   "target": null,
+   "note": "Mission 3 step 4, free roam toward the Taj Ma Paul. Target left null: no marker position is set in the level files yet."
+  },
+  "npcs": [
+   {
+    "actor": "four_hands",
+    "pos": [
+     216.52,
+     -98.81,
+     2771.23
+    ],
+    "yaw": -2.114,
+    "pose": "bent over, hands on knees, out of breath",
+    "note": "gives up the chase; stays here, no longer chasing."
+   }
+  ],
+  "environment": {
+   "keep": "night",
+   "note": "woods stay dark; Shelly keeps the flashlight"
+  },
+  "camera": {
+   "mode": "gameplay_follow"
+  },
+  "controls": "enable",
+  "hud": "show",
+  "restoreEnvironment": false
+ },
+ "skipBehavior": {
+  "action": "jump_to_end_state",
+  "note": "skip = fade 150 ms, Shelly at (202.23, -100.62, 2762.60) facing north-west, Four Hands bent over at (216.52, -98.81, 2771.23), then the onEnd handoff."
+ },
+ "notes": "v2, Dec 16 2026. Shot list approved by Lenny 2:35 PM. v2 fixes shots 1, 3, 4 and adds a cool moonlight rim. Timing, voice, location and onEnd unchanged. Preview: /workspace/previews/level2_four_hands_out_of_breath_preview_v2.mp4",
+ "lights": [
+  {
+   "id": "flashlight_spot",
+   "follow": "flashlight_beam",
+   "color": "#fff1d6",
+   "intensity": 22,
+   "distance": 30,
+   "angleDeg": 11,
+   "penumbra": 0.45,
+   "decay": 0.8,
+   "windows": [
+    {
+     "from": 6.8,
+     "to": 9.0,
+     "fadeIn": 0.25,
+     "fadeOut": 0.3
+    }
+   ]
+  }
+ ]
+}
