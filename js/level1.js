@@ -26,6 +26,7 @@ import { installFreeRoam } from './freeroam.js';
 import { buildHouseNumbers } from './housenumbers.js';
 import { buildPools } from './water.js';
 import { installCutscenes } from './cutscene.js';
+import { installClubEnemies } from './clubenemies.js';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -591,6 +592,7 @@ async function main() {
     }
     pallets.update(STEP, freeRoam && freeRoam.inCar ? freeRoam.cur.car : car);
     if (freeRoam) freeRoam.step(STEP);
+    if (clubEnemies) clubEnemies.update(STEP);   // clubhouse enemies (Walt, Juice Bro, Gary)
     // story triggers
     if (phase === 'drive') {
       if (!gasSaid && s > GAS_S - 22) { gasSaid = true; say('shelly_cp_gas'); }
@@ -675,6 +677,7 @@ async function main() {
     forceFoot: () => { if (sOf(car.x, car.z) < DIE_S - 5) { placeCar(DIE_S, 0, 0); car.vx = car.vz = 0; } phase = 'foot'; car.engineOff = true; const x = car.x + car.ax * (car.hx + 0.7), z = car.z + car.az * (car.hx + 0.7); hero.place(x, z, car.yaw + Math.PI / 2); setMode('foot'); camYaw = car.yaw; snapCamera = true; },
   });
   game.partBApi = partB;
+  const clubEnemies = installClubEnemies({ scene, world, hero, game, say, toast, particles, sfx });
   installCutscenes(game);   // js/cutscene.js: opening, egg roll, Christine defeat (pallet hit keeps the game's own version)
 
   // ---------- go ----------

@@ -170,6 +170,15 @@ export const LINES = {
   christine_m2_boss_07: { speaker: 'CHRISTINE', text: "Swim faster, Michael. Oh, you can't. You never could.", file: 'audio/voice/level-1/christine_m2_boss_07.mp3', audio: false },
   christine_m2_boss_08: { speaker: 'CHRISTINE', text: 'Come give Mommy a hug.', file: 'audio/voice/level-1/christine_m2_boss_08.mp3', audio: false },
   christine_m2_defeat: { speaker: 'CHRISTINE', text: 'WHO SHIT IN MY PANTS!?', file: 'audio/voice/level-1/christine_m2_defeat.mp3', audio: false },
+  // Level 1 clubhouse enemies (FINAL, approved by Lenny Dec 16, 2026)
+  enemy_m2_walt_01: { speaker: 'WALT', text: "I fought in a war! I don't remember which one!", file: 'audio/voice/level-1/enemy_m2_walt_01.mp3', audio: 'auto' },
+  enemy_m2_walt_02: { speaker: 'WALT', text: "My hip! That's the new one!", file: 'audio/voice/level-1/enemy_m2_walt_02.mp3', audio: 'auto' },
+  enemy_m2_juicebro_01: { speaker: 'JUICE BRO', text: "Bro. You're in my light.", file: 'audio/voice/level-1/enemy_m2_juicebro_01.mp3', audio: 'auto' },
+  enemy_m2_juicebro_02: { speaker: 'JUICE BRO', text: "Leg day was yesterday. Today's YOU day.", file: 'audio/voice/level-1/enemy_m2_juicebro_02.mp3', audio: 'auto' },
+  enemy_m2_juicebro_03: { speaker: 'JUICE BRO', text: 'Do you even work out, bro!?', file: 'audio/voice/level-1/enemy_m2_juicebro_03.mp3', audio: 'auto' },
+  enemy_m2_gary_01: { speaker: 'GARY', text: "I have the right of way! I'm seventy-nine!", file: 'audio/voice/level-1/enemy_m2_gary_01.mp3', audio: 'auto' },
+  enemy_m2_gary_02: { speaker: 'GARY', text: "Hold on. Hold on. I'm coming back around.", file: 'audio/voice/level-1/enemy_m2_gary_02.mp3', audio: 'auto' },
+  enemy_m2_gary_03: { speaker: 'GARY', text: 'Get the fuck outta the way!', file: 'audio/voice/level-1/enemy_m2_gary_03.mp3', audio: 'auto' },
 };
 
 const voiceCache = new Map();

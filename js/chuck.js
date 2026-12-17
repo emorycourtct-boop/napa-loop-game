@@ -66,6 +66,8 @@ export function createChuck(ctx) {
     return null;
   }
 
+  // ---------- sounds ----------
+  function kaChing() { if (!sfx.on) return; const a = new Audio('audio/sfx/level-2/cash_register.mp3'); a.volume = 0.9; a.play().catch(() => {}); }
   function queue(key, after = 0.15) { if (K.q.length > 5) K.q.splice(0, 1); K.q.push([key, after]); }
   function stepQueue(dt) { K.qT -= dt; if (K.qT <= 0 && K.q.length) { const [k, a] = K.q.shift(); K.qT = say(k) + a; } }
   function runSeq(steps) { K.seq = steps; K.seqI = 0; K.seqT = 0; }
@@ -148,7 +150,7 @@ export function createChuck(ctx) {
     const cam = (c, l) => { K.cam = [...W(...c).toArray(), ...W(...l).toArray()]; };
     runSeq([
       () => { if (busyTalking()) { K.seqI--; return 0.3; } cam([0.5, 2.0, 6.55], [2.4, 1.4, 5.0]); return 0.6; },
-      () => { K.drawerT = 0; return say('chuck_m4_ring_up') + 0.2; },
+      () => { kaChing(); K.drawerT = 0; return say('chuck_m4_ring_up') + 0.2; },
       () => say('shelly_m4_chuck_haggle') + 0.2,
       () => say('chuck_m4_offscreen_shotgun') + 0.2,
       () => say('mort_m4_offscreen_franks') + 0.3,

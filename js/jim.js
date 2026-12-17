@@ -42,6 +42,22 @@ export function createJim(ctx) {
   const bar = ui.querySelector('.bar'); const segs = []; for (let i = 0; i < MAX_FIRE; i++) { const s = document.createElement('i'); bar.appendChild(s); segs.push(s); }
   function drawMeter() { segs.forEach((s, i) => { s.classList.toggle('on', i < J.fire); s.classList.toggle('decay', i === J.fire - 1 && J.decayT < 3); }); }
 
+  // ---------- sounds: axe chop + fire crackle loop (audio/sfx/level-2, Game Audio) ----------
+  const SFX = 'audio/sfx/level-2/';
+  function chopSound() { if (!sfx.on) return; const a = new Audio(SFX + 'axe_chop.mp3'); a.volume = 0.8; a.play().catch(() => {}); }
+  let crk = null, crkLoading = false;
+  function crackle() {
+    const want = !sfx.on || !sfx.ctx ? 0 : J.houseLight.intensity > 10 ? 0.9 : J.fire > 0 ? 0.25 + 0.1 * J.fire : 0;
+    if (!crk && want > 0 && !crkLoading) {
+      crkLoading = true;
+      fetch(SFX + 'fire_crackle_loop.mp3').then((r) => r.arrayBuffer()).then((b) => sfx.ctx.decodeAudioData(b)).then((buf) => {
+        const src = sfx.ctx.createBufferSource(), gain = sfx.ctx.createGain(); src.buffer = buf; src.loop = true;
+        src.loopStart = 1105 / 44100; src.loopEnd = src.loopStart + 10.0;   // skip the MP3 gap
+        gain.gain.value = 0; src.connect(gain).connect(sfx.ctx.destination); src.start(0, src.loopStart); crk = { src, gain };
+      }).catch(() => {});
+    }
+    if (crk) { const d = Math.hypot(hero.x - wx(...PIT), hero.z - wz(...PIT)); crk.gain.gain.value = want * Math.max(0, 1 - d / 45); }
+  }
   function place(obj, lx, lz, yaw = 0, y = null) { const p = y == null ? onGround(lx, lz) : W(lx, y, lz); obj.position.copy(p); obj.rotation.set(0, RY + yaw, 0); scene.add(obj); return obj; }
   function porchY(lx, lz) {   // stand on h5's porch deck (ray down onto the house), else the ground
     if (!house.obj) return null;
@@ -106,7 +122,7 @@ export function createJim(ctx) {
     J.state = 'play'; J.decayT = DECAY; ui.classList.add('show'); drawMeter();
   }
   function chop(t) {
-    faceTo(t.lx, t.lz); if (hero.attack) hero.attack(); sfx.hit(0.25); shake.add(0.06); t.hits++;
+    faceTo(t.lx, t.lz); if (hero.attack) hero.attack(); chopSound(); shake.add(0.06); t.hits++;
     if (t.hits >= HITS) {   // the tree falls, 2 logs drop
       t.down = true; t.a.visible = false; t.b.visible = true; sfx.crash(0.3); shake.add(0.2); queue('jim_m4_chop_tree');
       for (let i = 0; i < LOGS_PER_TREE; i++) {
@@ -185,6 +201,7 @@ export function createJim(ctx) {
     }
     if (J.houseLight.intensity > 0 && (J.state === 'burn' || J.state === 'dig' || J.state === 'done')) { J.fireLight.position.copy(W(0, 4, 6)); J.fireLight.distance = 45; J.fireLight.intensity = J.houseLight.intensity * (0.9 + Math.random() * 0.2); }
     else if (J.fireLight && J.fire > 0) J.fireLight.intensity = J.fire * 9 * (0.85 + Math.random() * 0.3);
+    crackle();
   }
   const api = {
     step,
@@ -213,7 +230,7 @@ export function createJim(ctx) {
         nozzle: J.nozzle ? J.nozzle.visible : null, jim: J.jimPos && J.jimPos.map((v) => +v.toFixed(2)), melted: J.melted ? J.melted.visible : null, paul: J.paul ? J.paul.visible : null, meter: ui.classList.contains('show') }),
       w: (lx, lz) => [wx(lx, lz), wz(lx, lz)],
       spots: { PIT, BLOCK, DIG, TREES: TREES.map((t) => [t[1], t[2]]) },
-      fire: (n) => setFire(n),
+      fire: (n) => setFire(n), crackle: () => !!crk,
       act: () => { const l = api.actionLabel(); if (l) api.action(); return l; }, label: () => api.actionLabel(),
       logs: () => J.logs.map((l) => [+l.position.x.toFixed(2), +l.position.z.toFixed(2), +Math.hypot(hero.x - l.position.x, hero.z - l.position.z).toFixed(2)]),
     },

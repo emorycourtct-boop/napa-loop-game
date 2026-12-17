@@ -159,5 +159,13 @@
  "audio/voice/level-2/dom_m4_five_hundred.mp3",
  "audio/voice/level-2/tourist_m4_pays.mp3",
  "audio/voice/level-2/dom_m4_gives_token.mp3",
- "audio/voice/level-2/dom_m4_fail.mp3"
+ "audio/voice/level-2/dom_m4_fail.mp3",
+ "audio/voice/level-1/enemy_m2_walt_01.mp3",
+ "audio/voice/level-1/enemy_m2_walt_02.mp3",
+ "audio/voice/level-1/enemy_m2_juicebro_01.mp3",
+ "audio/voice/level-1/enemy_m2_juicebro_02.mp3",
+ "audio/voice/level-1/enemy_m2_juicebro_03.mp3",
+ "audio/voice/level-1/enemy_m2_gary_01.mp3",
+ "audio/voice/level-1/enemy_m2_gary_02.mp3",
+ "audio/voice/level-1/enemy_m2_gary_03.mp3"
 ]

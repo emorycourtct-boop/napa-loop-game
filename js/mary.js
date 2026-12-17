@@ -82,6 +82,8 @@ export function createMary(ctx) {
     } catch (e) { console.warn('Mary failed to load', e); M.loading = false; }
   }
   function dogs(mode) {   // 'bark' when the window is open, 'sit' when it's shut
+    if (mode === 'bark' && M.dogMode !== 'bark') maryOneShot('dog_bark.mp3', 0.75);
+    M.dogMode = mode;
     for (const d of M.dogs) {
       const want = mode === 'bark' ? (d.acts.bark ? 'bark' : 'idle') : (d.acts.sit ? 'sit' : 'idle');
       if (d.cur === want) continue;
@@ -89,7 +91,8 @@ export function createMary(ctx) {
       a.reset().play(); a.time = d.phase; if (b) a.crossFadeFrom(b, 0.2, false); d.cur = want;
     }
   }
-  function shutter(open, slam) { M.hingeWant = open ? -50 * Math.PI / 180 : 0; M.hingeSpeed = slam ? 18 : 4; if (slam) { sfx.crash(0.18); shake.add(0.15); } }
+  function shutter(open, slam) { M.hingeWant = open ? -50 * Math.PI / 180 : 0; M.hingeSpeed = slam ? 18 : 4; if (slam) { maryOneShot('window_slam.mp3', 0.9); shake.add(0.15); } }
+  function maryOneShot(f, v) { if (!sfx.on) return; const a = new Audio('audio/sfx/level-2/' + f); a.volume = v; a.play().catch(() => {}); }   // Game Audio SFX
   function runSeq(steps) { M.seq = steps; M.seqI = 0; M.seqT = 0; }
   function stepSeq(dt) {
     if (!M.seq) return;

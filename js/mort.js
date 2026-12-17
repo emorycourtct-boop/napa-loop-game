@@ -47,6 +47,23 @@ export function createMort(ctx) {
   document.head.appendChild(st);
   const countEl = ui.querySelector('.count'), timerEl = ui.querySelector('.timer'), fill = timerEl.firstChild, btns = ui.querySelector('.btns');
 
+  // ---------- sounds: the boombox loop (Web Audio, gapless), toilet flush, jet flyover ----------
+  const SFX = 'audio/sfx/level-2/';
+  function oneShot(f, v) { if (!sfx.on) return; const a = new Audio(SFX + f); a.volume = v; a.play().catch(() => {}); }
+  let music = null, musicLoading = false;
+  function stepMusic() {
+    const d = Math.hypot(hero.x - wx(...BOOMBOX), hero.z - wz(...BOOMBOX));
+    const want = !sfx.on || !sfx.ctx ? 0 : Math.max(0, 1 - d / MUSIC_R) * (M.q.length || M.qT > 0 || M.seq ? 0.28 : 0.6);
+    if (!music && want > 0 && !musicLoading) {
+      musicLoading = true;
+      fetch(SFX + 'mort_latin_pop.mp3').then((r) => r.arrayBuffer()).then((b) => sfx.ctx.decodeAudioData(b)).then((buf) => {
+        const src = sfx.ctx.createBufferSource(), gain = sfx.ctx.createGain(); src.buffer = buf; src.loop = true;
+        src.loopStart = 1105 / 44100; src.loopEnd = src.loopStart + 10.4347;   // skip the MP3 gap
+        gain.gain.value = 0; src.connect(gain).connect(sfx.ctx.destination); src.start(0, src.loopStart); music = { src, gain };
+      }).catch(() => {});
+    }
+    if (music) music.gain.gain.value += (want - music.gain.gain.value) * 0.1;
+  }
   function queue(key, after = 0.15) { if (M.q.length > 5) M.q.splice(0, 1); M.q.push([key, after]); }
   function stepQueue(dt) { M.qT -= dt; if (M.qT <= 0 && M.q.length) { const [k, a] = M.q.shift(); M.qT = say(k) + a; } }
   function runSeq(steps) { M.seq = steps; M.seqI = 0; M.seqT = 0; }
@@ -120,7 +137,7 @@ export function createMort(ctx) {
   }
   function jets() {   // the fighter jet flyover, "The god damn jets!"
     return [
-      () => { M.jetsDone = true; M.jet.visible = true; M.jetT = 0; return 1.0; },
+      () => { M.jetsDone = true; M.jet.visible = true; M.jetT = 0; oneShot('fighter_jet_flyover.mp3', 0.9); return 1.0; },
       () => { shake.add(0.6); M.skyTo = 1; return say('mort_m4_jets') + 0.1; },
       () => say('shelly_m4_mort_jets') + 0.2,
       () => { M.skyTo = 0; return 0.4; },
@@ -157,7 +174,7 @@ export function createMort(ctx) {
     hero.x = wx(...SHELLY); hero.z = wz(...SHELLY); hero.yaw = Math.atan2(wx(...MORT_SPOT) - hero.x, wz(...MORT_SPOT) - hero.z); if (ctx.setCamYaw) ctx.setCamYaw(hero.yaw);
     M.cam = [...W(5.2, 2.0, 7.9).toArray(), ...W(0.0, 1.25, 7.9).toArray()];
     runSeq([
-      () => 1.2,
+      () => { oneShot('toilet_flush.mp3', 0.9); return 2.2; },
       () => { M.doorTo = -1.7; M.mortVis = true; M.mort.visible = true; M.pos = MORT_DOOR.slice(); M.target = MORT_SPOT; return 0.8; },
       () => say('mort_m4_wave') + 0.1,
       () => (M.target ? (M.seqI--, 0.2) : 0.1),
@@ -170,7 +187,7 @@ export function createMort(ctx) {
   function step(dt) {
     const d = Math.hypot(hero.x - PX, hero.z - PZ);
     if (!M.loaded) { if (d < LOAD_R && ctx.allowed()) load(); return; }
-    stepQueue(dt); stepSeq(dt);
+    stepMusic(); stepQueue(dt); stepSeq(dt);
     if (M.door) { M.doorA += (M.doorTo - M.doorA) * Math.min(1, dt * 4); if (M.hinge) M.hinge.rotation.y = M.doorA; }
     if (M.mortVis) {
       if (M.target) { const dx = M.target[0] - M.pos[0], dz = M.target[1] - M.pos[1], l = Math.hypot(dx, dz); if (l < 0.05) { M.target = null; anim('idle'); M.doorTo = 0; } else { const v = 1.1 * dt; M.pos[0] += dx / l * Math.min(v, l); M.pos[1] += dz / l * Math.min(v, l); anim('walk'); } }
@@ -202,7 +219,7 @@ export function createMort(ctx) {
     action: () => false,
     debug: {
       state: () => ({ state: M.state, loaded: M.loaded, dodges: M.dodges, round: M.round, t: +M.t.toFixed(2), offered: M.offered || [], used: Object.keys(M.used), jets: M.jetsDone, tries: M.tries,
-        locked: M.locked, hasToken: M.hasToken, arm: +M.arm.toFixed(2), door: +M.doorA.toFixed(2), mort: M.pos.map((v) => +v.toFixed(2)), ui: ui.classList.contains('show') }),
+        locked: M.locked, hasToken: M.hasToken, arm: +M.arm.toFixed(2), music: music ? +music.gain.gain.value.toFixed(2) : null, door: +M.doorA.toFixed(2), mort: M.pos.map((v) => +v.toFixed(2)), ui: ui.classList.contains('show') }),
       dodge: (id) => dodge(id || (M.offered || [])[0]),
       handGap: () => { if (!M.bones.hand) return null; return +M.bones.hand.getWorldPosition(new THREE.Vector3()).distanceTo(shellyHand()).toFixed(2); },
       spots: { SHELLY, MORT_SPOT, BOOMBOX },

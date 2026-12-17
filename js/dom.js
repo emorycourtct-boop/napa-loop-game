@@ -3,7 +3,7 @@
 // Shelly carries the tow-truck hook to the van, then holds to reel while keeping the tension needle in the green.
 // Too hard snaps the cable (resets to the last third); too slow and the van slides back. Halfway a YELL prompt.
 // Dom cuts everyone off with the full "WHAT!? I can't hear you. I'm nearly deaf!" each time.
-// No audio/sfx/level-2 — voice lines and visuals only (Lenny rejected the SFX pack).
+// van_horn.mp3 (Game Audio, approved Dec 17) plays when the van honks for the YELL prompt.
 import * as THREE from 'three';
 
 const TIME = 90, LOAD_R = 70, INTRO_R = 16, GREEN = [0.32, 0.68], SNAP_AT = 0.92, SLOW_AT = 0.12;
@@ -85,6 +85,11 @@ export function createDom(ctx) {
     return D.truck;
   }
 
+  function tourAnim(name) {   // tourist_web.glb (Forge 2 dedicated tourist): idle / walk / run / wave / sit_in_car
+    const a = D.tourActs && D.tourActs[name]; if (!a || D.tourCur === name) return;
+    const b = D.tourActs[D.tourCur]; a.reset(); if (name === 'sit_in_car' || name === 'wave') { a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; }
+    a.play(); if (b) a.crossFadeFrom(b, 0.25, false); D.tourCur = name;
+  }
   async function load() {
     if (D.loading) return; D.loading = true;
     const g = (f) => loader.loadAsync(BASE + f);
@@ -101,8 +106,8 @@ export function createDom(ctx) {
       D.domMix = new THREE.AnimationMixer(D.dom); D.domActs = {}; for (const c of dom.animations) D.domActs[c.name] = D.domMix.clipAction(c); anim('idle');
       D.tourist = tourist.scene; D.tourist.traverse((o) => { if (o.isMesh) o.frustumCulled = false; }); scene.add(D.tourist);
       D.tourist.position.set(TOURIST_SPOT[0], gy(...TOURIST_SPOT), TOURIST_SPOT[1]);
-      D.tourMix = new THREE.AnimationMixer(D.tourist); D.tourActs = {}; for (const c of tourist.animations) D.tourActs[c.name] = D.tourMix.clipAction(c);
-      if (D.tourActs.idle) D.tourActs.idle.play();
+      D.tourMix = new THREE.AnimationMixer(D.tourist); D.tourMix.addEventListener('finished', (e) => { if (e.action === D.tourActs.wave) tourAnim('idle'); }); D.tourActs = {}; for (const c of tourist.animations) D.tourActs[c.name] = D.tourMix.clipAction(c);
+      tourAnim('idle');
       D.dauber = dauber.scene; D.dauber.visible = false; scene.add(D.dauber); const glow = D.dauber.getObjectByName('pickup_glow'); if (glow) glow.visible = false;
       D.loaded = true; findTruck();
     } catch (e) { console.warn('Dom failed to load', e); D.loading = false; }
@@ -143,6 +148,7 @@ export function createDom(ctx) {
     D.van.position.lerp(new THREE.Vector3(VAN[0], gy(...VAN), VAN[1]), 0.35);
   }
   function startYell() {
+    if (sfx.on) { const h = new Audio('audio/sfx/level-2/van_horn.mp3'); h.volume = 0.9; h.play().catch(() => {}); }   // Game Audio van horn
     D.yellOn = true; D.yellFlash = 4.5; D.hornT = 1.6; yellBtn.classList.add('show'); hint.textContent = 'YELL at Dom!';   // the van's horn goes off (lights flash; no SFX)
   }
   function doYell() {
@@ -155,7 +161,7 @@ export function createDom(ctx) {
     runSeq([
       () => (talking() ? (D.seqI--, 0.3) : 0.2),
       () => say('dom_m4_five_hundred') + 0.2,
-      () => say('tourist_m4_pays') + 0.1,
+      () => { tourAnim('wave'); return say('tourist_m4_pays') + 0.1; },
       () => say('dom_m4_cant_hear') + 0.2,
       () => { D.dauber.visible = true; D.dauberT = 0; return say('dom_m4_gives_token') + 0.3; },
       () => { D.dauber.visible = false; D.hasToken = true; D.state = 'done'; D.cam = null; D.locked = false; ui.classList.remove('show'); ctx.onToken('dom');
@@ -212,7 +218,7 @@ export function createDom(ctx) {
     if (D.state === 'hook' || D.state === 'carry' || D.state === 'reel') {
       D.t -= dt; drawUI(); if (D.t <= 0) fail();
       // tourist keeps trying to explain; Dom cuts him off
-      if (!talking() && Math.random() < dt * 0.08) { queue(EXPLAIN[D.explainI++ % EXPLAIN.length]); queue('dom_m4_cant_hear'); }
+      if (!talking() && Math.random() < dt * 0.08) { tourAnim('wave'); queue(EXPLAIN[D.explainI++ % EXPLAIN.length]); queue('dom_m4_cant_hear'); }
     }
     if (D.state === 'reel') {
       if (D.hold) {
@@ -240,7 +246,8 @@ export function createDom(ctx) {
     }
     if (D.state === 'done' && D.driveOff != null) {
       D.driveOff += dt;
-      if (D.driveOff < 0.6) { if (D.tourist) D.tourist.visible = false; }   // the tourist gets in
+      if (D.driveOff < 0.6) tourAnim('sit_in_car');   // the tourist gets in
+      else if (D.driveOff < 1.6) { if (D.tourist) D.tourist.visible = false; }
       else if (D.driveOff < 4.6) { D.van.rotation.y = VAN_YAW + 0.7 * Math.min(1, (D.driveOff - 0.6) / 1.2); D.van.position.x += Math.sin(D.van.rotation.y) * 5 * dt; D.van.position.z += Math.cos(D.van.rotation.y) * 5 * dt; D.van.position.y = gy(D.van.position.x, D.van.position.z); }
       else if (D.van.visible) D.van.visible = false;   // off down the road
     }
@@ -265,6 +272,8 @@ export function createDom(ctx) {
       return true;
     },
     debug: {
+      tourist: () => { if (!D.tourist) return null; const bb = new THREE.Box3().setFromObject(D.tourist); let bones = 0, mesh = ''; D.tourist.traverse((o) => { if (o.isBone) bones++; if (o.isSkinnedMesh) mesh = o.name; });
+        return { mesh, bones, clips: Object.keys(D.tourActs), cur: D.tourCur, running: Object.entries(D.tourActs).filter(([, a]) => a.isRunning()).map(([n, a]) => n + '@' + a.time.toFixed(2)), y: +D.tourist.position.y.toFixed(2), ground: +gy(D.tourist.position.x, D.tourist.position.z).toFixed(2), boxMinY: +bb.min.y.toFixed(2), boxMaxY: +bb.max.y.toFixed(2), visible: D.tourist.visible, pos: [+D.tourist.position.x.toFixed(2), +D.tourist.position.z.toFixed(2)] }; },
       state: () => ({ state: D.state, loaded: D.loaded, t: +D.t.toFixed(1), pull: +D.pull.toFixed(2), tension: +D.tension.toFixed(2), hooked: D.hooked, carrying: D.carrying,
         yell: D.yellOn, yelled: D.yelled, tries: D.tries, locked: D.locked, hasToken: D.hasToken, truck: !!D.truck, ui: ui.classList.contains('show') }),
       cableInfo: () => { if (!D.cable) return null; D.cable.geometry.computeBoundingBox(); const bb = D.cable.geometry.boundingBox; const ws = D.cablePivot.getWorldScale(new THREE.Vector3()); const end = D.cable.localToWorld(new THREE.Vector3(0, bb.min.y, 0)); const st = D.cable.localToWorld(new THREE.Vector3(0, bb.max.y, 0)); return { bbMin: bb.min.toArray(), bbMax: bb.max.toArray(), ws: ws.toArray(), start: st.toArray().map((v) => +v.toFixed(2)), end: end.toArray().map((v) => +v.toFixed(2)), hook: D.hookNode.getWorldPosition(new THREE.Vector3()).toArray().map((v) => +v.toFixed(2)) }; },
