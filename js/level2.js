@@ -9,12 +9,12 @@ import { Input, NO_INPUT } from './input.js';
 import { Car } from './car.js';
 import { CarDamage } from './damage.js';
 import { Explosions } from './vehicles.js';
-import { Character } from './character.js';
+import { Character, resolveCircle } from './character.js';
 import { Particles, Debris, setDebrisGround } from './effects.js';
 import { Sfx, Shake } from './fx.js';
 import { makeSay } from './lines.js';
 import { makeBox, circleVsObb } from './collision.js';
-import { playCutscene, cutscenePlaying } from './cutscene.js';
+import { playCutscene, cutscenePlaying, cutsceneState, skipCutscene, freezeCutscene, stopCutsceneSmoke, cutsceneSmoke } from './cutscene.js';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -52,6 +52,21 @@ document.head.appendChild(style);
 const tileGrid = new Map();   // "cx,cz" -> tile info (+ .h heightfield once fetched)
 let woodsH = null;
 let lastGround = 0;
+// small local heightfields drawn on top of the terrain (the Taj Ma"Paul" front ground mound): { x, z, c, s, y0, pad }
+const groundPads = [];
+function padHeight(x, z, h) {
+  for (const G of groundPads) {
+    const dx = x - G.x, dz = z - G.z, lx = G.c * dx - G.s * dz, lz = G.s * dx + G.c * dz, p = G.pad;
+    const fx = (lx - p.x0) / p.step, fz = (lz - p.z0) / p.step;
+    if (fx < 0 || fz < 0 || fx > p.nx - 1 || fz > p.nz - 1) continue;
+    const i = Math.floor(fx), j = Math.floor(fz), i1 = Math.min(i + 1, p.nx - 1), j1 = Math.min(j + 1, p.nz - 1), d = p.h;
+    const a = d[j * p.nx + i], b = d[j * p.nx + i1], c = d[j1 * p.nx + i], e = d[j1 * p.nx + i1];
+    if (a === -32768 || b === -32768 || c === -32768 || e === -32768) continue;
+    const u = fx - i, v = fz - j, y = G.y0 + ((a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + e * u) * v) / 100;
+    if (y > h) h = y;
+  }
+  return h;
+}
 function sample(g, x, z) {
   const fx = (x - g.x0) / g.step, fz = (z - g.z0) / g.step;
   if (fx < 0 || fz < 0 || fx > g.nx - 1 || fz > g.nz - 1) return null;
@@ -64,7 +79,7 @@ function sample(g, x, z) {
 function groundAt(x, z) {
   if (woodsH) { const h = sample(woodsH, x, z); if (h !== null) return (lastGround = h); }
   const t = tileGrid.get(Math.floor(x / 400) + ',' + Math.floor(z / 400));
-  if (t && t.h) { const h = sample(t.h, x, z); if (h !== null) return (lastGround = h); }
+  if (t && t.h) { const h = sample(t.h, x, z); if (h !== null) return (lastGround = groundPads.length ? padHeight(x, z, h) : h); }
   return lastGround;
 }
 
@@ -148,7 +163,7 @@ async function main() {
     bMinX = Math.min(bMinX, t.x0); bMaxX = Math.max(bMaxX, t.x0 + t.size); bMinZ = Math.min(bMinZ, t.z0); bMaxZ = Math.max(bMaxZ, t.z0 + t.size);
   }
   const world = {
-    boxes: W.boxes.map((b) => makeBox(b.x, b.z, b.hx, b.hz, b.yaw, b.kind)),
+    boxes: W.boxes.map((b) => Object.assign(makeBox(b.x, b.z, b.hx, b.hz, b.yaw, b.kind), { house: b.house })),
     circles: [], cars: [],
     bounds: { minX: bMinX + 2, maxX: bMaxX - 2, minZ: bMinZ + 2, maxZ: bMaxZ - 2 },
     waterAt: () => null,
@@ -360,7 +375,7 @@ async function main() {
       } else bar.style.display = 'none';
       if (active && (e.state === 'chase' || e.state === 'swing') && d < 9 && d < best) { best = d; enemyEngaged = e; }
     }
-    const fight = story.fightOn || !!enemyEngaged;
+    const fight = story.fightOn || !!enemyEngaged || (boss.active && !boss.asleep && boss.state !== 'intro');   // Elmo fight: ATTACK + DODGE showing
     if (document.body.classList.contains('fight') !== fight) document.body.classList.toggle('fight', fight);
   }
   function resetEnemies() { for (const e of enemies) if (e.state !== 'dead') { e.x = e.home[0]; e.z = e.home[1]; e.state = 'idle'; e.hp = ENEMY.hp; } }
@@ -374,6 +389,13 @@ async function main() {
   const woodsBox = (() => { let a = 1e9, b = -1e9, c = 1e9, d = -1e9; for (const P of woodsOutline) for (const [x, z] of P) { a = Math.min(a, x); b = Math.max(b, x); c = Math.min(c, z); d = Math.max(d, z); } return { a, b, c, d }; })();
   const inWoods = (x, z) => x > woodsBox.a && x < woodsBox.b && z > woodsBox.c && z < woodsBox.d && pointInPolys(woodsOutline, x, z);
   const treeCircles = [];
+  // yards: no trees inside or right around the houses, the Taj Ma"Paul" and Bill's cabin
+  const CLEAR = (W.boxes || []).map((b) => ({ x: b.x, z: b.z, r: Math.hypot(b.hx, b.hz) + (/^bill_/.test(b.house) ? 14 : 2.5) }));
+  // the school bus lane to Bill's cabin (layout bill_cabin.bus_path, world x/z): no trees where the bus drives in the crash cutscene
+  const BUS_LANE = [[116.12, 2379.85], [125.06, 2390.11], [132.33, 2399.01], [133.28, 2412.98], [140.2, 2421.11], [142.19, 2423.37]];
+  const segD2 = (x, z, a, b) => { const vx = b[0] - a[0], vz = b[1] - a[1], u = Math.max(0, Math.min(1, ((x - a[0]) * vx + (z - a[1]) * vz) / (vx * vx + vz * vz))); const dx = x - a[0] - u * vx, dz = z - a[1] - u * vz; return dx * dx + dz * dz; };
+  const inBusLane = (x, z) => x > 100 && x < 160 && z > 2365 && z < 2440 && BUS_LANE.some((p, i) => i > 0 && segD2(x, z, BUS_LANE[i - 1], p) < 5.5 * 5.5);
+  const inClearing = (x, z) => inBusLane(x, z) || CLEAR.some((c) => (x - c.x) * (x - c.x) + (z - c.z) * (z - c.z) < c.r * c.r);
   function rebuildTrees(px, pz) {
     const near = [];
     for (const t of W.tiles) {
@@ -390,7 +412,7 @@ async function main() {
     treeCircles.length = 0;
     for (const [dd, i, d] of near) {
       const ti = d[i] | 0, x = d[i + 1], z = d[i + 2];
-      if (counts[ti] >= TREE_CAP || inWoods(x, z)) continue;
+      if (counts[ti] >= TREE_CAP || inWoods(x, z) || inClearing(x, z)) continue;
       const s = d[i + 4];
       _p.set(x, groundAt(x, z) - 0.1, z); _q.setFromAxisAngle(_Y, d[i + 3]); _s.setScalar(s);
       const base = new THREE.Matrix4().compose(_p, _q, _s);
@@ -399,7 +421,7 @@ async function main() {
       if (dd < 50 * 50) treeCircles.push({ x, z, r: 0.3 * s + 0.1 });
     }
     for (let t = 0; t < 4; t++) for (const im of trees.meshes[t]) { im.count = counts[t]; im.instanceMatrix.needsUpdate = true; }
-    world.circles = [fourHands, ...(moose.group && !mooseState.dead ? [moose] : []), ...(alicia.group ? [alicia] : []), ...enemies.filter((e) => e.group && e.state !== 'dead'), ...treeCircles];
+    world.circles = [fourHands, ...(moose.group && !mooseState.dead ? [moose] : []), ...(alicia.group ? [alicia] : []), ...enemies.filter((e) => e.group && e.state !== 'dead'), ...(boss.active ? [boss] : []), ...treeCircles];
     trees.lastX = px; trees.lastZ = pz; trees.dirty = false;
   }
 
@@ -430,12 +452,24 @@ async function main() {
   }
 
   // ---------- houses (loaded when near) ----------
-  for (const h of W.houses) h.state = null;
+  // Dec 16 compressed layout (Forge 3): the 5 houses, the Taj Ma"Paul", Bill's cabin + shed and the house cars are all Part 2.
+  // They only stream in once the chase has ended (story.part2), within PART2_R of Shelly, so Part 1 never downloads them.
+  const PART2_R = 260;
+  const LANDMARKS = W.landmarks || [];
+  for (const h of [...W.houses, ...LANDMARKS]) h.state = null;
+  for (const L of LANDMARKS) if (L.pad) groundPads.push({ x: L.position[0], z: L.position[2], c: Math.cos(L.rotY), s: Math.sin(L.rotY), y0: L.position[1], pad: L.pad });
+  // Bill's cabin + shed use the same files as the bus crash cutscene (downloaded once); show their intact state
+  const LANDMARK_HIDE = { bill_cabin: /_smashed$|_broken$|_knocked$|^bill_cabin_debris_\d+$|^bill_cabin_LOD1_door_section$/, bill_shed: /^shed_broken$/ };
   function streamHouses(x, z) {
-    for (const h of W.houses) {
-      if (h.state || Math.hypot(h.position[0] - x, h.position[2] - z) > LOAD_R) continue;
+    if (!story.part2) return;
+    for (const h of [...W.houses, ...LANDMARKS]) {
+      if (h.state || Math.hypot(h.position[0] - x, h.position[2] - z) > PART2_R) continue;
       h.state = 'loading';
-      loader.loadAsync(BASE + h.file).then((g) => { scene.add(place(keepLod0(g.scene), h.position, h.rotY)); camBlockers.push(g.scene); h.state = 'ready'; }).catch((e) => { console.warn('house failed', h.id, e); h.state = null; });
+      loader.loadAsync(BASE + h.file).then((g) => {
+        const re = LANDMARK_HIDE[h.id]; if (re) g.scene.traverse((o) => { if (re.test(o.name)) o.visible = false; });
+        scene.add(place(keepLod0(g.scene), h.position, h.rotY)); camBlockers.push(g.scene); h.obj = g.scene; h.state = 'ready';
+        if (story.busCrashStarted && /^bill_/.test(h.id)) g.scene.visible = false;   // the cutscene's own (damaged) cabin + shed replace them
+      }).catch((e) => { console.warn('house failed', h.id, e); h.state = null; });
     }
   }
 
@@ -474,8 +508,9 @@ async function main() {
   });
   const _X = new THREE.Vector3(1, 0, 0), _q2 = new THREE.Quaternion(), _q3 = new THREE.Quaternion();
   function streamCars(x, z) {
+    if (!story.part2) return;
     for (const v of vehicles) {
-      if (v.state || Math.hypot(v.car.x - x, v.car.z - z) > LOAD_R) continue;
+      if (v.state || Math.hypot(v.car.x - x, v.car.z - z) > PART2_R) continue;
       v.state = 'loading';
       loader.loadAsync(BASE + v.data.file).then((g) => {
         const model = keepLod0(g.scene);
@@ -665,6 +700,7 @@ async function main() {
   function action() {
     if (deadT >= 0 || !started) return;
     if (cur) exitCar();
+    else if (boss.active && bossAction()) { /* ice cream / basement key */ }
     else if (interiorOn && nearSpot) { if (!nearSpot.opened) openSpot(nearSpot); }
     else if (!hero.swimming) { const v = nearestCar(); if (v) enterCar(v); }
   }
@@ -685,6 +721,7 @@ async function main() {
   function killHero() { if (deadT >= 0) return; hero.health = 0; hero.dead = true; deadT = 0; $('wasted').classList.add('show'); }
   function respawn() {
     deadT = -1; hero.dead = false; hero.health = 100; $('wasted').classList.remove('show');
+    if (boss.active && bossRespawn()) return;   // lost to Elmo: retry the fight from its checkpoint
     hero.place(spawn[0], spawn[2], SPAWN_YAW); heroToGround(); camYaw = SPAWN_YAW;
     resetEnemies();
   }
@@ -725,6 +762,8 @@ async function main() {
     }
     if (moose.group) { const [a, b] = P(moose.x, moose.z); g.fillStyle = '#c98cff'; g.beginPath(); g.arc(a, b, 3.2 * dpr, 0, Math.PI * 2); g.fill(); }
     for (const e of enemies) if (e.group && e.state !== 'dead') { const [a, b] = P(e.x, e.z); g.fillStyle = '#ff4a3a'; g.beginPath(); g.arc(a, b, 2.8 * dpr, 0, Math.PI * 2); g.fill(); }
+    { const T = part2Target(); if (T) { let [a, b] = P(T.x, T.z); const r0 = w / 2 - 6 * dpr, dd = Math.hypot(a - w / 2, b - h / 2); if (dd > r0) { a = w / 2 + (a - w / 2) * r0 / dd; b = h / 2 + (b - h / 2) * r0 / dd; }
+      g.fillStyle = '#ffd23c'; g.strokeStyle = '#5a3d00'; g.lineWidth = 1.5 * dpr; g.beginPath(); g.arc(a, b, 5 * dpr, 0, Math.PI * 2); g.fill(); g.stroke(); } }
     { const [a, b] = P(fourHands.x, fourHands.z); g.fillStyle = '#ffe14d'; g.beginPath(); g.arc(a, b, 3 * dpr, 0, Math.PI * 2); g.fill(); }
     g.restore();
     // player arrow (points where Shelly / the car faces)
@@ -820,6 +859,12 @@ async function main() {
   hudArrow.style.cssText = 'position:fixed; left:50%; top:27%; display:none; pointer-events:none; z-index:4; filter:drop-shadow(0 2px 3px rgba(0,0,0,.6));';
   document.body.appendChild(hudArrow);
   function updateArrow(dt) {
+    if (started && !railsOn && mode === 'foot') {
+      const T = part2Target();
+      if (T && !cutscenePlaying()) { hudArrow.style.display = 'block'; const rel = Math.atan2(T.x - hero.x, T.z - hero.z) - camYaw; hudArrow.style.transform = 'translate(-50%,-50%) rotate(' + (-rel) + 'rad)'; }
+      else hudArrow.style.display = 'none';
+      arrow.visible = false; return;
+    }
     if (!railsOn || !started) { arrow.visible = false; hudArrow.style.display = 'none'; return; }
     const n = nearestOnPath(hero.x, hero.z), P = RAILS.mode === 'chase' ? RAILS.chasePath : RAILS.path;
     // just ahead of Shelly (about 4.5 m), so it stays on screen on a tall phone
@@ -845,7 +890,7 @@ async function main() {
   // Order from story/missions.md: moose fight -> sunset scene (fade stand-in) -> peptides talk -> flashlight -> chase north -> free roam.
   const story = { stage: 'moose', mooseHP: 100, fightOn: false, said: {}, t: 0, talkStep: -1, talkT: 0, argueT: 0, argueI: 0,
     hasLight: false, chaseDist: 0, chaseLineT: 0, chaseLineI: 0, caught: 0, sunsetDone: false, fadeT: -1 };
-  const CHASE_END_M = 200;   // Four Hands runs out of breath after 200 m of chase (picked within 150-250 m)
+  const CHASE_END_M = 150;   // Dec 16 (Lenny, via the Game Director): 150 m = about 12.5 s of sprint, under the 15 s cap (was 200 m)
   const CABIN_DOOR = (() => { const c = Math.cos(CABIN_ROT), s = Math.sin(CABIN_ROT), lx = -1.3, lz = -2.6; return [W.cabin.position[0] + c * lx + s * lz, W.cabin.position[2] - s * lx + c * lz]; })();
   const CABIN_IN = (() => { const c = Math.cos(CABIN_ROT), s = Math.sin(CABIN_ROT), lx = -1.3, lz = -1.2; return [W.cabin.position[0] + c * lx + s * lz, W.cabin.position[2] - s * lx + c * lz]; })();
 
@@ -930,9 +975,11 @@ async function main() {
   let attackLatch = false; $('btnAttack').addEventListener('pointerdown', () => { attackLatch = true; });   // a quick tap still counts
   function heroPunch() {
     if (punchCool > 0 || hero.dead) return;
+    if (boss.active && boss.held) { punchCool = 0.45; throwIceCream(); return; }   // holding ice cream: ATTACK throws it
     if (!hero.attack()) return;
     punchCool = 0.45;
     sfx.whoosh();
+    if (boss.active && !boss.asleep) bossPunched(boss.x - hero.x, boss.z - hero.z, Math.hypot(boss.x - hero.x, boss.z - hero.z));
     if (story.fightOn && !mooseState.dead) {
       const dx = moose.x - hero.x, dz = moose.z - hero.z, d = Math.hypot(dx, dz);
       const facing = (dx * Math.sin(hero.yaw) + dz * Math.cos(hero.yaw)) / (d || 1);
@@ -1315,11 +1362,27 @@ async function main() {
   }
 
   // ---------- chase end (level2_four_hands_out_of_breath, 11.4 s) -> sunrise (level2_sunrise, 10 s, plays after it via its after_cutscene trigger) ----------
-  const CHASE_END_ZONE = { x: 216.52, z: 2771.23, r: 4 };
-  const CHASE_END_SHELLY = { x: 202.23, z: 2762.60, yaw: 4.1692 };
-  const SUNRISE_SHELLY = { x: 197.95, z: 2760.02, yaw: -2.114 };
-  const FH_WINDED = { x: 216.52, z: 2771.23, yaw: -2.114 };
+  // The two scenes were authored in world coordinates at the old 200 m point (216.52, 2771.23). With the chase at 150 m they play
+  // 50 m earlier on the same straight stretch of RAILS.chasePath: a pure shift (no turn), CS_SHIFT, applied through the cutscene
+  // anchor and to the hand-off spots below. The terrain there matches the old spot to within 0.15 m under the actors.
+  const CS_AUTHORED = { x: 216.52, z: 2771.23 };
+  const CS_SHIFT = (() => {
+    const P = RAILS.chasePath; let acc = 0;
+    for (let i = 0; i < P.length - 1; i++) {
+      const l = Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]);
+      if (acc + l >= CHASE_END_M) { const t = (CHASE_END_M - acc) / l, x = P[i][0] + t * (P[i + 1][0] - P[i][0]), z = P[i][1] + t * (P[i + 1][1] - P[i][1]);
+        return { x: x - CS_AUTHORED.x, z: z - CS_AUTHORED.z, y: groundAt(x, z) - groundAt(CS_AUTHORED.x, CS_AUTHORED.z) }; }
+      acc += l;
+    }
+    return { x: 0, y: 0, z: 0 };
+  })();
+  const shiftCS = (o) => ({ ...o, x: o.x + CS_SHIFT.x, z: o.z + CS_SHIFT.z });
+  const CHASE_END_ZONE = shiftCS({ x: 216.52, z: 2771.23, r: 4 });
+  const CHASE_END_SHELLY = shiftCS({ x: 202.23, z: 2762.60, yaw: 4.1692 });
+  const SUNRISE_SHELLY = shiftCS({ x: 197.95, z: 2760.02, yaw: -2.114 });
+  const FH_WINDED = shiftCS({ x: 216.52, z: 2771.23, yaw: -2.114 });
   const OBJ_TAJ = 'Head through the dark woods to Uncle Paul\'s house, the Taj Ma"Paul"';
+  const OBJ_BILL_KEY = "Check Bill's cabin for a spare key";
   // morning = the sunrise cutscene's last environment key (used if the scene could not give it)
   const MORNING = { sky: 0xf6dcc8, fog: 0xe2d6c8, hemiSky: 0xffe2c0, hemiGround: 0x7a6448, hemiI: 2.1, sunColor: 0xffc27a, sunI: 3.3, sunPos: [-80, 30, 45] };
   function setMorning(look) {   // morning light for the rest of Level 2 (onEnd.timeOfDay: morning, keepForRestOfLevel)
@@ -1353,14 +1416,445 @@ async function main() {
     if (story.chaseEndStarted) return;
     story.chaseEndStarted = true;
     chase.active = false; chase.ended = true; story.stage = 'chaseEnd';
+    story.part2 = true; streamHouses(hero.x, hero.z); streamCars(hero.x, hero.z);   // Part 2 houses/cars load while the two scenes play
     railsOn = false; setObjective(''); arrow.visible = false; hudArrow.style.display = 'none';
     const hide = [hero.group, fourHands.group, moose.group, alicia.group, ...enemies.filter((e) => e.state !== 'dead').map((e) => e.group)].filter(Boolean);
     const onScene = (r) => { if (r && r.id === 'level2_four_hands_out_of_breath') applyChaseEnd(r); else if (r && r.id === 'level2_sunrise') applySunrise(r); };
     // world-coordinate scenes (no woods anchor); the sunrise is chained by playCutscene (trigger after_cutscene), also after a skip
-    playCutscene('level2_four_hands_out_of_breath', onScene, { anchor: { x: 0, y: 0, z: 0, yaw: 0 }, hide, groundAt })
+    playCutscene('level2_four_hands_out_of_breath', onScene, { anchor: { x: CS_SHIFT.x, y: CS_SHIFT.y, z: CS_SHIFT.z, yaw: 0 }, hide, groundAt })
       .catch((e) => { console.warn('chase end / sunrise cutscene failed', e); applyChaseEnd(null); applySunrise(null); });
   }
   function endChase() { startChaseEnd(); }   // old name kept for anything that still calls it
+
+  const TAJ = LANDMARKS.find((l) => l.id === 'taj_ma_paul'), BILL = LANDMARKS.find((l) => l.id === 'bill_cabin');
+  const TAJ_DOOR = TAJ && TAJ.marks.front_door_interact ? { x: TAJ.marks.front_door_interact[0], z: TAJ.marks.front_door_interact[1] } : null;
+  const TAJ_STAIRS = TAJ && TAJ.marks.chase_end_stairs_bottom ? { x: TAJ.marks.chase_end_stairs_bottom[0], z: TAJ.marks.chase_end_stairs_bottom[1] } : TAJ_DOOR;   // bottom of the north front stairs
+  const BILL_DOOR = BILL && BILL.marks.shelly_door_approach_spot ? { x: BILL.marks.shelly_door_approach_spot[0], z: BILL.marks.shelly_door_approach_spot[1] } : null;
+  function part2Target() {   // where the compass arrow and the map marker point
+    if (story.stage === 'free' && story.sunriseDone && TAJ_STAIRS) return { ...TAJ_STAIRS, label: 'taj' };
+    if (story.stage === 'toBill' && BILL_DOOR) return { ...BILL_DOOR, label: 'bill' };
+    if (boss.active && boss.phase === 2 && !boss.asleep && !boss.held && boss.fridge && boss.state === 'fight') return { x: boss.fridge.x, z: boss.fridge.z, label: 'bill' };
+    if (boss.asleep && !boss.keyTaken) return { x: boss.x, z: boss.z, label: 'bill' };
+    return null;
+  }
+  function stepPart2(dt) {
+    if (mode !== 'foot' || hero.dead) return;
+    // step 7: the Taj Ma"Paul" door is locked
+    if (story.stage === 'free' && story.sunriseDone && TAJ_STAIRS && Math.hypot(hero.x - TAJ_STAIRS.x, hero.z - TAJ_STAIRS.z) < 2.6) {   // right at the bottom of the north front stairs
+      story.stage = 'toBill'; story.objectiveId = 'bills_spare_key';
+      say('shelly_m4_locked_door'); sfx.crash(0.08);   // rattles the handle
+      setObjective(OBJ_BILL_KEY);   // Bill's marker appears on the map too
+    }
+    // step 9-10: Bill is not home -> the school bus crash (level2_bus_crash), once
+    if (story.stage === 'toBill' && BILL_DOOR && Math.hypot(hero.x - BILL_DOOR.x, hero.z - BILL_DOOR.z) < 3.0) {
+      story.stage = 'atBill'; story.objectiveId = 'bill_cabin_reached';
+      startBusCrash();
+    }
+  }
+
+  // ---------- step 10: level2_bus_crash (Elmo's school bus hits Bill's cabin) ----------
+  const BUS_ANCHOR = { pos: [170.261, -64.30, 2434.809], yaw: 0.4543 };
+  const BUS_AXLE = 3.3, BUS_TRACK = 1.0;              // school_bus_web.glb: wheels at local z +-3.3, x +-1.0, origin at the wheel bottoms
+  const BUS_END_YAW = 0.2515 + BUS_ANCHOR.yaw;        // onEnd.bus yaw in the world
+  const busPrev = { x: null, z: null, yaw: -0.05 + BUS_ANCHOR.yaw };
+  // the authored bus Y follows the old flat layout (up to 6 m under the drawn tile_1_2 slope at its start): seat it on the drawn ground instead,
+  // with pitch/roll from the ground under its 4 wheels (added to the authored crash tilt)
+  function busGroundY(carId, x, z, t) {
+    if (carId !== 'bus') return null;
+    if (busPrev.x != null) {
+      const dx = x - busPrev.x, dz = z - busPrev.z, d2 = dx * dx + dz * dz;
+      if (d2 > 9) busPrev.yaw = BUS_END_YAW;            // a jump (skip to the end state)
+      else if (d2 > 0.0004) busPrev.yaw = Math.atan2(dx, dz);
+    }
+    busPrev.x = x; busPrev.z = z;
+    const fx = Math.sin(busPrev.yaw), fz = Math.cos(busPrev.yaw), rx = Math.cos(busPrev.yaw), rz = -Math.sin(busPrev.yaw);
+    const gF = groundAt(x + fx * BUS_AXLE, z + fz * BUS_AXLE), gR = groundAt(x - fx * BUS_AXLE, z - fz * BUS_AXLE);
+    const gL = groundAt(x + rx * BUS_TRACK, z + rz * BUS_TRACK), gRt = groundAt(x - rx * BUS_TRACK, z - rz * BUS_TRACK);
+    const y = Math.max((gF + gR) / 2, groundAt(x, z) - 0.05);
+    return { y, pitch: Math.atan2(gR - gF, 2 * BUS_AXLE), roll: Math.atan2(gL - gRt, 2 * BUS_TRACK) };
+  }
+  const bus = { started: false, result: null, elmo: null, elmoMixer: null, boxes: [] };
+  function billObjs() { return LANDMARKS.filter((l) => /^bill_/.test(l.id) && l.obj).map((l) => l.obj); }
+  function startBusCrash() {
+    if (story.busCrashStarted) return;
+    story.busCrashStarted = true; story.stage = 'busCrash'; setObjective('');
+    stopCutsceneSmoke();
+    busPrev.x = null; busPrev.yaw = -0.05 + BUS_ANCHOR.yaw;
+    const hide = [hero.group, ...billObjs()];
+    playCutscene('level2_bus_crash', onBusCrashEnd, { anchor: BUS_ANCHOR, hide, groundAt, groundCarY: busGroundY, groundCharY: busCharY, adopt: ['bus', 'cabin', 'cabin_interior', 'shed', 'elmo'] })
+      .catch((e) => { console.warn('bus crash cutscene failed', e); onBusCrashEnd(null); });
+  }
+  function onBusCrashEnd(r) {
+    if (story.busCrashDone) return;
+    story.busCrashDone = true; bus.result = r;
+    for (const o of billObjs()) o.visible = false;    // the adopted damaged cabin, interior and broken shed stay instead
+    // collisions: the shed and the front steps are gone, the crashed bus is in the way
+    world.boxes = world.boxes.filter((b) => !(b.house === 'bill_shed' || (b.house === 'bill_cabin' && b.hx < 1)));
+    const B = r && (r.bus || (r.adopted && r.adopted.bus));
+    if (B) { const bb = makeBox(B.x + Math.sin(B.yaw) * -0.3, B.z + Math.cos(B.yaw) * -0.3, 1.6, 5.45, B.yaw, 'house'); bb.house = 'bus'; world.boxes.push(bb); bus.boxes.push(bb); }
+    // Elmo: standing at the rear exit, facing Shelly (the boss fight starts from here, next build)
+    const n = r && r.npcs && r.npcs[0];
+    const ad = r && r.adopted && r.adopted.elmo;
+    if (ad && n) {
+      ad.object.position.set(n.x, groundAt(n.x, n.z), n.z);
+      ad.object.rotation.set(0, n.yaw, 0); ad.object.quaternion.setFromEuler(ad.object.rotation);
+      bus.elmo = { object: ad.object, x: n.x, z: n.z, yaw: n.yaw };
+      loader.loadAsync(BASE + 'elmo_bus_crash_perf.glb').then((g) => {   // hold his last frame (the cutscene let go of his animation)
+        const clip = g.animations.find((a) => a.name === 'perf') || g.animations[0]; if (!clip || !ad.model) return;
+        bus.elmoMixer = new THREE.AnimationMixer(ad.model); const act = bus.elmoMixer.clipAction(clip); act.setLoop(THREE.LoopOnce, 1); act.clampWhenFinished = true; act.play();
+        bus.elmoMixer.setTime(clip.duration);
+      }).catch((e) => console.warn('elmo pose', e));
+    }
+    // Shelly: at r.player, facing Elmo
+    if (r && r.player) {
+      const yaw = n ? Math.atan2(n.x - r.player.x, n.z - r.player.z) : r.player.yaw;
+      hero.place(r.player.x, r.player.z, yaw); heroToGround(); camYaw = yaw; camInit = false;
+    }
+    story.stage = 'elmoFight'; story.objectiveId = 'elmo_boss_fight';
+    startElmoFight();   // the boss fight starts right away (full play and skip)
+  }
+
+
+  // ---------- Elmo boss fight at Bill's (story/missions.md Mission 3 steps 11-13 + "Gameplay pieces: Boss fight") ----------
+  // Phase 1: human Elmo throws Maker's Mark bottles (red ring = where it lands), Shelly punches him. At 1/3 health: short transform
+  // (elmo_m4_beef_transform, shelly_m4_beef_reaction) into the ground beef man, checkpoint. Phase 2: same bottles plus slow, telegraphed
+  // swings; punches only stagger him; the finisher is ice cream from Bill's freezer (open cabin), thrown at him. He eats it, turns back
+  // into normal Elmo, falls face first and sleeps; the music cuts the moment he hits the ground. Then Shelly takes the basement key.
+  const ELMO = { beefAt: 100 / 3, punch: 7, punch2: 3, floor2: 8, walk1: 1.0, walk2: 0.85, keep: 4.5, throw1: 2.5, throw2: 3.3, wind: 0.8, fly: 1.0,
+    bottleR: 1.25, bottleDmg: 9, swingWind: 1.0, swingR: 2.1, swingDmg: 12, leash: 12, grabR: 3.0, keyR: 2.4 };
+  const boss = { active: false, phase: 1, hp: 100, state: 'off', t: 0, x: 0, z: 0, yaw: 0, r: 0.45, home: null, start: null, startYaw: 0,
+    human: null, humanModel: null, humanMixer: null, meat: null, meatMixer: null, clips: null, acts: new Map(), cur: null,
+    cool: 2, hurtT: 9, throws: 0, checkpoint: 1, music: null, bottles: [], ice: null, held: null, heldMesh: null, grabs: 0, fridge: null,
+    tauntT: 0, invuln: 0, dodgeCool: 0, introI: 0, introT: 0, introDur: 0, ring: null, target: null, asleep: false, keyTaken: false,
+    canGrab: false, canTakeKey: false, line: 0, lineT: 0 };
+  const bossBar = document.createElement('div'); bossBar.id = 'bossBar'; bossBar.innerHTML = '<span>ELMO</span><div><i></i></div>'; document.body.appendChild(bossBar);
+  const dodgeBtn = document.createElement('button'); dodgeBtn.id = 'btnDodge'; dodgeBtn.textContent = 'DODGE';
+  { const fp = $('footPad'), at = $('btnAttack'); if (fp && at && at.parentNode === fp) fp.insertBefore(dodgeBtn, at); else document.body.appendChild(dodgeBtn); }
+  dodgeBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); bossDodge(); });
+  window.addEventListener('keydown', (e) => { if (e.code === 'KeyQ') bossDodge(); });
+  { const st = document.createElement('style'); st.textContent = [
+    '#bossBar { position: fixed; left: 50%; transform: translateX(-50%); top: calc(max(10px, env(safe-area-inset-top)) + 6px); width: 172px; display: none; z-index: 5; text-align: center; pointer-events: none; }',
+    '#bossBar.show { display: block; }',
+    '#bossBar span { display: block; font: 900 12px Arial, sans-serif; letter-spacing: 2px; color: #fff; text-shadow: 0 1px 3px #000; margin-bottom: 2px; }',
+    '#bossBar div { height: 11px; border-radius: 6px; background: rgba(0,0,0,.55); border: 2px solid rgba(255,255,255,.8); overflow: hidden; position: relative; }',
+    '#bossBar i { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; background: #d8402f; }',
+    '#bossBar div::after { content: ""; position: absolute; left: 33.3%; top: 0; bottom: 0; width: 2px; background: rgba(255,255,255,.7); }',
+    '#bossBar.beef i { background: #c0566a; }',
+    '#bossBar.hurt i { background: #fff; }',
+    '#btnDodge { display: none; width: 21vmin; height: 21vmin; max-width: 110px; max-height: 110px; min-width: 72px; min-height: 72px; border-radius: 50%; background: rgba(40,120,220,.6); border: 3px solid rgba(255,255,255,.75); color: #fff; font-weight: 900; font-size: 15px; margin-bottom: 4px; touch-action: none; }',
+    '#btnDodge:active { background: rgba(80,160,255,.85); transform: scale(.94); }',
+    'body.level2.foot.fight.elmo #btnDodge { display: block; }',
+    'body.level2.foot.fight.elmo #btnSprint { display: none; }',
+    'body.level2.foot.fight #btnAction.show.bossAct { display: block !important; }',
+  ].join('\n'); document.head.appendChild(st); }
+
+  // bus crash shot 6: Elmo's authored feet are on the cutscene's ground (anchor-local y 0.98 once he's out of the 1.895 doorway);
+  // lift him onto the ground the game draws as he steps down, so his shins don't sink into the dirt
+  const ELMO_CS_DOOR = 1.895, ELMO_CS_FLOOR = 0.98;
+  function busCharY(id, x, z, t, wy) {
+    if (id !== 'elmo') return null;
+    const ly = wy - BUS_ANCHOR.pos[1];
+    const k = Math.max(0, Math.min(1, (ELMO_CS_DOOR - ly) / (ELMO_CS_DOOR - ELMO_CS_FLOOR)));
+    if (k <= 0) return null;
+    return wy + (groundAt(x, z) - (BUS_ANCHOR.pos[1] + ELMO_CS_FLOOR)) * k;
+  }
+
+  const bottleGeo = new THREE.CylinderGeometry(0.05, 0.055, 0.17, 8), neckGeo = new THREE.CylinderGeometry(0.018, 0.03, 0.09, 6);
+  const bottleMat = new THREE.MeshStandardMaterial({ color: 0x8a4a12, roughness: 0.25, metalness: 0.1 }), waxMat = new THREE.MeshStandardMaterial({ color: 0xb3121b, roughness: 0.6 });
+  const ringGeo = new THREE.RingGeometry(0.75, 1.0, 28); ringGeo.rotateX(-Math.PI / 2);
+  const iceGeo = new THREE.CylinderGeometry(0.09, 0.08, 0.14, 10), iceMat = new THREE.MeshStandardMaterial({ color: 0xf3ead6, roughness: 0.7 }), lidMat = new THREE.MeshStandardMaterial({ color: 0x5a3218, roughness: 0.6 });
+  function makeBottle() { const g = new THREE.Group(); const b = new THREE.Mesh(bottleGeo, bottleMat), n = new THREE.Mesh(neckGeo, waxMat); n.position.y = 0.13; g.add(b, n); scene.add(g); return g; }
+  function makeRing(color, r = 1) { const m = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.8, depthWrite: false })); m.scale.setScalar(r); m.renderOrder = 3; scene.add(m); return m; }
+  function makeTub() { const g = new THREE.Group(); const b = new THREE.Mesh(iceGeo, iceMat), l = new THREE.Mesh(iceGeo, lidMat); l.scale.set(1.05, 0.15, 1.05); l.position.y = 0.075; g.add(b, l); return g; }
+  function dropMesh(m) { if (!m) return; scene.remove(m); if (m.material && m.material.dispose && m.isMesh && m.geometry === ringGeo) m.material.dispose(); }
+
+  function bossModel() { return boss.phase === 2 && boss.meat ? boss.meat : boss.human; }
+  function bossPlay(name, once = false, speed = 1, fade = 0.15) {
+    if (!boss.clips) return;
+    const phase = boss.phase === 2 && boss.meat ? 2 : 1, mixer = phase === 2 ? boss.meatMixer : boss.humanMixer;
+    if (!mixer) return;
+    const key = phase + name;
+    if (boss.cur === key && !once) return;
+    let a = boss.acts.get(key);
+    if (!a) { const clip = boss.clips.find((c) => c.name === name); if (!clip) return; a = mixer.clipAction(clip); boss.acts.set(key, a); }
+    a.reset(); a.timeScale = speed; a.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, once ? 1 : Infinity); a.clampWhenFinished = once;
+    const prev = boss.cur && boss.acts.get(boss.cur);
+    a.play(); if (prev && prev !== a) a.crossFadeFrom(prev, fade, false);
+    boss.cur = key;
+  }
+  function bossShow() {   // which Elmo is visible: the human one, or the ground beef man
+    const beef = boss.phase === 2 && !!boss.meat;
+    if (boss.human) boss.human.visible = !beef;
+    if (boss.meat) boss.meat.visible = beef;
+    bossBar.classList.toggle('beef', boss.phase === 2);
+    boss.cur = null;
+  }
+  function loadMeat() {   // lazy: only when the fight starts (keeps the phone download down)
+    if (boss.meatP) return boss.meatP;
+    boss.meatP = loader.loadAsync(BASE + 'elmo_meat_web.glb').then((g) => {
+      g.scene.traverse((o) => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = false; } });
+      boss.meat = new THREE.Group(); boss.meat.add(g.scene); boss.meat.visible = false; scene.add(boss.meat);
+      boss.meatMixer = new THREE.AnimationMixer(g.scene);
+      boss.clips = g.animations;   // same 53-bone rig as bus-driver Elmo: idle / walk / run / attack_swing drive both bodies
+      if (boss.humanModel) {
+        if (bus.elmoMixer) { bus.elmoMixer.stopAllAction(); bus.elmoMixer = null; }
+        boss.humanMixer = new THREE.AnimationMixer(boss.humanModel);
+      }
+      bossShow();
+    }).catch((e) => { console.warn('elmo_meat failed', e); });
+    return boss.meatP;
+  }
+  function fridgeInfo() {
+    const ci = bus.result && bus.result.adopted && bus.result.adopted.cabin_interior;
+    const m = ci && ci.model; if (!m) return null;
+    m.updateMatrixWorld(true);
+    const spot = m.getObjectByName('ice_cream_spot') || m.getObjectByName('ice_cream_01') || m.getObjectByName('fridge');
+    if (!spot) return null;
+    const p = spot.getWorldPosition(new THREE.Vector3());
+    return { x: p.x, y: p.y, z: p.z, tubs: ['ice_cream_01', 'ice_cream_02'].map((n) => m.getObjectByName(n)).filter(Boolean), hinge: m.getObjectByName('freezer_door_hinge'), opened: false };
+  }
+  function startElmoFight() {
+    if (boss.active) return;
+    boss.active = true; boss.phase = 1; boss.hp = 100; boss.checkpoint = 1;
+    const e = bus.elmo;
+    boss.human = e ? e.object : null;
+    boss.humanModel = bus.result && bus.result.adopted && bus.result.adopted.elmo ? bus.result.adopted.elmo.model : null;
+    boss.x = e ? e.x : hero.x; boss.z = e ? e.z : hero.z + 6; boss.yaw = e ? e.yaw : 0;
+    boss.home = { x: boss.x, z: boss.z, yaw: boss.yaw };
+    boss.start = { x: hero.x, z: hero.z }; boss.startYaw = hero.yaw;
+    boss.fridge = fridgeInfo();
+    world.circles.push(boss);
+    loadMeat();
+    // "The Wheels on the Bus" loops for the whole fight (missions.md), from here until Elmo hits the ground
+    try { boss.music = new Audio('audio/music/wheels_on_the_bus.mp3'); boss.music.loop = true; boss.music.volume = 0.4; boss.music.muted = !sfx.on; boss.music.play().catch(() => {}); } catch (_) { boss.music = null; }
+    boss.state = 'intro'; boss.introI = 0; boss.introT = 0; boss.introDur = 0.6;
+    document.body.classList.add('elmo');
+    setObjective('');
+  }
+  const ELMO_INTRO = ['shelly_m4_elmo_license', 'elmo_m4_license', 'shelly_cp_threaten'];
+  function bossObjective() {
+    if (boss.asleep) setObjective(boss.keyTaken ? OBJ_HATCH : OBJ_KEY);
+    else if (boss.phase === 2) setObjective(boss.held ? OBJ_THROW : OBJ_ICE);
+    else setObjective(OBJ_ELMO);
+  }
+  const OBJ_ELMO = 'Beat Elmo', OBJ_ICE = "Get ice cream from Bill's freezer", OBJ_THROW = 'Throw the ice cream at Elmo',
+    OBJ_KEY = "Take Bill's basement key off Elmo", OBJ_HATCH = "Open the floor hatch by Bill's front door";
+  function beginFight() {
+    boss.state = 'fight'; boss.cool = 1.6;
+    bossBar.classList.add('show'); document.body.classList.add('fight');
+    story.objectiveId = 'elmo_boss_fight'; bossObjective();
+  }
+  function clearBossFx() {
+    for (const b of boss.bottles) { dropMesh(b.mesh); dropMesh(b.ring); }
+    boss.bottles.length = 0;
+    if (boss.ring) { dropMesh(boss.ring); boss.ring = null; }
+    if (boss.ice) { dropMesh(boss.ice.mesh); boss.ice = null; }
+  }
+  function bossHurtHero(dmg, fx, fz, push) {
+    if (hero.dead || boss.invuln > 0 || deadT >= 0) return false;
+    hero.hurt(dmg, fx, fz, push); sfx.hurt(); shake.add(0.3);
+    if (hero.health <= 0) killHero();
+    return true;
+  }
+  function bossDodge() {
+    if (!boss.active || boss.asleep || hero.dead || mode !== 'foot' || boss.dodgeCool > 0) return;
+    const mv = input.move || { x: 0, y: 0, len: 0 };
+    let dx, dz;
+    if (mv.len > 0.15) { const fx = Math.sin(camYaw), fz = Math.cos(camYaw), rx = -Math.cos(camYaw), rz = Math.sin(camYaw); dx = fx * mv.y + rx * mv.x; dz = fz * mv.y + rz * mv.x; }
+    else { const ax = hero.x - boss.x, az = hero.z - boss.z; dx = -az; dz = ax; }   // no stick: side-step around Elmo
+    const l = Math.hypot(dx, dz) || 1;
+    hero.kx += dx / l * 11; hero.kz += dz / l * 11;
+    boss.invuln = 0.5; boss.dodgeCool = 0.75; sfx.whoosh();
+  }
+  function bossPunched(dx, dz, d) {   // called from heroPunch
+    if (!boss.active || boss.asleep || !(boss.state === 'fight' || boss.state === 'throw' || boss.state === 'swing')) return false;
+    const facing = (dx * Math.sin(hero.yaw) + dz * Math.cos(hero.yaw)) / (d || 1);
+    if (d > 2.5 || facing < 0.2) return false;
+    boss.hurtT = 0; sfx.hit(0.8);
+    const gy = groundAt(boss.x, boss.z);
+    if (boss.phase === 2) { particles.bloodBurst(boss.x, gy + 1.2, boss.z, 6); boss.hp = Math.max(ELMO.floor2, boss.hp - ELMO.punch2); }
+    else { particles.dust(boss.x, gy + 1.0, boss.z, 4); boss.hp = Math.max(0, boss.hp - ELMO.punch); }
+    boss.x += dx / (d || 1) * 0.35; boss.z += dz / (d || 1) * 0.35;
+    if (boss.state === 'throw' && boss.t < ELMO.wind) { boss.state = 'fight'; boss.cool = 0.9; if (boss.ring) { dropMesh(boss.ring); boss.ring = null; } }   // a punch spoils the throw
+    if (boss.phase === 1 && boss.hp <= ELMO.beefAt) { boss.hp = ELMO.beefAt; startTransform(); }
+    bossBar.classList.add('hurt'); setTimeout(() => bossBar.classList.remove('hurt'), 120);
+    return true;
+  }
+  function startTransform() {
+    clearBossFx(); boss.state = 'transform'; boss.t = 0; boss.line = 0; boss.lineT = say('elmo_m4_beef_transform') + 0.2;
+    boss.invuln = 99; bossPlay('idle');
+  }
+  function throwIceCream() {
+    if (!boss.held) return;
+    hero.attack(); sfx.whoosh(); say('shelly_cp_smell_this');
+    const gy = hero.groundY || groundAt(hero.x, hero.z);
+    let tx = hero.x + Math.sin(hero.yaw) * 12, tz = hero.z + Math.cos(hero.yaw) * 12;
+    const d = Math.hypot(boss.x - hero.x, boss.z - hero.z);
+    if (d < 18) { tx = boss.x; tz = boss.z; hero.yaw = Math.atan2(boss.x - hero.x, boss.z - hero.z); }   // phone-friendly: it homes in on Elmo
+    const mesh = boss.heldMesh; boss.heldMesh = null; boss.held = null;
+    if (mesh) { hero.group.remove(mesh); scene.add(mesh); }
+    const sx = hero.x + Math.sin(hero.yaw) * 0.5, sz = hero.z + Math.cos(hero.yaw) * 0.5;
+    const dist = Math.hypot(tx - sx, tz - sz), T = Math.max(0.35, dist / 14);
+    boss.ice = { mesh: mesh || makeTub(), sx, sz, sy: gy + 1.45, tx, tz, ty: groundAt(tx, tz) + 1.2, T, t: 0, hitsElmo: d < 18 };
+    if (!mesh) scene.add(boss.ice.mesh);
+    bossObjective();
+  }
+  function bossAction() {   // the ACTION button during / after the fight
+    if (boss.canGrab) {
+      const f = boss.fridge;
+      if (f && f.hinge && !f.opened) { f.opened = true; f.hinge.rotation.y -= 1.5; }
+      const tub = f && f.tubs[boss.grabs]; if (tub) tub.visible = false;
+      boss.grabs++;
+      boss.held = true; boss.heldMesh = makeTub(); boss.heldMesh.position.set(0.28, 1.0, 0.3); hero.group.add(boss.heldMesh);
+      sfx.bite(); bossObjective(); return true;
+    }
+    if (boss.canTakeKey) {
+      boss.keyTaken = true; boss.canTakeKey = false;
+      const d = say('elmo_m4_asleep'); setTimeout(() => say('shelly_m4_take_key'), (d + 0.2) * 1000);
+      story.hasBasementKey = true; story.stage = 'basementKey'; story.objectiveId = 'bill_basement_hatch';
+      bossObjective(); return true;
+    }
+    return false;
+  }
+  function bossRespawn() {   // Shelly lost: back to the fight start, from the checkpoint (the transform), no bus crash replay
+    if (!boss.active || boss.asleep) return false;
+    clearBossFx();
+    if (boss.heldMesh) { hero.group.remove(boss.heldMesh); boss.heldMesh = null; } boss.held = null;
+    boss.phase = boss.checkpoint; boss.hp = boss.phase === 2 ? ELMO.beefAt : 100;
+    boss.x = boss.home.x; boss.z = boss.home.z; boss.yaw = boss.home.yaw; boss.hurtT = 9; boss.invuln = 1.5;
+    bossShow();
+    hero.place(boss.start.x, boss.start.z, Math.atan2(boss.x - boss.start.x, boss.z - boss.start.z)); heroToGround(); camYaw = hero.yaw; camInit = false;
+    boss.state = 'fight'; boss.cool = 2.5; bossObjective();
+    return true;
+  }
+  function stepBottles(dt) {
+    for (let i = boss.bottles.length - 1; i >= 0; i--) {
+      const b = boss.bottles[i]; b.t += dt;
+      const k = Math.min(1, b.t / b.T);
+      const x = b.sx + (b.tx - b.sx) * k, z = b.sz + (b.tz - b.sz) * k;
+      const y = b.sy + (b.ty - b.sy) * k + Math.sin(k * Math.PI) * 2.2;
+      b.mesh.position.set(x, y, z); b.mesh.rotation.x += dt * 12;
+      if (b.ring) b.ring.material.opacity = 0.45 + 0.4 * Math.abs(Math.sin(b.t * 10));
+      if (k >= 1) {
+        sfx.glass(0.5); particles.dust(b.tx, b.ty + 0.1, b.tz, 7);
+        const hit = Math.hypot(hero.x - b.tx, hero.z - b.tz) < ELMO.bottleR && bossHurtHero(ELMO.bottleDmg, b.tx, b.tz, 3);
+        if (!hit && boss.state !== 'transform' && simT > boss.tauntT && Math.random() < 0.35) { boss.tauntT = simT + 7; say('elmo_m4_taunt_05'); }
+        dropMesh(b.mesh); dropMesh(b.ring); boss.bottles.splice(i, 1);
+      }
+    }
+  }
+  function stepIce(dt) {
+    const c = boss.ice; if (!c) return;
+    c.t += dt; const k = Math.min(1, c.t / c.T);
+    if (c.hitsElmo) { c.tx = boss.x; c.tz = boss.z; c.ty = groundAt(boss.x, boss.z) + 1.2; }
+    c.mesh.position.set(c.sx + (c.tx - c.sx) * k, c.sy + (c.ty - c.sy) * k + Math.sin(k * Math.PI) * 0.9, c.sz + (c.tz - c.sz) * k);
+    c.mesh.rotation.z += dt * 9;
+    if (k < 1) return;
+    if (c.hitsElmo && boss.phase === 2 && boss.state !== 'eating') {   // ice cream is his only weakness
+      clearBossFx(); boss.state = 'eating'; boss.t = 0; boss.invuln = 99;
+      c.mesh.rotation.set(0, 0, 0); boss.eatMesh = c.mesh; boss.ice = null;
+      boss.lineT = say('elmo_m4_ice_cream'); bossPlay('idle');
+      return;
+    }
+    particles.dust(c.tx, groundAt(c.tx, c.tz) + 0.1, c.tz, 6); sfx.hit(0.4);
+    dropMesh(c.mesh); boss.ice = null; bossObjective();
+  }
+  function stepElmo(dt) {
+    if (!boss.active) return;
+    boss.invuln -= dt; boss.dodgeCool -= dt; boss.hurtT += dt;
+    if (boss.music) boss.music.muted = !sfx.on;
+    if (boss.humanMixer && boss.human && boss.human.visible) boss.humanMixer.update(dt);
+    if (boss.meatMixer && boss.meat && boss.meat.visible) boss.meatMixer.update(dt);
+    stepBottles(dt); stepIce(dt);
+    const dx = hero.x - boss.x, dz = hero.z - boss.z, d = Math.hypot(dx, dz);
+    const turnTo = (rate) => { let dd = Math.atan2(dx, dz) - boss.yaw; dd = Math.atan2(Math.sin(dd), Math.cos(dd)); boss.yaw += dd * Math.min(1, rate * dt); };
+    boss.canGrab = false; boss.canTakeKey = false;
+    if (boss.state === 'intro') {
+      turnTo(3); bossPlay('idle');
+      boss.introT += dt;
+      if (boss.introT > boss.introDur) {
+        if (boss.introI < ELMO_INTRO.length) { boss.introDur = say(ELMO_INTRO[boss.introI++]) + 0.25; boss.introT = 0; }
+        else beginFight();
+      }
+    } else if (boss.state === 'fight') {
+      turnTo(3); boss.cool -= dt;
+      const sp = boss.phase === 2 ? ELMO.walk2 : ELMO.walk1, want = boss.phase === 2 ? 1.6 : ELMO.keep;
+      let moving = false;
+      if (!hero.dead && d > want) { boss.x += dx / d * sp * dt; boss.z += dz / d * sp * dt; moving = true; }
+      bossPlay(moving ? 'walk' : 'idle', false, moving ? 0.8 : 1);
+      if (boss.cool <= 0 && !hero.dead && deadT < 0 && d < 20) {
+        boss.t = 0;
+        if (boss.phase === 2 && d < ELMO.swingR + 0.5) { boss.state = 'swing'; boss.ring = makeRing(0xff3020, 1.25); bossPlay('attack_swing', true, 0.85, 0.1); }
+        else {
+          boss.state = 'throw'; boss.ring = makeRing(0xff3020, ELMO.bottleR); bossPlay('attack_swing', true, 1.6, 0.1);
+          boss.throws++;
+          if (boss.throws % 3 === 1 && simT > boss.tauntT) { boss.tauntT = simT + 6; say('elmo_m4_taunt_0' + (1 + ((boss.throws / 3) | 0) % 4)); }
+        }
+      }
+      // ice cream (phase 2): stand at the hole in the cabin wall, in front of the freezer
+      if (boss.phase === 2 && !boss.held && !boss.ice && boss.fridge && Math.hypot(hero.x - boss.fridge.x, hero.z - boss.fridge.z) < ELMO.grabR) boss.canGrab = true;
+    } else if (boss.state === 'throw') {
+      boss.t += dt; turnTo(4);
+      if (boss.ring) { const tx = hero.x, tz = hero.z; boss.target = { x: tx, z: tz }; boss.ring.position.set(tx, groundAt(tx, tz) + 0.06, tz); boss.ring.material.opacity = 0.35 + 0.3 * Math.sin(boss.t * 14); }
+      if (boss.t >= ELMO.wind && boss.ring) {   // let go: the landing spot is fixed now, so stepping out of the ring dodges it
+        const T = boss.target, gy = groundAt(boss.x, boss.z);
+        boss.bottles.push({ mesh: makeBottle(), ring: boss.ring, sx: boss.x + Math.sin(boss.yaw) * 0.4, sz: boss.z + Math.cos(boss.yaw) * 0.4, sy: gy + 1.9, tx: T.x, tz: T.z, ty: groundAt(T.x, T.z) + 0.05, T: ELMO.fly, t: 0 });
+        boss.ring = null; sfx.whoosh();
+      }
+      if (boss.t >= ELMO.wind + 0.4) { boss.state = 'fight'; boss.cool = boss.phase === 2 ? ELMO.throw2 : ELMO.throw1; }
+    } else if (boss.state === 'swing') {
+      boss.t += dt;
+      if (boss.t < ELMO.swingWind * 0.7) turnTo(2);   // he commits to the swing before it lands
+      const fx = Math.sin(boss.yaw), fz = Math.cos(boss.yaw);
+      if (boss.ring) { boss.ring.position.set(boss.x + fx * 1.2, groundAt(boss.x + fx * 1.2, boss.z + fz * 1.2) + 0.06, boss.z + fz * 1.2); boss.ring.material.opacity = 0.35 + 0.35 * Math.min(1, boss.t / ELMO.swingWind); }
+      if (boss.t >= ELMO.swingWind && boss.ring) {
+        dropMesh(boss.ring); boss.ring = null; shake.add(0.2); sfx.hit(0.5);
+        const facing = (dx * fx + dz * fz) / (d || 1);
+        if (d < ELMO.swingR && facing > 0.2) bossHurtHero(ELMO.swingDmg, boss.x, boss.z, 5);
+      }
+      if (boss.t >= ELMO.swingWind + 0.7) { boss.state = 'fight'; boss.cool = 2.2; }
+    } else if (boss.state === 'transform') {
+      boss.t += dt; turnTo(2);
+      if (boss.t < 2.2 && Math.random() < dt * 14) particles.bloodBurst(boss.x, groundAt(boss.x, boss.z) + 0.6 + Math.random() * 1.2, boss.z, 3);
+      if (boss.phase === 1 && boss.t > 1.0 && boss.meat) { boss.phase = 2; bossShow(); bossPlay('idle'); shake.add(0.3); sfx.crash(0.2); }
+      if (boss.t > boss.lineT && boss.line === 0) { boss.line = 1; boss.lineT = boss.t + say('shelly_m4_beef_reaction') + 0.3; }
+      else if (boss.line === 1 && boss.t > boss.lineT && boss.phase === 2) {
+        boss.checkpoint = 2; boss.invuln = 0; boss.state = 'fight'; boss.cool = 2.0; story.elmoCheckpoint = 2; bossObjective();
+      }
+    } else if (boss.state === 'eating') {
+      boss.t += dt; turnTo(1);
+      if (boss.eatMesh) { const fx = Math.sin(boss.yaw), fz = Math.cos(boss.yaw); boss.eatMesh.position.set(boss.x + fx * 0.35, groundAt(boss.x, boss.z) + 1.35, boss.z + fz * 0.35); }
+      if (boss.t > Math.max(2.2, boss.lineT)) {   // he passes out: back to normal Elmo, face first
+        dropMesh(boss.eatMesh); boss.eatMesh = null;
+        boss.phase = 1; bossShow();
+        bossPlay('idle'); boss.state = 'falling'; boss.t = 0;
+      }
+    } else if (boss.state === 'falling') {
+      boss.t += dt;
+      const k = Math.min(1, boss.t / 0.7);
+      if (boss.human) boss.human.rotation.set(k * k * 1.45, boss.yaw, 0, 'YXZ');
+      if (k >= 1) {   // he hits the ground: the music cuts (silence + snoring)
+        boss.state = 'asleep'; boss.asleep = true; shake.add(0.35); sfx.crash(0.25); particles.dust(boss.x + Math.sin(boss.yaw), groundAt(boss.x, boss.z) + 0.2, boss.z + Math.cos(boss.yaw), 8);
+        if (boss.music) { boss.music.pause(); boss.music.currentTime = 0; }
+        if (boss.humanMixer) boss.humanMixer.stopAllAction();
+        bossBar.classList.remove('show'); document.body.classList.remove('fight', 'elmo');
+        story.elmoDefeated = true; story.stage = 'elmoAsleep'; story.objectiveId = 'take_basement_key'; bossObjective();
+      }
+    } else if (boss.state === 'asleep' && !boss.keyTaken && mode === 'foot' && d < ELMO.keyR) boss.canTakeKey = true;
+    // keep him in the yard by the bus, out of the boxes, on the ground
+    if (!boss.asleep && boss.state !== 'falling') {
+      const hx = boss.x - boss.home.x, hz = boss.z - boss.home.z, hd = Math.hypot(hx, hz);
+      if (hd > ELMO.leash) { boss.x = boss.home.x + hx / hd * ELMO.leash; boss.z = boss.home.z + hz / hd * ELMO.leash; }
+      resolveCircle(boss, { boxes: world.boxes, circles: [], bounds: world.bounds }, null);
+      const md = Math.hypot(boss.x - hero.x, boss.z - hero.z);
+      if (md < 0.9 && md > 1e-3) { boss.x = hero.x + (boss.x - hero.x) / md * 0.9; boss.z = hero.z + (boss.z - hero.z) / md * 0.9; }
+    }
+    const m = bossModel(), gy = groundAt(boss.x, boss.z);
+    const lean = boss.hurtT < 0.3 ? Math.sin(boss.hurtT / 0.3 * Math.PI) * -0.3 : 0;
+    for (const o of [boss.human, boss.meat]) if (o) { o.position.set(boss.x, gy, boss.z); if (!boss.asleep && boss.state !== 'falling') o.rotation.set(lean, boss.yaw, 0, 'YXZ'); }
+    if (boss.bar !== boss.hp) { boss.bar = boss.hp; bossBar.querySelector('i').style.width = boss.hp.toFixed(1) + '%'; }
+    void m;
+  }
 
   function stepStory(dt) {
     stepMoose(dt);
@@ -1370,6 +1864,8 @@ async function main() {
     stepTalk(dt);
     stepCabin(dt);
     stepChase(dt);
+    stepPart2(dt);
+    stepElmo(dt);
     if (alicia.mixer) { alicia.mixer.update(dt); alicia.group.position.set(alicia.x, groundAt(alicia.x, alicia.z), alicia.z); alicia.group.rotation.y = alicia.yaw; }
     // flashlight beam
     if (story.hasLight && story.lightOn !== false && mode === 'foot') {
@@ -1435,7 +1931,7 @@ async function main() {
     if (mode === 'foot') {
       camYaw -= look * 0.006;
       let mv = forced ? (forced.move || { x: 0, y: 0, len: 0 }) : input.move;
-      if (((ctl().attack && !attackWas) || attackLatch) && (story.fightOn || enemyEngaged)) heroPunch();
+      if (((ctl().attack && !attackWas) || attackLatch) && (story.fightOn || enemyEngaged || (boss.active && !boss.asleep))) heroPunch();
       attackLatch = false;
       attackWas = ctl().attack;
       if (stepOutT > 0 || (started && introStage === 0)) { stepOutT -= dt; mv = { x: 0, y: 0.6, len: 0.6 }; camYaw = SPAWN_YAW; }   // walking out of the tree trunk
@@ -1576,7 +2072,9 @@ async function main() {
   const speedEl = $('speedNum'), healthEl = $('healthFill'), pHealthEl = $('pHealthFill'), actionEl = $('btnAction');
   let shownAction = '';
   function hud() {
-    const want = deadT >= 0 || !started ? '' : cur ? 'EXIT CAR' : (interiorOn && nearSpot && !nearSpot.opened) ? 'OPEN' : (!hero.swimming && nearestCar()) ? 'ENTER CAR' : '';
+    const bossAct = !cur && deadT < 0 && boss.active && (boss.canGrab || boss.canTakeKey);
+    actionEl.classList.toggle('bossAct', bossAct);
+    const want = deadT >= 0 || !started ? '' : cur ? 'EXIT CAR' : bossAct ? (boss.canGrab ? 'GRAB ICE CREAM' : 'TAKE KEY') : (interiorOn && nearSpot && !nearSpot.opened) ? 'OPEN' : (!hero.swimming && nearestCar()) ? 'ENTER CAR' : '';
     if (want !== shownAction) { shownAction = want; actionEl.textContent = want; actionEl.classList.toggle('show', !!want); }
     if (cur) { speedEl.textContent = Math.round(cur.car.speed * 3.6); healthEl.style.width = Math.round(cur.damage.health) + '%'; }
     if (pHealthEl) pHealthEl.style.width = Math.round(hero.health) + '%';
@@ -1621,7 +2119,13 @@ async function main() {
     setCamYaw(y) { camYaw = y; },
     view(v) { camOverride = v; },
     turret() { const v = vehicles.find((w) => w.turret); const T = v.turret; return T && T.yaw ? { yaw: +T.yawA.toFixed(3), pitch: +T.pitchA.toFixed(3), shots: T.shots, target: T.target ? { x: +T.target.x.toFixed(1), z: +T.target.z.toFixed(1) } : null } : null; },
-    scubaOn: () => scubaOn, groundAt, RAILS, story, enemies, shedBox: () => shedBox, interiorFloor: () => (interior ? interior.position.y + INTERIOR_FLOOR_Y : null), floorCheck() { if (!interior) return null; const rc = new THREE.Raycaster(new THREE.Vector3(hero.x, hero.group.position.y + 1.2, hero.z), new THREE.Vector3(0, -1, 0), 0, 3); const h = rc.intersectObject(interior, true)[0]; return { feet: +hero.group.position.y.toFixed(3), floorHit: h ? +h.point.y.toFixed(3) : null, terrain: +groundAt(hero.x, hero.z).toFixed(3), hit: h ? h.object.name : null }; }, camDist() { return +camera.position.distanceTo(new THREE.Vector3(hero.x, hero.group.position.y + 1.2, hero.z)).toFixed(2); }, mooseState, alicia, chaseInfo: () => ({ endM: CHASE_END_M, walked: chase.walked, active: chase.active }), door: CABIN_DOOR, spots, openSpotById: (id) => { const sp = spots.find((s) => s.id === id); if (sp) openSpot(sp); return !!sp; }, spotInfo: () => spots.map((s) => ({ id: s.id, local: s.local && s.local.map((v) => +v.toFixed(2)), world: s.local && fromLocal(s.local[0], s.local[1]).map((v) => +v.toFixed(2)), opened: s.opened, open: +s.open.toFixed(2), hingeY: s.hinge ? +s.hinge.rotation.y.toFixed(2) : null, drawer: s.obj && s.kind === 'drawer' ? s.obj.position.toArray().map((v) => +v.toFixed(2)) : null })), bedroomSaid: () => bedroomSaid, nearSpot: () => nearSpot && nearSpot.id, localOf: () => toLocal(hero.x, hero.z).map((v) => +v.toFixed(2)), setStory: (k, v) => { story[k] = v; }, punch: () => heroPunch(),
+    elmo: () => ({ active: boss.active, state: boss.state, phase: boss.phase, hp: +boss.hp.toFixed(1), checkpoint: boss.checkpoint, asleep: boss.asleep, keyTaken: boss.keyTaken, held: !!boss.held,
+      canGrab: boss.canGrab, canTakeKey: boss.canTakeKey, meatLoaded: !!boss.meat, meatVisible: !!(boss.meat && boss.meat.visible), humanVisible: !!(boss.human && boss.human.visible), bottles: boss.bottles.length,
+      x: +boss.x.toFixed(2), z: +boss.z.toFixed(2), yaw: +boss.yaw.toFixed(3), ground: +groundAt(boss.x, boss.z).toFixed(2), fridge: boss.fridge && { x: +boss.fridge.x.toFixed(2), y: +boss.fridge.y.toFixed(2), z: +boss.fridge.z.toFixed(2) },
+      music: boss.music ? { paused: boss.music.paused, loop: boss.music.loop } : null, objective: ($('objective') || {}).textContent, stage: story.stage, objectiveId: story.objectiveId, heroHP: hero.health, dead: hero.dead }),
+    elmoDbg: { punch: () => heroPunch(), action: () => action(), dodge: () => bossDodge(), setHP: (v) => { boss.hp = v; }, cool: (v) => { boss.cool = v; }, respawn: () => { killHero(); }, invuln: (v) => { boss.invuln = v; } },
+    busCrash: () => ({ stage: story.stage, started: !!story.busCrashStarted, done: !!story.busCrashDone, skipped: bus.result ? !!bus.result.skipped : null, endState: bus.result ? !!bus.result.endState : null, action: bus.result && bus.result.action, player: bus.result && bus.result.player, npcs: bus.result && bus.result.npcs, busPos: bus.result && bus.result.bus, adopted: bus.result && bus.result.adopted ? Object.keys(bus.result.adopted) : null, elmo: bus.elmo && { x: +bus.elmo.object.position.x.toFixed(2), y: +bus.elmo.object.position.y.toFixed(2), z: +bus.elmo.object.position.z.toFixed(2), vis: bus.elmo.object.visible, ground: +groundAt(bus.elmo.object.position.x, bus.elmo.object.position.z).toFixed(2) }, billVisible: billObjs().map((o) => o.visible), smoke: cutsceneSmoke(), boxes: world.boxes.filter((b) => /^bill_|^bus$/.test(b.house || '')).map((b) => b.house) }), startBusCrash, cs: { state: cutsceneState, skip: skipCutscene, freeze: freezeCutscene }, busGroundY,
+    scubaOn: () => scubaOn, landmarks: LANDMARKS, csShift: CS_SHIFT, part2: () => ({ stage: story.stage, target: part2Target(), houses: W.houses.map((h) => [h.owner, h.state]), landmarks: LANDMARKS.map((l) => [l.id, l.state]), cars: vehicles.map((v) => [v.id, v.state]) }), groundAt, RAILS, story, enemies, shedBox: () => shedBox, interiorFloor: () => (interior ? interior.position.y + INTERIOR_FLOOR_Y : null), floorCheck() { if (!interior) return null; const rc = new THREE.Raycaster(new THREE.Vector3(hero.x, hero.group.position.y + 1.2, hero.z), new THREE.Vector3(0, -1, 0), 0, 3); const h = rc.intersectObject(interior, true)[0]; return { feet: +hero.group.position.y.toFixed(3), floorHit: h ? +h.point.y.toFixed(3) : null, terrain: +groundAt(hero.x, hero.z).toFixed(3), hit: h ? h.object.name : null }; }, camDist() { return +camera.position.distanceTo(new THREE.Vector3(hero.x, hero.group.position.y + 1.2, hero.z)).toFixed(2); }, mooseState, alicia, chaseInfo: () => ({ endM: CHASE_END_M, walked: chase.walked, active: chase.active }), door: CABIN_DOOR, spots, openSpotById: (id) => { const sp = spots.find((s) => s.id === id); if (sp) openSpot(sp); return !!sp; }, spotInfo: () => spots.map((s) => ({ id: s.id, local: s.local && s.local.map((v) => +v.toFixed(2)), world: s.local && fromLocal(s.local[0], s.local[1]).map((v) => +v.toFixed(2)), opened: s.opened, open: +s.open.toFixed(2), hingeY: s.hinge ? +s.hinge.rotation.y.toFixed(2) : null, drawer: s.obj && s.kind === 'drawer' ? s.obj.position.toArray().map((v) => +v.toFixed(2)) : null })), bedroomSaid: () => bedroomSaid, nearSpot: () => nearSpot && nearSpot.id, localOf: () => toLocal(hero.x, hero.z).map((v) => +v.toFixed(2)), setStory: (k, v) => { story[k] = v; }, punch: () => heroPunch(),
     // test hook: jump to the end of the dark chase (flashlight in hand, near the 200 m point) so the chase-end cutscene triggers
     debugChaseEnd() { takeOffScuba(); story.hasLight = true; if (heldModel) heldModel.visible = true; if (!chase.active && !chase.ended) startChase(); game.teleport(204.4, 2763.9, -2.114); fourHands.x = 214; fourHands.z = 2769.5; return game.state(); },
     railsInfo() { const o = railsOutside(hero.x, hero.z); return { on: railsOn, outside: +o.out.toFixed(2), distToEnd: +Math.hypot(hero.x - RAILS.end.x, hero.z - RAILS.end.z).toFixed(2), arrow: arrow.visible }; },

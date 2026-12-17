@@ -54,5 +54,19 @@
  "audio/voice/shelly/shelly_cp_close_door.mp3",
  "audio/voice/level-1/frank_m2_go_to_maine.mp3",
  "audio/voice/level-1/shelly_m2_happy_place.mp3",
- "audio/voice/level-1/shelly_m2_deep_end.mp3"
+ "audio/voice/level-1/shelly_m2_deep_end.mp3",
+ "audio/voice/level-2/shelly_m4_locked_door.mp3",
+ "audio/voice/level-2/elmo_m4_intro_01.mp3",
+ "audio/voice/level-2/shelly_m4_elmo_license.mp3",
+ "audio/voice/level-2/elmo_m4_license.mp3",
+ "audio/voice/level-2/elmo_m4_taunt_01.mp3",
+ "audio/voice/level-2/elmo_m4_taunt_02.mp3",
+ "audio/voice/level-2/elmo_m4_taunt_03.mp3",
+ "audio/voice/level-2/elmo_m4_taunt_04.mp3",
+ "audio/voice/level-2/elmo_m4_taunt_05.mp3",
+ "audio/voice/level-2/elmo_m4_beef_transform.mp3",
+ "audio/voice/level-2/shelly_m4_beef_reaction.mp3",
+ "audio/voice/level-2/elmo_m4_ice_cream.mp3",
+ "audio/voice/level-2/elmo_m4_asleep.mp3",
+ "audio/voice/shelly/shelly_cp_smell_this.mp3"
 ]

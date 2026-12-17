@@ -12,7 +12,7 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { gltfLoader, keepLod0 } from './gltf.js';
 
 const JSON_DIR = 'data/cutscenes/';
-export const CUTSCENE_IDS = ['level1_opening', 'level1_egg_roll', 'level1_christine_defeat', 'level2_moose_intro', 'level2_four_hands_sunset', 'level2_four_hands_out_of_breath', 'level2_sunrise'];
+export const CUTSCENE_IDS = ['level1_opening', 'level1_egg_roll', 'level1_christine_defeat', 'level2_moose_intro', 'level2_four_hands_sunset', 'level2_four_hands_out_of_breath', 'level2_sunrise', 'level2_bus_crash'];
 // The json files name models by their web path (web/models/...). Remaps for files the game ships under another name:
 // the Level 2 south woods ship as models/l2/woods_south.glb (0.66 MB slim copy of uncle_four_hands_woods_south_web.glb, same frame).
 const REMAP = { 'models/l2/uncle_four_hands_woods_south_web.glb': 'models/l2/woods_south.glb' };
@@ -30,7 +30,7 @@ const lerp = (a, b, k) => a + (b - a) * k;
 const clamp01 = (x) => Math.max(0, Math.min(1, x));
 function rng(seed) { let s = seed >>> 0; return () => { s |= 0; s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 const webPath = (p) => { if (!p) return p; const q = p.replace(/^web\//, ''); return REMAP[q] || q; };
-const _q1 = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3(), _Y = new THREE.Vector3(0, 1, 0);
+const _q1 = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3(), _v3 = new THREE.Vector3(), _Y = new THREE.Vector3(0, 1, 0), _X = new THREE.Vector3(1, 0, 0);
 
 // sample keys [{t, <prop>, ease}] at time t (ease shapes the segment that starts at that key)
 function sampleKeys(keys, t, prop, interp) {
@@ -135,11 +135,16 @@ function modelPaths(cs, skip = new Set()) {
     if (a.model && a.model.path) out.add(webPath(a.model.web ? 'web/' + a.model.web : a.model.path));
     for (const s of a.animationSources || []) out.add(webPath(s.path));
   }
-  for (const s of cs.sets || []) if (s.world && !s.world.gameLoaded && s.world.model) out.add(webPath(s.world.model));
+  for (const s of cs.sets || []) if (s.world && !s.world.gameLoaded && s.world.model && !previewOnlyWorld(s.world)) out.add(webPath(s.world.model));
   return [...out];
 }
+// a world model that only the preview tool draws (the game already has its own terrain): gameLoaded true, a retired l2p2 tile, or a file marked missing
+function previewOnlyWorld(w) { return !w || w.gameLoaded === true || w.exists === false || /\/l2p2\/tile_\d+_\d+/.test(w.model || ''); }
+const loadSound = loadVoice;
+function musicEntries(cs) { return (cs.audio || []).filter((a) => a.kind === 'music' && a.owner === 'cutscene' && a.file && a.exists !== false && (a.volumeKeys || a.hardStop || a.loopMethod || a.stopAt != null)); }
 function voicePaths(cs) { return (cs.dialogue || []).filter((d) => d.voice && d.voice.exists && d.voice.path).map((d) => d.voice.path); }
 
+const smokeLive = [];   // smoke kept running after a cutscene ended (bus crash engine smoke)
 const cheapCache = new WeakMap();
 function cheapMaterial(old) {
   if (!old || !old.isMeshStandardMaterial) return old;
@@ -205,7 +210,7 @@ class Run {
       anchor.position.set(pose.x || 0, pose.y || 0, pose.z || 0); anchor.rotation.set(0, pose.yaw || 0, 0); anchor.updateMatrixWorld(true);
       let world = ad.world ? ad.world(sd, this) : null;
       let ownWorld = null;
-      if (!world && sd.world && sd.world.model && sd.world.gameLoaded === false) {
+      if (!world && sd.world && sd.world.model && sd.world.gameLoaded === false && !previewOnlyWorld(sd.world)) {
         const g = await loadGlb(webPath(sd.world.model)); this.gltfs.add(g);
         ownWorld = keepLod0(g.scene);
         const hide = (sd.world.hideNodes || []).concat(['collision']);
@@ -218,6 +223,7 @@ class Run {
       this.sets.set(sd.id, { def: sd, anchor, world, ownWorld, env: sd.environment || cs.environment, wasVisible: world ? world.visible : true });
     }
     for (const a of cs.actors || []) await this.makeActor(a);
+    this.buildBusFx();
     // lights[]: spotlights that follow a prop (flashlight_spot rides the flashlight beam and lights Four Hands' face)
     this.spots = [];
     for (const L of cs.lights || []) {
@@ -228,6 +234,7 @@ class Run {
     // voices
     this.voiceBufs = new Map();
     await Promise.all((cs.dialogue || []).map(async (d) => { if (d.voice && d.voice.exists && d.voice.path) this.voiceBufs.set(d.id, await loadVoice(d.voice.path)); }));
+    if (this.music && this.music.length) await this.loadMusic();
   }
 
   async makeActor(a) {
@@ -261,10 +268,23 @@ class Run {
       const u = a.unlit;
       m.traverse((o) => { if (o.isMesh) { const hasVC = !!o.geometry.getAttribute('color'); o.material = new THREE.MeshBasicMaterial({ color: new THREE.Color(u.color || '#ffffff'), vertexColors: hasVC, transparent: true, opacity: u.opacity ?? 1, blending: u.additive === false ? THREE.NormalBlending : THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: u.fog ?? false }); o.renderOrder = 3; o.frustumCulled = false; } });
     }
+    // bus crash: lodFilter hides LOD1/LOD2 and collider nodes of a building used as a prop (keepLod0 only removes *_LOD1 names, not *_LOD1_*)
+    if (a.lodFilter) m.traverse((o) => { if (/_LOD[1-9]$/.test(o.name) || /_LOD[1-9]_/.test(o.name) || /_col$|collision/i.test(o.name)) o.visible = false; });
+    if (a.type === 'car' && a.wheelNodePattern) {
+      const wheelRe = new RegExp(a.wheelNodePattern);
+      m.traverse((o) => { if (o.name && wheelRe.test(o.name) && !/_LOD[1-9]$/.test(o.name)) rec.wheels.push({ node: o, base: o.quaternion.clone(), r: a.wheelRadius || 0.36 }); });
+    }
     if (a.scale && a.type !== 'character') m.scale.setScalar(a.scale);
     if (a.type === 'character') { m.rotation.y = a.modelYaw || 0; m.scale.setScalar(a.scale || 1); }
     if (a.forwardYaw) m.rotation.y = a.forwardYaw;
-    for (const h of a.hideNodes || []) { const node = m.getObjectByName(h.node); if (node) rec.hideNodes.push({ node, from: h.from ?? -1e9, to: h.to ?? 1e9 }); }
+    for (const h of a.hideNodes || []) {
+      if (typeof h === 'string') {   // bus crash: regex strings hide every matching node for the whole scene (nodeStates may show it again later)
+        let re = null; try { re = new RegExp(h); } catch (e) { console.warn('cutscene hideNodes regex', h); }
+        if (re) m.traverse((o) => { if (o !== m && re.test(o.name)) rec.hideNodes.push({ node: o, from: -1e9, to: 1e9, base: true }); });
+        continue;
+      }
+      const node = m.getObjectByName(h.node); if (node) rec.hideNodes.push({ node, from: h.from ?? -1e9, to: h.to ?? 1e9 });
+    }
     body.add(m); rec.model = m;
     if (a.parent) {
       const p = this.actors.get(a.parent);
@@ -436,7 +456,29 @@ class Run {
         rec.body.rotation.set(p.rot[0], 0, p.rot[2]);
         if (p.scale != null) rec.holder.scale.setScalar(p.scale / (def.scale || 1));
       } else rec.model.visible = vis && rec.inCar.visible !== false;
-      for (const h of rec.hideNodes) h.node.visible = !(t >= h.from && t < h.to);
+      for (const h of rec.hideNodes) if (h.base) h.node.visible = false;
+      for (const h of rec.hideNodes) if (!h.base) h.node.visible = !(t >= h.from && t < h.to);
+      if (rec.wheels.length && !rec.inCar) {   // wheel spin from the distance driven since the first key
+        const k0 = def.track && def.track.keys && def.track.keys[0]; const p0 = k0 && k0.pos ? k0.pos : p.pos;
+        const ang = Math.hypot(p.pos[0] - p0[0], p.pos[2] - p0[2]) / (rec.wheels[0].r || 0.36) * (rec.wheelSign || 1);
+        for (const w of rec.wheels) w.node.quaternion.copy(_q1.setFromAxisAngle(_X, ang)).multiply(w.base);
+      }
+      // per-frame terrain re-grounding from the game (bus crash: the bus Y on the compressed tile_1_1 terrain during its approach)
+      if (this.ad.groundCarY && def.type === 'car' && !rec.inCar) {
+        const anchor = rec.set.anchor; anchor.updateMatrixWorld(true);
+        const wp = anchor.localToWorld(_v3.copy(rec.holder.position));
+        let gy = null; try { gy = this.ad.groundCarY(id, wp.x, wp.z, t, wp.y); } catch (e) { gy = null; }
+        let tilt = null; if (gy && typeof gy === 'object') { tilt = gy; gy = gy.y; }   // may also return { y, pitch, roll } (ground slope, added to the authored tilt)
+        if (gy != null && isFinite(gy)) { wp.y = gy; anchor.worldToLocal(wp); rec.holder.position.y = wp.y; }
+        if (tilt) { if (isFinite(tilt.pitch)) rec.body.rotation.x = p.rot[0] + tilt.pitch; if (isFinite(tilt.roll)) rec.body.rotation.z = p.rot[2] + tilt.roll; }
+      }
+      // per-frame ground for characters (bus crash shot 6: Elmo's feet on the ground the game draws, not the cutscene's older ground)
+      if (this.ad.groundCharY && def.type === 'character' && !rec.inCar) {
+        const anchor = rec.set.anchor; anchor.updateMatrixWorld(true);
+        const wp = anchor.localToWorld(_v3.copy(rec.holder.position));
+        let gy = null; try { gy = this.ad.groundCharY(id, wp.x, wp.z, t, wp.y); } catch (e) { gy = null; }
+        if (gy != null && isFinite(gy)) { wp.y = gy; anchor.worldToLocal(wp); rec.holder.position.y = wp.y; }
+      }
       if (rec.mixer && def.animation && vis) this.animate(rec, t);
     }
     // props held in a hand
@@ -459,7 +501,9 @@ class Run {
       if (at.visibleWindows) on = on && at.visibleWindows.some(([a0, a1]) => a0 <= t && t < a1);   // flashlight clicks
       rec.holder.visible = rec.holder.visible && host.holder.visible && on;
     }
+    this.seekNodeStates(t);
     this.root.updateMatrixWorld(true);
+    this.seekBusFx(t);
     // spotlights following a prop: position on the prop, aimed down its local -Z, faded in/out per window
     for (const { L, sp } of this.spots || []) {
       let k = 0;
@@ -507,6 +551,214 @@ class Run {
     if (this.sky) this.sky.position.copy(pos);
     this.seekFx(t, setId);
     return shot;
+  }
+
+  // ---- bus crash (FORMAT.md "Bus crash features"): nodeStates, smoke, glows, music ----
+  buildBusFx() {
+    const cs = this.cs;
+    this.nodeStates = (cs.nodeStates || []).map((n) => ({ n, nodes: null }));
+    this.smoke = []; this.glows = [];
+    if ((cs.smoke || []).length) {
+      const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); const gr = x.createRadialGradient(32, 32, 3, 32, 32, 31);
+      gr.addColorStop(0, 'rgba(255,255,255,0.85)'); gr.addColorStop(0.6, 'rgba(255,255,255,0.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
+      this.smokeTex = new THREE.CanvasTexture(c);
+      for (const S of cs.smoke) {
+        const set = this.setFor(S.set), life = S.life || 2.5, N = Math.max(1, Math.ceil((S.rate || 6) * life));
+        const sprites = Array.from({ length: N }, () => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.smokeTex, color: new THREE.Color(S.color || '#bdbab4'), transparent: true, depthWrite: false })); sp.visible = false; sp.frustumCulled = false; set.anchor.add(sp); return sp; });
+        this.smoke.push({ S, set, sprites, N, life, node: null });
+      }
+    }
+    if ((cs.glows || []).length) {
+      const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); const gr = x.createRadialGradient(32, 32, 1, 32, 32, 31);
+      gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.25, 'rgba(255,255,255,0.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
+      this.glowTex = new THREE.CanvasTexture(c);
+      for (const G of cs.glows) {
+        const h = this.actors.get(G.actor); const set = h ? h.set : this.setFor('_');
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glowTex, color: new THREE.Color(G.color || '#fff6dc'), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: G.opacity ?? 0.9 }));
+        sp.visible = false; sp.frustumCulled = false; set.anchor.add(sp); this.glows.push({ G, set, sp, node: null });
+      }
+    }
+    // music the cutscene owns and shapes itself (volumeKeys / loopMethod / hardStop / stopAt). Level 1's intro music has none of these: the game plays it.
+    this.music = musicEntries(cs).map((A) => ({ A, buf: null, srcs: [], gains: [], master: null, started: false, dead: false }));
+  }
+  async loadMusic() {
+    await Promise.all((this.music || []).map(async (m) => { m.buf = await loadSound(m.A.file); if (!m.buf && m.A.fallback) m.buf = await loadSound(m.A.fallback); }));
+  }
+
+  // nodeStates[]: damage swaps (visible windows), hinge turns (axis + angle keys), debris fly-out. Same maths as _preview-tool/player.js.
+  seekNodeStates(t) {
+    for (const st of this.nodeStates || []) {
+      const n = st.n, rec = this.actors.get(n.actor); if (!rec || !rec.model) continue;
+      if (!st.nodes) {
+        st.nodes = [];
+        if (n.node) { const o = rec.model.getObjectByName(n.node); if (o) st.nodes.push(o); }
+        else if (n.nodePattern) { const re = new RegExp(n.nodePattern); rec.model.traverse((o) => { if (o !== rec.model && re.test(o.name) && !(o.parent && re.test(o.parent.name))) st.nodes.push(o); }); }
+        st.nodes.sort((a, b) => (a.name < b.name ? -1 : 1));
+      }
+      rec.holder.updateMatrixWorld(true);
+      st.nodes.forEach((node, i) => {
+        if (!node.userData.csRestP) { node.userData.csRestP = node.position.clone(); node.userData.csRestQ = node.quaternion.clone(); }
+        if (n.visible) node.visible = n.visible.some(([a0, a1]) => a0 <= t && t < a1);
+        if (n.keys) { const ang = sampleKeys(n.keys, t, 'angle') || 0; node.quaternion.copy(node.userData.csRestQ).multiply(_q1.setFromAxisAngle(_v3.fromArray(n.axis || [0, 1, 0]).normalize(), ang)); }
+        if (n.fly) {
+          const F = n.fly, R = rng((F.seed || 11) + i * 7919); const t0 = F.t + i * (F.stagger || 0); const u = Math.min(1, Math.max(0, (t - t0) / (F.duration || 0.6)));
+          node.visible = node.visible && t >= t0;
+          // F.from is in anchor space; go through world space so a moved/turned anchor (compressed layout) still works
+          const from = rec.set.anchor.localToWorld(_v3.fromArray(F.from)); node.parent.worldToLocal(from); const j = F.jitter ?? 0.4;
+          from.add(new THREE.Vector3((R() - 0.5) * j, (R() - 0.2) * j, (R() - 0.5) * j));
+          const k = EASE.easeOutCubic(u); const rest = node.userData.csRestP;
+          node.position.copy(from).lerp(rest, k); node.position.y += (F.arc ?? 0.8) * 4 * u * (1 - u);
+          const sp = (F.spin ?? 6) * (1 - k); node.quaternion.copy(node.userData.csRestQ).multiply(_q1.setFromEuler(new THREE.Euler((R() - 0.5) * sp, (R() - 0.5) * sp, (R() - 0.5) * sp)));
+        }
+      });
+    }
+  }
+
+  // where a smoke source is, in its anchor space (fixed point, or a node of an actor / the actor itself)
+  smokeBase(f, out) {
+    const S = f.S;
+    if (S.attach) {
+      const h = this.actors.get(S.attach.actor);
+      if (h && h.model) {
+        h.holder.updateMatrixWorld(true);
+        if (!f.node) f.node = (S.attach.node && h.model.getObjectByName(S.attach.node)) || h.holder;
+        f.node.localToWorld(out.fromArray(S.attach.offset || [0, 0, 0])); f.set.anchor.worldToLocal(out);
+        return out;
+      }
+    }
+    return out.fromArray(S.at || [0, 0, 0]);
+  }
+  // one puff k of a smoke source at time t (t may run past the cutscene end for smoke kept alive afterwards)
+  puffAt(f, k, t, sp, base, anchorShift) {
+    const S = f.S, life = f.life, N = f.N;
+    sp.visible = false;
+    const rel = t - S.from - k * life / N; if (rel < 0) return;
+    const cyc = Math.floor(rel / life), age = rel - cyc * life, birth = t - age; if (birth > (S.to ?? 1e9)) return;
+    const R = rng((S.seed || 5) + k * 131 + cyc * 977); const a = age / life; const sprd = S.spread ?? 0.6; const dr = S.drift || [0.3, 0];
+    sp.position.set(base.x + (R() - 0.5) * sprd + dr[0] * age, base.y + (S.rise ?? 0.8) * age, base.z + (R() - 0.5) * sprd + dr[1] * age);
+    if (anchorShift) sp.position.add(anchorShift);
+    const sz = S.size || [0.6, 2.2]; sp.scale.setScalar(sz[0] + (sz[1] - sz[0]) * a);
+    sp.material.opacity = (S.opacity ?? 0.35) * Math.min(1, a * 5) * (1 - a); sp.visible = sp.material.opacity > 0.003;
+  }
+  seekBusFx(t) {
+    const base = new THREE.Vector3();
+    for (const f of this.smoke || []) { this.smokeBase(f, base); f.sprites.forEach((sp, k) => this.puffAt(f, k, t, sp, base, null)); }
+    for (const g of this.glows || []) {
+      const G = g.G, h = this.actors.get(G.actor); g.sp.visible = false; if (!h || !h.model || !h.holder.visible) continue;
+      if (t < (G.from ?? -1e9) || t >= (G.to ?? 1e9)) continue;
+      h.holder.updateMatrixWorld(true);
+      if (!g.node) g.node = (G.node && h.model.getObjectByName(G.node)) || h.holder;
+      const w = g.node.localToWorld(_v3.fromArray(G.offset || [0, 0, 0])); g.set.anchor.worldToLocal(w);
+      g.sp.position.copy(w); g.sp.scale.setScalar(G.size || 0.6); g.sp.visible = true;
+    }
+  }
+
+  // music volume at time t from volumeKeys (smoothstep between keys when volumeCurve says so), fades and ducks
+  musicVolume(A, t) {
+    let v = A.volume ?? 1;
+    const K = A.volumeKeys;
+    if (K && K.length) {
+      if (t <= K[0].t) v = K[0].volume;
+      else if (t >= K[K.length - 1].t) v = K[K.length - 1].volume;
+      else {
+        let i = 0; while (i < K.length - 2 && t >= K[i + 1].t) i++;
+        const a = K[i], b = K[i + 1]; let u = (t - a.t) / (b.t - a.t);
+        const smooth = /smoothstep/i.test(A.volumeCurve || '') || b.ease === 'smooth' || a.ease === 'smooth';
+        u = smooth ? u * u * (3 - 2 * u) : (EASE[a.ease || 'linear'] || EASE.linear)(u);
+        v = lerp(a.volume, b.volume, u);
+      }
+    }
+    const st = A.start || 0;
+    if (A.fadeIn > 0 && t < st + A.fadeIn) v *= clamp01((t - st) / A.fadeIn);
+    const stop = A.stopAt ?? A.end;
+    if (!A.hardStop && A.fadeOut > 0 && stop != null && t > stop - A.fadeOut) v *= clamp01((stop - t) / A.fadeOut);
+    for (const d of A.duck || []) {
+      const at = d.attack || 0, rl = d.release || 0, ss = (x) => { x = clamp01(x); return x * x * (3 - 2 * x); };
+      let g = 1;
+      if (t >= d.from - at && t < d.from) g = lerp(1, d.gain, at > 0 ? ss((t - (d.from - at)) / at) : 1);
+      else if (t >= d.from && t < d.to) g = d.gain;
+      else if (t >= d.to && t < d.to + rl) g = lerp(d.gain, 1, rl > 0 ? ss((t - d.to) / rl) : 1);
+      v *= g;
+    }
+    return v;
+  }
+  musicAt(t) {
+    const c = audioCtx(); if (!c || this.muted || c.state !== 'running') return;
+    for (const m of this.music || []) {
+      const A = m.A, st = A.start || 0, stop = A.stopAt ?? A.end ?? 1e9;
+      if (m.dead || !m.buf) continue;
+      if (t >= stop) { this.stopMusic(m); m.dead = true; m.lastVol = 0; continue; }   // hard stop: cut dead, no fade
+      if (t < st) continue;
+      const lm = A.loopMethod && A.loopMethod.type === 'phrase_crossfade' ? A.loopMethod : null;
+      if (!m.started) {
+        m.started = true;
+        m.master = c.createGain(); m.master.connect(c.destination);
+        const mk = (startAt, offset, loop) => {
+          const src = c.createBufferSource(); src.buffer = m.buf; src.loop = !!loop;
+          const g = c.createGain(); g.gain.value = 1; src.connect(g); g.connect(m.master);
+          const off = t - startAt;   // late start (e.g. after un-freezing): join the clip where it would be
+          if (off > 0.02) src.start(0, loop ? off % m.buf.duration : Math.min(off + (offset || 0), Math.max(0, m.buf.duration - 0.01)));
+          else src.start(c.currentTime + Math.max(0, startAt - t), offset || 0);
+          m.srcs.push(src); m.gains.push(g); return g;
+        };
+        mk(st, A.offset || 0, !!A.loop && !lm);
+        if (lm) { const sc = lm.secondCopy || {}; mk(sc.start ?? (st + (lm.phrasePeriod || 0)), sc.offset || 0, false); }
+      }
+      const v = this.musicVolume(A, t); m.lastVol = v;
+      m.master.gain.value = v;
+      if (lm && m.gains.length > 1) {
+        const cf = lm.crossfade || {}, f0 = cf.from ?? 1e9, f1 = cf.to ?? f0, u = f1 > f0 ? clamp01((t - f0) / (f1 - f0)) : (t >= f0 ? 1 : 0);
+        m.gains[0].gain.value = Math.cos(u * Math.PI / 2); m.gains[1].gain.value = Math.sin(u * Math.PI / 2);   // equal power
+        m.xfade = +u.toFixed(3);
+      }
+    }
+  }
+  stopMusic(m) { for (const s of m.srcs) { try { s.stop(); } catch (e) {} } m.srcs = []; if (m.master) { try { m.master.disconnect(); } catch (e) {} m.master = null; } }
+  stopAllMusic() { for (const m of this.music || []) { this.stopMusic(m); m.dead = true; } }
+
+  // smoke that is still going at the end (engine_smoke, to = 1e9): keep it alive in the game scene after the cutscene is freed.
+  // an attached source stays on its node: the actor's model is kept and, with opts.adopt, handed to the game (result.adopted)
+  keepSmokeAlive(opts) {
+    const D = this.cs.duration, keep = (this.smoke || []).filter((f) => (f.S.to ?? 1e9) > D && (f.S.keepAfterEnd !== false));
+    if (!keep.length || opts.keepSmoke === false) return null;
+    const scene = this.env.scene, group = new THREE.Group(); group.name = 'cutscene_smoke_' + this.cs.id; scene.add(group);
+    const live = { group, items: [], models: [], t0: performance.now(), D, stopped: false };
+    for (const f of keep) {
+      f.set.anchor.updateMatrixWorld(true);
+      const anchorInv = f.set.anchor.matrixWorld.clone();
+      const sprites = f.sprites.map((sp) => { const c = sp.clone(); c.material = sp.material.clone(); group.add(c); return c; });
+      const item = { f: { S: f.S, N: f.N, life: f.life }, sprites, anchorInv, follow: null };
+      if (f.S.attach) {
+        const h = this.actors.get(f.S.attach.actor);
+        if (h && h.model && !h.inCar && this.adopted && this.adopted.has(h.def.id)) {   // only while the game keeps that model
+          if (!live.models.includes(h)) live.models.push(h);
+          // node transform relative to the actor holder, so the game can move the actor later and the smoke follows
+          h.holder.updateMatrixWorld(true); const nd = f.node || h.holder;
+          const rel = h.holder.matrixWorld.clone().invert().multiply(nd.matrixWorld);
+          item.follow = { holder: h.holder, rel, offset: new THREE.Vector3().fromArray(f.S.attach.offset || [0, 0, 0]), anchorInv: f.set.anchor.matrixWorld.clone().invert() };
+        }
+      }
+      item.base = this.smokeBase(f, new THREE.Vector3()).clone();
+      live.items.push(item);
+    }
+    this.persistSmoke = live;
+    smokeLive.push(live);
+    const upd = () => {
+      if (live.stopped) return;
+      const t = D + (performance.now() - live.t0) / 1000;
+      for (const it of live.items) {
+        const base = it.base.clone();
+        if (it.follow) {   // source in anchor space = anchor^-1 * holderWorld * rel * offset
+          it.follow.holder.updateMatrixWorld(true);
+          base.copy(it.follow.offset).applyMatrix4(it.follow.rel).applyMatrix4(it.follow.holder.matrixWorld).applyMatrix4(it.follow.anchorInv);
+        }
+        // sprites live in world space: anchor-space position -> world
+        it.sprites.forEach((sp, k) => { this.puffAt(it.f, k, t, sp, base, null); if (sp.visible) sp.position.applyMatrix4(it.anchorInv); });
+      }
+    };
+    live.obj = new THREE.Object3D(); live.obj.onBeforeRender = upd; live.obj.frustumCulled = false; group.add(live.obj);
+    upd();
+    return live;
   }
 
   seekFx(t, setId) {
@@ -630,23 +882,31 @@ class Run {
       src.onended = () => { const i = this.voices.indexOf(src); if (i >= 0) this.voices.splice(i, 1); };
     }
   }
-  stopAudio() { for (const s of this.voices) { try { s.stop(); } catch (e) {} } this.voices = []; this.muted = true; }
+  stopAudio() { for (const s of this.voices) { try { s.stop(); } catch (e) {} } this.voices = []; this.stopAllMusic(); this.muted = true; }
 
   dispose() {
-    for (const [, rec] of this.actors) {
+    const adopted = this.adopted || new Map();
+    for (const [aid, rec] of this.actors) {
       if (rec.gameCar) { if (rec.unbind) rec.unbind(); continue; }
       if (rec.mixer) { rec.mixer.stopAllAction(); rec.mixer.uncacheRoot(rec.model); }
-      if (this.persist.has(rec.def.id)) continue;
+      if (this.persist.has(rec.def.id) || adopted.has(aid)) continue;
       if (rec.model && rec.model.parent && rec.inCar) rec.model.parent.remove(rec.model);
       if (rec.model && !(this.keepGltfs && this.keepGltfs.has(rec.gltf))) disposeTree(rec.model);
     }
     for (const [, s] of this.sets) if (s.world && !s.ownWorld) s.world.visible = s.wasVisible;
     for (const f of this.fx) { if (f.mat) { if (f.mat.map) f.mat.map.dispose(); f.mat.dispose(); } }
+    // bus crash smoke / glows: free their materials (the smoke texture stays if smoke is kept alive)
+    for (const f of this.smoke || []) for (const sp of f.sprites) sp.material.dispose();
+    for (const g of this.glows || []) g.sp.material.dispose();
+    if (this.glowTex) this.glowTex.dispose();
+    if (this.smokeTex && !this.persistSmoke) this.smokeTex.dispose();
     this.applyEnv(null);
     for (const o of this.restoreNodes || []) o.visible = true;
     this.root.parent && this.root.parent.remove(this.root);
-    for (const g of this.gltfs) if (!this.keepGltfs || !this.keepGltfs.has(g)) disposeTree(g.scene);
-    for (const [p, pr] of [...glbCache]) pr.then((g) => { if (this.gltfs.has(g) && !(this.keepGltfs && this.keepGltfs.has(g))) glbCache.delete(p); }).catch(() => {});
+    const keptGltfs = new Set([...(this.keepGltfs || [])]); for (const [, rec] of adopted) if (rec.gltf) keptGltfs.add(rec.gltf);
+    for (const g of this.gltfs) if (!keptGltfs.has(g)) disposeTree(g.scene);
+    for (const [p, pr] of [...glbCache]) pr.then((g) => { if (this.gltfs.has(g) && !keptGltfs.has(g)) glbCache.delete(p); }).catch(() => {});
+    if (this.persistSmoke) this.persistSmoke.tex = this.smokeTex;
   }
 }
 
@@ -674,7 +934,7 @@ async function play(id, opts) {
     if (run.frozen != null) { t = run.frozen; run.t0 = now - t * 1000; }   // test helper: hold one frame
     if (run.skipping) t = run.t;
     if (run.cam.aspect !== env.camera.aspect) { run.cam.aspect = env.camera.aspect; run.cam.updateProjectionMatrix(); }
-    run.seek(t); run.drawOverlay(run.overlayAt(t)); run.audioAt(t);
+    run.seek(t); run.drawOverlay(run.overlayAt(t)); run.audioAt(t); if (!run.skipping) run.musicAt(t);
     if (ad.tick) ad.tick(t, run);
     if (t >= cs.duration && !run.finishing) finish(false);
   };
@@ -698,6 +958,25 @@ async function play(id, opts) {
     const result = { id, skipped, onEnd: cs.onEnd || {} };
     if (result.onEnd.timeOfDay && cs.environment) result.endLook = envLookAt(cs.environment, cs.duration);   // keep the last key's lighting (sunrise: morning)
     if (result.onEnd.flashlight) result.flashlight = result.onEnd.flashlight;
+    if (cs.skipBehavior) result.skipBehavior = cs.skipBehavior;
+    if (result.onEnd.action) result.action = result.onEnd.action;
+    // jump_to_end_state (bus crash): a skip lands on the same end state as a normal end (seek above), reported here
+    result.endState = !!skipped && !!cs.skipBehavior && cs.skipBehavior.action === 'jump_to_end_state';
+    // opts.adopt: [actor ids] whose models stay in the game scene after the cutscene (bus crash: the crashed bus, cabin, shed)
+    const adoptIds = (run.ad.adopt || []).filter((aid) => { const r = run.actors.get(aid); return r && r.model && !r.gameCar; });
+    if (adoptIds.length) {
+      run.adopted = new Map(); result.adopted = {};
+      run.root.updateMatrixWorld(true);
+      for (const aid of adoptIds) {
+        const rec = run.actors.get(aid); run.adopted.set(aid, rec);
+        rec.holder.updateMatrixWorld(true);
+        const wp = new THREE.Vector3(), wq = new THREE.Quaternion(), ws = new THREE.Vector3();
+        rec.holder.matrixWorld.decompose(wp, wq, ws);
+        run.env.scene.attach(rec.holder);
+        result.adopted[aid] = { object: rec.holder, model: rec.model, x: wp.x, y: wp.y, z: wp.z, yaw: new THREE.Euler().setFromQuaternion(wq, 'YXZ').y, pitch: rec.body.rotation.x, roll: rec.body.rotation.z };
+      }
+    }
+    if ((cs.smoke || []).length) run.keepSmokeAlive(run.ad.opts || {});
     try { if (ad.end) await ad.end(run, result); } catch (e) { console.error('cutscene end failed', id, e); }
     if (!run.holding) { renderer.render = origRender; run.restoreGameLook(); run.dispose(); }
     current = null;
@@ -855,7 +1134,22 @@ export function cutsceneState() {
   if (!current) return null;
   const r = current, sky = r.sky && r.sky.material.uniforms;
   return { id: r.cs.id, t: +r.t.toFixed(2), playing: !!r.playing, spots: (r.spots || []).map(({ L, sp }) => ({ id: L.id, intensity: +sp.intensity.toFixed(2) })),
-    props: [...r.actors].filter(([, a]) => a.def.type === 'prop').map(([id, a]) => ({ id, visible: !!a.holder.visible })), sunDisc: sky && sky.uDisc ? +sky.uDisc.value.toFixed(2) : null };
+    props: [...r.actors].filter(([, a]) => a.def.type === 'prop').map(([id, a]) => ({ id, visible: !!a.holder.visible })), sunDisc: sky && sky.uDisc ? +sky.uDisc.value.toFixed(2) : null,
+    actors: [...r.actors].map(([id, a]) => ({ id, vis: !!a.holder.visible, p: a.holder.position.toArray().map((v) => +v.toFixed(2)), yaw: +a.holder.rotation.y.toFixed(3), rot: [+a.body.rotation.x.toFixed(3), +a.body.rotation.z.toFixed(3)] })),
+    nodeStates: (r.nodeStates || []).map((st) => ({ node: st.n.node || st.n.nodePattern, n: st.nodes ? st.nodes.length : 0, vis: st.nodes ? st.nodes.filter((o) => o.visible).length : 0 })),
+    smokePuffs: (r.smoke || []).map((f) => f.S.id + ':' + f.sprites.filter((s) => s.visible).length), glows: (r.glows || []).filter((g) => g.sp.visible).map((g) => g.G.id),
+    music: (r.music || []).map((m) => ({ vol: m.lastVol != null ? +m.lastVol.toFixed(3) : null, playing: m.srcs.length, dead: m.dead, xfade: m.xfade ?? null, loaded: !!m.buf })) };
+}
+// smoke kept running after a cutscene (bus crash engine smoke): list it / stop it (frees it)
+export function cutsceneSmoke() { return smokeLive.filter((l) => !l.stopped).map((l) => ({ visiblePuffs: l.items.reduce((n, it) => n + it.sprites.filter((s) => s.visible).length, 0) })); }
+export function stopCutsceneSmoke() {
+  for (const l of smokeLive) {
+    if (l.stopped) continue; l.stopped = true;
+    for (const it of l.items) for (const sp of it.sprites) sp.material.dispose();
+    if (l.tex) l.tex.dispose();
+    l.group.parent && l.group.parent.remove(l.group);
+  }
+  smokeLive.length = 0;
 }
 export function skipCutscene() { if (current && current.skipNow) current.skipNow(); }
 
@@ -879,6 +1173,12 @@ export async function preloadCutscene(id) {
 //   opts: { scene, camera, renderer } (default: window.__game's), anchor {x, y, z, yaw} (default: the south woods placement W.woods),
 //         hide: [Object3D] kept invisible while it plays (default: Level 2's hero.group and moose.group)
 //         groundAt(x, z): the game's ground height, keeps the camera above the terrain; chain: false = don't play an after_cutscene scene
+//   anchor may also be { pos: [x, y, z], yaw } (bus crash compressed layout: { pos: [170.261, -64.30, 2434.809], yaw: 0.4543 })
+//   opts.groundCarY(carId, worldX, worldZ, t, authoredWorldY) -> world Y for that car's origin this frame, or null to keep the authored Y
+//   opts.groundCharY(actorId, worldX, worldZ, t, authoredWorldY) -> the same for a character actor's feet
+//   opts.adopt: [actor ids] kept in the game scene after the end; result.adopted[id] = { object, model, x, y, z, yaw, pitch, roll }
+//   opts.keepSmoke: false = don't keep end-of-scene smoke running (default: smoke with to > duration keeps running; stopCutsceneSmoke())
+//   result also has: action (onEnd.action), bus (onEnd.bus in world coords, with rot), skipBehavior, endState (true when skipped with jump_to_end_state)
 export async function playCutscene(id, onDone, opts = {}) {
   const g = window.__game || {};
   if (id.startsWith('level1_') && g.cutscenePlayer && g.level === 'level-1') {
@@ -887,6 +1187,7 @@ export async function playCutscene(id, onDone, opts = {}) {
   const env = { scene: opts.scene || g.scene, camera: opts.camera || g.camera, renderer: opts.renderer || g.renderer };
   if (!env.scene || !env.renderer || !env.camera) throw new Error('playCutscene: no scene/camera/renderer');
   let anchor = opts.anchor;
+  if (anchor && Array.isArray(anchor.pos)) anchor = { x: anchor.pos[0], y: anchor.pos[1], z: anchor.pos[2], yaw: anchor.yaw || 0 };   // { pos: [x, y, z], yaw }
   if (!anchor && g.W && g.W.woods) anchor = { x: g.W.woods.position[0], y: g.W.woods.position[1], z: g.W.woods.position[2], yaw: g.W.woods.rotY || 0 };
   anchor = anchor || { x: 0, y: 0, z: 0, yaw: 0 };
   const hide = opts.hide || [g.hero && g.hero.group, g.moose && g.moose.group, g.fourHands && g.fourHands.group];
@@ -894,9 +1195,11 @@ export async function playCutscene(id, onDone, opts = {}) {
   // trigger.type "after_cutscene": a scene that plays straight after this one ends or is skipped (sunrise after the chase end)
   const nextId = opts.chain === false ? null : await findAfterCutscene(id);
   if (nextId) preloadCutscene(nextId);
-  const res = await play(id, { env, holdBlack: !!nextId, adapter: { anchor: () => anchor, hideWhilePlaying: () => hide, cameraFloor: opts.groundAt || null, end() {} } });
+  const res = await play(id, { env, holdBlack: !!nextId, adapter: { anchor: () => anchor, hideWhilePlaying: () => hide, cameraFloor: opts.groundAt || null, groundCarY: typeof opts.groundCarY === 'function' ? opts.groundCarY : null, groundCharY: typeof opts.groundCharY === 'function' ? opts.groundCharY : null, adopt: opts.adopt || null, opts, end() {} } });
   const oe = res.onEnd || {};
   if (oe.player && oe.player.pos) res.player = toWorld(oe.player.pos, oe.player.yaw);
+  if (oe.bus && oe.bus.pos) res.bus = { actor: oe.bus.actor, rot: oe.bus.rot || [0, 0, 0], model: oe.bus.model, ...toWorld(oe.bus.pos, oe.bus.yaw) };
+  res.anchor = anchor;
   res.enemies = (oe.enemies || []).map((e) => ({ actor: e.actor, ...toWorld(e.pos, e.yaw) }));
   res.npcs = (oe.npcs || []).filter((n) => n.pos).map((n) => ({ actor: n.actor, pose: n.pose, ...toWorld(n.pos, n.yaw) }));
   if (nextId) res.next = nextId;
