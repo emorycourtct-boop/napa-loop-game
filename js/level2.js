@@ -13,8 +13,13 @@ import { Character, resolveCircle } from './character.js';
 import { Particles, Debris, setDebrisGround } from './effects.js';
 import { Sfx, Shake } from './fx.js';
 import { makeSay } from './lines.js';
+import { createMary } from './mary.js';
+import { createJim } from './jim.js';
+import { createChuck } from './chuck.js';
+import { createMort } from './mort.js';
+import { createDom } from './dom.js';
 import { makeBox, circleVsObb } from './collision.js';
-import { playCutscene, cutscenePlaying, cutsceneState, skipCutscene, freezeCutscene, stopCutsceneSmoke, cutsceneSmoke } from './cutscene.js';
+import { playCutscene, cutscenePlaying, cutsceneState, skipCutscene, freezeCutscene, stopCutsceneSmoke, cutsceneSmoke, cutsceneMusicKept, stopCutsceneMusicKept } from './cutscene.js';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -395,6 +400,7 @@ async function main() {
   const BUS_LANE = [[116.12, 2379.85], [125.06, 2390.11], [132.33, 2399.01], [133.28, 2412.98], [140.2, 2421.11], [142.19, 2423.37]];
   const segD2 = (x, z, a, b) => { const vx = b[0] - a[0], vz = b[1] - a[1], u = Math.max(0, Math.min(1, ((x - a[0]) * vx + (z - a[1]) * vz) / (vx * vx + vz * vz))); const dx = x - a[0] - u * vx, dz = z - a[1] - u * vz; return dx * dx + dz * dz; };
   const inBusLane = (x, z) => x > 100 && x < 160 && z > 2365 && z < 2440 && BUS_LANE.some((p, i) => i > 0 && segD2(x, z, BUS_LANE[i - 1], p) < 5.5 * 5.5);
+  CLEAR.push({ x: 49.64, z: 2418.04, r: 9.05 });   // Hermit Camp v3: clear the procedural trees within ~9 m of its anchor (placement.json vegetation_overlap_note)
   const inClearing = (x, z) => inBusLane(x, z) || CLEAR.some((c) => (x - c.x) * (x - c.x) + (z - c.z) * (z - c.z) < c.r * c.r);
   function rebuildTrees(px, pz) {
     const near = [];
@@ -458,6 +464,7 @@ async function main() {
   const LANDMARKS = W.landmarks || [];
   for (const h of [...W.houses, ...LANDMARKS]) h.state = null;
   for (const L of LANDMARKS) if (L.pad) groundPads.push({ x: L.position[0], z: L.position[2], c: Math.cos(L.rotY), s: Math.sin(L.rotY), y0: L.position[1], pad: L.pad });
+  for (const H of W.houses) if (H.pad) groundPads.push({ x: H.position[0], z: H.position[2], c: Math.cos(H.rotY), s: Math.sin(H.rotY), y0: H.position[1], pad: H.pad });   // porch decks (Mary's takeout window)
   // Bill's cabin + shed use the same files as the bus crash cutscene (downloaded once); show their intact state
   const LANDMARK_HIDE = { bill_cabin: /_smashed$|_broken$|_knocked$|^bill_cabin_debris_\d+$|^bill_cabin_LOD1_door_section$/, bill_shed: /^shed_broken$/ };
   function streamHouses(x, z) {
@@ -471,6 +478,29 @@ async function main() {
         if (story.busCrashStarted && /^bill_/.test(h.id)) g.scene.visible = false;   // the cutscene's own (damaged) cabin + shed replace them
       }).catch((e) => { console.warn('house failed', h.id, e); h.state = null; });
     }
+  }
+
+  // ---------- Hermit Camp v3 (Alicia's glamping camp, west in the woods) ----------
+  // placement.json: model origin = anchor [49.64, -66.38, 2418.04] (tent centre, y=0 = anchor height), rotY 1.2216.
+  // fire_light empty (local 4.0, 1.465, 6.0) = world [56.646, -64.915, 2416.334]: warm flickering campfire light, only on when near.
+  const HERMIT = { anchor: [49.64, -66.38, 2418.04], rotY: 1.2216, state: null, obj: null };
+  const hermitFire = new THREE.PointLight(0xff8a30, 0, 14, 1.6); hermitFire.position.set(56.646, -64.915, 2416.334); scene.add(hermitFire);
+  let hermitT = 0;
+  function streamHermit(x, z) {
+    const d = Math.hypot(HERMIT.anchor[0] - x, HERMIT.anchor[2] - z);
+    if (!HERMIT.state && d < 140) {
+      HERMIT.state = 'loading';
+      loader.loadAsync(BASE + 'hermit_camp_web.glb').then((g) => {
+        keepLod0(g.scene); g.scene.traverse((o) => { if (/collision/i.test(o.name)) o.visible = false; });
+        scene.add(place(g.scene, HERMIT.anchor, HERMIT.rotY)); camBlockers.push(g.scene); HERMIT.obj = g.scene; HERMIT.state = 'ready';
+      }).catch((e) => { console.warn('hermit camp failed', e); HERMIT.state = null; });
+    }
+    hermitFire.visible = HERMIT.state === 'ready' && d < 60;
+  }
+  function stepHermit(dt) {
+    if (!hermitFire.visible) return;
+    hermitT += dt;
+    hermitFire.intensity = 22 + 5 * Math.sin(hermitT * 11.3) + 3 * Math.sin(hermitT * 27.1 + 1.7) + 2 * Math.sin(hermitT * 43.7);
   }
 
   // ---------- mailboxes (break when hit) ----------
@@ -701,6 +731,9 @@ async function main() {
     if (deadT >= 0 || !started) return;
     if (cur) exitCar();
     else if (boss.active && bossAction()) { /* ice cream / basement key */ }
+    else if (mary.action()) { /* Mary: retry / take her order pad */ }
+    else if (jim.action()) { /* Jim: axe / chop / logs / dig */ }
+    else if (dom.action()) { /* Dom: take hook / hook van */ }
     else if (interiorOn && nearSpot) { if (!nearSpot.opened) openSpot(nearSpot); }
     else if (!hero.swimming) { const v = nearestCar(); if (v) enterCar(v); }
   }
@@ -1680,9 +1713,55 @@ async function main() {
     bossBar.classList.add('hurt'); setTimeout(() => bossBar.classList.remove('hurt'), 120);
     return true;
   }
-  function startTransform() {
-    clearBossFx(); boss.state = 'transform'; boss.t = 0; boss.line = 0; boss.lineT = say('elmo_m4_beef_transform') + 0.2;
-    boss.invuln = 99; bossPlay('idle');
+  function startTransform() {   // elmo_one_third_hp: level2_elmo_beef_transform (once), then phase 2
+    if (beef.started) return;
+    clearBossFx(); boss.state = 'transform'; boss.t = 0; boss.line = 0; boss.invuln = 99;
+    startBeefTransform();
+  }
+  // ---------- Elmo at 1/3 health: level2_elmo_beef_transform ----------
+  // Human Elmo turns into the ground beef man ("Elmo feel... eighty percent lean."). "The Wheels on the Bus" loops quietly under it
+  // and keeps looping into phase 2. Skip = same end state. Afterwards phase-2 Elmo stands at the transform spot, checkpoint saved,
+  // morning kept, and Shelly says "...Twenty percent of that is fat, Mo Mo." in gameplay.
+  const beef = { started: false, done: false, result: null, hidden: [] };
+  function startBeefTransform() {
+    beef.started = true;
+    story.stage = 'elmoTransform';
+    stopCutsceneSmoke();
+    const ad = bus.result && bus.result.adopted;
+    const hide = [hero.group, ...billObjs()];
+    if (ad) for (const k of ['cabin', 'cabin_interior', 'shed', 'bus']) if (ad[k] && ad[k].object) hide.push(ad[k].object);
+    if (boss.human) hide.push(boss.human);
+    if (boss.meat && !hide.includes(boss.meat)) hide.push(boss.meat);
+    beef.hidden = hide.map((o) => [o, o.visible]);
+    if (boss.human) boss.human.visible = false;
+    if (boss.meat) boss.meat.visible = false;
+    if (boss.music) boss.music.pause();   // the cutscene plays its own quiet loop of the same song and keeps it going afterwards
+    busPrev.x = null;
+    playCutscene('level2_elmo_beef_transform', onBeefEnd, { anchor: { x: 0, y: 0, z: 0, yaw: 0 }, hide, groundAt, groundCarY: busGroundY })
+      .catch((e) => { console.warn('beef transform cutscene failed', e); onBeefEnd(null); });
+  }
+  function onBeefEnd(r) {
+    if (beef.done) return; beef.done = true; beef.result = r;
+    for (const [o, v] of beef.hidden) o.visible = v;
+    setMorning(r && r.endLook);
+    const bp = (r && r.onEnd && r.onEnd.bossPhase) || {};
+    const pos = bp.pos || [140.9, -62.902, 2417.5];
+    boss.phase = 2; boss.x = pos[0]; boss.z = pos[2]; boss.yaw = bp.yaw ?? Math.PI;
+    boss.home = { x: boss.x, z: boss.z, yaw: boss.yaw };
+    boss.hp = ELMO.beefAt; boss.checkpoint = 2; story.elmoCheckpoint = 2;
+    const place = () => {
+      bossShow();
+      for (const o of [boss.human, boss.meat]) if (o) { o.position.set(boss.x, groundAt(boss.x, boss.z), boss.z); o.rotation.set(0, boss.yaw, 0); }
+      if (boss.meat) bossPlay('idle');
+    };
+    place();
+    if (!boss.meat && boss.meatP) boss.meatP.then(place);
+    // music: keep the cutscene's loop if it survived; otherwise resume the fight's own loop quietly
+    const kept = cutsceneMusicKept().some((m) => m.playing > 0);
+    if (boss.music) { if (kept) boss.music.pause(); else { boss.music.volume = 0.22; boss.music.play().catch(() => {}); } }
+    boss.invuln = 0; boss.state = 'fight'; boss.cool = 2.0; bossObjective();
+    story.stage = 'elmoFight';
+    say('shelly_m4_beef_reaction');
   }
   function throwIceCream() {
     if (!boss.held) return;
@@ -1708,7 +1787,7 @@ async function main() {
       boss.held = true; boss.heldMesh = makeTub(); boss.heldMesh.position.set(0.28, 1.0, 0.3); hero.group.add(boss.heldMesh);
       sfx.bite(); bossObjective(); return true;
     }
-    if (boss.canTakeKey) {
+    if (boss.canTakeKey) {   // the post-Elmo scene takes the key itself
       boss.keyTaken = true; boss.canTakeKey = false;
       const d = say('elmo_m4_asleep'); setTimeout(() => say('shelly_m4_take_key'), (d + 0.2) * 1000);
       story.hasBasementKey = true; story.stage = 'basementKey'; story.objectiveId = 'bill_basement_hatch';
@@ -1834,11 +1913,13 @@ async function main() {
       const k = Math.min(1, boss.t / 0.7);
       if (boss.human) boss.human.rotation.set(k * k * 1.45, boss.yaw, 0, 'YXZ');
       if (k >= 1) {   // he hits the ground: the music cuts (silence + snoring)
-        boss.state = 'asleep'; boss.asleep = true; shake.add(0.35); sfx.crash(0.25); particles.dust(boss.x + Math.sin(boss.yaw), groundAt(boss.x, boss.z) + 0.2, boss.z + Math.cos(boss.yaw), 8);
+        boss.state = 'asleep'; boss.asleep = true; shake.add(0.35); const sayLen = say('elmo_m4_passes_out');   // face first + snoring (recording) particles.dust(boss.x + Math.sin(boss.yaw), groundAt(boss.x, boss.z) + 0.2, boss.z + Math.cos(boss.yaw), 8);
         if (boss.music) { boss.music.pause(); boss.music.currentTime = 0; }
+        stopCutsceneMusicKept();   // the beef transform's continued loop ends when Elmo hits the ground
         if (boss.humanMixer) boss.humanMixer.stopAllAction();
         bossBar.classList.remove('show'); document.body.classList.remove('fight', 'elmo');
-        story.elmoDefeated = true; story.stage = 'elmoAsleep'; story.objectiveId = 'take_basement_key'; bossObjective();
+        story.elmoDefeated = true; story.stage = 'elmoAsleep';
+        postElmo.wait = Math.max(1.6, sayLen) + 0.4;   // elmo_passed_out: the post-Elmo scene (Remington Steele) follows the snore
       }
     } else if (boss.state === 'asleep' && !boss.keyTaken && mode === 'foot' && d < ELMO.keyR) boss.canTakeKey = true;
     // keep him in the yard by the bus, out of the boxes, on the ground
@@ -1856,6 +1937,112 @@ async function main() {
     void m;
   }
 
+  // ---------- road house 1: Mary Ellis, "Order Up" (js/mary.js) ----------
+  const tokenHud = document.getElementById('tokens') || Object.assign(document.createElement('div'), { id: 'tokens' });
+  if (!tokenHud.parentNode) document.body.appendChild(tokenHud);
+  story.tokens = story.tokens || {};
+  const mary = createMary({
+    scene, loader, BASE, hero, say, sfx, shake,
+    house: W.houses.find((h) => h.id === 'h1_955_west_side_rd'),
+    mode: () => mode,
+    allowed: () => !!story.part2,                                       // road houses: north of the chase end, any time after it
+    busy: () => cutscenePlaying() || deadT >= 0 || !!cur || (boss.active && !boss.asleep),
+    setCamYaw: (y) => { camYaw = y; },
+    onToken(id) {                                                       // the counter appears only after the first token
+      story.tokens[id] = true; const n = Object.keys(story.tokens).length;
+      tokenHud.textContent = 'TOKENS ' + n + '/5'; tokenHud.classList.add('show');
+    },
+  });
+
+  // ---------- road house 5: Jim, "Bonfire" (js/jim.js) ----------
+  const jim = createJim({
+    scene, loader, BASE, hero, say, sfx, shake, groundAt,
+    house: W.houses.find((h) => h.id === 'h5_1179_west_side_rd'),
+    mode: () => mode,
+    allowed: () => !!story.part2,
+    busy: () => cutscenePlaying() || deadT >= 0 || !!cur || (boss.active && !boss.asleep),
+    onToken(id) { story.tokens[id] = true; const n = Object.keys(story.tokens).length; tokenHud.textContent = 'TOKENS ' + n + '/5'; tokenHud.classList.add('show'); },
+  });
+
+  const roadToken = (id) => { story.tokens[id] = true; const n = Object.keys(story.tokens).length; tokenHud.textContent = 'TOKENS ' + n + '/5'; tokenHud.classList.add('show'); };
+  // ---------- road house 3: Chuck, "Shopping List" (js/chuck.js) ----------
+  const chuck = createChuck({
+    scene, loader, BASE, hero, say, sfx, shake, groundAt, camera, canvas,
+    house: W.houses.find((h) => h.id === 'h3_cape_herbert_ln'),
+    mode: () => mode, allowed: () => !!story.part2,
+    busy: () => cutscenePlaying() || deadT >= 0 || !!cur || (boss.active && !boss.asleep),
+    setCamYaw: (y) => { camYaw = y; }, onToken: roadToken,
+  });
+  // ---------- road house 2: Dom, "Stuck Flat Lander" (js/dom.js) ----------
+  const dom = createDom({
+    scene, loader, BASE, hero, say, sfx, shake, groundAt,
+    house: W.houses.find((h) => h.id === 'h4_1090_west_side_rd'),
+    vehicles: () => vehicles,
+    mode: () => mode, allowed: () => !!story.part2,
+    busy: () => cutscenePlaying() || deadT >= 0 || !!cur || (boss.active && !boss.asleep),
+    setCamYaw: (y) => { camYaw = y; }, onToken: roadToken,
+  });
+  // ---------- road house 4: Mort, "Don't Shake It" (js/mort.js) ----------
+  const mort = createMort({
+    scene, loader, BASE, hero, say, sfx, shake, groundAt,
+    house: W.houses.find((h) => h.id === 'h2_west_side_rd_west'),
+    mode: () => mode, allowed: () => !!story.part2,
+    busy: () => cutscenePlaying() || deadT >= 0 || !!cur || (boss.active && !boss.asleep),
+    setCamYaw: (y) => { camYaw = y; }, onToken: roadToken,
+  });
+
+  // ---------- after Elmo passes out: level2_post_elmo (Remington Steele) ----------
+  // Shelly takes Bill's basement key off the sleeping Elmo ("Tucky boy.", "...eighty bucks...") and leaves Remington Steele standing in
+  // front of his face ("I think you forgot Remington Steele over here."). Replaces the old manual TAKE KEY prompt. Skip = same end state.
+  const postElmo = { wait: -1, started: false, done: false, result: null, hidden: [] };
+  function keptCrashCopies() {   // the bus crash's adopted cabin, interior, shed, bus and Elmo
+    const ad = bus.result && bus.result.adopted; const out = [];
+    if (ad) for (const k of ['cabin', 'cabin_interior', 'shed', 'bus']) if (ad[k] && ad[k].object) out.push(ad[k].object);
+    if (boss.human) out.push(boss.human); if (boss.meat) out.push(boss.meat);
+    return out;
+  }
+  function startPostElmo() {
+    if (postElmo.started) return; postElmo.started = true;
+    story.stage = 'postElmo'; setObjective('');
+    stopCutsceneSmoke();   // the bus crash engine smoke would double up with this scene's own
+    const hide = [hero.group, ...keptCrashCopies(), ...billObjs()];
+    postElmo.hidden = hide.map((o) => [o, o.visible]);
+    busPrev.x = null;   // seat the bus on the ground exactly as the bus crash did
+    playCutscene('level2_post_elmo', onPostElmoEnd, { anchor: { x: 0, y: 0, z: 0, yaw: 0 }, hide, groundAt, groundCarY: busGroundY, adopt: ['elmo'] })
+      .catch((e) => { console.warn('post-Elmo cutscene failed', e); onPostElmoEnd(null); });
+  }
+  function onPostElmoEnd(r) {
+    if (postElmo.done) return; postElmo.done = true; postElmo.result = r;
+    for (const [o, v] of postElmo.hidden) o.visible = v;
+    if (boss.meat) boss.meat.visible = false;
+    // morning light stays for the rest of the level
+    setMorning(r && r.endLook);
+    // Elmo: the scene's own Elmo stays, asleep on his left side at (140.9, -62.917, 2417.5) yaw PI, not interactive
+    const ad = r && r.adopted && r.adopted.elmo;
+    if (ad) {
+      if (boss.human && boss.human !== ad.object) boss.human.visible = false;
+      ad.object.visible = true; ad.object.position.set(140.9, -62.917, 2417.5); ad.object.rotation.set(0, Math.PI, 0);
+      boss.postElmo = ad;
+      loader.loadAsync(BASE + 'post_elmo_elmo_perf.glb').then((g) => {   // hold his last frame (asleep, breathing pose)
+        const clip = g.animations.find((a) => a.name === 'perf') || g.animations[0]; if (!clip || !ad.model) return;
+        if (boss.humanMixer) boss.humanMixer.stopAllAction();
+        boss.postMixer = new THREE.AnimationMixer(ad.model); const act = boss.postMixer.clipAction(clip); act.setLoop(THREE.LoopOnce, 1); act.clampWhenFinished = true; act.play();
+        boss.postMixer.setTime(clip.duration);
+      }).catch((e) => console.warn('post-Elmo pose', e));
+    }
+    if (boss.music) { boss.music.pause(); boss.music.currentTime = 0; }
+    stopCutsceneMusicKept();
+    // Shelly: (138.996, -62.933, 2416.475) yaw -1.8451, facing Bill's cabin
+    hero.place(138.996, 2416.475, -1.8451); heroToGround(); camYaw = -1.8451; camInit = false;
+    // the key: collected by the scene (full play and skip)
+    boss.keyTaken = true; boss.canTakeKey = false;
+    story.hasBasementKey = true; story.inventory = story.inventory || {}; story.inventory.bill_basement_key = true;
+    story.stage = 'basementKey'; story.objectiveId = 'open_bill_basement'; setObjective(OBJ_HATCH);   // story step 14
+  }
+  function stepPostElmo(dt) {
+    if (postElmo.wait >= 0 && !postElmo.started) { postElmo.wait -= dt; if (postElmo.wait < 0 && !cutscenePlaying()) startPostElmo(); }
+  }
+
   function stepStory(dt) {
     stepMoose(dt);
     stepEnemies(dt);
@@ -1866,9 +2053,16 @@ async function main() {
     stepChase(dt);
     stepPart2(dt);
     stepElmo(dt);
+    mary.step(dt);
+    jim.step(dt);
+    chuck.step(dt);
+    mort.step(dt);
+    dom.step(dt);
+    stepHermit(dt);
+    stepPostElmo(dt);
     if (alicia.mixer) { alicia.mixer.update(dt); alicia.group.position.set(alicia.x, groundAt(alicia.x, alicia.z), alicia.z); alicia.group.rotation.y = alicia.yaw; }
     // flashlight beam
-    if (story.hasLight && story.lightOn !== false && mode === 'foot') {
+    if (story.hasLight && story.lightOn !== false && mode === 'foot' && !mary.locked() && !chuck.locked() && !mort.locked() && !dom.locked()) {
       heldLight.intensity = 60;
       const gy = hero.groundY || 0;
       heldLight.position.set(hero.x, gy + 1.1, hero.z);
@@ -1935,6 +2129,8 @@ async function main() {
       attackLatch = false;
       attackWas = ctl().attack;
       if (stepOutT > 0 || (started && introStage === 0)) { stepOutT -= dt; mv = { x: 0, y: 0.6, len: 0.6 }; camYaw = SPAWN_YAW; }   // walking out of the tree trunk
+      if (mary.locked() || jim.locked() || chuck.locked() || mort.locked() || dom.locked()) mv = { x: 0, y: 0, len: 0 };
+      else if (dom.slow()) mv = { x: mv.x * 0.6, y: mv.y * 0.6, len: mv.len * 0.6 };   // hauling the winch hook through the snow   // standing at Mary's window
       hero.step(dt, deadT >= 0 ? { x: 0, y: 0, len: 0 } : mv, camYaw, world, world.cars, 0);
       if (started) applyRails(dt);
       heroToGround();
@@ -1993,7 +2189,7 @@ async function main() {
     streamT += dt;
     if (streamT > 0.5) {
       streamT = 0;
-      streamTiles(px, pz, false); streamHouses(px, pz); streamCars(px, pz);
+      streamTiles(px, pz, false); streamHouses(px, pz); streamCars(px, pz); streamHermit(px, pz);
       if (trees.dirty || Math.hypot(px - trees.lastX, pz - trees.lastZ) > 22) rebuildTrees(px, pz);
     }
   }
@@ -2021,9 +2217,13 @@ async function main() {
     if (!interiorOn) spotCamK = 0;
   }
   const _sv = new THREE.Vector3(), _sl = new THREE.Vector3();
+  const _mcp = new THREE.Vector3(), _mcl = new THREE.Vector3(), _mct = new THREE.Vector3();
   function updateCamera(dt) {
     stepSpotCam(dt);
     if (camOverride) { camera.position.set(camOverride[0], camOverride[1], camOverride[2]); camera.lookAt(camOverride[3], camOverride[4], camOverride[5]); return; }
+    const mc = mode === 'foot' && (mary.camShot() || jim.camShot() || chuck.camShot() || mort.camShot() || dom.camShot());   // Mary's takeout window: look in over Shelly's shoulder
+    if (mc) { const k = Math.min(1, dt * 4); camera.position.lerp(_mcp.set(mc[0], mc[1], mc[2]), k); _mcl.lerp(_mct.set(mc[3], mc[4], mc[5]), camInit ? k : 1); camera.lookAt(_mcl); camInit = true; return; }
+    _mcl.set(hero.x, (hero.groundY || 0) + 1.5, hero.z);
     let tx, ty, tz, dist, height;
     if (mode === 'car') { const c = cur.car; tx = c.x; tz = c.z; ty = c.groundY + 1.2; dist = cur.turret ? 9.5 : 8; height = cur.turret ? 3.8 : 3.2; }
     else { tx = hero.x; tz = hero.z; ty = (hero.groundY || 0) + 1.5; dist = interiorOn ? 2.4 : 5.6; height = interiorOn ? 1.75 : 1.4; }
@@ -2074,7 +2274,7 @@ async function main() {
   function hud() {
     const bossAct = !cur && deadT < 0 && boss.active && (boss.canGrab || boss.canTakeKey);
     actionEl.classList.toggle('bossAct', bossAct);
-    const want = deadT >= 0 || !started ? '' : cur ? 'EXIT CAR' : bossAct ? (boss.canGrab ? 'GRAB ICE CREAM' : 'TAKE KEY') : (interiorOn && nearSpot && !nearSpot.opened) ? 'OPEN' : (!hero.swimming && nearestCar()) ? 'ENTER CAR' : '';
+    const want = deadT >= 0 || !started ? '' : cur ? 'EXIT CAR' : bossAct ? (boss.canGrab ? 'GRAB ICE CREAM' : 'TAKE KEY') : (!cur && (mary.actionLabel() || jim.actionLabel() || dom.actionLabel())) ? (mary.actionLabel() || jim.actionLabel() || dom.actionLabel()) : (interiorOn && nearSpot && !nearSpot.opened) ? 'OPEN' : (!hero.swimming && nearestCar()) ? 'ENTER CAR' : '';
     if (want !== shownAction) { shownAction = want; actionEl.textContent = want; actionEl.classList.toggle('show', !!want); }
     if (cur) { speedEl.textContent = Math.round(cur.car.speed * 3.6); healthEl.style.width = Math.round(cur.damage.health) + '%'; }
     if (pHealthEl) pHealthEl.style.width = Math.round(hero.health) + '%';
@@ -2107,7 +2307,7 @@ async function main() {
         subtitle: $('subtitle').dataset.key || '', rails: railsOn, story: story.stage, mooseHP: story.mooseHP, chaseWalked: Math.round(chase.walked || 0), interior: interiorOn, objective: $('objective').textContent, scubaPile: scubaPile.visible, wasted: deadT >= 0 };
     },
     teleport(x, z, yaw = 0) { if (cur) exitCar(); hero.place(x, z, yaw); heroToGround(); camYaw = yaw; camInit = false; streamT = 1; },
-    async ready() { const px = hero.x, pz = hero.z; await streamTiles(px, pz, true); streamHouses(px, pz); streamCars(px, pz);
+    async ready() { const px = hero.x, pz = hero.z; await streamTiles(px, pz, true); streamHouses(px, pz); streamCars(px, pz); streamHermit(px, pz);
       for (let i = 0; i < 200; i++) { const ok = W.houses.every((h) => h.state !== 'loading') && vehicles.every((v) => v.state !== 'loading'); if (ok) break; await new Promise((r) => setTimeout(r, 100)); }
       rebuildTrees(px, pz); return game.state(); },
     walkTo(id) { const v = vehicles.find((w) => w.id === id); const c = v.car; c._axes(); game.teleport(c.x + c.ax * (c.hx + 1.2), c.z + c.az * (c.hx + 1.2), c.yaw); },
@@ -2116,10 +2316,10 @@ async function main() {
     fire() { return cur && cur.turret ? fireTurret(cur) : false; },
     // run the game n steps with fixed controls: { gas, brake, steer, fire, move:{x,y,len}, look }
     debugSteps(n, controls = {}, dt = 1 / 30) { forced = { gas: false, brake: false, steer: 0, fire: false, ...controls }; paused = true; for (let i = 0; i < n; i++) step(dt); forced = null; paused = false; updateCamera(1); return game.state(); },
-    setCamYaw(y) { camYaw = y; },
+    setCamYaw(y) { camYaw = y; }, mary: mary.debug, chuck: chuck.debug, mort: mort.debug, dom: dom.debug, hermit: () => ({ state: HERMIT.state, pos: HERMIT.obj ? HERMIT.obj.position.toArray() : null, rotY: HERMIT.obj ? HERMIT.obj.rotation.y : null, fire: HERMIT.obj ? (HERMIT.obj.getObjectByName('fire_light') || { getWorldPosition() {} }).getWorldPosition(new THREE.Vector3()).toArray().map((v) => +v.toFixed(3)) : null, light: [hermitFire.visible, +hermitFire.intensity.toFixed(1)] }), beef: () => ({ started: beef.started, done: beef.done, skipped: beef.result ? !!beef.result.skipped : null, keptMusic: cutsceneMusicKept(), gameMusic: boss.music ? { paused: boss.music.paused, vol: boss.music.volume } : null, tod: story.timeOfDay, bg: scene.background && scene.background.isColor ? '#' + scene.background.getHexString() : (scene.background ? 'texture' : null), phase: boss.phase, checkpoint: boss.checkpoint, elmoCheckpoint: story.elmoCheckpoint, boss: [+boss.x.toFixed(3), +boss.z.toFixed(3), +boss.yaw.toFixed(4)], meat: boss.meat ? { vis: boss.meat.visible, p: boss.meat.position.toArray().map((v) => +v.toFixed(3)), yaw: +boss.meat.rotation.y.toFixed(4) } : null, humanVis: !!(boss.human && boss.human.visible), state: boss.state, sub: ($('subtitle').dataset.key || '') + '|' + $('subtitle').textContent, stage: story.stage }), postElmo: () => ({ started: postElmo.started, done: postElmo.done, wait: postElmo.wait, skipped: postElmo.result ? !!postElmo.result.skipped : null, adopted: postElmo.result && postElmo.result.adopted ? Object.keys(postElmo.result.adopted) : null, key: !!story.hasBasementKey, objectiveId: story.objectiveId, objective: document.getElementById('objective').textContent, tod: story.timeOfDay, stage: story.stage, hero: [+hero.x.toFixed(3), +hero.group.position.y.toFixed(3), +hero.z.toFixed(3), +hero.yaw.toFixed(4)], cs: cutscenePlaying() }), jim: jim.debug, freeRoam() { railsOn = false; chase.ended = true; story.part2 = true; story.stage = 'free'; }, get tokens() { return { ...story.tokens }; },
     view(v) { camOverride = v; },
     turret() { const v = vehicles.find((w) => w.turret); const T = v.turret; return T && T.yaw ? { yaw: +T.yawA.toFixed(3), pitch: +T.pitchA.toFixed(3), shots: T.shots, target: T.target ? { x: +T.target.x.toFixed(1), z: +T.target.z.toFixed(1) } : null } : null; },
-    elmo: () => ({ active: boss.active, state: boss.state, phase: boss.phase, hp: +boss.hp.toFixed(1), checkpoint: boss.checkpoint, asleep: boss.asleep, keyTaken: boss.keyTaken, held: !!boss.held,
+    elmo: () => ({ sub: ($('subtitle') || {}).dataset ? $('subtitle').dataset.key : '', active: boss.active, state: boss.state, phase: boss.phase, hp: +boss.hp.toFixed(1), checkpoint: boss.checkpoint, asleep: boss.asleep, keyTaken: boss.keyTaken, held: !!boss.held,
       canGrab: boss.canGrab, canTakeKey: boss.canTakeKey, meatLoaded: !!boss.meat, meatVisible: !!(boss.meat && boss.meat.visible), humanVisible: !!(boss.human && boss.human.visible), bottles: boss.bottles.length,
       x: +boss.x.toFixed(2), z: +boss.z.toFixed(2), yaw: +boss.yaw.toFixed(3), ground: +groundAt(boss.x, boss.z).toFixed(2), fridge: boss.fridge && { x: +boss.fridge.x.toFixed(2), y: +boss.fridge.y.toFixed(2), z: +boss.fridge.z.toFixed(2) },
       music: boss.music ? { paused: boss.music.paused, loop: boss.music.loop } : null, objective: ($('objective') || {}).textContent, stage: story.stage, objectiveId: story.objectiveId, heroHP: hero.health, dead: hero.dead }),

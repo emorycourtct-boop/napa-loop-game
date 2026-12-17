@@ -12,7 +12,7 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { gltfLoader, keepLod0 } from './gltf.js';
 
 const JSON_DIR = 'data/cutscenes/';
-export const CUTSCENE_IDS = ['level1_opening', 'level1_egg_roll', 'level1_christine_defeat', 'level2_moose_intro', 'level2_four_hands_sunset', 'level2_four_hands_out_of_breath', 'level2_sunrise', 'level2_bus_crash'];
+export const CUTSCENE_IDS = ['level1_opening', 'level1_egg_roll', 'level1_christine_defeat', 'level2_moose_intro', 'level2_four_hands_sunset', 'level2_four_hands_out_of_breath', 'level2_sunrise', 'level2_bus_crash', 'level2_post_elmo', 'level2_elmo_beef_transform'];
 // The json files name models by their web path (web/models/...). Remaps for files the game ships under another name:
 // the Level 2 south woods ship as models/l2/woods_south.glb (0.66 MB slim copy of uncle_four_hands_woods_south_web.glb, same frame).
 const REMAP = { 'models/l2/uncle_four_hands_woods_south_web.glb': 'models/l2/woods_south.glb' };
@@ -121,6 +121,19 @@ function loadGlb(path) {
   if (!glbCache.has(path)) { const p = loader.loadAsync(path); glbCache.set(path, p); p.catch(() => glbCache.delete(path)); }
   return glbCache.get(path);
 }
+// Level 2 slim (Dec 16): a perf .glb with asset.extras.meshDonor has no mesh of its own. Clone the donor's skinned meshes
+// (shelly_web.glb / four_hands_web.glb, same skeleton and inverse bind matrices) and bind them to the perf skeleton's bones by name.
+async function attachDonorMesh(m, donorPath, parentName, run) {
+  const d = await loadGlb(webPath(donorPath)); if (run && run.gltfs) run.gltfs.add(d);
+  const host = (parentName && m.getObjectByName(parentName)) || m;
+  d.scene.traverse((o) => {
+    if (!o.isSkinnedMesh) return;
+    const bones = o.skeleton.bones.map((b) => m.getObjectByName(b.name));
+    if (bones.some((b) => !b)) { console.warn('donor mesh: missing bone in', donorPath); return; }
+    const c = o.clone(); c.bind(new THREE.Skeleton(bones, o.skeleton.boneInverses), o.bindMatrix);
+    host.add(c);
+  });
+}
 function disposeTree(root) {
   const mats = new Set(), geos = new Set();
   root.traverse((o) => { if (o.geometry) geos.add(o.geometry); if (o.material) for (const m of [].concat(o.material)) mats.add(m); if (o.skeleton && o.skeleton.boneTexture) o.skeleton.boneTexture.dispose(); });
@@ -144,7 +157,8 @@ const loadSound = loadVoice;
 function musicEntries(cs) { return (cs.audio || []).filter((a) => a.kind === 'music' && a.owner === 'cutscene' && a.file && a.exists !== false && (a.volumeKeys || a.hardStop || a.loopMethod || a.stopAt != null)); }
 function voicePaths(cs) { return (cs.dialogue || []).filter((d) => d.voice && d.voice.exists && d.voice.path).map((d) => d.voice.path); }
 
-const smokeLive = [];   // smoke kept running after a cutscene ended (bus crash engine smoke)
+const smokeLive = [];
+const keptMusic = [];   // music with continueAfterEnd, still looping after its cutscene ended   // smoke kept running after a cutscene ended (bus crash engine smoke)
 const cheapCache = new WeakMap();
 function cheapMaterial(old) {
   if (!old || !old.isMeshStandardMaterial) return old;
@@ -250,6 +264,8 @@ class Run {
     let m;
     if (a.type === 'character') {
       m = SkeletonUtils.clone(g.scene);
+      const ex = g.asset && g.asset.extras;   // slim perf files carry only skeleton + animation; the mesh comes from the game's own model
+      if (ex && ex.meshDonor) await attachDonorMesh(m, ex.meshDonor, ex.meshDonorParent, this);
       m.traverse((o) => { if (o.isMesh) { if (/icosphere/i.test(o.name)) o.visible = false; o.frustumCulled = false; o.material = Array.isArray(o.material) ? o.material.map(cheapMaterial) : cheapMaterial(o.material); } });
       rec.mixer = new THREE.AnimationMixer(m);
       for (const clip of g.animations) rec.clips[clip.name] = clip;
@@ -714,7 +730,16 @@ class Run {
     }
   }
   stopMusic(m) { for (const s of m.srcs) { try { s.stop(); } catch (e) {} } m.srcs = []; if (m.master) { try { m.master.disconnect(); } catch (e) {} m.master = null; } }
-  stopAllMusic() { for (const m of this.music || []) { this.stopMusic(m); m.dead = true; } }
+  // continueAfterEnd (beef transform: "The Wheels on the Bus" keeps looping into phase 2): the end / skip leaves that music playing
+  stopAllMusic() {
+    for (const m of this.music || []) {
+      if (m.A.continueAfterEnd) {
+        if (!m.started && !m.dead && m.buf) { const was = this.skipping; this.skipping = false; this.muted = false; try { this.musicAt(this.cs.duration - 0.001); } catch (e) {} this.skipping = was; }
+        if (m.started && !m.dead) { if (!keptMusic.includes(m)) keptMusic.push(m); if (m.master) { m.master.gain.value = this.musicVolume(m.A, this.cs.duration); m.lastVol = m.master.gain.value; } continue; }   // end-of-scene volume, even when skipped mid-duck
+      }
+      this.stopMusic(m); m.dead = true;
+    }
+  }
 
   // smoke that is still going at the end (engine_smoke, to = 1e9): keep it alive in the game scene after the cutscene is freed.
   // an attached source stays on its node: the actor's model is kept and, with opts.adopt, handed to the game (result.adopted)
@@ -963,7 +988,9 @@ async function play(id, opts) {
     // jump_to_end_state (bus crash): a skip lands on the same end state as a normal end (seek above), reported here
     result.endState = !!skipped && !!cs.skipBehavior && cs.skipBehavior.action === 'jump_to_end_state';
     // opts.adopt: [actor ids] whose models stay in the game scene after the cutscene (bus crash: the crashed bus, cabin, shed)
-    const adoptIds = (run.ad.adopt || []).filter((aid) => { const r = run.actors.get(aid); return r && r.model && !r.gameCar; });
+    // onEnd.props[] with persistAfterEnd: true (post-Elmo: Remington Steele left standing in front of Elmo) stay too, without the game listing them
+    const persistProps = ((cs.onEnd && cs.onEnd.props) || []).filter((q) => q && q.persistAfterEnd && q.actor).map((q) => q.actor);
+    const adoptIds = [...new Set([...(run.ad.adopt || []), ...persistProps])].filter((aid) => { const r = run.actors.get(aid); return r && r.model && r.holder && !r.gameCar; });
     if (adoptIds.length) {
       run.adopted = new Map(); result.adopted = {};
       run.root.updateMatrixWorld(true);
@@ -973,7 +1000,8 @@ async function play(id, opts) {
         const wp = new THREE.Vector3(), wq = new THREE.Quaternion(), ws = new THREE.Vector3();
         rec.holder.matrixWorld.decompose(wp, wq, ws);
         run.env.scene.attach(rec.holder);
-        result.adopted[aid] = { object: rec.holder, model: rec.model, x: wp.x, y: wp.y, z: wp.z, yaw: new THREE.Euler().setFromQuaternion(wq, 'YXZ').y, pitch: rec.body.rotation.x, roll: rec.body.rotation.z };
+        if (persistProps.includes(aid)) rec.holder.visible = true;   // an attached prop is left exactly where the end state put it
+        result.adopted[aid] = { object: rec.holder, model: rec.model, persisted: persistProps.includes(aid), x: wp.x, y: wp.y, z: wp.z, yaw: new THREE.Euler().setFromQuaternion(wq, 'YXZ').y, pitch: rec.body.rotation.x, roll: rec.body.rotation.z };
       }
     }
     if ((cs.smoke || []).length) run.keepSmokeAlive(run.ad.opts || {});
@@ -1142,6 +1170,8 @@ export function cutsceneState() {
 }
 // smoke kept running after a cutscene (bus crash engine smoke): list it / stop it (frees it)
 export function cutsceneSmoke() { return smokeLive.filter((l) => !l.stopped).map((l) => ({ visiblePuffs: l.items.reduce((n, it) => n + it.sprites.filter((s) => s.visible).length, 0) })); }
+export function cutsceneMusicKept() { return keptMusic.filter((m) => !m.dead).map((m) => ({ id: m.A.id, playing: m.srcs.length, vol: m.master ? +m.master.gain.value.toFixed(3) : null, loop: m.srcs.some((x) => x.loop) })); }
+export function stopCutsceneMusicKept() { for (const m of keptMusic) { for (const s of m.srcs) { try { s.stop(); } catch (e) {} } m.srcs = []; if (m.master) { try { m.master.disconnect(); } catch (e) {} m.master = null; } m.dead = true; } keptMusic.length = 0; }
 export function stopCutsceneSmoke() {
   for (const l of smokeLive) {
     if (l.stopped) continue; l.stopped = true;

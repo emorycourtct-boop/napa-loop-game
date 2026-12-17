@@ -1,0 +1,737 @@
+{
+ "schema": "gta-cutscene/1",
+ "id": "level2_elmo_beef_transform",
+ "title": "Level 2: Elmo boss fight, Elmo turns into the ground beef man at 1/3 health",
+ "level": "level-2",
+ "mission": "Mission 3 (Good Shit), story step 11: Elmo boss fight, phase 1 -> phase 2",
+ "duration": 5.3,
+ "skippable": true,
+ "skip": {
+  "allowed": true,
+  "label": "SKIP",
+  "position": "top_right",
+  "fadeMs": 300,
+  "showAfterMs": 600
+ },
+ "subtitles": {
+  "enabled": true,
+  "position": "bottom_center",
+  "showSpeakerName": true
+ },
+ "letterbox": true,
+ "aspect": "16:9 frame, key action kept inside a centered 9:16 safe area",
+ "trigger": {
+  "type": "scripted",
+  "event": "elmo_one_third_hp",
+  "level": "level-2",
+  "when": "Mission 3, Elmo boss fight: plays once when Elmo drops to 1/3 health in phase 1.",
+  "note": "World coordinates (Dec 16 compressed layout). Hide the gameplay Elmo (and any gameplay effects on him) while this plays. Put the cutscene Elmo where the fight's Elmo is standing if that is close; otherwise use the position here, in the open dirt yard in front of the crashed bus and the smashed cabin."
+ },
+ "world": {
+  "model": "web/models/l2/tile_1_1_web.glb",
+  "gameLoaded": true,
+  "exists": false,
+  "fullPath": "assets/level-2-part-2/environment/terrain/tile_1_1/tile_1_1_web.glb",
+  "previewFallback": "assets/level-2-part-2/environment/terrain/tile_1_1/tile_1_1_web.glb",
+  "note": "Bill's clearing after the Dec 16 compression is in terrain tile_1_1 (x 0..400, z 2400..2800). The game streams it already.",
+  "previewExtras": [
+   {
+    "path": "assets/level-2-part-2/environment/terrain/tile_1_2/tile_1_2_web.glb"
+   },
+   {
+    "instances": {
+     "placement": "assets/level-2-part-2/environment/terrain/tile_1_1/tile_1_1_placement.json",
+     "types": {
+      "tree_spruce": "assets/level-2-part-2/environment/trees/tree_spruce/tree_spruce_web.glb",
+      "tree_fir": "assets/level-2-part-2/environment/trees/tree_fir/tree_fir_web.glb",
+      "tree_maple": "assets/level-2-part-2/environment/trees/tree_maple/tree_maple_web.glb",
+      "tree_birch": "assets/level-2-part-2/environment/trees/tree_birch/tree_birch_web.glb",
+      "sapling": "assets/level-2-part-2/environment/trees/sapling/sapling_web.glb",
+      "fern": "assets/level-2-part-2/environment/undergrowth/fern/fern_web.glb",
+      "shrub": "assets/level-2-part-2/environment/undergrowth/shrub/shrub_web.glb",
+      "stump": "assets/level-2-part-2/environment/undergrowth/stump/stump_web.glb",
+      "slash_pile": "assets/level-2-part-2/environment/undergrowth/slash_pile/slash_pile_web.glb",
+      "brush_pile": "assets/level-2-part-2/environment/undergrowth/slash_pile/slash_pile_web.glb"
+     },
+     "center": [
+      140,
+      2416
+     ],
+     "radius": 90
+    }
+   },
+   {
+    "instances": {
+     "placement": "assets/level-2-part-2/environment/terrain/tile_1_2/tile_1_2_placement.json",
+     "types": {
+      "tree_spruce": "assets/level-2-part-2/environment/trees/tree_spruce/tree_spruce_web.glb",
+      "tree_fir": "assets/level-2-part-2/environment/trees/tree_fir/tree_fir_web.glb",
+      "tree_maple": "assets/level-2-part-2/environment/trees/tree_maple/tree_maple_web.glb",
+      "tree_birch": "assets/level-2-part-2/environment/trees/tree_birch/tree_birch_web.glb",
+      "sapling": "assets/level-2-part-2/environment/trees/sapling/sapling_web.glb",
+      "fern": "assets/level-2-part-2/environment/undergrowth/fern/fern_web.glb",
+      "shrub": "assets/level-2-part-2/environment/undergrowth/shrub/shrub_web.glb",
+      "stump": "assets/level-2-part-2/environment/undergrowth/stump/stump_web.glb",
+      "slash_pile": "assets/level-2-part-2/environment/undergrowth/slash_pile/slash_pile_web.glb",
+      "brush_pile": "assets/level-2-part-2/environment/undergrowth/slash_pile/slash_pile_web.glb"
+     },
+     "center": [
+      140,
+      2416
+     ],
+     "radius": 90
+    }
+   }
+  ]
+ },
+ "anchor": {
+  "type": "world",
+  "note": "world coordinates in the Dec 16 compressed Level 2 part 2 frame (+X east, -Z north). No anchor transform needed."
+ },
+ "environment": {
+  "timeOfDay": "morning (same as the bus crash)",
+  "restoreOnEnd": false,
+  "skyGradient": [
+   [
+    0,
+    "#e8dcc8"
+   ],
+   [
+    0.42,
+    "#dfe2e2"
+   ],
+   [
+    0.5,
+    "#cfdcec"
+   ],
+   [
+    0.62,
+    "#a9c6ea"
+   ],
+   [
+    0.78,
+    "#7ea8e0"
+   ],
+   [
+    1,
+    "#4f80c8"
+   ]
+  ],
+  "fog": {
+   "color": "#d9dde0",
+   "near": 90,
+   "far": 700
+  },
+  "hemi": {
+   "sky": "#e6eefa",
+   "ground": "#6a5a44",
+   "intensity": 1.9
+  },
+  "sun": {
+   "color": "#ffe8c8",
+   "glow": "#fff0d8",
+   "intensity": 3.0,
+   "position": [
+    80,
+    45,
+    25
+   ]
+  },
+  "fill": {
+   "color": "#c8d8f0",
+   "intensity": 0.9,
+   "position": [
+    -60,
+    20,
+    -30
+   ],
+   "note": "a bit stronger than the bus crash so Elmo's face (turned west, away from the sun) reads"
+  },
+  "note": "Level 2 morning light, matches level2_bus_crash."
+ },
+ "actors": [
+  {
+   "id": "cabin",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l2/bill_cabin_web.glb",
+    "exists": false,
+    "fullPath": "assets/level-2-part-2/buildings/bill_cabin/bill_cabin_web.glb",
+    "previewFallback": "assets/level-2-part-2/buildings/bill_cabin/bill_cabin_web.glb"
+   },
+   "lodFilter": true,
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       130.82,
+       -63.32,
+       2415.12
+      ],
+      "yaw": -1.1664
+     }
+    ]
+   },
+   "hideNodes": [
+    "_intact$",
+    "^bill_cabin_LOD1_door_section$"
+   ],
+   "note": "Bill's cabin as the bus crash left it (door section smashed, steps broken, grill and propane knocked, debris)."
+  },
+  {
+   "id": "cabin_interior",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l2/bill_cabin_interior_web.glb",
+    "exists": false,
+    "fullPath": "assets/level-2-part-2/buildings/bill_cabin/bill_cabin_interior_web.glb",
+    "previewFallback": "assets/level-2-part-2/buildings/bill_cabin/bill_cabin_interior_web.glb"
+   },
+   "lodFilter": true,
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       130.82,
+       -63.32,
+       2415.12
+      ],
+      "yaw": -1.1664
+     }
+    ]
+   },
+   "hideNodes": [],
+   "note": "Interior, same transform; visible through the smashed wall."
+  },
+  {
+   "id": "shed",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l2/bill_shed_web.glb",
+    "exists": false,
+    "fullPath": "assets/level-2-part-2/buildings/bill_shed/bill_shed_web.glb",
+    "previewFallback": "assets/level-2-part-2/buildings/bill_shed/bill_shed_web.glb"
+   },
+   "lodFilter": true,
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       140.2,
+       -62.9,
+       2421.11
+      ],
+      "yaw": -1.1664
+     }
+    ]
+   },
+   "hideNodes": [
+    "^shed_intact$"
+   ],
+   "note": "Broken shed (shed_broken)."
+  },
+  {
+   "id": "bus",
+   "type": "car",
+   "model": {
+    "path": "web/models/l2/school_bus_web.glb",
+    "exists": false,
+    "fullPath": "assets/level-2-part-2/cars/school_bus/school_bus_web.glb",
+    "previewFallback": "assets/level-2-part-2/cars/school_bus/school_bus_web.glb"
+   },
+   "lod": "LOD0",
+   "wheelNodePattern": "^wheel_(FL|FR|RL|RR)$",
+   "wheelRadius": 0.52,
+   "hideNodes": [
+    "^bus_body_burnt$",
+    "^bus_body_LOD0$",
+    "^windshield_intact$",
+    "^school_bus_col$",
+    "_broken$"
+   ],
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       142.19,
+       -62.84,
+       2423.37
+      ],
+      "yaw": 0.7058,
+      "rot": [
+       -0.022,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "note": "Crashed bus parked at bus_stop_center as the bus crash leaves it: bus_body_crashed_LOD0 + windshield_broken, rear emergency door open, light engine smoke."
+  },
+  {
+   "id": "elmo",
+   "type": "character",
+   "model": {
+    "path": "web/models/l2/elmo_beef_transform_human_perf.glb",
+    "exists": false,
+    "fullPath": "cutscenes/level-2/elmo-beef-transform/elmo_human_perf.glb",
+    "previewFallback": "cutscenes/level-2/elmo-beef-transform/elmo_human_perf.glb",
+    "note": "Human Elmo (from assets/characters/elmo/elmo_web.glb, not modified). One baked clip 'perf' over 0-5.3 s: stands, staggers back a step, clutches his stomach, hunches and shudders. Hidden from 1.45 s (nodeStates)."
+   },
+   "animation": [
+    {
+     "t": 0,
+     "clip": "perf",
+     "loop": false
+    }
+   ],
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       140.9,
+       -62.902,
+       2417.5
+      ],
+      "yaw": 3.1416
+     }
+    ]
+   }
+  },
+  {
+   "id": "elmo_meat",
+   "type": "character",
+   "model": {
+    "path": "web/models/l2/elmo_beef_transform_meat_perf.glb",
+    "exists": false,
+    "fullPath": "cutscenes/level-2/elmo-beef-transform/elmo_meat_perf.glb",
+    "previewFallback": "cutscenes/level-2/elmo-beef-transform/elmo_meat_perf.glb",
+    "note": "Ground-beef Elmo (from assets/level-2/characters/elmo_meat/elmo_meat_web.glb, not modified; same 53-bone rig, 1.84 m, wire glasses). One baked clip 'perf' over 0-5.3 s on the same clock as human Elmo: at 1.45 s it matches the human hunched/clutching pose, then straightens up and flexes his fists at chest height while looking himself over, with breathing. Hidden before 1.45 s (nodeStates)."
+   },
+   "animation": [
+    {
+     "t": 0,
+     "clip": "perf",
+     "loop": false
+    }
+   ],
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       140.9,
+       -62.902,
+       2417.5
+      ],
+      "yaw": 3.1416
+     }
+    ]
+   }
+  }
+ ],
+ "nodeStates": [
+  {
+   "actor": "cabin",
+   "nodePattern": "^(grill_knocked|propane_tank_knocked|front_steps_broken|bill_cabin_door_section_smashed|bill_cabin_debris_\\d+)$",
+   "visible": [
+    [
+     0,
+     1000000000.0
+    ]
+   ]
+  },
+  {
+   "actor": "shed",
+   "node": "shed_broken",
+   "visible": [
+    [
+     0,
+     1000000000.0
+    ]
+   ]
+  },
+  {
+   "actor": "bus",
+   "node": "bus_body_crashed_LOD0",
+   "visible": [
+    [
+     0,
+     1000000000.0
+    ]
+   ]
+  },
+  {
+   "actor": "bus",
+   "node": "windshield_broken",
+   "visible": [
+    [
+     0,
+     1000000000.0
+    ]
+   ]
+  },
+  {
+   "actor": "bus",
+   "node": "door_rear_emergency",
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "keys": [
+    {
+     "t": 0,
+     "angle": 1.5708
+    }
+   ],
+   "note": "left open, as at the end of the bus crash"
+  },
+  {
+   "actor": "elmo",
+   "node": "elmo_rig",
+   "visible": [
+    [
+     0,
+     1.45
+    ]
+   ],
+   "note": "human Elmo visible until the swap at 1.45 s"
+  },
+  {
+   "actor": "elmo_meat",
+   "node": "elmo_meat_rig",
+   "visible": [
+    [
+     1.45,
+     1000000000.0
+    ]
+   ],
+   "note": "ground-beef Elmo visible from the swap at 1.45 s to the end"
+  }
+ ],
+ "smoke": [
+  {
+   "id": "engine_smoke",
+   "attach": {
+    "actor": "bus",
+    "node": "hood_hinge_marker",
+    "offset": [
+     0,
+     0.2,
+     0.3
+    ]
+   },
+   "from": -3,
+   "to": 1000000000.0,
+   "rate": 4,
+   "life": 3.2,
+   "rise": 0.9,
+   "drift": [
+    0.35,
+    0.15
+   ],
+   "spread": 0.5,
+   "size": [
+    0.5,
+    2.4
+   ],
+   "color": "#a9a6a2",
+   "opacity": 0.33,
+   "seed": 17,
+   "note": "same light hood smoke as the end of the bus crash; from -3 so it is already going at t=0"
+  },
+  {
+   "id": "transform_mist",
+   "at": [
+    140.9,
+    -61.952,
+    2417.15
+   ],
+   "from": 1.27,
+   "to": 1.55,
+   "rate": 60,
+   "life": 0.6,
+   "rise": 0.5,
+   "drift": [
+    0.05,
+    0.0
+   ],
+   "spread": 1.1,
+   "size": [
+    1.0,
+    2.1
+   ],
+   "color": "#a8402f",
+   "opacity": 1.0,
+   "seed": 23,
+   "note": "quick red-brown ground-beef mist burst around Elmo that hides the swap at 1.45 s"
+  }
+ ],
+ "dialogue": [
+  {
+   "id": "elmo_m4_beef_transform",
+   "speaker": "ELMO",
+   "t": 2.25,
+   "duration": 2.59,
+   "delivery": "as the ground beef man, flexing and checking himself out, pleased",
+   "voice": {
+    "path": "audio/voice/level-2/elmo_m4_beef_transform.mp3",
+    "exists": true,
+    "status": "recorded",
+    "seconds": 2.59
+   },
+   "subtitle": {
+    "text": "Elmo feel... eighty percent lean.",
+    "showFrom": 0,
+    "showTo": 2.85
+   }
+  }
+ ],
+ "events": [
+  {
+   "t": 0,
+   "type": "fade",
+   "from": 1,
+   "to": 0,
+   "duration": 0.25
+  },
+  {
+   "t": 5.05,
+   "type": "fade",
+   "from": 0,
+   "to": 1,
+   "duration": 0.25,
+   "note": "short fade back into the fight (phase 2)"
+  }
+ ],
+ "audio": [
+  {
+   "id": "wheels_on_the_bus",
+   "kind": "music",
+   "owner": "cutscene",
+   "file": "audio/music/wheels_on_the_bus.mp3",
+   "exists": true,
+   "start": 0,
+   "offset": 0,
+   "fadeIn": 0.2,
+   "fadeOut": 0,
+   "loop": true,
+   "volume": 0.22,
+   "volumeKeys": [
+    {
+     "t": 0.0,
+     "volume": 0.22
+    },
+    {
+     "t": 5.3,
+     "volume": 0.22
+    }
+   ],
+   "volumeCurve": "smoothstep between keys",
+   "continueAfterEnd": true,
+   "note": "\"The Wheels on the Bus\" loops quietly (22%) underneath the whole 5.3 s and keeps looping into phase 2 of the Elmo boss fight. Do NOT stop it at the end or on skip. The 5.3 s is shorter than the clip (9.91 s decoded), so no loop crossfade is needed inside the cutscene; when the game loops it afterwards it can use the bus crash phrase_crossfade (phrasePeriod 5.34).",
+   "duck": [
+    {
+     "from": 2.25,
+     "to": 4.84,
+     "gain": 0.5,
+     "attack": 0.15,
+     "release": 0.3,
+     "under": "elmo_m4_beef_transform"
+    }
+   ]
+  }
+ ],
+ "voice": [
+  {
+   "ref": "elmo_m4_beef_transform",
+   "file": "audio/voice/level-2/elmo_m4_beef_transform.mp3",
+   "exists": true,
+   "status": "recorded"
+  }
+ ],
+ "music": {
+  "cue": "wheels_on_the_bus",
+  "file": "audio/music/wheels_on_the_bus.mp3",
+  "start": 0,
+  "continueAfterEnd": true,
+  "note": "see audio[0]; quiet loop, ducked under Elmo's line, keeps looping after the cutscene"
+ },
+ "shots": [
+  {
+   "id": "s1_transform",
+   "start": 0,
+   "duration": 2,
+   "desc": "medium shot on human Elmo in the dirt yard, crashed bus and smashed cabin behind: he staggers back, clutches his stomach, hunches and shudders, and at 1.45 s swaps inside a burst of red-brown mist into ground-beef Elmo, who starts straightening up; camera pushes in slightly",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.002,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       140.9,
+       -61.75,
+       2413.75
+      ],
+      "target": [
+       140.9,
+       -61.98,
+       2417.5
+      ],
+      "fov": 50,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 2,
+      "pos": [
+       140.9,
+       -61.72,
+       2414.35
+      ],
+      "target": [
+       140.9,
+       -61.95,
+       2417.5
+      ],
+      "fov": 48
+     }
+    ]
+   },
+   "show": [
+    "cabin",
+    "cabin_interior",
+    "shed",
+    "bus",
+    "elmo",
+    "elmo_meat"
+   ]
+  },
+  {
+   "id": "s2_eighty_percent_lean",
+   "start": 2,
+   "duration": 3.3,
+   "desc": "low hero angle looking up at ground-beef Elmo: he flexes his meaty fists and checks himself out, 'Elmo feel... eighty percent lean.'",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.002,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       141.25,
+       -62.62,
+       2414.55
+      ],
+      "target": [
+       140.9,
+       -61.72,
+       2417.5
+      ],
+      "fov": 46,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 3.3,
+      "pos": [
+       141.2,
+       -62.6,
+       2414.7
+      ],
+      "target": [
+       140.9,
+       -61.72,
+       2417.5
+      ],
+      "fov": 45
+     }
+    ]
+   },
+   "show": [
+    "cabin",
+    "cabin_interior",
+    "shed",
+    "bus",
+    "elmo",
+    "elmo_meat"
+   ]
+  }
+ ],
+ "onEnd": {
+  "action": "handoff_to_gameplay",
+  "bossPhase": {
+   "phase": 2,
+   "boss": "elmo_meat",
+   "model": "assets/level-2/characters/elmo_meat/elmo_meat_web.glb",
+   "pos": [
+    140.9,
+    -62.902,
+    2417.5
+   ],
+   "yaw": 3.1416,
+   "pose": "standing, flex done, use the last frame of elmo_meat_perf 'perf' then the meat idle/fight clips",
+   "note": "phase-2 Elmo (ground beef man) is active at the final transform position and yaw, facing south toward where the camera was"
+  },
+  "checkpoint": {
+   "save": true,
+   "id": "elmo_transform",
+   "note": "save a checkpoint at the transform (phase 2 start)"
+  },
+  "gameplayDialogue": [
+   {
+    "file": "audio/voice/level-2/shelly_m4_beef_reaction.mp3",
+    "speaker": "SHELLY",
+    "subtitle": "...Twenty percent of that is fat, Mo Mo.",
+    "seconds": 1.88,
+    "when": "right as control returns to the player",
+    "note": "Shot 3 (Shelly's reaction) stays in gameplay, per Lenny Dec 16 2026: play this line in game, subtitles on."
+   }
+  ],
+  "player": {
+   "actor": "shelly",
+   "note": "Shelly back under player control where the fight left him, fists up for phase 2"
+  },
+  "bus": {
+   "actor": "bus",
+   "pos": [
+    142.19,
+    -62.84,
+    2423.37
+   ],
+   "yaw": 0.7058,
+   "rot": [
+    -0.022,
+    0,
+    0
+   ],
+   "model": "crashed (bus_body_crashed_LOD0, windshield_broken)",
+   "rearEmergencyDoor": "open",
+   "engineSmoke": true
+  },
+  "world": {
+   "steps": "broken",
+   "cabinWall": "door section smashed",
+   "shed": "broken",
+   "grill": "knocked",
+   "propaneTank": "knocked"
+  },
+  "timeOfDay": {
+   "set": "morning",
+   "keepForRestOfLevel": true
+  },
+  "music": "wheels_on_the_bus keeps looping quietly into phase 2 (no stop at the end)",
+  "controls": "enable",
+  "hud": "show",
+  "fadeInMs": 250
+ },
+ "skipBehavior": {
+  "action": "jump_to_end_state",
+  "note": "fade to black over skip.fadeMs, stop Elmo's voice, apply the exact onEnd state (phase-2 ground-beef Elmo standing at the transform spot, checkpoint saved, morning), keep the music looping, then the same handoff_to_gameplay including Shelly's gameplay line."
+ }
+}

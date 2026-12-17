@@ -1,0 +1,2286 @@
+{
+ "schema": "gta-cutscene/1",
+ "id": "level2_post_elmo",
+ "title": "Level 2: after the Elmo fight. Shelly takes Bill's key off sleeping Elmo and leaves him Remington Steele",
+ "level": "level-2",
+ "mission": "Mission 4 (Bill's cabin), story steps 13-13a",
+ "duration": 12.4,
+ "skippable": true,
+ "skip": {
+  "allowed": true,
+  "label": "SKIP",
+  "position": "top_right",
+  "fadeMs": 300,
+  "showAfterMs": 600
+ },
+ "subtitles": {
+  "enabled": true,
+  "position": "bottom_center",
+  "showSpeakerName": true
+ },
+ "letterbox": true,
+ "aspect": "16:9 frame, key action kept inside a centered 9:16 safe area",
+ "trigger": {
+  "type": "scripted",
+  "event": "elmo_passed_out",
+  "level": "level-2",
+  "when": "Mission 4: right after the Elmo boss fight ends (Elmo falls face-first and passes out, elmo_m4_passes_out). Play once.",
+  "note": "World coordinates (Dec 16 compressed layout). Elmo lies on his side next to the crashed bus; the game should hide its own Elmo and Shelly while this plays."
+ },
+ "world": {
+  "model": "web/models/l2p2/tile_1_1_web.glb",
+  "gameLoaded": true,
+  "exists": false,
+  "fullPath": "assets/level-2-part-2/environment/terrain/tile_1_1/tile_1_1_web.glb",
+  "previewFallback": "assets/level-2-part-2/environment/terrain/tile_1_1/tile_1_1_web.glb",
+  "note": "Bill's clearing after the Dec 16 compression is in terrain tile_1_1 (x 0..400, z 2400..2800). The game streams it already.",
+  "previewExtras": [
+   {
+    "path": "assets/level-2-part-2/environment/terrain/tile_1_2/tile_1_2_web.glb"
+   },
+   {
+    "instances": {
+     "placement": "assets/level-2-part-2/environment/terrain/tile_1_1/tile_1_1_placement.json",
+     "types": {
+      "tree_spruce": "assets/level-2-part-2/environment/trees/tree_spruce/tree_spruce_web.glb",
+      "tree_fir": "assets/level-2-part-2/environment/trees/tree_fir/tree_fir_web.glb",
+      "tree_maple": "assets/level-2-part-2/environment/trees/tree_maple/tree_maple_web.glb",
+      "tree_birch": "assets/level-2-part-2/environment/trees/tree_birch/tree_birch_web.glb",
+      "sapling": "assets/level-2-part-2/environment/trees/sapling/sapling_web.glb",
+      "fern": "assets/level-2-part-2/environment/undergrowth/fern/fern_web.glb",
+      "shrub": "assets/level-2-part-2/environment/undergrowth/shrub/shrub_web.glb",
+      "stump": "assets/level-2-part-2/environment/undergrowth/stump/stump_web.glb",
+      "slash_pile": "assets/level-2-part-2/environment/undergrowth/slash_pile/slash_pile_web.glb",
+      "brush_pile": "assets/level-2-part-2/environment/undergrowth/slash_pile/slash_pile_web.glb"
+     },
+     "center": [
+      140,
+      2416
+     ],
+     "radius": 90
+    }
+   },
+   {
+    "instances": {
+     "placement": "assets/level-2-part-2/environment/terrain/tile_1_2/tile_1_2_placement.json",
+     "types": {
+      "tree_spruce": "assets/level-2-part-2/environment/trees/tree_spruce/tree_spruce_web.glb",
+      "tree_fir": "assets/level-2-part-2/environment/trees/tree_fir/tree_fir_web.glb",
+      "tree_maple": "assets/level-2-part-2/environment/trees/tree_maple/tree_maple_web.glb",
+      "tree_birch": "assets/level-2-part-2/environment/trees/tree_birch/tree_birch_web.glb",
+      "sapling": "assets/level-2-part-2/environment/trees/sapling/sapling_web.glb",
+      "fern": "assets/level-2-part-2/environment/undergrowth/fern/fern_web.glb",
+      "shrub": "assets/level-2-part-2/environment/undergrowth/shrub/shrub_web.glb",
+      "stump": "assets/level-2-part-2/environment/undergrowth/stump/stump_web.glb",
+      "slash_pile": "assets/level-2-part-2/environment/undergrowth/slash_pile/slash_pile_web.glb",
+      "brush_pile": "assets/level-2-part-2/environment/undergrowth/slash_pile/slash_pile_web.glb"
+     },
+     "center": [
+      140,
+      2416
+     ],
+     "radius": 90
+    }
+   }
+  ]
+ },
+ "anchor": {
+  "type": "world",
+  "note": "world coordinates in the Dec 16 compressed Level 2 part 2 frame (+X east, -Z north). No anchor transform needed."
+ },
+ "environment": {
+  "timeOfDay": "morning (same as the bus crash)",
+  "restoreOnEnd": false,
+  "skyGradient": [
+   [
+    0,
+    "#e8dcc8"
+   ],
+   [
+    0.42,
+    "#dfe2e2"
+   ],
+   [
+    0.5,
+    "#cfdcec"
+   ],
+   [
+    0.62,
+    "#a9c6ea"
+   ],
+   [
+    0.78,
+    "#7ea8e0"
+   ],
+   [
+    1,
+    "#4f80c8"
+   ]
+  ],
+  "fog": {
+   "color": "#d9dde0",
+   "near": 90,
+   "far": 700
+  },
+  "hemi": {
+   "sky": "#e6eefa",
+   "ground": "#6a5a44",
+   "intensity": 1.9
+  },
+  "sun": {
+   "color": "#ffe8c8",
+   "glow": "#fff0d8",
+   "intensity": 3.0,
+   "position": [
+    80,
+    45,
+    25
+   ]
+  },
+  "fill": {
+   "color": "#c8d8f0",
+   "intensity": 0.9,
+   "position": [
+    -60,
+    20,
+    -30
+   ],
+   "note": "a bit stronger than the bus crash so Elmo's face (turned west, away from the sun) reads"
+  },
+  "note": "Level 2 morning light, matches level2_bus_crash."
+ },
+ "actors": [
+  {
+   "id": "cabin",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l2/bill_cabin_web.glb",
+    "exists": true,
+    "fullPath": "assets/level-2-part-2/buildings/bill_cabin/bill_cabin_web.glb",
+    "previewFallback": "assets/level-2-part-2/buildings/bill_cabin/bill_cabin_web.glb"
+   },
+   "lodFilter": true,
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       130.82,
+       -63.32,
+       2415.12
+      ],
+      "yaw": -1.1664
+     }
+    ]
+   },
+   "hideNodes": [
+    "_intact$",
+    "^bill_cabin_LOD1_door_section$"
+   ],
+   "note": "Bill's cabin as the bus crash left it (door section smashed, steps broken, grill and propane knocked, debris)."
+  },
+  {
+   "id": "cabin_interior",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l2/bill_cabin_interior_web.glb",
+    "exists": true,
+    "fullPath": "assets/level-2-part-2/buildings/bill_cabin/bill_cabin_interior_web.glb",
+    "previewFallback": "assets/level-2-part-2/buildings/bill_cabin/bill_cabin_interior_web.glb"
+   },
+   "lodFilter": true,
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       130.82,
+       -63.32,
+       2415.12
+      ],
+      "yaw": -1.1664
+     }
+    ]
+   },
+   "hideNodes": [],
+   "note": "Interior, same transform; visible through the smashed wall."
+  },
+  {
+   "id": "shed",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l2/bill_shed_web.glb",
+    "exists": true,
+    "fullPath": "assets/level-2-part-2/buildings/bill_shed/bill_shed_web.glb",
+    "previewFallback": "assets/level-2-part-2/buildings/bill_shed/bill_shed_web.glb"
+   },
+   "lodFilter": true,
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       140.2,
+       -62.9,
+       2421.11
+      ],
+      "yaw": -1.1664
+     }
+    ]
+   },
+   "hideNodes": [
+    "^shed_intact$"
+   ],
+   "note": "Broken shed (shed_broken)."
+  },
+  {
+   "id": "bus",
+   "type": "car",
+   "model": {
+    "path": "web/models/l2/school_bus_web.glb",
+    "exists": true,
+    "fullPath": "assets/level-2-part-2/cars/school_bus/school_bus_web.glb",
+    "previewFallback": "assets/level-2-part-2/cars/school_bus/school_bus_web.glb"
+   },
+   "lod": "LOD0",
+   "wheelNodePattern": "^wheel_(FL|FR|RL|RR)$",
+   "wheelRadius": 0.52,
+   "hideNodes": [
+    "^bus_body_burnt$",
+    "^bus_body_LOD0$",
+    "^windshield_intact$",
+    "^school_bus_col$",
+    "_broken$"
+   ],
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       142.19,
+       -62.84,
+       2423.37
+      ],
+      "yaw": 0.7058,
+      "rot": [
+       -0.022,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "note": "Crashed bus parked at bus_stop_center as the bus crash leaves it: bus_body_crashed_LOD0 + windshield_broken, rear emergency door open, light engine smoke."
+  },
+  {
+   "id": "elmo",
+   "type": "character",
+   "model": {
+    "path": "web/models/l2/post_elmo_elmo_perf.glb",
+    "exists": true,
+    "fullPath": "cutscenes/level-2/post-elmo/elmo_perf.glb",
+    "previewFallback": "cutscenes/level-2/post-elmo/elmo_perf.glb",
+    "note": "Elmo (from assets/characters/elmo/elmo_web.glb, not modified). One baked clip 'perf': passed out, lying on his left side, legs slightly bent, arms relaxed in front, head resting naturally on the ground, face turned toward the dildo / shot 4 camera; slow sleep breathing."
+   },
+   "animation": [
+    {
+     "t": 0,
+     "clip": "perf",
+     "loop": false
+    }
+   ],
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       140.9,
+       -62.917,
+       2417.5
+      ],
+      "yaw": 3.1416
+     }
+    ]
+   },
+   "previewFallback": "cutscenes/level-2/post-elmo/elmo_perf.glb"
+  },
+  {
+   "id": "shelly",
+   "type": "character",
+   "model": {
+    "path": "web/models/l2/post_elmo_shelly_perf.glb",
+    "exists": true,
+    "fullPath": "cutscenes/level-2/post-elmo/shelly_perf.glb",
+    "previewFallback": "cutscenes/level-2/post-elmo/shelly_perf.glb",
+    "note": "Shelly (from assets/characters/shelly/shelly_web.glb, not modified). One baked clip 'perf': crouch, take the key, pocket it, walk off; walk back in with the dildo, kneel on one knee, set it upright, stand, turn to the cabin."
+   },
+   "animation": [
+    {
+     "t": 0,
+     "clip": "perf",
+     "loop": false
+    }
+   ],
+   "track": {
+    "keys": [
+     {
+      "t": 0.0,
+      "pos": [
+       140.18,
+       -62.901,
+       2417.6
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 0.0833,
+      "pos": [
+       140.18,
+       -62.901,
+       2417.6
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 0.1667,
+      "pos": [
+       140.18,
+       -62.901,
+       2417.6
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 0.25,
+      "pos": [
+       140.18,
+       -62.901,
+       2417.6
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 0.3333,
+      "pos": [
+       140.18,
+       -62.901,
+       2417.6
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 0.4167,
+      "pos": [
+       140.18,
+       -62.901,
+       2417.6
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 0.5,
+      "pos": [
+       140.18,
+       -62.901,
+       2417.6
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 0.5833,
+      "pos": [
+       140.18,
+       -62.901,
+       2417.6
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 0.6667,
+      "pos": [
+       140.18,
+       -62.901,
+       2417.6
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 0.75,
+      "pos": [
+       140.18,
+       -62.901,
+       2417.6
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 0.8333,
+      "pos": [
+       140.18,
+       -62.901,
+       2417.6
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 0.9167,
+      "pos": [
+       140.18,
+       -62.901,
+       2417.6
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 1.0,
+      "pos": [
+       140.18,
+       -62.901,
+       2417.6
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 1.0833,
+      "pos": [
+       140.18,
+       -62.901,
+       2417.6
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 1.1667,
+      "pos": [
+       140.18,
+       -62.901,
+       2417.6
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 1.25,
+      "pos": [
+       140.18,
+       -62.901,
+       2417.6
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 1.3333,
+      "pos": [
+       140.18,
+       -62.901,
+       2417.6
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 1.4167,
+      "pos": [
+       140.18,
+       -62.901,
+       2417.6
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 1.5,
+      "pos": [
+       140.18,
+       -62.901,
+       2417.6
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 1.5833,
+      "pos": [
+       140.18,
+       -62.901,
+       2417.6
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 1.6667,
+      "pos": [
+       140.18,
+       -62.901,
+       2417.6
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 1.75,
+      "pos": [
+       140.18,
+       -62.901,
+       2417.6
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 1.8333,
+      "pos": [
+       140.18,
+       -62.901,
+       2417.6
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 1.9167,
+      "pos": [
+       140.18,
+       -62.901,
+       2417.6
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 2.0,
+      "pos": [
+       140.18,
+       -62.901,
+       2417.6
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 2.0833,
+      "pos": [
+       140.18,
+       -62.901,
+       2417.6
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 2.1667,
+      "pos": [
+       140.18,
+       -62.901,
+       2417.6
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 2.25,
+      "pos": [
+       140.18,
+       -62.901,
+       2417.6
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 2.3333,
+      "pos": [
+       140.18,
+       -62.901,
+       2417.6
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 2.4167,
+      "pos": [
+       140.18,
+       -62.901,
+       2417.6
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 2.5,
+      "pos": [
+       140.18,
+       -62.901,
+       2417.6
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 2.5833,
+      "pos": [
+       140.18,
+       -62.901,
+       2417.6
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 2.6667,
+      "pos": [
+       140.18,
+       -62.901,
+       2417.6
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 2.75,
+      "pos": [
+       140.18,
+       -62.901,
+       2417.6
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 2.8333,
+      "pos": [
+       140.18,
+       -62.901,
+       2417.6
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 2.9167,
+      "pos": [
+       140.18,
+       -62.901,
+       2417.6
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 3.0,
+      "pos": [
+       140.18,
+       -62.901,
+       2417.6
+      ],
+      "yaw": 1.5903
+     },
+     {
+      "t": 3.0833,
+      "pos": [
+       140.18,
+       -62.901,
+       2417.599
+      ],
+      "yaw": 1.699
+     },
+     {
+      "t": 3.1667,
+      "pos": [
+       140.18,
+       -62.901,
+       2417.59
+      ],
+      "yaw": 1.881
+     },
+     {
+      "t": 3.25,
+      "pos": [
+       140.181,
+       -62.901,
+       2417.56
+      ],
+      "yaw": 2.1109
+     },
+     {
+      "t": 3.3333,
+      "pos": [
+       140.183,
+       -62.902,
+       2417.507
+      ],
+      "yaw": 2.3636
+     },
+     {
+      "t": 3.4167,
+      "pos": [
+       140.186,
+       -62.903,
+       2417.43
+      ],
+      "yaw": 2.6137
+     },
+     {
+      "t": 3.5,
+      "pos": [
+       140.19,
+       -62.905,
+       2417.337
+      ],
+      "yaw": 2.8361
+     },
+     {
+      "t": 3.5833,
+      "pos": [
+       140.193,
+       -62.908,
+       2417.238
+      ],
+      "yaw": 3.0054
+     },
+     {
+      "t": 3.6667,
+      "pos": [
+       140.197,
+       -62.91,
+       2417.139
+      ],
+      "yaw": 3.0964
+     },
+     {
+      "t": 3.75,
+      "pos": [
+       140.2,
+       -62.913,
+       2417.039
+      ],
+      "yaw": 3.1052
+     },
+     {
+      "t": 3.8333,
+      "pos": [
+       140.204,
+       -62.915,
+       2416.94
+      ],
+      "yaw": 3.1052
+     },
+     {
+      "t": 3.9167,
+      "pos": [
+       140.208,
+       -62.918,
+       2416.841
+      ],
+      "yaw": 3.1052
+     },
+     {
+      "t": 4.0,
+      "pos": [
+       140.211,
+       -62.921,
+       2416.742
+      ],
+      "yaw": 3.1052
+     },
+     {
+      "t": 4.0833,
+      "pos": [
+       140.215,
+       -62.923,
+       2416.643
+      ],
+      "yaw": 3.1052
+     },
+     {
+      "t": 4.1667,
+      "pos": [
+       140.218,
+       -62.926,
+       2416.543
+      ],
+      "yaw": 3.1052
+     },
+     {
+      "t": 4.25,
+      "pos": [
+       140.222,
+       -62.928,
+       2416.444
+      ],
+      "yaw": 3.1052
+     },
+     {
+      "t": 4.3333,
+      "pos": [
+       140.226,
+       -62.931,
+       2416.345
+      ],
+      "yaw": 3.1052
+     },
+     {
+      "t": 4.4167,
+      "pos": [
+       140.229,
+       -62.935,
+       2416.246
+      ],
+      "yaw": 3.1052
+     },
+     {
+      "t": 4.5,
+      "pos": [
+       140.233,
+       -62.938,
+       2416.147
+      ],
+      "yaw": 3.1052
+     },
+     {
+      "t": 4.5833,
+      "pos": [
+       140.236,
+       -62.943,
+       2416.047
+      ],
+      "yaw": 3.1052
+     },
+     {
+      "t": 4.6667,
+      "pos": [
+       140.24,
+       -62.929,
+       2415.948
+      ],
+      "yaw": 3.1052
+     },
+     {
+      "t": 4.75,
+      "pos": [
+       140.244,
+       -62.92,
+       2415.849
+      ],
+      "yaw": 3.1052
+     },
+     {
+      "t": 4.8333,
+      "pos": [
+       140.636,
+       -62.922,
+       2415.287
+      ],
+      "yaw": -0.3566
+     },
+     {
+      "t": 4.9167,
+      "pos": [
+       140.601,
+       -62.926,
+       2415.38
+      ],
+      "yaw": -0.3566
+     },
+     {
+      "t": 5.0,
+      "pos": [
+       140.567,
+       -62.928,
+       2415.473
+      ],
+      "yaw": -0.3566
+     },
+     {
+      "t": 5.0833,
+      "pos": [
+       140.532,
+       -62.957,
+       2415.566
+      ],
+      "yaw": -0.3566
+     },
+     {
+      "t": 5.1667,
+      "pos": [
+       140.498,
+       -62.959,
+       2415.659
+      ],
+      "yaw": -0.3566
+     },
+     {
+      "t": 5.25,
+      "pos": [
+       140.463,
+       -62.956,
+       2415.752
+      ],
+      "yaw": -0.3566
+     },
+     {
+      "t": 5.3333,
+      "pos": [
+       140.428,
+       -62.952,
+       2415.845
+      ],
+      "yaw": -0.3566
+     },
+     {
+      "t": 5.4167,
+      "pos": [
+       140.394,
+       -62.947,
+       2415.938
+      ],
+      "yaw": -0.3566
+     },
+     {
+      "t": 5.5,
+      "pos": [
+       140.359,
+       -62.943,
+       2416.031
+      ],
+      "yaw": -0.3566
+     },
+     {
+      "t": 5.5833,
+      "pos": [
+       140.324,
+       -62.939,
+       2416.124
+      ],
+      "yaw": -0.3566
+     },
+     {
+      "t": 5.6667,
+      "pos": [
+       140.29,
+       -62.936,
+       2416.217
+      ],
+      "yaw": -0.3566
+     },
+     {
+      "t": 5.75,
+      "pos": [
+       140.256,
+       -62.933,
+       2416.307
+      ],
+      "yaw": -0.3566
+     },
+     {
+      "t": 5.8333,
+      "pos": [
+       140.226,
+       -62.93,
+       2416.388
+      ],
+      "yaw": -0.3566
+     },
+     {
+      "t": 5.9167,
+      "pos": [
+       140.198,
+       -62.928,
+       2416.462
+      ],
+      "yaw": -0.3566
+     },
+     {
+      "t": 6.0,
+      "pos": [
+       140.174,
+       -62.926,
+       2416.528
+      ],
+      "yaw": -0.3566
+     },
+     {
+      "t": 6.0833,
+      "pos": [
+       140.152,
+       -62.925,
+       2416.587
+      ],
+      "yaw": -0.3566
+     },
+     {
+      "t": 6.1667,
+      "pos": [
+       140.133,
+       -62.923,
+       2416.637
+      ],
+      "yaw": -0.3454
+     },
+     {
+      "t": 6.25,
+      "pos": [
+       140.117,
+       -62.922,
+       2416.68
+      ],
+      "yaw": -0.2643
+     },
+     {
+      "t": 6.3333,
+      "pos": [
+       140.104,
+       -62.921,
+       2416.716
+      ],
+      "yaw": -0.1177
+     },
+     {
+      "t": 6.4167,
+      "pos": [
+       140.094,
+       -62.921,
+       2416.743
+      ],
+      "yaw": 0.0787
+     },
+     {
+      "t": 6.5,
+      "pos": [
+       140.086,
+       -62.92,
+       2416.763
+      ],
+      "yaw": 0.3094
+     },
+     {
+      "t": 6.5833,
+      "pos": [
+       140.082,
+       -62.92,
+       2416.775
+      ],
+      "yaw": 0.5586
+     },
+     {
+      "t": 6.6667,
+      "pos": [
+       140.08,
+       -62.919,
+       2416.78
+      ],
+      "yaw": 0.8108
+     },
+     {
+      "t": 6.75,
+      "pos": [
+       140.08,
+       -62.919,
+       2416.78
+      ],
+      "yaw": 1.0504
+     },
+     {
+      "t": 6.8333,
+      "pos": [
+       140.08,
+       -62.919,
+       2416.78
+      ],
+      "yaw": 1.2618
+     },
+     {
+      "t": 6.9167,
+      "pos": [
+       140.08,
+       -62.919,
+       2416.78
+      ],
+      "yaw": 1.4293
+     },
+     {
+      "t": 7.0,
+      "pos": [
+       140.08,
+       -62.919,
+       2416.78
+      ],
+      "yaw": 1.5373
+     },
+     {
+      "t": 7.0833,
+      "pos": [
+       140.08,
+       -62.919,
+       2416.78
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 7.1667,
+      "pos": [
+       140.08,
+       -62.919,
+       2416.78
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 7.25,
+      "pos": [
+       140.08,
+       -62.919,
+       2416.78
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 7.3333,
+      "pos": [
+       140.08,
+       -62.919,
+       2416.78
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 7.4167,
+      "pos": [
+       140.08,
+       -62.919,
+       2416.78
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 7.5,
+      "pos": [
+       140.08,
+       -62.919,
+       2416.78
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 7.5833,
+      "pos": [
+       140.08,
+       -62.919,
+       2416.78
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 7.6667,
+      "pos": [
+       140.08,
+       -62.919,
+       2416.78
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 7.75,
+      "pos": [
+       140.08,
+       -62.919,
+       2416.78
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 7.8333,
+      "pos": [
+       140.08,
+       -62.919,
+       2416.78
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 7.9167,
+      "pos": [
+       140.08,
+       -62.919,
+       2416.78
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 8.0,
+      "pos": [
+       140.08,
+       -62.919,
+       2416.78
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 8.0833,
+      "pos": [
+       140.08,
+       -62.919,
+       2416.78
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 8.1667,
+      "pos": [
+       140.08,
+       -62.919,
+       2416.78
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 8.25,
+      "pos": [
+       140.08,
+       -62.919,
+       2416.78
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 8.3333,
+      "pos": [
+       140.08,
+       -62.919,
+       2416.78
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 8.4167,
+      "pos": [
+       140.08,
+       -62.919,
+       2416.78
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 8.5,
+      "pos": [
+       140.08,
+       -62.919,
+       2416.78
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 8.5833,
+      "pos": [
+       140.08,
+       -62.919,
+       2416.78
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 8.6667,
+      "pos": [
+       140.08,
+       -62.919,
+       2416.78
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 8.75,
+      "pos": [
+       140.08,
+       -62.919,
+       2416.78
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 8.8333,
+      "pos": [
+       140.08,
+       -62.919,
+       2416.78
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 8.9167,
+      "pos": [
+       140.08,
+       -62.919,
+       2416.78
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 9.0,
+      "pos": [
+       140.08,
+       -62.919,
+       2416.78
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 9.0833,
+      "pos": [
+       140.08,
+       -62.919,
+       2416.78
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 9.1667,
+      "pos": [
+       140.08,
+       -62.919,
+       2416.78
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 9.25,
+      "pos": [
+       140.08,
+       -62.919,
+       2416.78
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 9.3333,
+      "pos": [
+       140.08,
+       -62.919,
+       2416.78
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 9.4167,
+      "pos": [
+       140.08,
+       -62.919,
+       2416.78
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 9.5,
+      "pos": [
+       140.08,
+       -62.919,
+       2416.78
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 9.5833,
+      "pos": [
+       140.08,
+       -62.919,
+       2416.78
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 9.6667,
+      "pos": [
+       140.08,
+       -62.919,
+       2416.78
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 9.75,
+      "pos": [
+       140.08,
+       -62.919,
+       2416.78
+      ],
+      "yaw": 1.5708
+     },
+     {
+      "t": 9.8333,
+      "pos": [
+       140.08,
+       -62.919,
+       2416.78
+      ],
+      "yaw": 1.6576
+     },
+     {
+      "t": 9.9167,
+      "pos": [
+       140.08,
+       -62.919,
+       2416.78
+      ],
+      "yaw": 1.8923
+     },
+     {
+      "t": 10.0,
+      "pos": [
+       140.074,
+       -62.92,
+       2416.778
+      ],
+      "yaw": 2.2358
+     },
+     {
+      "t": 10.0833,
+      "pos": [
+       140.052,
+       -62.92,
+       2416.772
+      ],
+      "yaw": 2.6493
+     },
+     {
+      "t": 10.1667,
+      "pos": [
+       140.01,
+       -62.92,
+       2416.76
+      ],
+      "yaw": 3.094
+     },
+     {
+      "t": 10.25,
+      "pos": [
+       139.948,
+       -62.921,
+       2416.743
+      ],
+      "yaw": 3.5308
+     },
+     {
+      "t": 10.3333,
+      "pos": [
+       139.869,
+       -62.921,
+       2416.721
+      ],
+      "yaw": 3.921
+     },
+     {
+      "t": 10.4167,
+      "pos": [
+       139.783,
+       -62.922,
+       2416.697
+      ],
+      "yaw": 4.2257
+     },
+     {
+      "t": 10.5,
+      "pos": [
+       139.697,
+       -62.923,
+       2416.672
+      ],
+      "yaw": 4.4059
+     },
+     {
+      "t": 10.5833,
+      "pos": [
+       139.611,
+       -62.924,
+       2416.648
+      ],
+      "yaw": 4.4381
+     },
+     {
+      "t": 10.6667,
+      "pos": [
+       139.525,
+       -62.926,
+       2416.624
+      ],
+      "yaw": 4.4381
+     },
+     {
+      "t": 10.75,
+      "pos": [
+       139.439,
+       -62.927,
+       2416.6
+      ],
+      "yaw": 4.4381
+     },
+     {
+      "t": 10.8333,
+      "pos": [
+       139.353,
+       -62.928,
+       2416.575
+      ],
+      "yaw": 4.4381
+     },
+     {
+      "t": 10.9167,
+      "pos": [
+       139.267,
+       -62.929,
+       2416.551
+      ],
+      "yaw": 4.4381
+     },
+     {
+      "t": 11.0,
+      "pos": [
+       139.186,
+       -62.93,
+       2416.528
+      ],
+      "yaw": 4.4381
+     },
+     {
+      "t": 11.0833,
+      "pos": [
+       139.115,
+       -62.931,
+       2416.509
+      ],
+      "yaw": 4.4381
+     },
+     {
+      "t": 11.1667,
+      "pos": [
+       139.061,
+       -62.932,
+       2416.493
+      ],
+      "yaw": 4.4381
+     },
+     {
+      "t": 11.25,
+      "pos": [
+       139.024,
+       -62.933,
+       2416.483
+      ],
+      "yaw": 4.4381
+     },
+     {
+      "t": 11.3333,
+      "pos": [
+       139.004,
+       -62.933,
+       2416.477
+      ],
+      "yaw": 4.4381
+     },
+     {
+      "t": 11.4167,
+      "pos": [
+       138.997,
+       -62.933,
+       2416.475
+      ],
+      "yaw": 4.4381
+     },
+     {
+      "t": 11.5,
+      "pos": [
+       138.996,
+       -62.933,
+       2416.475
+      ],
+      "yaw": 4.4381
+     },
+     {
+      "t": 11.5833,
+      "pos": [
+       138.996,
+       -62.933,
+       2416.475
+      ],
+      "yaw": 4.4381
+     },
+     {
+      "t": 11.6667,
+      "pos": [
+       138.996,
+       -62.933,
+       2416.475
+      ],
+      "yaw": 4.4381
+     },
+     {
+      "t": 11.75,
+      "pos": [
+       138.996,
+       -62.933,
+       2416.475
+      ],
+      "yaw": 4.4381
+     },
+     {
+      "t": 11.8333,
+      "pos": [
+       138.996,
+       -62.933,
+       2416.475
+      ],
+      "yaw": 4.4381
+     },
+     {
+      "t": 11.9167,
+      "pos": [
+       138.996,
+       -62.933,
+       2416.475
+      ],
+      "yaw": 4.4381
+     },
+     {
+      "t": 12.0,
+      "pos": [
+       138.996,
+       -62.933,
+       2416.475
+      ],
+      "yaw": 4.4381
+     },
+     {
+      "t": 12.0833,
+      "pos": [
+       138.996,
+       -62.933,
+       2416.475
+      ],
+      "yaw": 4.4381
+     },
+     {
+      "t": 12.1667,
+      "pos": [
+       138.996,
+       -62.933,
+       2416.475
+      ],
+      "yaw": 4.4381
+     },
+     {
+      "t": 12.25,
+      "pos": [
+       138.996,
+       -62.933,
+       2416.475
+      ],
+      "yaw": 4.4381
+     },
+     {
+      "t": 12.3333,
+      "pos": [
+       138.996,
+       -62.933,
+       2416.475
+      ],
+      "yaw": 4.4381
+     },
+     {
+      "t": 12.4167,
+      "pos": [
+       138.996,
+       -62.933,
+       2416.475
+      ],
+      "yaw": 4.4381
+     }
+    ]
+   },
+   "previewFallback": "cutscenes/level-2/post-elmo/shelly_perf.glb"
+  },
+  {
+   "id": "key_on_elmo",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l2/bill_key_web.glb",
+    "exists": true,
+    "fullPath": "assets/level-2-part-2/props/bill_key/bill_key_web.glb",
+    "previewFallback": "assets/level-2-part-2/props/bill_key/bill_key_web.glb"
+   },
+   "attach": {
+    "actor": "elmo",
+    "bone": "pelvis",
+    "offset": [
+     0.18,
+     0.0552,
+     -0.1226
+    ],
+    "rot": [
+     -2.2751,
+     -0.8918,
+     -1.2903
+    ],
+    "visibleTo": 1.1
+   },
+   "note": "Bill's basement key lying on Elmo's left hip until Shelly grabs it."
+  },
+  {
+   "id": "key_in_hand",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l2/bill_key_web.glb",
+    "exists": true,
+    "fullPath": "assets/level-2-part-2/props/bill_key/bill_key_web.glb",
+    "previewFallback": "assets/level-2-part-2/props/bill_key/bill_key_web.glb"
+   },
+   "attach": {
+    "actor": "shelly",
+    "bone": "hand_r",
+    "offset": [
+     -0.0432,
+     0.1195,
+     0.0148
+    ],
+    "rot": [
+     -2.6037,
+     0.7807,
+     -0.7457
+    ],
+    "visibleFrom": 1.1,
+    "visibleTo": 2.75
+   },
+   "note": "The same key in Shelly's right hand from the grab until it goes in his pocket."
+  },
+  {
+   "id": "dildo_in_hand",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l2/black_dildo_web.glb",
+    "exists": true,
+    "fullPath": "assets/level-2/props/black_dildo/black_dildo_web.glb",
+    "previewFallback": "assets/level-2/props/black_dildo/black_dildo_web.glb"
+   },
+   "attach": {
+    "actor": "shelly",
+    "bone": "hand_r",
+    "offset": [
+     -0.0905,
+     0.0792,
+     -0.0661
+    ],
+    "rot": [
+     -2.9939,
+     0.6406,
+     -2.0096
+    ],
+    "visibleFrom": 4.8,
+    "visibleTo": 8.1
+   },
+   "note": "Remington Steele in Shelly's fist (he fetched it offscreen) until he sets it down."
+  },
+  {
+   "id": "dildo_ground",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l2/black_dildo_web.glb",
+    "exists": true,
+    "fullPath": "assets/level-2/props/black_dildo/black_dildo_web.glb",
+    "previewFallback": "assets/level-2/props/black_dildo/black_dildo_web.glb"
+   },
+   "attach": {
+    "actor": "elmo",
+    "bone": "Root",
+    "offset": [
+     0.3839,
+     -0.5583,
+     1.6619
+    ],
+    "rot": [
+     -1.8708,
+     0,
+     1.5708
+    ],
+    "visibleFrom": 8.1
+   },
+   "note": "Standing upright on the ground in front of Elmo's face from the release on. Stays after the cutscene."
+  }
+ ],
+ "nodeStates": [
+  {
+   "actor": "cabin",
+   "nodePattern": "^(grill_knocked|propane_tank_knocked|front_steps_broken|bill_cabin_door_section_smashed|bill_cabin_debris_\\d+)$",
+   "visible": [
+    [
+     0,
+     1000000000.0
+    ]
+   ]
+  },
+  {
+   "actor": "shed",
+   "node": "shed_broken",
+   "visible": [
+    [
+     0,
+     1000000000.0
+    ]
+   ]
+  },
+  {
+   "actor": "bus",
+   "node": "bus_body_crashed_LOD0",
+   "visible": [
+    [
+     0,
+     1000000000.0
+    ]
+   ]
+  },
+  {
+   "actor": "bus",
+   "node": "windshield_broken",
+   "visible": [
+    [
+     0,
+     1000000000.0
+    ]
+   ]
+  },
+  {
+   "actor": "bus",
+   "node": "door_rear_emergency",
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "keys": [
+    {
+     "t": 0,
+     "angle": 1.5708
+    }
+   ],
+   "note": "left open, as at the end of the bus crash"
+  }
+ ],
+ "smoke": [
+  {
+   "id": "engine_smoke",
+   "attach": {
+    "actor": "bus",
+    "node": "hood_hinge_marker",
+    "offset": [
+     0,
+     0.2,
+     0.3
+    ]
+   },
+   "from": -3,
+   "to": 1000000000.0,
+   "rate": 4,
+   "life": 3.2,
+   "rise": 0.9,
+   "drift": [
+    0.35,
+    0.15
+   ],
+   "spread": 0.5,
+   "size": [
+    0.5,
+    2.4
+   ],
+   "color": "#a9a6a2",
+   "opacity": 0.33,
+   "seed": 17,
+   "note": "same light hood smoke as the end of the bus crash; from -3 so it is already going at t=0"
+  }
+ ],
+ "dialogue": [
+  {
+   "id": "shelly_m4_take_key",
+   "speaker": "SHELLY",
+   "t": 1.2,
+   "duration": 0.97,
+   "delivery": "crouched, holding up the key",
+   "voice": {
+    "path": "audio/voice/level-2/shelly_m4_take_key.mp3",
+    "exists": true,
+    "status": "recorded",
+    "seconds": 0.97
+   },
+   "subtitle": {
+    "text": "Tucky boy.",
+    "showFrom": 0,
+    "showTo": 1.25
+   }
+  },
+  {
+   "id": "elmo_m4_asleep",
+   "speaker": "ELMO",
+   "t": 2.62,
+   "duration": 0.86,
+   "delivery": "mumbling in his sleep",
+   "voice": {
+    "path": "audio/voice/level-2/elmo_m4_asleep.mp3",
+    "exists": true,
+    "status": "recorded",
+    "seconds": 0.86
+   },
+   "subtitle": {
+    "text": "...eighty bucks...",
+    "showFrom": 0,
+    "showTo": 1.15
+   }
+  },
+  {
+   "id": "shelly_m4_remington_steele",
+   "speaker": "SHELLY",
+   "t": 7.15,
+   "duration": 2.04,
+   "delivery": "crouched, setting it down in front of Elmo's face",
+   "voice": {
+    "path": "audio/voice/level-2/shelly_m4_remington_steele.mp3",
+    "exists": true,
+    "status": "recorded",
+    "seconds": 2.04
+   },
+   "subtitle": {
+    "text": "I think you forgot Remington Steele over here.",
+    "showFrom": 0,
+    "showTo": 2.35
+   }
+  }
+ ],
+ "events": [
+  {
+   "t": 0,
+   "type": "fade",
+   "from": 1,
+   "to": 0,
+   "duration": 0.35
+  },
+  {
+   "t": 12.1,
+   "type": "fade",
+   "from": 0,
+   "to": 1,
+   "duration": 0.3,
+   "note": "short fade back into gameplay"
+  }
+ ],
+ "audio": [],
+ "voice": [
+  {
+   "ref": "shelly_m4_take_key",
+   "file": "audio/voice/level-2/shelly_m4_take_key.mp3",
+   "exists": true,
+   "status": "recorded"
+  },
+  {
+   "ref": "elmo_m4_asleep",
+   "file": "audio/voice/level-2/elmo_m4_asleep.mp3",
+   "exists": true,
+   "status": "recorded"
+  },
+  {
+   "ref": "shelly_m4_remington_steele",
+   "file": "audio/voice/level-2/shelly_m4_remington_steele.mp3",
+   "exists": true,
+   "status": "recorded"
+  }
+ ],
+ "music": {
+  "cue": null,
+  "note": "No music. Quiet: only the 3 voice lines (and whatever ambient birds/wind the game already plays)."
+ },
+ "shots": [
+  {
+   "id": "s1_take_key",
+   "start": 0,
+   "duration": 4.8,
+   "desc": "ground-level medium from beside Elmo's head, crashed bus behind: Shelly crouches, slides the key off Elmo's hip, 'Tucky boy.', Elmo mumbles, Shelly stands, turns and walks off past the camera",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.002,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       139.45,
+       -61.9,
+       2414.4
+      ],
+      "target": [
+       140.4,
+       -62.32,
+       2417.4
+      ],
+      "fov": 50,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 4.8,
+      "pos": [
+       139.47,
+       -61.91,
+       2414.5
+      ],
+      "target": [
+       140.4,
+       -62.32,
+       2417.4
+      ],
+      "fov": 49
+     }
+    ]
+   },
+   "show": [
+    "cabin",
+    "cabin_interior",
+    "shed",
+    "bus",
+    "elmo",
+    "shelly",
+    "key_on_elmo",
+    "key_in_hand",
+    "dildo_in_hand",
+    "dildo_ground"
+   ]
+  },
+  {
+   "id": "s2_walk_back",
+   "start": 4.8,
+   "duration": 1.9,
+   "desc": "same spot: Shelly walks back into frame and turns to face Elmo",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.002,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       139.47,
+       -61.91,
+       2414.5
+      ],
+      "target": [
+       140.4,
+       -62.32,
+       2417.4
+      ],
+      "fov": 49,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 1.9,
+      "pos": [
+       139.49,
+       -61.92,
+       2414.55
+      ],
+      "target": [
+       140.3,
+       -62.35,
+       2417.2
+      ],
+      "fov": 49
+     }
+    ]
+   },
+   "show": [
+    "cabin",
+    "cabin_interior",
+    "shed",
+    "bus",
+    "elmo",
+    "shelly",
+    "key_on_elmo",
+    "key_in_hand",
+    "dildo_in_hand",
+    "dildo_ground"
+   ]
+  },
+  {
+   "id": "s3_remington",
+   "start": 6.7,
+   "duration": 3.9,
+   "desc": "low-ish angle near Elmo's face height, looking up at Shelly: he kneels on one knee and sets the dildo upright in front of Elmo's face, stands and starts walking toward the cabin",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.002,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       141.6,
+       -62.1,
+       2415.2
+      ],
+      "target": [
+       140.15,
+       -62.4,
+       2417.0
+      ],
+      "fov": 48,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 2.5,
+      "pos": [
+       141.6,
+       -62.1,
+       2415.2
+      ],
+      "target": [
+       140.15,
+       -62.4,
+       2417.0
+      ],
+      "fov": 48,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 3.9,
+      "pos": [
+       141.6,
+       -62.1,
+       2415.2
+      ],
+      "target": [
+       140.15,
+       -62.4,
+       2417.0
+      ],
+      "fov": 48
+     }
+    ]
+   },
+   "show": [
+    "cabin",
+    "cabin_interior",
+    "shed",
+    "bus",
+    "elmo",
+    "shelly",
+    "key_on_elmo",
+    "key_in_hand",
+    "dildo_in_hand",
+    "dildo_ground"
+   ]
+  },
+  {
+   "id": "s4_hold",
+   "start": 10.6,
+   "duration": 1.8,
+   "desc": "close hold on Remington Steele standing in front of Elmo's sleeping face (face visible, lying on his side)",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.002,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       140.7,
+       -62.5,
+       2416.0
+      ],
+      "target": [
+       140.2,
+       -62.72,
+       2417.2
+      ],
+      "fov": 42,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 1.8,
+      "pos": [
+       140.66,
+       -62.51,
+       2416.05
+      ],
+      "target": [
+       140.2,
+       -62.72,
+       2417.2
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "show": [
+    "cabin",
+    "cabin_interior",
+    "shed",
+    "bus",
+    "elmo",
+    "shelly",
+    "key_on_elmo",
+    "key_in_hand",
+    "dildo_in_hand",
+    "dildo_ground"
+   ]
+  }
+ ],
+ "onEnd": {
+  "action": "handoff_to_gameplay",
+  "player": {
+   "actor": "shelly",
+   "useFinalPose": true,
+   "pos": [
+    138.996,
+    -62.933,
+    2416.475
+   ],
+   "yaw": -1.8451,
+   "note": "Shelly standing just west of Elmo's head, facing Bill's cabin / basement_hatch_marker."
+  },
+  "inventory": {
+   "add": [
+    "bill_basement_key"
+   ],
+   "note": "key collected"
+  },
+  "objective": {
+   "id": "open_bill_basement",
+   "text": "Open the hatch to Bill's basement",
+   "note": "suggested id/text; use the game's own if it has one for story step 14"
+  },
+  "npcs": [
+   {
+    "actor": "elmo",
+    "pos": [
+     140.9,
+     -62.917,
+     2417.5
+    ],
+    "yaw": 3.1416,
+    "pose": "passed out on his left side, use the last frame of elmo_perf 'perf' (or loop its breathing)",
+    "interactive": false
+   }
+  ],
+  "props": [
+   {
+    "actor": "dildo_ground",
+    "model": "assets/level-2/props/black_dildo/black_dildo_web.glb",
+    "persistAfterEnd": true,
+    "note": "stays standing upright in front of Elmo's face"
+   }
+  ],
+  "bus": {
+   "actor": "bus",
+   "pos": [
+    142.19,
+    -62.84,
+    2423.37
+   ],
+   "yaw": 0.7058,
+   "rot": [
+    -0.022,
+    0,
+    0
+   ],
+   "model": "crashed (bus_body_crashed_LOD0, windshield_broken)",
+   "rearEmergencyDoor": "open",
+   "engineSmoke": true
+  },
+  "world": {
+   "steps": "broken",
+   "cabinWall": "door section smashed",
+   "shed": "broken",
+   "grill": "knocked",
+   "propaneTank": "knocked"
+  },
+  "timeOfDay": {
+   "set": "morning",
+   "keepForRestOfLevel": true
+  },
+  "music": "silent",
+  "controls": "enable",
+  "hud": "show",
+  "fadeInMs": 300
+ },
+ "skipBehavior": {
+  "action": "jump_to_end_state",
+  "note": "fade to black over skip.fadeMs, stop the voices, apply the exact onEnd state (key collected, dildo standing in front of Elmo's face, Elmo asleep, crashed bus and damaged cabin, morning), then the same handoff_to_gameplay."
+ }
+}
