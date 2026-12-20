@@ -1,0 +1,5715 @@
+{
+ "schema": "gta-cutscene/1",
+ "id": "level2_george_nose_back",
+ "title": "Level 2: George gets his nose back. Shelly brings the pet-grade peptides, George drinks them anyway, Shelly splashes the rest in his face, the nose pops back on, George smells everything, then the 'one moon / libtard' boss-fight lead-in",
+ "level": "level-2",
+ "mission": "Mission 4, return with the peptides (before the George + 2 dogs boss fight)",
+ "duration": 79.08,
+ "skippable": true,
+ "skip": {
+  "allowed": true,
+  "label": "SKIP",
+  "position": "top_right",
+  "fadeMs": 300,
+  "showAfterMs": 600
+ },
+ "subtitles": {
+  "enabled": true,
+  "position": "bottom_center",
+  "showSpeakerName": true
+ },
+ "letterbox": true,
+ "aspect": "16:9 frame, active speaker and key action kept inside a centered 9:16 safe area",
+ "trigger": {
+  "type": "scripted",
+  "event": "george_return_with_peptides",
+  "level": "level-2",
+  "when": "Mission 4: Shelly comes back from Alicia's camp with the peptides and reaches George at george_spawn on the Bill-Paul woods path. Play once.",
+  "note": "World coordinates (Dec 16 compressed Level 2 layout). The game should hide its own Shelly, George and George's two dogs while this plays."
+ },
+ "world": {
+  "model": "web/models/l2p2/tile_1_1_web.glb",
+  "gameLoaded": true,
+  "exists": false,
+  "fullPath": "assets/level-2-part-2/environment/terrain/tile_1_1/tile_1_1_web.glb",
+  "previewFallback": "assets/level-2-part-2/environment/terrain/tile_1_1/tile_1_1_web.glb",
+  "note": "George's spot on the Bill-Paul woods path (george_spawn) is in terrain tile_1_1 (x 0..400, z 2400..2800). The game streams it already.",
+  "previewExtras": [
+   {
+    "path": "assets/level-2-part-2/environment/terrain/tile_1_2/tile_1_2_web.glb"
+   },
+   {
+    "instances": {
+     "placement": "assets/level-2-part-2/environment/terrain/tile_1_1/tile_1_1_placement.json",
+     "types": {
+      "tree_spruce": "assets/level-2-part-2/environment/trees/tree_spruce/tree_spruce_web.glb",
+      "tree_fir": "assets/level-2-part-2/environment/trees/tree_fir/tree_fir_web.glb",
+      "tree_maple": "assets/level-2-part-2/environment/trees/tree_maple/tree_maple_web.glb",
+      "tree_birch": "assets/level-2-part-2/environment/trees/tree_birch/tree_birch_web.glb",
+      "sapling": "assets/level-2-part-2/environment/trees/sapling/sapling_web.glb",
+      "fern": "assets/level-2-part-2/environment/undergrowth/fern/fern_web.glb",
+      "shrub": "assets/level-2-part-2/environment/undergrowth/shrub/shrub_web.glb",
+      "stump": "assets/level-2-part-2/environment/undergrowth/stump/stump_web.glb",
+      "slash_pile": "assets/level-2-part-2/environment/undergrowth/slash_pile/slash_pile_web.glb",
+      "brush_pile": "assets/level-2-part-2/environment/undergrowth/slash_pile/slash_pile_web.glb"
+     },
+     "center": [
+      147.02,
+      2480.66
+     ],
+     "radius": 50
+    }
+   },
+   {
+    "instances": {
+     "placement": "assets/level-2-part-2/environment/terrain/tile_1_2/tile_1_2_placement.json",
+     "types": {
+      "tree_spruce": "assets/level-2-part-2/environment/trees/tree_spruce/tree_spruce_web.glb",
+      "tree_fir": "assets/level-2-part-2/environment/trees/tree_fir/tree_fir_web.glb",
+      "tree_maple": "assets/level-2-part-2/environment/trees/tree_maple/tree_maple_web.glb",
+      "tree_birch": "assets/level-2-part-2/environment/trees/tree_birch/tree_birch_web.glb",
+      "sapling": "assets/level-2-part-2/environment/trees/sapling/sapling_web.glb",
+      "fern": "assets/level-2-part-2/environment/undergrowth/fern/fern_web.glb",
+      "shrub": "assets/level-2-part-2/environment/undergrowth/shrub/shrub_web.glb",
+      "stump": "assets/level-2-part-2/environment/undergrowth/stump/stump_web.glb",
+      "slash_pile": "assets/level-2-part-2/environment/undergrowth/slash_pile/slash_pile_web.glb",
+      "brush_pile": "assets/level-2-part-2/environment/undergrowth/slash_pile/slash_pile_web.glb"
+     },
+     "center": [
+      147.02,
+      2480.66
+     ],
+     "radius": 50
+    }
+   }
+  ]
+ },
+ "anchor": {
+  "type": "world",
+  "note": "world coordinates in the Dec 16 compressed Level 2 part 2 frame (+X east, -Z north). George stands at george_spawn [147.02, -65.58, 2480.66]. No anchor transform needed."
+ },
+ "environment": {
+  "timeOfDay": "morning (same as the bus crash)",
+  "restoreOnEnd": false,
+  "skyGradient": [
+   [
+    0,
+    "#e8dcc8"
+   ],
+   [
+    0.42,
+    "#dfe2e2"
+   ],
+   [
+    0.5,
+    "#cfdcec"
+   ],
+   [
+    0.62,
+    "#a9c6ea"
+   ],
+   [
+    0.78,
+    "#7ea8e0"
+   ],
+   [
+    1,
+    "#4f80c8"
+   ]
+  ],
+  "fog": {
+   "color": "#d9dde0",
+   "near": 90,
+   "far": 700
+  },
+  "hemi": {
+   "sky": "#e6eefa",
+   "ground": "#6a5a44",
+   "intensity": 1.9
+  },
+  "sun": {
+   "color": "#ffe8c8",
+   "glow": "#fff0d8",
+   "intensity": 3.0,
+   "position": [
+    80,
+    45,
+    25
+   ]
+  },
+  "fill": {
+   "color": "#c8d8f0",
+   "intensity": 0.9,
+   "position": [
+    -60,
+    20,
+    -30
+   ],
+   "note": "a bit stronger than the bus crash so Elmo's face (turned west, away from the sun) reads"
+  },
+  "note": "Level 2 morning light (same as the bus crash / Taj stairs chase). Kept for the rest of the level."
+ },
+ "actors": [
+  {
+   "id": "shelly",
+   "type": "character",
+   "model": {
+    "path": "web/models/l2/shelly_george_nose_back_perf.glb",
+    "exists": false,
+    "fullPath": "cutscenes/level-2/george-nose-back/shelly_perf.glb",
+    "previewFallback": "cutscenes/level-2/george-nose-back/shelly_perf.glb",
+    "note": "Shelly (from assets/characters/shelly/shelly_web.glb, not modified). One baked 'perf' clip (79.08 s) in Shelly's own space: holds the peptide bottle up, hands it to George, snatches it back and splashes it in his face, deadpan the rest."
+   },
+   "animation": [
+    {
+     "t": 0,
+     "clip": "perf",
+     "loop": false
+    }
+   ],
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       145.987,
+       -65.549,
+       2481.165
+      ],
+      "yaw": 2.0251
+     }
+    ]
+   },
+   "note": "stands 1.15 m from George on the woods path, facing him (west-southwest of George, toward the trail to Alicia's)"
+  },
+  {
+   "id": "george",
+   "type": "character",
+   "model": {
+    "path": "web/models/l2/george_nose_back_george_perf.glb",
+    "exists": false,
+    "fullPath": "cutscenes/level-2/george-nose-back/george_perf.glb",
+    "previewFallback": "cutscenes/level-2/george-nose-back/george_perf.glb",
+    "note": "No-nose George (from assets/level-2/characters/george/george_web.glb, not modified). Shotgun in his right hand, tinfoil hat on. Baked 'perf' clip, same clock as george_nose. Shown until the splash swap at 28.76 s."
+   },
+   "animation": [
+    {
+     "t": 0,
+     "clip": "perf",
+     "loop": false
+    }
+   ],
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       147.02,
+       -65.581,
+       2480.66
+      ],
+      "yaw": -1.1165
+     }
+    ]
+   },
+   "note": "at george_spawn, turned to face Shelly"
+  },
+  {
+   "id": "george_nose",
+   "type": "character",
+   "model": {
+    "path": "web/models/l2/george_nose_back_george_nose_perf.glb",
+    "exists": false,
+    "fullPath": "cutscenes/level-2/george-nose-back/george_nose_perf.glb",
+    "previewFallback": "cutscenes/level-2/george-nose-back/george_nose_perf.glb",
+    "note": "Nose-back George (from assets/level-2/characters/george_nose/george_nose_web.glb, not modified). Same baked 'perf' clip and clock as george, so the nose swap at 28.76 s is seamless."
+   },
+   "animation": [
+    {
+     "t": 0,
+     "clip": "perf",
+     "loop": false
+    }
+   ],
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       147.02,
+       -65.581,
+       2480.66
+      ],
+      "yaw": -1.1165
+     }
+    ]
+   }
+  },
+  {
+   "id": "dog_redbone",
+   "type": "character",
+   "model": {
+    "path": "web/models/l2/george_dog_web.glb",
+    "exists": false,
+    "fullPath": "assets/level-2/characters/george_dog/george_dog_web.glb",
+    "previewFallback": "assets/level-2/characters/george_dog/george_dog_web.glb",
+    "note": "George's redbone hound, original model and clips (not modified)."
+   },
+   "animation": [
+    {
+     "t": 0,
+     "clip": "sniff",
+     "loop": true
+    },
+    {
+     "t": 11,
+     "clip": "idle",
+     "loop": true
+    },
+    {
+     "t": 35.122,
+     "clip": "sniff",
+     "loop": true
+    },
+    {
+     "t": 37.522,
+     "clip": "idle",
+     "loop": true
+    },
+    {
+     "t": 74.241,
+     "clip": "bark",
+     "loop": true
+    }
+   ],
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       147.791,
+       -65.951,
+       2481.897
+      ],
+      "yaw": -1.939,
+      "rot": [
+       -0.148,
+       0,
+       -0.11
+      ]
+     },
+     {
+      "t": 76.516,
+      "pos": [
+       147.791,
+       -65.951,
+       2481.897
+      ],
+      "yaw": -1.939,
+      "rot": [
+       -0.148,
+       0,
+       -0.11
+      ],
+      "ease": "easeOutCubic"
+     },
+     {
+      "t": 76.96600000000001,
+      "pos": [
+       147.437,
+       -65.874,
+       2481.76
+      ],
+      "yaw": -1.939,
+      "rot": [
+       -0.15,
+       0,
+       -0.112
+      ]
+     }
+    ]
+   },
+   "note": "stands off to George's side, clear of the legs. Sniffs the ground, looks up at 'Pet-grade. Like for dogs?' (idle), sniffs again while George says 'I can smell the dogs.', then idle; barks from the 'NOT REAL!?' line and lunges forward at the end"
+  },
+  {
+   "id": "dog_blacktan",
+   "type": "character",
+   "model": {
+    "path": "web/models/l2/george_dog_b_web.glb",
+    "exists": false,
+    "fullPath": "assets/level-2/characters/george_dog/george_dog_b_web.glb",
+    "previewFallback": "assets/level-2/characters/george_dog/george_dog_b_web.glb",
+    "note": "George's black-and-tan hound, original model and clips (not modified)."
+   },
+   "animation": [
+    {
+     "t": 0,
+     "clip": "sniff",
+     "loop": true
+    },
+    {
+     "t": 11,
+     "clip": "idle",
+     "loop": true
+    },
+    {
+     "t": 35.122,
+     "clip": "sniff",
+     "loop": true
+    },
+    {
+     "t": 37.522,
+     "clip": "idle",
+     "loop": true
+    },
+    {
+     "t": 74.241,
+     "clip": "bark",
+     "loop": true
+    }
+   ],
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       146.383,
+       -65.203,
+       2479.469
+      ],
+      "yaw": -0.248,
+      "rot": [
+       0.177,
+       0,
+       -0.148
+      ]
+     },
+     {
+      "t": 76.516,
+      "pos": [
+       146.383,
+       -65.203,
+       2479.469
+      ],
+      "yaw": -0.248,
+      "rot": [
+       0.177,
+       0,
+       -0.148
+      ],
+      "ease": "easeOutCubic"
+     },
+     {
+      "t": 76.96600000000001,
+      "pos": [
+       146.289,
+       -65.294,
+       2479.837
+      ],
+      "yaw": -0.248,
+      "rot": [
+       0.174,
+       0,
+       -0.146
+      ]
+     }
+    ]
+   },
+   "note": "stands off to George's side, clear of the legs. Sniffs the ground, looks up at 'Pet-grade. Like for dogs?' (idle), sniffs again while George says 'I can smell the dogs.', then idle; barks from the 'NOT REAL!?' line and lunges forward at the end"
+  },
+  {
+   "id": "bottle_shelly",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l2/george_nose_back_peptide_bottle.glb",
+    "exists": true
+   },
+   "attach": {
+    "actor": "shelly",
+    "bone": "hand_r",
+    "offset": [
+     -0.0238,
+     0.113,
+     -0.0065
+    ],
+    "rot": [
+     1.8038,
+     0.5742,
+     -1.0439
+    ],
+    "visibleWindows": [
+     [
+      0,
+      21.78
+     ],
+     [
+      27.984,
+      1000000000.0
+     ]
+    ]
+   },
+   "note": "pet-grade peptide bottle in Shelly's closed right fist (before the handoff and after he snatches it back)"
+  },
+  {
+   "id": "bottle_george",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l2/george_nose_back_peptide_bottle.glb",
+    "exists": true
+   },
+   "attach": {
+    "actor": "george",
+    "bone": "hand_l",
+    "offset": [
+     0.0197,
+     0.0946,
+     -0.0041
+    ],
+    "rot": [
+     2.9552,
+     -0.7301,
+     1.796
+    ],
+    "visibleWindows": [
+     [
+      21.78,
+      27.984
+     ]
+    ]
+   },
+   "note": "same bottle in George's closed left fist while he holds it and drinks (swap hidden by camera cuts at 21.78 and 27.98 s)"
+  },
+  {
+   "id": "splash_00",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l2/george_nose_back_splash_drop.glb",
+    "exists": true
+   },
+   "scale": 0.0075,
+   "unlit": {
+    "color": "#e8f6ff",
+    "opacity": 0.85,
+    "additive": false,
+    "fog": true
+   },
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       146.549,
+       -64.207,
+       2480.913
+      ]
+     },
+     {
+      "t": 28.633,
+      "pos": [
+       146.549,
+       -64.207,
+       2480.913
+      ]
+     },
+     {
+      "t": 28.653,
+      "pos": [
+       146.644,
+       -64.151,
+       2480.868
+      ]
+     },
+     {
+      "t": 28.673,
+      "pos": [
+       146.74,
+       -64.104,
+       2480.824
+      ]
+     },
+     {
+      "t": 28.694,
+      "pos": [
+       146.835,
+       -64.07,
+       2480.779
+      ]
+     },
+     {
+      "t": 28.714,
+      "pos": [
+       146.93,
+       -64.053,
+       2480.734
+      ]
+     },
+     {
+      "t": 28.734,
+      "pos": [
+       147.025,
+       -64.05,
+       2480.689
+      ]
+     },
+     {
+      "t": 28.754,
+      "pos": [
+       147.12,
+       -64.054,
+       2480.644
+      ]
+     },
+     {
+      "t": 28.822,
+      "pos": [
+       147.125,
+       -64.058,
+       2480.631
+      ]
+     },
+     {
+      "t": 28.891,
+      "pos": [
+       147.129,
+       -64.107,
+       2480.617
+      ]
+     },
+     {
+      "t": 28.959,
+      "pos": [
+       147.133,
+       -64.202,
+       2480.603
+      ]
+     },
+     {
+      "t": 29.028,
+      "pos": [
+       147.138,
+       -64.343,
+       2480.589
+      ]
+     },
+     {
+      "t": 29.096,
+      "pos": [
+       147.142,
+       -64.53,
+       2480.575
+      ]
+     },
+     {
+      "t": 29.165,
+      "pos": [
+       147.147,
+       -64.763,
+       2480.561
+      ]
+     },
+     {
+      "t": 79.08,
+      "pos": [
+       147.147,
+       -64.763,
+       2480.561
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "splash_01",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l2/george_nose_back_splash_drop.glb",
+    "exists": true
+   },
+   "scale": 0.0085,
+   "unlit": {
+    "color": "#e8f6ff",
+    "opacity": 0.85,
+    "additive": false,
+    "fog": true
+   },
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       146.551,
+       -64.198,
+       2480.906
+      ]
+     },
+     {
+      "t": 28.65,
+      "pos": [
+       146.551,
+       -64.198,
+       2480.906
+      ]
+     },
+     {
+      "t": 28.669,
+      "pos": [
+       146.625,
+       -64.131,
+       2480.873
+      ]
+     },
+     {
+      "t": 28.687,
+      "pos": [
+       146.699,
+       -64.072,
+       2480.84
+      ]
+     },
+     {
+      "t": 28.706,
+      "pos": [
+       146.774,
+       -64.027,
+       2480.807
+      ]
+     },
+     {
+      "t": 28.725,
+      "pos": [
+       146.848,
+       -63.999,
+       2480.774
+      ]
+     },
+     {
+      "t": 28.743,
+      "pos": [
+       146.922,
+       -63.984,
+       2480.741
+      ]
+     },
+     {
+      "t": 28.762,
+      "pos": [
+       146.997,
+       -63.977,
+       2480.708
+      ]
+     },
+     {
+      "t": 28.827,
+      "pos": [
+       146.981,
+       -63.984,
+       2480.694
+      ]
+     },
+     {
+      "t": 28.891,
+      "pos": [
+       146.965,
+       -64.032,
+       2480.68
+      ]
+     },
+     {
+      "t": 28.956,
+      "pos": [
+       146.95,
+       -64.121,
+       2480.666
+      ]
+     },
+     {
+      "t": 29.021,
+      "pos": [
+       146.934,
+       -64.251,
+       2480.651
+      ]
+     },
+     {
+      "t": 29.085,
+      "pos": [
+       146.918,
+       -64.422,
+       2480.637
+      ]
+     },
+     {
+      "t": 29.15,
+      "pos": [
+       146.902,
+       -64.634,
+       2480.623
+      ]
+     },
+     {
+      "t": 79.08,
+      "pos": [
+       146.902,
+       -64.634,
+       2480.623
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "splash_02",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l2/george_nose_back_splash_drop.glb",
+    "exists": true
+   },
+   "scale": 0.012,
+   "unlit": {
+    "color": "#e8f6ff",
+    "opacity": 0.85,
+    "additive": false,
+    "fog": true
+   },
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       146.55,
+       -64.2,
+       2480.916
+      ]
+     },
+     {
+      "t": 28.612,
+      "pos": [
+       146.55,
+       -64.2,
+       2480.916
+      ]
+     },
+     {
+      "t": 28.635,
+      "pos": [
+       146.634,
+       -64.137,
+       2480.871
+      ]
+     },
+     {
+      "t": 28.657,
+      "pos": [
+       146.718,
+       -64.081,
+       2480.826
+      ]
+     },
+     {
+      "t": 28.68,
+      "pos": [
+       146.801,
+       -64.039,
+       2480.781
+      ]
+     },
+     {
+      "t": 28.703,
+      "pos": [
+       146.885,
+       -64.013,
+       2480.736
+      ]
+     },
+     {
+      "t": 28.725,
+      "pos": [
+       146.969,
+       -64.002,
+       2480.691
+      ]
+     },
+     {
+      "t": 28.748,
+      "pos": [
+       147.052,
+       -63.998,
+       2480.646
+      ]
+     },
+     {
+      "t": 28.84,
+      "pos": [
+       147.05,
+       -64.027,
+       2480.669
+      ]
+     },
+     {
+      "t": 28.931,
+      "pos": [
+       147.048,
+       -64.138,
+       2480.692
+      ]
+     },
+     {
+      "t": 29.023,
+      "pos": [
+       147.047,
+       -64.331,
+       2480.714
+      ]
+     },
+     {
+      "t": 29.114,
+      "pos": [
+       147.045,
+       -64.606,
+       2480.737
+      ]
+     },
+     {
+      "t": 29.206,
+      "pos": [
+       147.043,
+       -64.963,
+       2480.76
+      ]
+     },
+     {
+      "t": 29.297,
+      "pos": [
+       147.041,
+       -65.402,
+       2480.783
+      ]
+     },
+     {
+      "t": 79.08,
+      "pos": [
+       147.041,
+       -65.402,
+       2480.783
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "splash_03",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l2/george_nose_back_splash_drop.glb",
+    "exists": true
+   },
+   "scale": 0.0083,
+   "unlit": {
+    "color": "#e8f6ff",
+    "opacity": 0.85,
+    "additive": false,
+    "fog": true
+   },
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       146.553,
+       -64.202,
+       2480.92
+      ]
+     },
+     {
+      "t": 28.645,
+      "pos": [
+       146.553,
+       -64.202,
+       2480.92
+      ]
+     },
+     {
+      "t": 28.661,
+      "pos": [
+       146.631,
+       -64.152,
+       2480.864
+      ]
+     },
+     {
+      "t": 28.676,
+      "pos": [
+       146.71,
+       -64.11,
+       2480.808
+      ]
+     },
+     {
+      "t": 28.692,
+      "pos": [
+       146.788,
+       -64.082,
+       2480.752
+      ]
+     },
+     {
+      "t": 28.708,
+      "pos": [
+       146.866,
+       -64.069,
+       2480.695
+      ]
+     },
+     {
+      "t": 28.723,
+      "pos": [
+       146.945,
+       -64.071,
+       2480.639
+      ]
+     },
+     {
+      "t": 28.739,
+      "pos": [
+       147.023,
+       -64.081,
+       2480.583
+      ]
+     },
+     {
+      "t": 28.797,
+      "pos": [
+       147.02,
+       -64.078,
+       2480.593
+      ]
+     },
+     {
+      "t": 28.856,
+      "pos": [
+       147.016,
+       -64.108,
+       2480.603
+      ]
+     },
+     {
+      "t": 28.914,
+      "pos": [
+       147.013,
+       -64.172,
+       2480.614
+      ]
+     },
+     {
+      "t": 28.972,
+      "pos": [
+       147.01,
+       -64.269,
+       2480.624
+      ]
+     },
+     {
+      "t": 29.031,
+      "pos": [
+       147.006,
+       -64.4,
+       2480.634
+      ]
+     },
+     {
+      "t": 29.089,
+      "pos": [
+       147.003,
+       -64.563,
+       2480.644
+      ]
+     },
+     {
+      "t": 79.08,
+      "pos": [
+       147.003,
+       -64.563,
+       2480.644
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "splash_04",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l2/george_nose_back_splash_drop.glb",
+    "exists": true
+   },
+   "scale": 0.0077,
+   "unlit": {
+    "color": "#e8f6ff",
+    "opacity": 0.85,
+    "additive": false,
+    "fog": true
+   },
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       146.55,
+       -64.195,
+       2480.908
+      ]
+     },
+     {
+      "t": 28.656,
+      "pos": [
+       146.55,
+       -64.195,
+       2480.908
+      ]
+     },
+     {
+      "t": 28.671,
+      "pos": [
+       146.646,
+       -64.143,
+       2480.854
+      ]
+     },
+     {
+      "t": 28.687,
+      "pos": [
+       146.743,
+       -64.099,
+       2480.8
+      ]
+     },
+     {
+      "t": 28.702,
+      "pos": [
+       146.839,
+       -64.07,
+       2480.746
+      ]
+     },
+     {
+      "t": 28.717,
+      "pos": [
+       146.935,
+       -64.056,
+       2480.692
+      ]
+     },
+     {
+      "t": 28.733,
+      "pos": [
+       147.032,
+       -64.056,
+       2480.638
+      ]
+     },
+     {
+      "t": 28.748,
+      "pos": [
+       147.128,
+       -64.065,
+       2480.584
+      ]
+     },
+     {
+      "t": 28.832,
+      "pos": [
+       147.111,
+       -64.086,
+       2480.603
+      ]
+     },
+     {
+      "t": 28.915,
+      "pos": [
+       147.093,
+       -64.177,
+       2480.622
+      ]
+     },
+     {
+      "t": 28.999,
+      "pos": [
+       147.076,
+       -64.335,
+       2480.642
+      ]
+     },
+     {
+      "t": 29.082,
+      "pos": [
+       147.059,
+       -64.562,
+       2480.661
+      ]
+     },
+     {
+      "t": 29.166,
+      "pos": [
+       147.042,
+       -64.858,
+       2480.681
+      ]
+     },
+     {
+      "t": 29.25,
+      "pos": [
+       147.024,
+       -65.222,
+       2480.7
+      ]
+     },
+     {
+      "t": 79.08,
+      "pos": [
+       147.024,
+       -65.222,
+       2480.7
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "splash_05",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l2/george_nose_back_splash_drop.glb",
+    "exists": true
+   },
+   "scale": 0.0095,
+   "unlit": {
+    "color": "#e8f6ff",
+    "opacity": 0.85,
+    "additive": false,
+    "fog": true
+   },
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       146.549,
+       -64.201,
+       2480.907
+      ]
+     },
+     {
+      "t": 28.622,
+      "pos": [
+       146.549,
+       -64.201,
+       2480.907
+      ]
+     },
+     {
+      "t": 28.639,
+      "pos": [
+       146.624,
+       -64.139,
+       2480.855
+      ]
+     },
+     {
+      "t": 28.657,
+      "pos": [
+       146.699,
+       -64.084,
+       2480.804
+      ]
+     },
+     {
+      "t": 28.674,
+      "pos": [
+       146.774,
+       -64.043,
+       2480.753
+      ]
+     },
+     {
+      "t": 28.691,
+      "pos": [
+       146.849,
+       -64.018,
+       2480.701
+      ]
+     },
+     {
+      "t": 28.709,
+      "pos": [
+       146.924,
+       -64.007,
+       2480.65
+      ]
+     },
+     {
+      "t": 28.726,
+      "pos": [
+       146.999,
+       -64.005,
+       2480.598
+      ]
+     },
+     {
+      "t": 28.788,
+      "pos": [
+       147.006,
+       -64.018,
+       2480.603
+      ]
+     },
+     {
+      "t": 28.85,
+      "pos": [
+       147.014,
+       -64.069,
+       2480.607
+      ]
+     },
+     {
+      "t": 28.913,
+      "pos": [
+       147.021,
+       -64.159,
+       2480.612
+      ]
+     },
+     {
+      "t": 28.975,
+      "pos": [
+       147.028,
+       -64.286,
+       2480.616
+      ]
+     },
+     {
+      "t": 29.037,
+      "pos": [
+       147.035,
+       -64.451,
+       2480.621
+      ]
+     },
+     {
+      "t": 29.099,
+      "pos": [
+       147.042,
+       -64.654,
+       2480.625
+      ]
+     },
+     {
+      "t": 79.08,
+      "pos": [
+       147.042,
+       -64.654,
+       2480.625
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "splash_06",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l2/george_nose_back_splash_drop.glb",
+    "exists": true
+   },
+   "scale": 0.0083,
+   "unlit": {
+    "color": "#e8f6ff",
+    "opacity": 0.85,
+    "additive": false,
+    "fog": true
+   },
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       146.555,
+       -64.206,
+       2480.911
+      ]
+     },
+     {
+      "t": 28.621,
+      "pos": [
+       146.555,
+       -64.206,
+       2480.911
+      ]
+     },
+     {
+      "t": 28.64,
+      "pos": [
+       146.65,
+       -64.142,
+       2480.862
+      ]
+     },
+     {
+      "t": 28.659,
+      "pos": [
+       146.746,
+       -64.087,
+       2480.813
+      ]
+     },
+     {
+      "t": 28.678,
+      "pos": [
+       146.841,
+       -64.045,
+       2480.763
+      ]
+     },
+     {
+      "t": 28.698,
+      "pos": [
+       146.936,
+       -64.019,
+       2480.714
+      ]
+     },
+     {
+      "t": 28.717,
+      "pos": [
+       147.031,
+       -64.007,
+       2480.665
+      ]
+     },
+     {
+      "t": 28.736,
+      "pos": [
+       147.127,
+       -64.004,
+       2480.616
+      ]
+     },
+     {
+      "t": 28.827,
+      "pos": [
+       147.143,
+       -64.022,
+       2480.598
+      ]
+     },
+     {
+      "t": 28.919,
+      "pos": [
+       147.159,
+       -64.123,
+       2480.579
+      ]
+     },
+     {
+      "t": 29.01,
+      "pos": [
+       147.175,
+       -64.305,
+       2480.561
+      ]
+     },
+     {
+      "t": 29.101,
+      "pos": [
+       147.191,
+       -64.569,
+       2480.543
+      ]
+     },
+     {
+      "t": 29.193,
+      "pos": [
+       147.208,
+       -64.914,
+       2480.525
+      ]
+     },
+     {
+      "t": 29.284,
+      "pos": [
+       147.224,
+       -65.342,
+       2480.506
+      ]
+     },
+     {
+      "t": 79.08,
+      "pos": [
+       147.224,
+       -65.342,
+       2480.506
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "splash_07",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l2/george_nose_back_splash_drop.glb",
+    "exists": true
+   },
+   "scale": 0.0099,
+   "unlit": {
+    "color": "#e8f6ff",
+    "opacity": 0.85,
+    "additive": false,
+    "fog": true
+   },
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       146.539,
+       -64.199,
+       2480.908
+      ]
+     },
+     {
+      "t": 28.623,
+      "pos": [
+       146.539,
+       -64.199,
+       2480.908
+      ]
+     },
+     {
+      "t": 28.647,
+      "pos": [
+       146.622,
+       -64.149,
+       2480.854
+      ]
+     },
+     {
+      "t": 28.671,
+      "pos": [
+       146.705,
+       -64.107,
+       2480.8
+      ]
+     },
+     {
+      "t": 28.694,
+      "pos": [
+       146.788,
+       -64.079,
+       2480.746
+      ]
+     },
+     {
+      "t": 28.718,
+      "pos": [
+       146.871,
+       -64.067,
+       2480.692
+      ]
+     },
+     {
+      "t": 28.742,
+      "pos": [
+       146.954,
+       -64.07,
+       2480.638
+      ]
+     },
+     {
+      "t": 28.766,
+      "pos": [
+       147.037,
+       -64.08,
+       2480.584
+      ]
+     },
+     {
+      "t": 28.856,
+      "pos": [
+       147.041,
+       -64.105,
+       2480.582
+      ]
+     },
+     {
+      "t": 28.947,
+      "pos": [
+       147.046,
+       -64.21,
+       2480.579
+      ]
+     },
+     {
+      "t": 29.037,
+      "pos": [
+       147.05,
+       -64.396,
+       2480.577
+      ]
+     },
+     {
+      "t": 29.127,
+      "pos": [
+       147.055,
+       -64.661,
+       2480.575
+      ]
+     },
+     {
+      "t": 29.218,
+      "pos": [
+       147.06,
+       -65.006,
+       2480.573
+      ]
+     },
+     {
+      "t": 29.308,
+      "pos": [
+       147.064,
+       -65.431,
+       2480.571
+      ]
+     },
+     {
+      "t": 79.08,
+      "pos": [
+       147.064,
+       -65.431,
+       2480.571
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "splash_08",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l2/george_nose_back_splash_drop.glb",
+    "exists": true
+   },
+   "scale": 0.0123,
+   "unlit": {
+    "color": "#e8f6ff",
+    "opacity": 0.85,
+    "additive": false,
+    "fog": true
+   },
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       146.554,
+       -64.205,
+       2480.907
+      ]
+     },
+     {
+      "t": 28.639,
+      "pos": [
+       146.554,
+       -64.205,
+       2480.907
+      ]
+     },
+     {
+      "t": 28.661,
+      "pos": [
+       146.631,
+       -64.158,
+       2480.872
+      ]
+     },
+     {
+      "t": 28.683,
+      "pos": [
+       146.708,
+       -64.119,
+       2480.838
+      ]
+     },
+     {
+      "t": 28.706,
+      "pos": [
+       146.785,
+       -64.093,
+       2480.804
+      ]
+     },
+     {
+      "t": 28.728,
+      "pos": [
+       146.862,
+       -64.084,
+       2480.769
+      ]
+     },
+     {
+      "t": 28.75,
+      "pos": [
+       146.939,
+       -64.088,
+       2480.735
+      ]
+     },
+     {
+      "t": 28.772,
+      "pos": [
+       147.016,
+       -64.101,
+       2480.701
+      ]
+     },
+     {
+      "t": 28.862,
+      "pos": [
+       147.027,
+       -64.111,
+       2480.687
+      ]
+     },
+     {
+      "t": 28.952,
+      "pos": [
+       147.038,
+       -64.2,
+       2480.673
+      ]
+     },
+     {
+      "t": 29.042,
+      "pos": [
+       147.049,
+       -64.369,
+       2480.66
+      ]
+     },
+     {
+      "t": 29.132,
+      "pos": [
+       147.059,
+       -64.617,
+       2480.646
+      ]
+     },
+     {
+      "t": 29.222,
+      "pos": [
+       147.07,
+       -64.944,
+       2480.632
+      ]
+     },
+     {
+      "t": 29.312,
+      "pos": [
+       147.081,
+       -65.351,
+       2480.619
+      ]
+     },
+     {
+      "t": 79.08,
+      "pos": [
+       147.081,
+       -65.351,
+       2480.619
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "splash_09",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l2/george_nose_back_splash_drop.glb",
+    "exists": true
+   },
+   "scale": 0.0113,
+   "unlit": {
+    "color": "#e8f6ff",
+    "opacity": 0.85,
+    "additive": false,
+    "fog": true
+   },
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       146.542,
+       -64.196,
+       2480.908
+      ]
+     },
+     {
+      "t": 28.64,
+      "pos": [
+       146.542,
+       -64.196,
+       2480.908
+      ]
+     },
+     {
+      "t": 28.657,
+      "pos": [
+       146.619,
+       -64.153,
+       2480.875
+      ]
+     },
+     {
+      "t": 28.675,
+      "pos": [
+       146.697,
+       -64.118,
+       2480.841
+      ]
+     },
+     {
+      "t": 28.693,
+      "pos": [
+       146.774,
+       -64.097,
+       2480.808
+      ]
+     },
+     {
+      "t": 28.71,
+      "pos": [
+       146.851,
+       -64.092,
+       2480.775
+      ]
+     },
+     {
+      "t": 28.727,
+      "pos": [
+       146.928,
+       -64.101,
+       2480.741
+      ]
+     },
+     {
+      "t": 28.745,
+      "pos": [
+       147.005,
+       -64.118,
+       2480.708
+      ]
+     },
+     {
+      "t": 28.809,
+      "pos": [
+       147.016,
+       -64.124,
+       2480.701
+      ]
+     },
+     {
+      "t": 28.873,
+      "pos": [
+       147.026,
+       -64.17,
+       2480.695
+      ]
+     },
+     {
+      "t": 28.938,
+      "pos": [
+       147.036,
+       -64.256,
+       2480.688
+      ]
+     },
+     {
+      "t": 29.002,
+      "pos": [
+       147.047,
+       -64.383,
+       2480.682
+      ]
+     },
+     {
+      "t": 29.066,
+      "pos": [
+       147.057,
+       -64.55,
+       2480.675
+      ]
+     },
+     {
+      "t": 29.13,
+      "pos": [
+       147.068,
+       -64.757,
+       2480.668
+      ]
+     },
+     {
+      "t": 79.08,
+      "pos": [
+       147.068,
+       -64.757,
+       2480.668
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "splash_10",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l2/george_nose_back_splash_drop.glb",
+    "exists": true
+   },
+   "scale": 0.0081,
+   "unlit": {
+    "color": "#e8f6ff",
+    "opacity": 0.85,
+    "additive": false,
+    "fog": true
+   },
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       146.543,
+       -64.192,
+       2480.907
+      ]
+     },
+     {
+      "t": 28.613,
+      "pos": [
+       146.543,
+       -64.192,
+       2480.907
+      ]
+     },
+     {
+      "t": 28.633,
+      "pos": [
+       146.631,
+       -64.129,
+       2480.866
+      ]
+     },
+     {
+      "t": 28.653,
+      "pos": [
+       146.718,
+       -64.075,
+       2480.825
+      ]
+     },
+     {
+      "t": 28.674,
+      "pos": [
+       146.806,
+       -64.034,
+       2480.783
+      ]
+     },
+     {
+      "t": 28.694,
+      "pos": [
+       146.894,
+       -64.01,
+       2480.742
+      ]
+     },
+     {
+      "t": 28.714,
+      "pos": [
+       146.981,
+       -63.999,
+       2480.701
+      ]
+     },
+     {
+      "t": 28.734,
+      "pos": [
+       147.069,
+       -63.996,
+       2480.659
+      ]
+     },
+     {
+      "t": 28.794,
+      "pos": [
+       147.054,
+       -64.006,
+       2480.658
+      ]
+     },
+     {
+      "t": 28.855,
+      "pos": [
+       147.04,
+       -64.052,
+       2480.656
+      ]
+     },
+     {
+      "t": 28.915,
+      "pos": [
+       147.025,
+       -64.133,
+       2480.654
+      ]
+     },
+     {
+      "t": 28.975,
+      "pos": [
+       147.011,
+       -64.25,
+       2480.653
+      ]
+     },
+     {
+      "t": 29.036,
+      "pos": [
+       146.996,
+       -64.403,
+       2480.651
+      ]
+     },
+     {
+      "t": 29.096,
+      "pos": [
+       146.982,
+       -64.591,
+       2480.65
+      ]
+     },
+     {
+      "t": 79.08,
+      "pos": [
+       146.982,
+       -64.591,
+       2480.65
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "splash_11",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l2/george_nose_back_splash_drop.glb",
+    "exists": true
+   },
+   "scale": 0.0125,
+   "unlit": {
+    "color": "#e8f6ff",
+    "opacity": 0.85,
+    "additive": false,
+    "fog": true
+   },
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       146.557,
+       -64.197,
+       2480.917
+      ]
+     },
+     {
+      "t": 28.628,
+      "pos": [
+       146.557,
+       -64.197,
+       2480.917
+      ]
+     },
+     {
+      "t": 28.649,
+      "pos": [
+       146.632,
+       -64.146,
+       2480.88
+      ]
+     },
+     {
+      "t": 28.67,
+      "pos": [
+       146.708,
+       -64.103,
+       2480.844
+      ]
+     },
+     {
+      "t": 28.691,
+      "pos": [
+       146.783,
+       -64.074,
+       2480.807
+      ]
+     },
+     {
+      "t": 28.712,
+      "pos": [
+       146.858,
+       -64.06,
+       2480.771
+      ]
+     },
+     {
+      "t": 28.733,
+      "pos": [
+       146.934,
+       -64.061,
+       2480.735
+      ]
+     },
+     {
+      "t": 28.754,
+      "pos": [
+       147.009,
+       -64.07,
+       2480.698
+      ]
+     },
+     {
+      "t": 28.813,
+      "pos": [
+       147.012,
+       -64.081,
+       2480.684
+      ]
+     },
+     {
+      "t": 28.872,
+      "pos": [
+       147.014,
+       -64.127,
+       2480.671
+      ]
+     },
+     {
+      "t": 28.931,
+      "pos": [
+       147.017,
+       -64.207,
+       2480.657
+      ]
+     },
+     {
+      "t": 28.99,
+      "pos": [
+       147.019,
+       -64.32,
+       2480.643
+      ]
+     },
+     {
+      "t": 29.049,
+      "pos": [
+       147.022,
+       -64.468,
+       2480.63
+      ]
+     },
+     {
+      "t": 29.108,
+      "pos": [
+       147.024,
+       -64.65,
+       2480.616
+      ]
+     },
+     {
+      "t": 79.08,
+      "pos": [
+       147.024,
+       -64.65,
+       2480.616
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "splash_12",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l2/george_nose_back_splash_drop.glb",
+    "exists": true
+   },
+   "scale": 0.0114,
+   "unlit": {
+    "color": "#e8f6ff",
+    "opacity": 0.85,
+    "additive": false,
+    "fog": true
+   },
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       146.552,
+       -64.204,
+       2480.923
+      ]
+     },
+     {
+      "t": 28.645,
+      "pos": [
+       146.552,
+       -64.204,
+       2480.923
+      ]
+     },
+     {
+      "t": 28.667,
+      "pos": [
+       146.626,
+       -64.145,
+       2480.876
+      ]
+     },
+     {
+      "t": 28.689,
+      "pos": [
+       146.699,
+       -64.094,
+       2480.829
+      ]
+     },
+     {
+      "t": 28.712,
+      "pos": [
+       146.773,
+       -64.056,
+       2480.782
+      ]
+     },
+     {
+      "t": 28.734,
+      "pos": [
+       146.847,
+       -64.035,
+       2480.735
+      ]
+     },
+     {
+      "t": 28.756,
+      "pos": [
+       146.92,
+       -64.028,
+       2480.688
+      ]
+     },
+     {
+      "t": 28.778,
+      "pos": [
+       146.994,
+       -64.029,
+       2480.641
+      ]
+     },
+     {
+      "t": 28.866,
+      "pos": [
+       146.975,
+       -64.048,
+       2480.651
+      ]
+     },
+     {
+      "t": 28.955,
+      "pos": [
+       146.956,
+       -64.144,
+       2480.662
+      ]
+     },
+     {
+      "t": 29.043,
+      "pos": [
+       146.937,
+       -64.316,
+       2480.672
+      ]
+     },
+     {
+      "t": 29.131,
+      "pos": [
+       146.919,
+       -64.565,
+       2480.683
+      ]
+     },
+     {
+      "t": 29.22,
+      "pos": [
+       146.9,
+       -64.89,
+       2480.693
+      ]
+     },
+     {
+      "t": 29.308,
+      "pos": [
+       146.881,
+       -65.292,
+       2480.704
+      ]
+     },
+     {
+      "t": 79.08,
+      "pos": [
+       146.881,
+       -65.292,
+       2480.704
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "splash_13",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l2/george_nose_back_splash_drop.glb",
+    "exists": true
+   },
+   "scale": 0.0093,
+   "unlit": {
+    "color": "#e8f6ff",
+    "opacity": 0.85,
+    "additive": false,
+    "fog": true
+   },
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       146.556,
+       -64.193,
+       2480.911
+      ]
+     },
+     {
+      "t": 28.645,
+      "pos": [
+       146.556,
+       -64.193,
+       2480.911
+      ]
+     },
+     {
+      "t": 28.666,
+      "pos": [
+       146.649,
+       -64.143,
+       2480.871
+      ]
+     },
+     {
+      "t": 28.686,
+      "pos": [
+       146.743,
+       -64.1,
+       2480.831
+      ]
+     },
+     {
+      "t": 28.706,
+      "pos": [
+       146.837,
+       -64.072,
+       2480.79
+      ]
+     },
+     {
+      "t": 28.727,
+      "pos": [
+       146.931,
+       -64.06,
+       2480.75
+      ]
+     },
+     {
+      "t": 28.748,
+      "pos": [
+       147.025,
+       -64.062,
+       2480.71
+      ]
+     },
+     {
+      "t": 28.768,
+      "pos": [
+       147.119,
+       -64.071,
+       2480.669
+      ]
+     },
+     {
+      "t": 28.847,
+      "pos": [
+       147.13,
+       -64.078,
+       2480.672
+      ]
+     },
+     {
+      "t": 28.926,
+      "pos": [
+       147.142,
+       -64.145,
+       2480.675
+      ]
+     },
+     {
+      "t": 29.005,
+      "pos": [
+       147.153,
+       -64.274,
+       2480.678
+      ]
+     },
+     {
+      "t": 29.085,
+      "pos": [
+       147.165,
+       -64.465,
+       2480.681
+      ]
+     },
+     {
+      "t": 29.164,
+      "pos": [
+       147.176,
+       -64.717,
+       2480.684
+      ]
+     },
+     {
+      "t": 29.243,
+      "pos": [
+       147.188,
+       -65.03,
+       2480.687
+      ]
+     },
+     {
+      "t": 79.08,
+      "pos": [
+       147.188,
+       -65.03,
+       2480.687
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "splash_14",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l2/george_nose_back_splash_drop.glb",
+    "exists": true
+   },
+   "scale": 0.0075,
+   "unlit": {
+    "color": "#e8f6ff",
+    "opacity": 0.85,
+    "additive": false,
+    "fog": true
+   },
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       146.555,
+       -64.196,
+       2480.911
+      ]
+     },
+     {
+      "t": 28.639,
+      "pos": [
+       146.555,
+       -64.196,
+       2480.911
+      ]
+     },
+     {
+      "t": 28.659,
+      "pos": [
+       146.63,
+       -64.138,
+       2480.878
+      ]
+     },
+     {
+      "t": 28.678,
+      "pos": [
+       146.704,
+       -64.088,
+       2480.845
+      ]
+     },
+     {
+      "t": 28.698,
+      "pos": [
+       146.779,
+       -64.052,
+       2480.812
+      ]
+     },
+     {
+      "t": 28.718,
+      "pos": [
+       146.853,
+       -64.032,
+       2480.779
+      ]
+     },
+     {
+      "t": 28.737,
+      "pos": [
+       146.927,
+       -64.026,
+       2480.745
+      ]
+     },
+     {
+      "t": 28.757,
+      "pos": [
+       147.002,
+       -64.028,
+       2480.712
+      ]
+     },
+     {
+      "t": 28.843,
+      "pos": [
+       147.012,
+       -64.045,
+       2480.71
+      ]
+     },
+     {
+      "t": 28.93,
+      "pos": [
+       147.022,
+       -64.135,
+       2480.707
+      ]
+     },
+     {
+      "t": 29.016,
+      "pos": [
+       147.032,
+       -64.299,
+       2480.705
+      ]
+     },
+     {
+      "t": 29.102,
+      "pos": [
+       147.043,
+       -64.534,
+       2480.702
+      ]
+     },
+     {
+      "t": 29.188,
+      "pos": [
+       147.053,
+       -64.843,
+       2480.7
+      ]
+     },
+     {
+      "t": 29.275,
+      "pos": [
+       147.063,
+       -65.225,
+       2480.697
+      ]
+     },
+     {
+      "t": 79.08,
+      "pos": [
+       147.063,
+       -65.225,
+       2480.697
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "splash_15",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l2/george_nose_back_splash_drop.glb",
+    "exists": true
+   },
+   "scale": 0.0111,
+   "unlit": {
+    "color": "#e8f6ff",
+    "opacity": 0.85,
+    "additive": false,
+    "fog": true
+   },
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       146.551,
+       -64.2,
+       2480.915
+      ]
+     },
+     {
+      "t": 28.648,
+      "pos": [
+       146.551,
+       -64.2,
+       2480.915
+      ]
+     },
+     {
+      "t": 28.66,
+      "pos": [
+       146.639,
+       -64.146,
+       2480.864
+      ]
+     },
+     {
+      "t": 28.673,
+      "pos": [
+       146.726,
+       -64.099,
+       2480.812
+      ]
+     },
+     {
+      "t": 28.685,
+      "pos": [
+       146.813,
+       -64.066,
+       2480.76
+      ]
+     },
+     {
+      "t": 28.697,
+      "pos": [
+       146.9,
+       -64.05,
+       2480.709
+      ]
+     },
+     {
+      "t": 28.71,
+      "pos": [
+       146.988,
+       -64.047,
+       2480.657
+      ]
+     },
+     {
+      "t": 28.722,
+      "pos": [
+       147.075,
+       -64.052,
+       2480.606
+      ]
+     },
+     {
+      "t": 28.79,
+      "pos": [
+       147.089,
+       -64.066,
+       2480.589
+      ]
+     },
+     {
+      "t": 28.859,
+      "pos": [
+       147.104,
+       -64.126,
+       2480.572
+      ]
+     },
+     {
+      "t": 28.927,
+      "pos": [
+       147.118,
+       -64.232,
+       2480.555
+      ]
+     },
+     {
+      "t": 28.995,
+      "pos": [
+       147.132,
+       -64.384,
+       2480.539
+      ]
+     },
+     {
+      "t": 29.064,
+      "pos": [
+       147.147,
+       -64.581,
+       2480.522
+      ]
+     },
+     {
+      "t": 29.132,
+      "pos": [
+       147.161,
+       -64.825,
+       2480.505
+      ]
+     },
+     {
+      "t": 79.08,
+      "pos": [
+       147.161,
+       -64.825,
+       2480.505
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "wet_0",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l2/george_nose_back_splash_drop.glb",
+    "exists": true
+   },
+   "scale": 0.0065,
+   "unlit": {
+    "color": "#f2fbff",
+    "opacity": 0.7,
+    "additive": false,
+    "fog": true
+   },
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       147.037,
+       -64.072,
+       2480.66
+      ]
+     },
+     {
+      "t": 28.76,
+      "pos": [
+       147.037,
+       -64.072,
+       2480.66
+      ]
+     },
+     {
+      "t": 28.86,
+      "pos": [
+       147.094,
+       -64.067,
+       2480.641
+      ]
+     },
+     {
+      "t": 28.96,
+      "pos": [
+       147.103,
+       -64.074,
+       2480.637
+      ]
+     },
+     {
+      "t": 29.06,
+      "pos": [
+       147.106,
+       -64.081,
+       2480.635
+      ]
+     },
+     {
+      "t": 29.16,
+      "pos": [
+       147.106,
+       -64.087,
+       2480.635
+      ]
+     },
+     {
+      "t": 29.26,
+      "pos": [
+       147.101,
+       -64.095,
+       2480.636
+      ]
+     },
+     {
+      "t": 29.36,
+      "pos": [
+       147.09,
+       -64.104,
+       2480.64
+      ]
+     },
+     {
+      "t": 29.46,
+      "pos": [
+       147.061,
+       -64.117,
+       2480.648
+      ]
+     },
+     {
+      "t": 29.56,
+      "pos": [
+       147.051,
+       -64.127,
+       2480.651
+      ]
+     },
+     {
+      "t": 29.66,
+      "pos": [
+       147.048,
+       -64.135,
+       2480.652
+      ]
+     },
+     {
+      "t": 29.76,
+      "pos": [
+       147.046,
+       -64.142,
+       2480.652
+      ]
+     },
+     {
+      "t": 29.86,
+      "pos": [
+       147.044,
+       -64.149,
+       2480.653
+      ]
+     },
+     {
+      "t": 29.96,
+      "pos": [
+       147.04,
+       -64.155,
+       2480.654
+      ]
+     },
+     {
+      "t": 30.06,
+      "pos": [
+       147.039,
+       -64.162,
+       2480.655
+      ]
+     },
+     {
+      "t": 30.16,
+      "pos": [
+       147.037,
+       -64.168,
+       2480.656
+      ]
+     },
+     {
+      "t": 30.26,
+      "pos": [
+       147.034,
+       -64.175,
+       2480.657
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "wet_1",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l2/george_nose_back_splash_drop.glb",
+    "exists": true
+   },
+   "scale": 0.0065,
+   "unlit": {
+    "color": "#f2fbff",
+    "opacity": 0.7,
+    "additive": false,
+    "fog": true
+   },
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       147.074,
+       -64.053,
+       2480.659
+      ]
+     },
+     {
+      "t": 28.76,
+      "pos": [
+       147.074,
+       -64.053,
+       2480.659
+      ]
+     },
+     {
+      "t": 28.86,
+      "pos": [
+       147.13,
+       -64.048,
+       2480.641
+      ]
+     },
+     {
+      "t": 28.96,
+      "pos": [
+       147.14,
+       -64.054,
+       2480.636
+      ]
+     },
+     {
+      "t": 29.06,
+      "pos": [
+       147.142,
+       -64.062,
+       2480.635
+      ]
+     },
+     {
+      "t": 29.16,
+      "pos": [
+       147.143,
+       -64.068,
+       2480.634
+      ]
+     },
+     {
+      "t": 29.26,
+      "pos": [
+       147.138,
+       -64.076,
+       2480.636
+      ]
+     },
+     {
+      "t": 29.36,
+      "pos": [
+       147.127,
+       -64.085,
+       2480.639
+      ]
+     },
+     {
+      "t": 29.46,
+      "pos": [
+       147.098,
+       -64.098,
+       2480.648
+      ]
+     },
+     {
+      "t": 29.56,
+      "pos": [
+       147.088,
+       -64.107,
+       2480.651
+      ]
+     },
+     {
+      "t": 29.66,
+      "pos": [
+       147.084,
+       -64.116,
+       2480.652
+      ]
+     },
+     {
+      "t": 29.76,
+      "pos": [
+       147.083,
+       -64.123,
+       2480.652
+      ]
+     },
+     {
+      "t": 29.86,
+      "pos": [
+       147.08,
+       -64.13,
+       2480.653
+      ]
+     },
+     {
+      "t": 29.96,
+      "pos": [
+       147.077,
+       -64.136,
+       2480.654
+      ]
+     },
+     {
+      "t": 30.06,
+      "pos": [
+       147.076,
+       -64.143,
+       2480.654
+      ]
+     },
+     {
+      "t": 30.16,
+      "pos": [
+       147.073,
+       -64.149,
+       2480.656
+      ]
+     },
+     {
+      "t": 30.26,
+      "pos": [
+       147.071,
+       -64.155,
+       2480.657
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "wet_2",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l2/george_nose_back_splash_drop.glb",
+    "exists": true
+   },
+   "scale": 0.0065,
+   "unlit": {
+    "color": "#f2fbff",
+    "opacity": 0.7,
+    "additive": false,
+    "fog": true
+   },
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       147.047,
+       -64.038,
+       2480.631
+      ]
+     },
+     {
+      "t": 28.76,
+      "pos": [
+       147.047,
+       -64.038,
+       2480.631
+      ]
+     },
+     {
+      "t": 28.86,
+      "pos": [
+       147.103,
+       -64.032,
+       2480.613
+      ]
+     },
+     {
+      "t": 28.96,
+      "pos": [
+       147.113,
+       -64.039,
+       2480.608
+      ]
+     },
+     {
+      "t": 29.06,
+      "pos": [
+       147.116,
+       -64.046,
+       2480.607
+      ]
+     },
+     {
+      "t": 29.16,
+      "pos": [
+       147.116,
+       -64.053,
+       2480.606
+      ]
+     },
+     {
+      "t": 29.26,
+      "pos": [
+       147.111,
+       -64.06,
+       2480.608
+      ]
+     },
+     {
+      "t": 29.36,
+      "pos": [
+       147.1,
+       -64.069,
+       2480.611
+      ]
+     },
+     {
+      "t": 29.46,
+      "pos": [
+       147.071,
+       -64.082,
+       2480.62
+      ]
+     },
+     {
+      "t": 29.56,
+      "pos": [
+       147.061,
+       -64.092,
+       2480.623
+      ]
+     },
+     {
+      "t": 29.66,
+      "pos": [
+       147.057,
+       -64.1,
+       2480.624
+      ]
+     },
+     {
+      "t": 29.76,
+      "pos": [
+       147.056,
+       -64.107,
+       2480.624
+      ]
+     },
+     {
+      "t": 29.86,
+      "pos": [
+       147.054,
+       -64.114,
+       2480.625
+      ]
+     },
+     {
+      "t": 29.96,
+      "pos": [
+       147.05,
+       -64.121,
+       2480.626
+      ]
+     },
+     {
+      "t": 30.06,
+      "pos": [
+       147.049,
+       -64.127,
+       2480.626
+      ]
+     },
+     {
+      "t": 30.16,
+      "pos": [
+       147.046,
+       -64.133,
+       2480.628
+      ]
+     },
+     {
+      "t": 30.26,
+      "pos": [
+       147.044,
+       -64.14,
+       2480.629
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "wet_3",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l2/george_nose_back_splash_drop.glb",
+    "exists": true
+   },
+   "scale": 0.0065,
+   "unlit": {
+    "color": "#f2fbff",
+    "opacity": 0.7,
+    "additive": false,
+    "fog": true
+   },
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       147.055,
+       -64.028,
+       2480.66
+      ]
+     },
+     {
+      "t": 28.76,
+      "pos": [
+       147.055,
+       -64.028,
+       2480.66
+      ]
+     },
+     {
+      "t": 28.86,
+      "pos": [
+       147.112,
+       -64.022,
+       2480.642
+      ]
+     },
+     {
+      "t": 28.96,
+      "pos": [
+       147.122,
+       -64.029,
+       2480.637
+      ]
+     },
+     {
+      "t": 29.06,
+      "pos": [
+       147.124,
+       -64.036,
+       2480.636
+      ]
+     },
+     {
+      "t": 29.16,
+      "pos": [
+       147.125,
+       -64.043,
+       2480.635
+      ]
+     },
+     {
+      "t": 29.26,
+      "pos": [
+       147.12,
+       -64.05,
+       2480.636
+      ]
+     },
+     {
+      "t": 29.36,
+      "pos": [
+       147.108,
+       -64.059,
+       2480.64
+      ]
+     },
+     {
+      "t": 29.46,
+      "pos": [
+       147.079,
+       -64.073,
+       2480.649
+      ]
+     },
+     {
+      "t": 29.56,
+      "pos": [
+       147.07,
+       -64.082,
+       2480.651
+      ]
+     },
+     {
+      "t": 29.66,
+      "pos": [
+       147.066,
+       -64.09,
+       2480.652
+      ]
+     },
+     {
+      "t": 29.76,
+      "pos": [
+       147.064,
+       -64.097,
+       2480.653
+      ]
+     },
+     {
+      "t": 29.86,
+      "pos": [
+       147.062,
+       -64.105,
+       2480.654
+      ]
+     },
+     {
+      "t": 29.96,
+      "pos": [
+       147.058,
+       -64.111,
+       2480.655
+      ]
+     },
+     {
+      "t": 30.06,
+      "pos": [
+       147.058,
+       -64.117,
+       2480.655
+      ]
+     },
+     {
+      "t": 30.16,
+      "pos": [
+       147.055,
+       -64.123,
+       2480.657
+      ]
+     },
+     {
+      "t": 30.26,
+      "pos": [
+       147.053,
+       -64.13,
+       2480.658
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "wet_4",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l2/george_nose_back_splash_drop.glb",
+    "exists": true
+   },
+   "scale": 0.0065,
+   "unlit": {
+    "color": "#f2fbff",
+    "opacity": 0.7,
+    "additive": false,
+    "fog": true
+   },
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       147.091,
+       -64.057,
+       2480.647
+      ]
+     },
+     {
+      "t": 28.76,
+      "pos": [
+       147.091,
+       -64.057,
+       2480.647
+      ]
+     },
+     {
+      "t": 28.86,
+      "pos": [
+       147.148,
+       -64.052,
+       2480.628
+      ]
+     },
+     {
+      "t": 28.96,
+      "pos": [
+       147.158,
+       -64.059,
+       2480.624
+      ]
+     },
+     {
+      "t": 29.06,
+      "pos": [
+       147.16,
+       -64.066,
+       2480.622
+      ]
+     },
+     {
+      "t": 29.16,
+      "pos": [
+       147.161,
+       -64.072,
+       2480.622
+      ]
+     },
+     {
+      "t": 29.26,
+      "pos": [
+       147.155,
+       -64.08,
+       2480.623
+      ]
+     },
+     {
+      "t": 29.36,
+      "pos": [
+       147.144,
+       -64.089,
+       2480.627
+      ]
+     },
+     {
+      "t": 29.46,
+      "pos": [
+       147.115,
+       -64.102,
+       2480.635
+      ]
+     },
+     {
+      "t": 29.56,
+      "pos": [
+       147.106,
+       -64.112,
+       2480.638
+      ]
+     },
+     {
+      "t": 29.66,
+      "pos": [
+       147.102,
+       -64.12,
+       2480.639
+      ]
+     },
+     {
+      "t": 29.76,
+      "pos": [
+       147.1,
+       -64.127,
+       2480.64
+      ]
+     },
+     {
+      "t": 29.86,
+      "pos": [
+       147.098,
+       -64.134,
+       2480.64
+      ]
+     },
+     {
+      "t": 29.96,
+      "pos": [
+       147.094,
+       -64.14,
+       2480.642
+      ]
+     },
+     {
+      "t": 30.06,
+      "pos": [
+       147.093,
+       -64.147,
+       2480.642
+      ]
+     },
+     {
+      "t": 30.16,
+      "pos": [
+       147.091,
+       -64.153,
+       2480.643
+      ]
+     },
+     {
+      "t": 30.26,
+      "pos": [
+       147.089,
+       -64.159,
+       2480.644
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "nodeStates": [
+  {
+   "actor": "george",
+   "node": "george_rig",
+   "visible": [
+    [
+     0,
+     28.76
+    ]
+   ],
+   "note": "no-nose George until the splash"
+  },
+  {
+   "actor": "george_nose",
+   "node": "george_nose_rig",
+   "visible": [
+    [
+     28.76,
+     1000000000.0
+    ]
+   ],
+   "note": "nose pops back on under the splash (no smoke)"
+  },
+  {
+   "actor": "splash_00",
+   "node": "splash_drop",
+   "visible": [
+    [
+     28.633,
+     29.165
+    ]
+   ]
+  },
+  {
+   "actor": "splash_01",
+   "node": "splash_drop",
+   "visible": [
+    [
+     28.65,
+     29.15
+    ]
+   ]
+  },
+  {
+   "actor": "splash_02",
+   "node": "splash_drop",
+   "visible": [
+    [
+     28.612,
+     29.297
+    ]
+   ]
+  },
+  {
+   "actor": "splash_03",
+   "node": "splash_drop",
+   "visible": [
+    [
+     28.645,
+     29.089
+    ]
+   ]
+  },
+  {
+   "actor": "splash_04",
+   "node": "splash_drop",
+   "visible": [
+    [
+     28.656,
+     29.25
+    ]
+   ]
+  },
+  {
+   "actor": "splash_05",
+   "node": "splash_drop",
+   "visible": [
+    [
+     28.622,
+     29.099
+    ]
+   ]
+  },
+  {
+   "actor": "splash_06",
+   "node": "splash_drop",
+   "visible": [
+    [
+     28.621,
+     29.284
+    ]
+   ]
+  },
+  {
+   "actor": "splash_07",
+   "node": "splash_drop",
+   "visible": [
+    [
+     28.623,
+     29.308
+    ]
+   ]
+  },
+  {
+   "actor": "splash_08",
+   "node": "splash_drop",
+   "visible": [
+    [
+     28.639,
+     29.312
+    ]
+   ]
+  },
+  {
+   "actor": "splash_09",
+   "node": "splash_drop",
+   "visible": [
+    [
+     28.64,
+     29.13
+    ]
+   ]
+  },
+  {
+   "actor": "splash_10",
+   "node": "splash_drop",
+   "visible": [
+    [
+     28.613,
+     29.096
+    ]
+   ]
+  },
+  {
+   "actor": "splash_11",
+   "node": "splash_drop",
+   "visible": [
+    [
+     28.628,
+     29.108
+    ]
+   ]
+  },
+  {
+   "actor": "splash_12",
+   "node": "splash_drop",
+   "visible": [
+    [
+     28.645,
+     29.308
+    ]
+   ]
+  },
+  {
+   "actor": "splash_13",
+   "node": "splash_drop",
+   "visible": [
+    [
+     28.645,
+     29.243
+    ]
+   ]
+  },
+  {
+   "actor": "splash_14",
+   "node": "splash_drop",
+   "visible": [
+    [
+     28.639,
+     29.275
+    ]
+   ]
+  },
+  {
+   "actor": "splash_15",
+   "node": "splash_drop",
+   "visible": [
+    [
+     28.648,
+     29.132
+    ]
+   ]
+  },
+  {
+   "actor": "wet_0",
+   "node": "splash_drop",
+   "visible": [
+    [
+     28.759999999999998,
+     30.24
+    ]
+   ]
+  },
+  {
+   "actor": "wet_1",
+   "node": "splash_drop",
+   "visible": [
+    [
+     28.759999999999998,
+     30.24
+    ]
+   ]
+  },
+  {
+   "actor": "wet_2",
+   "node": "splash_drop",
+   "visible": [
+    [
+     28.759999999999998,
+     30.24
+    ]
+   ]
+  },
+  {
+   "actor": "wet_3",
+   "node": "splash_drop",
+   "visible": [
+    [
+     28.759999999999998,
+     30.24
+    ]
+   ]
+  },
+  {
+   "actor": "wet_4",
+   "node": "splash_drop",
+   "visible": [
+    [
+     28.759999999999998,
+     30.24
+    ]
+   ]
+  }
+ ],
+ "smoke": [],
+ "glows": [],
+ "dialogue": [
+  {
+   "id": "shelly_m4_return_01",
+   "speaker": "SHELLY",
+   "t": 0.35,
+   "duration": 0.967,
+   "voice": {
+    "path": "audio/voice/level-2/shelly_m4_return_01.mp3",
+    "exists": true,
+    "status": "recorded",
+    "seconds": 0.967
+   },
+   "subtitle": {
+    "text": "Got something for you.",
+    "showFrom": 0,
+    "showTo": 1.097
+   }
+  },
+  {
+   "id": "george_m4_return_01",
+   "speaker": "GEORGE",
+   "t": 1.467,
+   "duration": 1.411,
+   "voice": {
+    "path": "audio/voice/level-2/george_m4_return_01.mp3",
+    "exists": true,
+    "status": "recorded",
+    "seconds": 1.411
+   },
+   "subtitle": {
+    "text": "That Evan Williams?",
+    "showFrom": 0,
+    "showTo": 1.54
+   }
+  },
+  {
+   "id": "shelly_m4_return_02",
+   "speaker": "SHELLY",
+   "t": 3.027,
+   "duration": 0.758,
+   "voice": {
+    "path": "audio/voice/level-2/shelly_m4_return_02.mp3",
+    "exists": true,
+    "status": "recorded",
+    "seconds": 0.758
+   },
+   "subtitle": {
+    "text": "Peptides.",
+    "showFrom": 0,
+    "showTo": 0.888
+   }
+  },
+  {
+   "id": "george_m4_return_02",
+   "speaker": "GEORGE",
+   "t": 3.935,
+   "duration": 4.65,
+   "voice": {
+    "path": "audio/voice/level-2/george_m4_return_02.mp3",
+    "exists": true,
+    "status": "recorded",
+    "seconds": 4.65
+   },
+   "subtitle": {
+    "text": "Pep-what? That a government thing? That how they hide the other moon?",
+    "showFrom": 0,
+    "showTo": 4.779
+   }
+  },
+  {
+   "id": "shelly_m4_return_03",
+   "speaker": "SHELLY",
+   "t": 8.734,
+   "duration": 2.116,
+   "voice": {
+    "path": "audio/voice/level-2/shelly_m4_return_03.mp3",
+    "exists": true,
+    "status": "recorded",
+    "seconds": 2.116
+   },
+   "subtitle": {
+    "text": "It grows back body parts. Pet-grade.",
+    "showFrom": 0,
+    "showTo": 2.246
+   }
+  },
+  {
+   "id": "george_m4_return_03",
+   "speaker": "GEORGE",
+   "t": 11.0,
+   "duration": 3.004,
+   "voice": {
+    "path": "audio/voice/level-2/george_m4_return_03.mp3",
+    "exists": true,
+    "status": "recorded",
+    "seconds": 3.004
+   },
+   "subtitle": {
+    "text": "Pet-grade. Like for dogs?",
+    "showFrom": 0,
+    "showTo": 3.134
+   }
+  },
+  {
+   "id": "shelly_m4_return_04",
+   "speaker": "SHELLY",
+   "t": 14.154,
+   "duration": 2.586,
+   "voice": {
+    "path": "audio/voice/level-2/shelly_m4_return_04.mp3",
+    "exists": true,
+    "status": "recorded",
+    "seconds": 2.586
+   },
+   "subtitle": {
+    "text": "A shih tzu in Ohio grew back a whole leg.",
+    "showFrom": 0,
+    "showTo": 2.717
+   }
+  },
+  {
+   "id": "george_m4_return_04",
+   "speaker": "GEORGE",
+   "t": 16.891,
+   "duration": 1.698,
+   "voice": {
+    "path": "audio/voice/level-2/george_m4_return_04.mp3",
+    "exists": true,
+    "status": "recorded",
+    "seconds": 1.698
+   },
+   "subtitle": {
+    "text": "I ain't a shih tzu.",
+    "showFrom": 0,
+    "showTo": 1.828
+   }
+  },
+  {
+   "id": "shelly_m4_return_05",
+   "speaker": "SHELLY",
+   "t": 18.739,
+   "duration": 1.881,
+   "voice": {
+    "path": "audio/voice/level-2/shelly_m4_return_05.mp3",
+    "exists": true,
+    "status": "recorded",
+    "seconds": 1.881
+   },
+   "subtitle": {
+    "text": "No. A shih tzu has a nose.",
+    "showFrom": 0,
+    "showTo": 2.01
+   }
+  },
+  {
+   "id": "george_m4_return_05",
+   "speaker": "GEORGE",
+   "t": 20.769,
+   "duration": 0.627,
+   "voice": {
+    "path": "audio/voice/level-2/george_m4_return_05.mp3",
+    "exists": true,
+    "status": "recorded",
+    "seconds": 0.627
+   },
+   "subtitle": {
+    "text": "...Fair.",
+    "showFrom": 0,
+    "showTo": 0.757
+   }
+  },
+  {
+   "id": "george_m4_return_06",
+   "speaker": "GEORGE",
+   "t": 21.546,
+   "duration": 1.071,
+   "voice": {
+    "path": "audio/voice/level-2/george_m4_return_06.mp3",
+    "exists": true,
+    "status": "recorded",
+    "seconds": 1.071
+   },
+   "subtitle": {
+    "text": "Do I drink it?",
+    "showFrom": 0,
+    "showTo": 1.201
+   }
+  },
+  {
+   "id": "shelly_m4_return_06",
+   "speaker": "SHELLY",
+   "t": 22.767,
+   "duration": 0.731,
+   "voice": {
+    "path": "audio/voice/level-2/shelly_m4_return_06.mp3",
+    "exists": true,
+    "status": "recorded",
+    "seconds": 0.731
+   },
+   "subtitle": {
+    "text": "Don't drink it.",
+    "showFrom": 0,
+    "showTo": 1.031
+   }
+  },
+  {
+   "id": "george_m4_return_07",
+   "speaker": "GEORGE",
+   "t": 24.749,
+   "duration": 3.161,
+   "voice": {
+    "path": "audio/voice/level-2/george_m4_return_07.mp3",
+    "exists": true,
+    "status": "recorded",
+    "seconds": 3.161
+   },
+   "subtitle": {
+    "text": "Tastes like Evan Williams if Evan Williams gave up.",
+    "showFrom": 0,
+    "showTo": 3.291
+   }
+  },
+  {
+   "id": "shelly_cp_smell_this",
+   "speaker": "SHELLY",
+   "t": 28.06,
+   "duration": 0.731,
+   "voice": {
+    "path": "audio/voice/shelly/shelly_cp_smell_this.mp3",
+    "exists": true,
+    "status": "recorded",
+    "seconds": 0.731
+   },
+   "subtitle": {
+    "text": "Smell this.",
+    "showFrom": 0,
+    "showTo": 1.031
+   }
+  },
+  {
+   "id": "george_m4_nose_back",
+   "speaker": "GEORGE",
+   "t": 29.591,
+   "duration": 5.381,
+   "voice": {
+    "path": "audio/voice/level-2/george_m4_nose_back.mp3",
+    "exists": true,
+    "status": "recorded",
+    "seconds": 5.381
+   },
+   "subtitle": {
+    "text": "I can smell! ...Oh no. I can smell me.",
+    "showFrom": 0,
+    "showTo": 5.511
+   }
+  },
+  {
+   "id": "george_m4_return_08",
+   "speaker": "GEORGE",
+   "t": 35.122,
+   "duration": 15.047,
+   "voice": {
+    "path": "audio/voice/level-2/george_m4_return_08.mp3",
+    "exists": true,
+    "status": "recorded",
+    "seconds": 15.047
+   },
+   "subtitle": {
+    "text": "I can smell the dogs.",
+    "showFrom": 0.0,
+    "showTo": 5.6
+   }
+  },
+  {
+   "id": "george_m4_return_08_sub2",
+   "speaker": "GEORGE",
+   "t": 35.122,
+   "duration": 15.047,
+   "voice": {
+    "exists": false,
+    "fallback": "subtitle_only",
+    "note": "subtitle segment of george_m4_return_08.mp3, no extra audio"
+   },
+   "subtitle": {
+    "text": "I can smell Bill's bus.",
+    "showFrom": 6.5,
+    "showTo": 10.2
+   },
+   "subtitleSegmentOf": "george_m4_return_08"
+  },
+  {
+   "id": "george_m4_return_08_sub3",
+   "speaker": "GEORGE",
+   "t": 35.122,
+   "duration": 15.047,
+   "voice": {
+    "exists": false,
+    "fallback": "subtitle_only",
+    "note": "subtitle segment of george_m4_return_08.mp3, no extra audio"
+   },
+   "subtitle": {
+    "text": "I can smell... is somebody at Paul's makin' pancakes?",
+    "showFrom": 10.4,
+    "showTo": 15.35
+   },
+   "subtitleSegmentOf": "george_m4_return_08"
+  },
+  {
+   "id": "george_m4_return_09",
+   "speaker": "GEORGE",
+   "t": 50.319,
+   "duration": 5.407,
+   "voice": {
+    "path": "audio/voice/level-2/george_m4_return_09.mp3",
+    "exists": true,
+    "status": "recorded",
+    "seconds": 5.407
+   },
+   "subtitle": {
+    "text": "Am I handsome? Don't answer that. I can smell you thinkin'.",
+    "showFrom": 0,
+    "showTo": 5.537
+   }
+  },
+  {
+   "id": "george_m4_grateful",
+   "speaker": "GEORGE",
+   "t": 55.876,
+   "duration": 4.728,
+   "voice": {
+    "path": "audio/voice/level-2/george_m4_grateful.mp3",
+    "exists": true,
+    "status": "recorded",
+    "seconds": 4.728
+   },
+   "subtitle": {
+    "text": "...Thank you. Nobody's done nothin' nice for my face since the asphalt.",
+    "showFrom": 0,
+    "showTo": 4.858
+   }
+  },
+  {
+   "id": "george_m4_aliens_01",
+   "speaker": "GEORGE",
+   "t": 60.754,
+   "duration": 2.612,
+   "voice": {
+    "path": "audio/voice/level-2/george_m4_aliens_01.mp3",
+    "exists": true,
+    "status": "recorded",
+    "seconds": 2.612
+   },
+   "subtitle": {
+    "text": "Now I can smell again, I'll smell 'em comin'.",
+    "showFrom": 0,
+    "showTo": 2.743
+   }
+  },
+  {
+   "id": "george_m4_aliens_02",
+   "speaker": "GEORGE",
+   "t": 63.517,
+   "duration": 7.027,
+   "voice": {
+    "path": "audio/voice/level-2/george_m4_aliens_02.mp3",
+    "exists": true,
+    "status": "recorded",
+    "seconds": 7.027
+   },
+   "subtitle": {
+    "text": "When they finally come down off that second moon and start butt fuckin' people... what's your plan, Shelly? 'Cause I got one.",
+    "showFrom": 0,
+    "showTo": 7.156
+   }
+  },
+  {
+   "id": "shelly_m4_one_moon",
+   "speaker": "SHELLY",
+   "t": 70.693,
+   "duration": 3.422,
+   "voice": {
+    "path": "audio/voice/level-2/shelly_m4_one_moon.mp3",
+    "exists": true,
+    "status": "recorded",
+    "seconds": 3.422
+   },
+   "subtitle": {
+    "text": "George, there's one moon. And nobody's coming off it to fuck you.",
+    "showFrom": 0,
+    "showTo": 3.553
+   }
+  },
+  {
+   "id": "george_m4_libtard",
+   "speaker": "GEORGE",
+   "t": 74.266,
+   "duration": 4.362,
+   "voice": {
+    "path": "audio/voice/level-2/george_m4_libtard.mp3",
+    "exists": true,
+    "status": "recorded",
+    "seconds": 4.362
+   },
+   "subtitle": {
+    "text": "NOT REAL!? That's exactly what a libtard would say!",
+    "showFrom": 0,
+    "showTo": 4.662
+   }
+  }
+ ],
+ "events": [
+  {
+   "t": 0,
+   "type": "fade",
+   "from": 1,
+   "to": 0,
+   "duration": 0.35
+  },
+  {
+   "t": 28.72,
+   "type": "shake",
+   "duration": 0.25,
+   "amplitude": 0.012,
+   "note": "wet slap of the splash"
+  },
+  {
+   "t": 75.216,
+   "type": "shake",
+   "duration": 0.2,
+   "amplitude": 0.01,
+   "note": "shotgun rack"
+  },
+  {
+   "t": 78.78,
+   "type": "fade",
+   "from": 0,
+   "to": 1,
+   "duration": 0.3,
+   "note": "short fade straight into the boss fight"
+  }
+ ],
+ "audio": [],
+ "voice": [
+  {
+   "ref": "shelly_m4_return_01",
+   "file": "audio/voice/level-2/shelly_m4_return_01.mp3",
+   "exists": true,
+   "status": "recorded"
+  },
+  {
+   "ref": "george_m4_return_01",
+   "file": "audio/voice/level-2/george_m4_return_01.mp3",
+   "exists": true,
+   "status": "recorded"
+  },
+  {
+   "ref": "shelly_m4_return_02",
+   "file": "audio/voice/level-2/shelly_m4_return_02.mp3",
+   "exists": true,
+   "status": "recorded"
+  },
+  {
+   "ref": "george_m4_return_02",
+   "file": "audio/voice/level-2/george_m4_return_02.mp3",
+   "exists": true,
+   "status": "recorded"
+  },
+  {
+   "ref": "shelly_m4_return_03",
+   "file": "audio/voice/level-2/shelly_m4_return_03.mp3",
+   "exists": true,
+   "status": "recorded"
+  },
+  {
+   "ref": "george_m4_return_03",
+   "file": "audio/voice/level-2/george_m4_return_03.mp3",
+   "exists": true,
+   "status": "recorded"
+  },
+  {
+   "ref": "shelly_m4_return_04",
+   "file": "audio/voice/level-2/shelly_m4_return_04.mp3",
+   "exists": true,
+   "status": "recorded"
+  },
+  {
+   "ref": "george_m4_return_04",
+   "file": "audio/voice/level-2/george_m4_return_04.mp3",
+   "exists": true,
+   "status": "recorded"
+  },
+  {
+   "ref": "shelly_m4_return_05",
+   "file": "audio/voice/level-2/shelly_m4_return_05.mp3",
+   "exists": true,
+   "status": "recorded"
+  },
+  {
+   "ref": "george_m4_return_05",
+   "file": "audio/voice/level-2/george_m4_return_05.mp3",
+   "exists": true,
+   "status": "recorded"
+  },
+  {
+   "ref": "george_m4_return_06",
+   "file": "audio/voice/level-2/george_m4_return_06.mp3",
+   "exists": true,
+   "status": "recorded"
+  },
+  {
+   "ref": "shelly_m4_return_06",
+   "file": "audio/voice/level-2/shelly_m4_return_06.mp3",
+   "exists": true,
+   "status": "recorded"
+  },
+  {
+   "ref": "george_m4_return_07",
+   "file": "audio/voice/level-2/george_m4_return_07.mp3",
+   "exists": true,
+   "status": "recorded"
+  },
+  {
+   "ref": "shelly_cp_smell_this",
+   "file": "audio/voice/shelly/shelly_cp_smell_this.mp3",
+   "exists": true,
+   "status": "recorded"
+  },
+  {
+   "ref": "george_m4_nose_back",
+   "file": "audio/voice/level-2/george_m4_nose_back.mp3",
+   "exists": true,
+   "status": "recorded"
+  },
+  {
+   "ref": "george_m4_return_08",
+   "file": "audio/voice/level-2/george_m4_return_08.mp3",
+   "exists": true,
+   "status": "recorded"
+  },
+  {
+   "ref": "george_m4_return_09",
+   "file": "audio/voice/level-2/george_m4_return_09.mp3",
+   "exists": true,
+   "status": "recorded"
+  },
+  {
+   "ref": "george_m4_grateful",
+   "file": "audio/voice/level-2/george_m4_grateful.mp3",
+   "exists": true,
+   "status": "recorded"
+  },
+  {
+   "ref": "george_m4_aliens_01",
+   "file": "audio/voice/level-2/george_m4_aliens_01.mp3",
+   "exists": true,
+   "status": "recorded"
+  },
+  {
+   "ref": "george_m4_aliens_02",
+   "file": "audio/voice/level-2/george_m4_aliens_02.mp3",
+   "exists": true,
+   "status": "recorded"
+  },
+  {
+   "ref": "shelly_m4_one_moon",
+   "file": "audio/voice/level-2/shelly_m4_one_moon.mp3",
+   "exists": true,
+   "status": "recorded"
+  },
+  {
+   "ref": "george_m4_libtard",
+   "file": "audio/voice/level-2/george_m4_libtard.mp3",
+   "exists": true,
+   "status": "recorded"
+  }
+ ],
+ "music": {
+  "cue": null,
+  "note": "No music (sound effects and music are paused). Only the voice lines and whatever ambient sound the game already plays."
+ },
+ "shots": [
+  {
+   "id": "s01_bottle_two_shot",
+   "start": 0.0,
+   "duration": 3.886,
+   "desc": "high three-quarter two-shot from uphill behind George's right shoulder: Shelly holds up the pet-grade peptide bottle to no-nose George, both hounds sniffing at his feet",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.0015,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       146.757,
+       -63.331,
+       2477.728
+      ],
+      "target": [
+       146.463,
+       -64.131,
+       2480.932
+      ],
+      "fov": 35,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 3.886,
+      "pos": [
+       146.732,
+       -63.381,
+       2478.019
+      ],
+      "target": [
+       146.463,
+       -64.111,
+       2480.932
+      ],
+      "fov": 34
+     }
+    ]
+   },
+   "show": [
+    "shelly",
+    "george",
+    "george_nose",
+    "dog_redbone",
+    "dog_blacktan",
+    "bottle_shelly",
+    "bottle_george",
+    "splash_00",
+    "splash_01",
+    "splash_02",
+    "splash_03",
+    "splash_04",
+    "splash_05",
+    "splash_06",
+    "splash_07",
+    "splash_08",
+    "splash_09",
+    "splash_10",
+    "splash_11",
+    "splash_12",
+    "splash_13",
+    "splash_14",
+    "splash_15",
+    "wet_0",
+    "wet_1",
+    "wet_2",
+    "wet_3",
+    "wet_4"
+   ]
+  },
+  {
+   "id": "s02_george_other_moon",
+   "start": 3.886,
+   "duration": 4.787,
+   "desc": "medium on George from his front-left (clear of Shelly and the leaves): 'Pep-what? ... hide the other moon?' (glances up at the sky)",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.0015,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       145.258,
+       -63.961,
+       2480.129
+      ],
+      "target": [
+       147.02,
+       -64.001,
+       2480.66
+      ],
+      "fov": 34,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 4.787,
+      "pos": [
+       145.392,
+       -63.961,
+       2480.175
+      ],
+      "target": [
+       147.02,
+       -63.991,
+       2480.66
+      ],
+      "fov": 33
+     }
+    ]
+   },
+   "show": [
+    "shelly",
+    "george",
+    "george_nose",
+    "dog_redbone",
+    "dog_blacktan",
+    "bottle_shelly",
+    "bottle_george",
+    "splash_00",
+    "splash_01",
+    "splash_02",
+    "splash_03",
+    "splash_04",
+    "splash_05",
+    "splash_06",
+    "splash_07",
+    "splash_08",
+    "splash_09",
+    "splash_10",
+    "splash_11",
+    "splash_12",
+    "splash_13",
+    "splash_14",
+    "splash_15",
+    "wet_0",
+    "wet_1",
+    "wet_2",
+    "wet_3",
+    "wet_4"
+   ]
+  },
+  {
+   "id": "s03_shelly_pet_grade",
+   "start": 8.673,
+   "duration": 2.327,
+   "desc": "medium on Shelly past George's left shoulder: 'It grows back body parts. Pet-grade.' bottle up",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.0015,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       148.349,
+       -63.901,
+       2481.102
+      ],
+      "target": [
+       145.987,
+       -64.031,
+       2481.165
+      ],
+      "fov": 29,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 2.327,
+      "pos": [
+       148.232,
+       -63.901,
+       2481.092
+      ],
+      "target": [
+       145.987,
+       -64.031,
+       2481.165
+      ],
+      "fov": 28
+     }
+    ]
+   },
+   "show": [
+    "shelly",
+    "george",
+    "george_nose",
+    "dog_redbone",
+    "dog_blacktan",
+    "bottle_shelly",
+    "bottle_george",
+    "splash_00",
+    "splash_01",
+    "splash_02",
+    "splash_03",
+    "splash_04",
+    "splash_05",
+    "splash_06",
+    "splash_07",
+    "splash_08",
+    "splash_09",
+    "splash_10",
+    "splash_11",
+    "splash_12",
+    "splash_13",
+    "splash_14",
+    "splash_15",
+    "wet_0",
+    "wet_1",
+    "wet_2",
+    "wet_3",
+    "wet_4"
+   ]
+  },
+  {
+   "id": "s04_dogs_look_up",
+   "start": 11,
+   "duration": 3.074,
+   "desc": "low wide from behind Shelly: both hounds at George's sides look up at 'Pet-grade. Like for dogs?', George behind them",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.0015,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       143.812,
+       -64.331,
+       2479.333
+      ],
+      "target": [
+       146.707,
+       -64.781,
+       2480.702
+      ],
+      "fov": 50,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 3.074,
+      "pos": [
+       143.928,
+       -64.331,
+       2479.388
+      ],
+      "target": [
+       146.707,
+       -64.761,
+       2480.702
+      ],
+      "fov": 49
+     }
+    ]
+   },
+   "show": [
+    "shelly",
+    "george",
+    "george_nose",
+    "dog_redbone",
+    "dog_blacktan",
+    "bottle_shelly",
+    "bottle_george",
+    "splash_00",
+    "splash_01",
+    "splash_02",
+    "splash_03",
+    "splash_04",
+    "splash_05",
+    "splash_06",
+    "splash_07",
+    "splash_08",
+    "splash_09",
+    "splash_10",
+    "splash_11",
+    "splash_12",
+    "splash_13",
+    "splash_14",
+    "splash_15",
+    "wet_0",
+    "wet_1",
+    "wet_2",
+    "wet_3",
+    "wet_4"
+   ]
+  },
+  {
+   "id": "s05_shih_tzu_profile",
+   "start": 14.074,
+   "duration": 7.706,
+   "desc": "uphill profile two-shot with a slow push: shih tzu in Ohio / 'I ain't a shih tzu.' / 'No. A shih tzu has a nose.' / '...Fair.' and George reaching for the bottle",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.0015,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       145.166,
+       -63.631,
+       2478.116
+      ],
+      "target": [
+       146.499,
+       -64.101,
+       2480.915
+      ],
+      "fov": 34,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 7.706,
+      "pos": [
+       145.278,
+       -63.701,
+       2478.506
+      ],
+      "target": [
+       146.499,
+       -64.081,
+       2480.915
+      ],
+      "fov": 33
+     }
+    ]
+   },
+   "show": [
+    "shelly",
+    "george",
+    "george_nose",
+    "dog_redbone",
+    "dog_blacktan",
+    "bottle_shelly",
+    "bottle_george",
+    "splash_00",
+    "splash_01",
+    "splash_02",
+    "splash_03",
+    "splash_04",
+    "splash_05",
+    "splash_06",
+    "splash_07",
+    "splash_08",
+    "splash_09",
+    "splash_10",
+    "splash_11",
+    "splash_12",
+    "splash_13",
+    "splash_14",
+    "splash_15",
+    "wet_0",
+    "wet_1",
+    "wet_2",
+    "wet_3",
+    "wet_4"
+   ]
+  },
+  {
+   "id": "s06_george_drinks",
+   "start": 21.78,
+   "duration": 6.204,
+   "desc": "medium close on George from his left front: looks at the bottle 'Do I drink it?', Shelly off-screen 'Don't drink it.', he drinks it anyway, grimaces, 'Tastes like Evan Williams if Evan Williams gave up.'",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.0015,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       147.157,
+       -64.081,
+       2482.763
+      ],
+      "target": [
+       146.938,
+       -64.121,
+       2480.767
+      ],
+      "fov": 36,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 6.204,
+      "pos": [
+       147.149,
+       -64.081,
+       2482.656
+      ],
+      "target": [
+       146.938,
+       -64.111,
+       2480.767
+      ],
+      "fov": 35
+     }
+    ]
+   },
+   "show": [
+    "shelly",
+    "george",
+    "george_nose",
+    "dog_redbone",
+    "dog_blacktan",
+    "bottle_shelly",
+    "bottle_george",
+    "splash_00",
+    "splash_01",
+    "splash_02",
+    "splash_03",
+    "splash_04",
+    "splash_05",
+    "splash_06",
+    "splash_07",
+    "splash_08",
+    "splash_09",
+    "splash_10",
+    "splash_11",
+    "splash_12",
+    "splash_13",
+    "splash_14",
+    "splash_15",
+    "wet_0",
+    "wet_1",
+    "wet_2",
+    "wet_3",
+    "wet_4"
+   ]
+  },
+  {
+   "id": "s07_smell_this_splash",
+   "start": 27.984,
+   "duration": 2.296,
+   "desc": "low over Shelly's left shoulder onto George's face: Shelly has the bottle back, 'Smell this.', splashes it in George's face (clear droplets, no smoke), George flinches and his nose pops back on",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.0015,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       144.711,
+       -63.861,
+       2480.764
+      ],
+      "target": [
+       146.912,
+       -64.001,
+       2480.713
+      ],
+      "fov": 30,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 2.296,
+      "pos": [
+       144.872,
+       -63.881,
+       2480.774
+      ],
+      "target": [
+       146.93,
+       -63.991,
+       2480.704
+      ],
+      "fov": 27
+     }
+    ]
+   },
+   "show": [
+    "shelly",
+    "george",
+    "george_nose",
+    "dog_redbone",
+    "dog_blacktan",
+    "bottle_shelly",
+    "bottle_george",
+    "splash_00",
+    "splash_01",
+    "splash_02",
+    "splash_03",
+    "splash_04",
+    "splash_05",
+    "splash_06",
+    "splash_07",
+    "splash_08",
+    "splash_09",
+    "splash_10",
+    "splash_11",
+    "splash_12",
+    "splash_13",
+    "splash_14",
+    "splash_15",
+    "wet_0",
+    "wet_1",
+    "wet_2",
+    "wet_3",
+    "wet_4"
+   ]
+  },
+  {
+   "id": "s08_nose_armpit",
+   "start": 30.28,
+   "duration": 4.842,
+   "desc": "medium close on nose-back George from his left: touches his new nose 'I can smell!', then sniffs his armpit 'Oh no. I can smell me.'",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.0015,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       146.71,
+       -64.081,
+       2482.759
+      ],
+      "target": [
+       146.97,
+       -64.081,
+       2480.74
+      ],
+      "fov": 38,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 4.842,
+      "pos": [
+       146.724,
+       -64.081,
+       2482.674
+      ],
+      "target": [
+       146.97,
+       -64.081,
+       2480.74
+      ],
+      "fov": 37
+     }
+    ]
+   },
+   "show": [
+    "shelly",
+    "george",
+    "george_nose",
+    "dog_redbone",
+    "dog_blacktan",
+    "bottle_shelly",
+    "bottle_george",
+    "splash_00",
+    "splash_01",
+    "splash_02",
+    "splash_03",
+    "splash_04",
+    "splash_05",
+    "splash_06",
+    "splash_07",
+    "splash_08",
+    "splash_09",
+    "splash_10",
+    "splash_11",
+    "splash_12",
+    "splash_13",
+    "splash_14",
+    "splash_15",
+    "wet_0",
+    "wet_1",
+    "wet_2",
+    "wet_3",
+    "wet_4"
+   ]
+  },
+  {
+   "id": "s09_sniff_dogs",
+   "start": 35.122,
+   "duration": 2.61,
+   "desc": "high three-quarter from George's left: 'I can smell the dogs.' George leans and points down at them",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.0015,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       146.925,
+       -64.281,
+       2482.242
+      ],
+      "target": [
+       146.883,
+       -64.631,
+       2480.949
+      ],
+      "fov": 42,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 2.61,
+      "pos": [
+       146.943,
+       -64.281,
+       2482.144
+      ],
+      "target": [
+       146.883,
+       -64.581,
+       2480.949
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "show": [
+    "shelly",
+    "george",
+    "george_nose",
+    "dog_redbone",
+    "dog_blacktan",
+    "bottle_shelly",
+    "bottle_george",
+    "splash_00",
+    "splash_01",
+    "splash_02",
+    "splash_03",
+    "splash_04",
+    "splash_05",
+    "splash_06",
+    "splash_07",
+    "splash_08",
+    "splash_09",
+    "splash_10",
+    "splash_11",
+    "splash_12",
+    "splash_13",
+    "splash_14",
+    "splash_15",
+    "wet_0",
+    "wet_1",
+    "wet_2",
+    "wet_3",
+    "wet_4"
+   ]
+  },
+  {
+   "id": "s10_sniff_bills_bus",
+   "start": 37.732,
+   "duration": 3.8,
+   "desc": "medium on George from the north (uphill): he turns toward Bill's place, 'I can smell Bill's bus.'",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.0015,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       145.694,
+       -63.531,
+       2478.97
+      ],
+      "target": [
+       147.02,
+       -63.981,
+       2480.66
+      ],
+      "fov": 32,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 3.8,
+      "pos": [
+       145.85,
+       -63.531,
+       2479.061
+      ],
+      "target": [
+       147.02,
+       -63.961,
+       2480.66
+      ],
+      "fov": 30
+     }
+    ]
+   },
+   "show": [
+    "shelly",
+    "george",
+    "george_nose",
+    "dog_redbone",
+    "dog_blacktan",
+    "bottle_shelly",
+    "bottle_george",
+    "splash_00",
+    "splash_01",
+    "splash_02",
+    "splash_03",
+    "splash_04",
+    "splash_05",
+    "splash_06",
+    "splash_07",
+    "splash_08",
+    "splash_09",
+    "splash_10",
+    "splash_11",
+    "splash_12",
+    "splash_13",
+    "splash_14",
+    "splash_15",
+    "wet_0",
+    "wet_1",
+    "wet_2",
+    "wet_3",
+    "wet_4"
+   ]
+  },
+  {
+   "id": "s11_sniff_pauls_pancakes",
+   "start": 41.532,
+   "duration": 5.7,
+   "desc": "medium on George from the south (downhill): he turns toward Paul's, 'I can smell... is somebody at Paul's makin' pancakes?'",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.0015,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       148.324,
+       -64.281,
+       2482.305
+      ],
+      "target": [
+       147.02,
+       -63.981,
+       2480.66
+      ],
+      "fov": 32,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 5.7,
+      "pos": [
+       148.213,
+       -64.261,
+       2482.192
+      ],
+      "target": [
+       147.02,
+       -63.961,
+       2480.66
+      ],
+      "fov": 30
+     }
+    ]
+   },
+   "show": [
+    "shelly",
+    "george",
+    "george_nose",
+    "dog_redbone",
+    "dog_blacktan",
+    "bottle_shelly",
+    "bottle_george",
+    "splash_00",
+    "splash_01",
+    "splash_02",
+    "splash_03",
+    "splash_04",
+    "splash_05",
+    "splash_06",
+    "splash_07",
+    "splash_08",
+    "splash_09",
+    "splash_10",
+    "splash_11",
+    "splash_12",
+    "splash_13",
+    "splash_14",
+    "splash_15",
+    "wet_0",
+    "wet_1",
+    "wet_2",
+    "wet_3",
+    "wet_4"
+   ]
+  },
+  {
+   "id": "s12_shelly_deadpan",
+   "start": 47.232,
+   "duration": 3.035,
+   "desc": "deadpan medium close on Shelly from in front of her (clear of branches) while George trails off about pancakes",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.0015,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       147.048,
+       -64.031,
+       2480.034
+      ],
+      "target": [
+       145.987,
+       -63.921,
+       2481.165
+      ],
+      "fov": 26,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 3.035,
+      "pos": [
+       147.007,
+       -64.031,
+       2480.087
+      ],
+      "target": [
+       145.987,
+       -63.921,
+       2481.165
+      ],
+      "fov": 25
+     }
+    ]
+   },
+   "show": [
+    "shelly",
+    "george",
+    "george_nose",
+    "dog_redbone",
+    "dog_blacktan",
+    "bottle_shelly",
+    "bottle_george",
+    "splash_00",
+    "splash_01",
+    "splash_02",
+    "splash_03",
+    "splash_04",
+    "splash_05",
+    "splash_06",
+    "splash_07",
+    "splash_08",
+    "splash_09",
+    "splash_10",
+    "splash_11",
+    "splash_12",
+    "splash_13",
+    "splash_14",
+    "splash_15",
+    "wet_0",
+    "wet_1",
+    "wet_2",
+    "wet_3",
+    "wet_4"
+   ]
+  },
+  {
+   "id": "s13_am_i_handsome",
+   "start": 50.267,
+   "duration": 5.592,
+   "desc": "over Shelly's left shoulder, push in on George: 'Am I handsome? Don't answer that. I can smell you thinkin'.'",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.0015,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       144.523,
+       -63.861,
+       2480.789
+      ],
+      "target": [
+       147.02,
+       -63.961,
+       2480.66
+      ],
+      "fov": 30,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 5.592,
+      "pos": [
+       144.863,
+       -63.881,
+       2480.801
+      ],
+      "target": [
+       147.02,
+       -63.951,
+       2480.66
+      ],
+      "fov": 27
+     }
+    ]
+   },
+   "show": [
+    "shelly",
+    "george",
+    "george_nose",
+    "dog_redbone",
+    "dog_blacktan",
+    "bottle_shelly",
+    "bottle_george",
+    "splash_00",
+    "splash_01",
+    "splash_02",
+    "splash_03",
+    "splash_04",
+    "splash_05",
+    "splash_06",
+    "splash_07",
+    "splash_08",
+    "splash_09",
+    "splash_10",
+    "splash_11",
+    "splash_12",
+    "splash_13",
+    "splash_14",
+    "splash_15",
+    "wet_0",
+    "wet_1",
+    "wet_2",
+    "wet_3",
+    "wet_4"
+   ]
+  },
+  {
+   "id": "s14_thank_you",
+   "start": 55.859,
+   "duration": 4.867,
+   "desc": "front three-quarter two-shot from uphill: '...Thank you.' hand on chest, 'Nobody's done nothin' nice for my face since the asphalt.'",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.0015,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       143.923,
+       -63.531,
+       2479.446
+      ],
+      "target": [
+       146.661,
+       -64.081,
+       2480.836
+      ],
+      "fov": 33,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 4.867,
+      "pos": [
+       144.124,
+       -63.561,
+       2479.515
+      ],
+      "target": [
+       146.661,
+       -64.061,
+       2480.836
+      ],
+      "fov": 32
+     }
+    ]
+   },
+   "show": [
+    "shelly",
+    "george",
+    "george_nose",
+    "dog_redbone",
+    "dog_blacktan",
+    "bottle_shelly",
+    "bottle_george",
+    "splash_00",
+    "splash_01",
+    "splash_02",
+    "splash_03",
+    "splash_04",
+    "splash_05",
+    "splash_06",
+    "splash_07",
+    "splash_08",
+    "splash_09",
+    "splash_10",
+    "splash_11",
+    "splash_12",
+    "splash_13",
+    "splash_14",
+    "splash_15",
+    "wet_0",
+    "wet_1",
+    "wet_2",
+    "wet_3",
+    "wet_4"
+   ]
+  },
+  {
+   "id": "s15_aliens_low",
+   "start": 60.726,
+   "duration": 6.524,
+   "desc": "slightly low medium on George from his right front, looking up at the sky: 'I'll smell 'em comin'.' / 'When they finally come down off that second moon...' pointing up",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.0015,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       145.437,
+       -64.161,
+       2480.153
+      ],
+      "target": [
+       147.02,
+       -63.881,
+       2480.66
+      ],
+      "fov": 36,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 6.524,
+      "pos": [
+       145.571,
+       -64.131,
+       2480.199
+      ],
+      "target": [
+       147.02,
+       -63.861,
+       2480.66
+      ],
+      "fov": 34
+     }
+    ]
+   },
+   "show": [
+    "shelly",
+    "george",
+    "george_nose",
+    "dog_redbone",
+    "dog_blacktan",
+    "bottle_shelly",
+    "bottle_george",
+    "splash_00",
+    "splash_01",
+    "splash_02",
+    "splash_03",
+    "splash_04",
+    "splash_05",
+    "splash_06",
+    "splash_07",
+    "splash_08",
+    "splash_09",
+    "splash_10",
+    "splash_11",
+    "splash_12",
+    "splash_13",
+    "splash_14",
+    "splash_15",
+    "wet_0",
+    "wet_1",
+    "wet_2",
+    "wet_3",
+    "wet_4"
+   ]
+  },
+  {
+   "id": "s16_shotgun_pat",
+   "start": 67.25,
+   "duration": 3.412,
+   "desc": "medium on George from his shotgun side: 'what's your plan, Shelly? 'Cause I got one.' hefts and pats the shotgun",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.0015,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       145.171,
+       -63.961,
+       2479.949
+      ],
+      "target": [
+       146.94,
+       -64.081,
+       2480.61
+      ],
+      "fov": 40,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 3.412,
+      "pos": [
+       145.264,
+       -63.961,
+       2479.982
+      ],
+      "target": [
+       146.94,
+       -64.061,
+       2480.61
+      ],
+      "fov": 38
+     }
+    ]
+   },
+   "show": [
+    "shelly",
+    "george",
+    "george_nose",
+    "dog_redbone",
+    "dog_blacktan",
+    "bottle_shelly",
+    "bottle_george",
+    "splash_00",
+    "splash_01",
+    "splash_02",
+    "splash_03",
+    "splash_04",
+    "splash_05",
+    "splash_06",
+    "splash_07",
+    "splash_08",
+    "splash_09",
+    "splash_10",
+    "splash_11",
+    "splash_12",
+    "splash_13",
+    "splash_14",
+    "splash_15",
+    "wet_0",
+    "wet_1",
+    "wet_2",
+    "wet_3",
+    "wet_4"
+   ]
+  },
+  {
+   "id": "s17_one_moon",
+   "start": 70.662,
+   "duration": 3.579,
+   "desc": "deadpan medium on Shelly past George's right shoulder: 'George, there's one moon. And nobody's coming off it to fuck you.'",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.0015,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       147.479,
+       -63.901,
+       2479.434
+      ],
+      "target": [
+       145.987,
+       -64.001,
+       2481.165
+      ],
+      "fov": 30,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 3.579,
+      "pos": [
+       147.438,
+       -63.901,
+       2479.51
+      ],
+      "target": [
+       145.987,
+       -64.001,
+       2481.165
+      ],
+      "fov": 29
+     }
+    ]
+   },
+   "show": [
+    "shelly",
+    "george",
+    "george_nose",
+    "dog_redbone",
+    "dog_blacktan",
+    "bottle_shelly",
+    "bottle_george",
+    "splash_00",
+    "splash_01",
+    "splash_02",
+    "splash_03",
+    "splash_04",
+    "splash_05",
+    "splash_06",
+    "splash_07",
+    "splash_08",
+    "splash_09",
+    "splash_10",
+    "splash_11",
+    "splash_12",
+    "splash_13",
+    "splash_14",
+    "splash_15",
+    "wet_0",
+    "wet_1",
+    "wet_2",
+    "wet_3",
+    "wet_4"
+   ]
+  },
+  {
+   "id": "s18_not_real_rack",
+   "start": 74.241,
+   "duration": 2.159,
+   "desc": "medium-wide from beside Shelly's left: 'NOT REAL!?' George racks the shotgun and aims it forward",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.0015,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       144.693,
+       -64.131,
+       2480.795
+      ],
+      "target": [
+       146.885,
+       -64.131,
+       2480.726
+      ],
+      "fov": 36,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 2.159,
+      "pos": [
+       144.805,
+       -64.131,
+       2480.796
+      ],
+      "target": [
+       146.885,
+       -64.121,
+       2480.726
+      ],
+      "fov": 35
+     }
+    ]
+   },
+   "show": [
+    "shelly",
+    "george",
+    "george_nose",
+    "dog_redbone",
+    "dog_blacktan",
+    "bottle_shelly",
+    "bottle_george",
+    "splash_00",
+    "splash_01",
+    "splash_02",
+    "splash_03",
+    "splash_04",
+    "splash_05",
+    "splash_06",
+    "splash_07",
+    "splash_08",
+    "splash_09",
+    "splash_10",
+    "splash_11",
+    "splash_12",
+    "splash_13",
+    "splash_14",
+    "splash_15",
+    "wet_0",
+    "wet_1",
+    "wet_2",
+    "wet_3",
+    "wet_4"
+   ]
+  },
+  {
+   "id": "s19_libtard_fight_start",
+   "start": 76.4,
+   "duration": 2.68,
+   "desc": "wide low angle from uphill: 'That's exactly what a libtard would say!' George aims, both hounds bark and lunge; cut to the boss fight",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.0015,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       144.179,
+       -64.031,
+       2478.375
+      ],
+      "target": [
+       146.526,
+       -64.631,
+       2480.901
+      ],
+      "fov": 44,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 2.68,
+      "pos": [
+       144.379,
+       -64.031,
+       2478.556
+      ],
+      "target": [
+       146.526,
+       -64.601,
+       2480.901
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "show": [
+    "shelly",
+    "george",
+    "george_nose",
+    "dog_redbone",
+    "dog_blacktan",
+    "bottle_shelly",
+    "bottle_george",
+    "splash_00",
+    "splash_01",
+    "splash_02",
+    "splash_03",
+    "splash_04",
+    "splash_05",
+    "splash_06",
+    "splash_07",
+    "splash_08",
+    "splash_09",
+    "splash_10",
+    "splash_11",
+    "splash_12",
+    "splash_13",
+    "splash_14",
+    "splash_15",
+    "wet_0",
+    "wet_1",
+    "wet_2",
+    "wet_3",
+    "wet_4"
+   ]
+  }
+ ],
+ "onEnd": {
+  "action": "handoff_to_gameplay",
+  "player": {
+   "actor": "shelly",
+   "pos": [
+    145.987,
+    -65.549,
+    2481.165
+   ],
+   "yaw": 2.0251,
+   "note": "Shelly where he stands at the end, facing George"
+  },
+  "checkpoint": {
+   "save": true,
+   "id": "george_boss_fight_start"
+  },
+  "boss": {
+   "id": "george_boss_fight",
+   "enemies": [
+    {
+     "actor": "george_nose",
+     "model": "george_nose_web.glb (nose back)",
+     "pos": [
+      147.02,
+      -65.581,
+      2480.66
+     ],
+     "yaw": -1.1165,
+     "state": "hostile",
+     "weapon": "shotgun"
+    },
+    {
+     "actor": "dog_redbone",
+     "model": "george_dog_web.glb",
+     "pos": [
+      147.437,
+      -65.874,
+      2481.76
+     ],
+     "state": "hostile"
+    },
+    {
+     "actor": "dog_blacktan",
+     "model": "george_dog_b_web.glb",
+     "pos": [
+      146.289,
+      -65.294,
+      2479.837
+     ],
+     "state": "hostile"
+    }
+   ],
+   "note": "George (nose back) and both hounds start the boss fight right where the cutscene leaves them."
+  },
+  "timeOfDay": {
+   "set": "morning",
+   "keepForRestOfLevel": true
+  },
+  "controls": "enable",
+  "hud": "show",
+  "fadeInMs": 300
+ },
+ "skipBehavior": {
+  "action": "jump_to_end_state",
+  "note": "fade to black over skip.fadeMs, stop the voice, apply the onEnd state (nose-back George hostile with both dogs, checkpoint saved, morning kept), then the same handoff_to_gameplay."
+ }
+}

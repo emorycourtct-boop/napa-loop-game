@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { playCutscene, cutsceneState } from './cutscene.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+import { makeBox } from './collision.js';
 
 // Level 2 back half + Dec 19 extras (missions.md Mission 2 step 4, Mission 3 steps 2, 14-27; level2_part2_layout.json).
 // Lazy-loads Bill's basement, the Taj Ma"Paul" interior, George + his dogs, the Supercharger and the moose leg only when needed,
@@ -77,7 +79,7 @@ export function createBackHalf(ctx) {
   // =====================================================================
   // Moose leg weapon (Mission 2 step 2, Dec 19)
   // =====================================================================
-  const leg = { obj: null, dropped: false, held: false, swingT: 0 };
+  const leg = { obj: null, dropped: false, held: false, swingT: 0, uses: 0, broken: false, breakT: 0 };
   function dropMooseLeg() {
     if (leg.dropped) return; leg.dropped = true;
     load('moose_leg_weapon_web.glb').then((g) => {
@@ -87,7 +89,7 @@ export function createBackHalf(ctx) {
     }).catch((e) => console.warn('moose leg failed', e));
   }
   const moose3 = () => ctx.moose();
-  const legNear = () => leg.obj && !leg.held && ctx.mode() === 'foot' && Math.hypot(hero.x - leg.obj.position.x, hero.z - leg.obj.position.z) < 2.2;
+  const legNear = () => leg.obj && !leg.held && !leg.broken && ctx.mode() === 'foot' && Math.hypot(hero.x - leg.obj.position.x, hero.z - leg.obj.position.z) < 2.2;
   function takeLeg() {
     leg.held = true; leg.obj.rotation.set(0, 0, 0);
     const hand = hero.group.getObjectByName('hand_r');
@@ -95,8 +97,15 @@ export function createBackHalf(ctx) {
     else { hero.group.add(leg.obj); leg.obj.position.set(0.35, 1.0, 0.3); }
     say('shelly_cp_backpack'); toast('MOOSE LEG!  ATTACK swings it', 2200);
   }
-  function swingLeg() {   // the moose leg does not break (it is Shelly's weapon from the moose, not a disposable body part)
+  function breakLeg() {   // Dec 20: the moose leg breaks after 2 attack swings
+    leg.broken = true; leg.held = false; leg.breakT = 0;
+    if (leg.obj) { leg.obj.removeFromParent(); leg.obj.visible = false; }
+    toast('MOOSE LEG BROKE!', 1800); sfx.crash(0.4);
+  }
+  function swingLeg() {   // Dec 20: breaks after the 2nd swing
+    if (leg.broken || !leg.obj) return;
     leg.swingT = 0.3; leg.restX = leg.obj.rotation.x;
+    leg.uses++; if (leg.uses >= 2) leg.breakT = 0.32;   // break right after the 2nd swing finishes
     let hit = false;
     for (const e of (typeof ctx.enemies === 'function' ? ctx.enemies() : ctx.enemies)) {   // level2 passes the enemies array (GGC-53: calling it as a function threw and froze the game)
       if (!e.group || e.state === 'dead') continue;
@@ -122,8 +131,48 @@ export function createBackHalf(ctx) {
   }
   const bW = (lx, ly, lz) => { const [ox, oy, oz, r] = bt(); const c = Math.cos(r), sn = Math.sin(r); return new THREE.Vector3(ox + c * lx + sn * lz, oy + ly, oz - sn * lx + c * lz); };
   const bL = (x, z) => { const [ox, , oz, r] = bt(); const c = Math.cos(r), sn = Math.sin(r); const dx = x - ox, dz = z - oz; return [c * dx - sn * dz, sn * dx + c * dz]; };
-  const BILL_ENTRY = [-1.15, 0.6, -2.31], HATCH = [-1.15, -0.05], BASE_ENTRY = [-1.15, -2.5, -0.4], SC_SPOT = [0.15, -2.5, -0.8], KEY_SPOT = [0.15, -0.88, -0.8];
+  // Dec 20 interior v4 (layout bill_cabin.interior_v4): hatch moved to the left wall below the fridge, basement shaft realigned under it
+  const BILL_ENTRY = [-1.15, 0.6, -2.31], HATCH = [-2.65, 0.05], BASE_ENTRY = [-2.65, -2.5, -0.3], SC_SPOT = [0.15, -2.5, -0.8], KEY_SPOT = [0.15, -0.88, -0.8];
   const billDoor = () => ctx.billDoor();
+  // Dec 20 interior v4: solid boxes read off bill_cabin_interior_col (local glTF x0, x1, z0, z1). Outer walls are handled by the room clamp.
+  const BILL_COL_GROUND = [
+    [-3.51, -2.83, -1.95, -1.25],   // fridge
+    [-3.45, -2.95, 1.65, 2.15],     // TV
+    [-2.20, -1.30, 1.65, 2.45],     // table
+    [-0.05, 1.25, -2.92, -2.28],    // kitchen range
+    [0.30, 1.25, 0.70, 1.90],       // fireplace
+    [1.21, 1.29, -0.95, -0.75],     // centre partition
+    [1.21, 1.29, 0.10, 2.91],       // centre partition (bedroom side)
+    [1.35, 1.81, 0.80, 1.85],       // loft ladder
+    [1.81, 1.89, -2.91, -2.55],     // bathroom wall
+    [1.81, 1.89, -1.80, -1.45],     // bathroom wall
+    [1.25, 3.51, -1.00, -0.90],     // bedroom / closet wall
+    [1.85, 3.51, -1.50, -1.41],     // bathroom / closet wall
+    [2.70, 2.80, -1.45, -0.95],     // closet
+    [2.44, 2.86, -2.85, -2.13],     // bathroom fixtures
+    [2.60, 3.50, -2.90, -2.00],     // shower
+    [2.51, 3.48, 1.01, 2.88],       // bed
+    [2.06, 2.46, 2.46, 2.86],       // bedside table
+  ];
+  const BILL_COL_LOFT = [
+    [-3.25, -1.35, -0.12, 0.78],    // loft_bed_01
+    [2.15, 3.40, -0.78, 0.12],      // loft_bed_02
+    [-1.85, -1.65, -0.57, -0.15],   // loft_nightstand
+  ];
+  const LADDER_B = [1.58, 2.20], LADDER_T = [1.58, 0.45], LOFT_LAND = [1.58, -0.10], LOFT_Y = 3.02;
+  let billCols = null, billColsFor = null;
+  function setBillCols(which) {
+    if (!ctx.world) return;
+    if (billColsFor === which) return;
+    if (billCols) { ctx.world.boxes = ctx.world.boxes.filter((b) => !b.billInt); billCols = null; }
+    billColsFor = which;
+    if (!which) return;
+    const list = which === 'loft' ? BILL_COL_LOFT : BILL_COL_GROUND; const t0 = bt();
+    billCols = list.map(([x0, x1, z0, z1]) => { const w = bW((x0 + x1) / 2, 0, (z0 + z1) / 2); const b = makeBox(w.x, w.z, (x1 - x0) / 2, (z1 - z0) / 2, t0[3], 'house'); b.billInt = true; return b; });
+    ctx.world.boxes.push(...billCols);
+  }
+  // ladder climb animation (ground <-> loft)
+  const climb = { on: false, t: 0, dur: 1.3, up: true };
   const billOpenable = () => !!story.busCrashDone && (story.hasBasementKey || (ctx.boss() && ctx.boss().keyTaken));
   function adoptedInterior() { const r = ctx.busResult(); const ci = r && r.adopted && r.adopted.cabin_interior; return ci ? (ci.model || ci.object) : null; }
   async function enterBill() {
@@ -134,7 +183,7 @@ export function createBackHalf(ctx) {
       B.interior = m; m.visible = true;
       for (const n of ['dishes_01_broken', 'kitchen_table_broken', 'lamp_01_broken', 'tv_broken']) { const o = m.getObjectByName(n); if (o) o.visible = false; }
       const col = m.getObjectByName('bill_cabin_interior_col'); if (col) col.visible = false;
-      B.state = 'inside'; boxesOff();
+      B.state = 'inside'; B.loft = false; boxesOff(); setBillCols('ground');
       const p = bW(...BILL_ENTRY); hero.place(p.x, p.z, bt()[3] + Math.PI); ctx.setCamYaw(bt()[3] + Math.PI); ctx.camReset();
       toast('BILL\'S CABIN', 1200);
     } catch (e) { console.warn('bill interior failed', e); }
@@ -142,7 +191,7 @@ export function createBackHalf(ctx) {
   }
   const placeAt = (o, p, r) => { o.position.set(p[0], p[1], p[2]); o.rotation.y = r; return o; };
   function exitBill() {
-    B.state = 'out'; boxesOn(); const d = billDoor();
+    B.state = 'out'; B.loft = false; setBillCols(null); boxesOn(); const d = billDoor();
     if (d) { hero.place(d.x, d.z, bt()[3]); ctx.setCamYaw(bt()[3]); ctx.camReset(); }
     if (B.keyTaken && !story.leftBillWithKey) { story.leftBillWithKey = true; }
   }
@@ -169,13 +218,13 @@ export function createBackHalf(ctx) {
       }
       B.basement.visible = true; if (B.sc) B.sc.visible = true; if (B.key) B.key.visible = !B.keyTaken; if (B.george) B.george.visible = true; for (const dg of dogs) dg.o.visible = dg.state !== 'gone';
       if (B.interior) B.interior.visible = false;
-      B.state = 'basement';
+      B.state = 'basement'; setBillCols(null);
       const p = bW(...BASE_ENTRY); hero.place(p.x, p.z, bt()[3] + Math.PI); ctx.setCamYaw(bt()[3]); ctx.camReset();
     } catch (e) { console.warn('basement failed', e); }
     B.loading = false;
   }
   function leaveBasement() {
-    B.state = 'inside'; if (B.basement) B.basement.visible = false; if (B.sc) B.sc.visible = false; if (B.key) B.key.visible = false; if (B.george) B.george.visible = false; if (B.leash) B.leash.visible = false; for (const dg of dogs) dg.o.visible = false;
+    B.state = 'inside'; setBillCols('ground'); if (B.basement) B.basement.visible = false; if (B.sc) B.sc.visible = false; if (B.key) B.key.visible = false; if (B.george) B.george.visible = false; if (B.leash) B.leash.visible = false; for (const dg of dogs) dg.o.visible = false;
     if (B.interior) B.interior.visible = true;
     const p = bW(HATCH[0], 0.6, HATCH[1] - 1.0); hero.place(p.x, p.z, bt()[3]); ctx.setCamYaw(bt()[3] + Math.PI); ctx.camReset();
     if (B.fight === 'done' && !B.chaseStarted) { B.chaseStarted = true; setTimeout(() => ctx.georgeDogsDefeated(), 600); }
@@ -210,6 +259,7 @@ export function createBackHalf(ctx) {
     if (B.georgeMix && B.state === 'basement') B.georgeMix.update(dt);
   }
   function punchDogs() {
+    if (GR.fight) { punchGeorgeBoss(); return; }
     let hit = false;
     for (const dg of dogs) {
       if (dg.state === 'dead' || dg.state === 'leashed') continue;
@@ -348,6 +398,122 @@ export function createBackHalf(ctx) {
     W.gain.gain.setTargetAtTime(target, W.ctx.currentTime, 0.3);
   }
 
+
+
+  // ---------- George at george_spawn: level2_george_nose_back v3 -> George (nose back) + 2 dogs boss fight (Dec 20) ----------
+  // Mission 4: Shelly comes back from Alicia's camp with the peptides and reaches George at george_spawn [147.02, -65.58, 2480.66].
+  const GS = { x: 147.02, y: -65.58, z: 2480.66 };
+  const GR = { george: null, dogs: [], started: false, done: false, fight: false, over: false, loading: false, nose: false, model: null };
+  const loadM = (f) => loader.loadAsync(BASE + f);
+  function gAnim(o, n) { const a = o.acts[n]; if (!a || o.cur === n) return; a.reset().play(); if (o.acts[o.cur]) a.crossFadeFrom(o.acts[o.cur], 0.2, false); o.cur = n; }
+  function mkActor(g, x, z, yaw) {
+    const o = SkeletonUtils.clone(g.scene); o.position.set(x, groundAt(x, z), z); o.rotation.y = yaw; scene.add(o);
+    const mix = new THREE.AnimationMixer(o); const acts = {}; for (const c of g.animations) acts[c.name] = mix.clipAction(c);
+    const a = { o, mix, acts, cur: '', x, z }; gAnim(a, 'idle'); return a;
+  }
+  async function spawnGeorgeSpot() {   // no-nose George + dogs waiting at george_spawn (lazy, only once Shelly has Paul's key)
+    if (GR.george || GR.loading || story.georgeNoseBack) return; GR.loading = true;
+    try {
+      const [gg, d1, d2] = await Promise.all([loadM('george_web.glb'), loadM('george_dog_web.glb'), loadM('george_dog_b_web.glb')]);
+      GR.george = mkActor(gg, GS.x, GS.z, -1.1165); GR.george.hp = 100; GR.george.kind = 'george'; GR.model = 'george_web.glb';
+      GR.dogs = [mkActor(d1, 147.791, 2481.897, -1.939), mkActor(d2, 146.383, 2479.469, -0.248)];
+      GR.dogs.forEach((d, i) => { d.hp = 100; d.kind = 'dog'; d.i = i; });
+    } catch (e) { console.warn('george spawn failed', e); }
+    GR.loading = false;
+  }
+  async function swapGeorgeNose() {   // gameplay George becomes the refitted nose-back model
+    if (!GR.george || GR.nose) return;
+    try {
+      const g = await loadM('george_nose_web.glb'); const old = GR.george;
+      const n = mkActor(g, old.x, old.z, old.o.rotation.y); n.hp = old.hp; n.kind = 'george'; n.o.visible = GR.started && !GR.done ? false : old.o.visible;   // stay hidden if the swap lands mid-cutscene
+      scene.remove(old.o); GR.george = n; GR.nose = true; GR.model = 'george_nose_web.glb';
+    } catch (e) { console.warn('george nose swap failed', e); }
+  }
+  function startGeorgeNoseBack() {
+    if (GR.started || ctx.cutscenePlaying()) return false;
+    GR.started = true; story.stage = 'georgeNoseBack';
+    const hide = [hero.group, GR.george && GR.george.o, ...GR.dogs.map((d) => d.o)].filter(Boolean);
+    const shown = hide.map((o) => [o, o.visible]);
+    let swapped = false;
+    const watch = setInterval(() => { const st = cutsceneState(); if (!swapped && st && st.id === 'level2_george_nose_back' && st.t >= 28.76) { swapped = true; swapGeorgeNose(); } }, 100);
+    playCutscene('level2_george_nose_back', (r) => {
+      clearInterval(watch);
+      for (const [o, v] of shown) o.visible = v;
+      onGeorgeNoseBackEnd(r);
+    }, { anchor: { x: 0, y: 0, z: 0, yaw: 0 }, hide, groundAt, chain: false })
+      .catch((e) => { console.warn('george nose back cutscene failed', e); clearInterval(watch); for (const [o, v] of shown) o.visible = v; onGeorgeNoseBackEnd(null); });
+    return true;
+  }
+  async function onGeorgeNoseBackEnd(r) {
+    if (GR.done) return; GR.done = true;
+    if (ctx.setMorning) ctx.setMorning(r && r.endLook);
+    hero.place(145.987, 2481.165, 2.0251); hero.groundY = groundAt(145.987, 2481.165); ctx.setCamYaw(2.0251); ctx.camReset();
+    if (!GR.george) { await spawnGeorgeSpot(); }
+    await swapGeorgeNose();   // also on skip
+    story.georgeNoseBack = true;
+    if (GR.george) { GR.george.o.visible = true; GR.george.x = GS.x; GR.george.z = GS.z; GR.george.o.position.set(GS.x, groundAt(GS.x, GS.z), GS.z); GR.george.o.rotation.y = -1.1165; }
+    const spots = [[147.437, 2481.76], [146.289, 2479.837]];
+    GR.dogs.forEach((d, i) => { d.o.visible = true; d.x = spots[i][0]; d.z = spots[i][1]; d.o.position.set(d.x, groundAt(d.x, d.z), d.z); });
+    GR.fight = true;
+    story.checkpoint = 'george_boss_fight_start'; story.stage = 'georgeBossFight'; story.objectiveId = 'george_boss_fight';
+    toast('GEORGE AND HIS DOGS!', 1800);
+  }
+
+  // camera sits inside tree crowns at george_spawn: shrink foliage instances near the camera while the boss fight runs, restore after
+  const folSaved = []; const _fm = new THREE.Matrix4(), _fp = new THREE.Vector3(), _fq = new THREE.Quaternion(), _fs = new THREE.Vector3();
+  function clearFightFoliage() {
+    const c = ctx.camera; if (!c) return;
+    scene.traverse((o) => {
+      if (!o.isInstancedMesh || !o.visible) return;
+      const mn = o.material && o.material.name;
+      if (!/foliage|conifer_fill|canopy_fill|bark/.test(mn || '')) return;
+      for (let i = 0; i < o.count; i++) {
+        o.getMatrixAt(i, _fm); if (Math.hypot(_fm.elements[0], _fm.elements[1], _fm.elements[2]) < 0.01) continue;
+        _fp.setFromMatrixPosition(_fm).applyMatrix4(o.matrixWorld);
+        if (Math.hypot(_fp.x - c.position.x, _fp.z - c.position.z) < 6.5) { folSaved.push([o, i, _fm.clone()]); _fm.decompose(_fp, _fq, _fs); _fs.setScalar(0.0001); _fm.compose(_fp, _fq, _fs); o.setMatrixAt(i, _fm); o.instanceMatrix.needsUpdate = true; }
+      }
+    });
+  }
+  function restoreFightFoliage() { for (const [o, i, m] of folSaved) { o.setMatrixAt(i, m); o.instanceMatrix.needsUpdate = true; } folSaved.length = 0; }
+  function stepGeorgeSpot(dt) {
+    if (GR.over) { for (const a of [GR.george, ...GR.dogs]) if (a) a.mix.update(dt); return; }
+    if (GR.fight) { GR.folT = (GR.folT || 0) - dt; if (GR.folT <= 0) { GR.folT = 0.25; clearFightFoliage(); } }
+    if (!GR.started && story.hasPaulKey && B.state === 'out' && T.state !== 'in') spawnGeorgeSpot();
+    if (GR.started && !GR.done) { if (GR.george) GR.george.o.visible = false; for (const d of GR.dogs) d.o.visible = false; }   // gameplay George + dogs hidden for the whole cutscene
+    for (const a of [GR.george, ...GR.dogs]) if (a) a.mix.update(dt);
+    if (!GR.started && GR.george && story.hasPeptides && ctx.mode() === 'foot' && !ctx.cutscenePlaying() && Math.hypot(hero.x - GS.x, hero.z - GS.z) < 5.0) startGeorgeNoseBack();
+    if (!GR.fight) return;
+    const foes = [GR.george, ...GR.dogs].filter((a) => a && a.hp > 0);
+    for (const a of foes) {
+      const dx = hero.x - a.x, dz = hero.z - a.z, d = Math.hypot(dx, dz);
+      a.o.rotation.y = Math.atan2(dx, dz);
+      const reach = a.kind === 'dog' ? 1.3 : 2.2, sp = a.kind === 'dog' ? 2.4 : 1.6;
+      if (d > reach) { a.x += dx / d * sp * dt; a.z += dz / d * sp * dt; gAnim(a, 'run'); }
+      else {
+        gAnim(a, a.kind === 'dog' ? 'bark' : 'fire_shotgun');
+        a.bite = (a.bite || 0) - dt;
+        if (a.bite <= 0) { a.bite = a.kind === 'dog' ? 1.6 : 2.2; if (!hero.dead) { hero.hurt(a.kind === 'dog' ? 6 : 10, a.x, a.z, 3); sfx.hurt(); if (hero.health <= 0) ctx.killHero(); } }
+      }
+      a.o.position.set(a.x, groundAt(a.x, a.z), a.z);
+    }
+    if (!foes.length) {
+      restoreFightFoliage();
+      GR.fight = false; GR.over = true; story.georgeBossDone = true;
+      toast('GEORGE AND HIS DOGS BEATEN', 1800);
+      setTimeout(() => ctx.georgeDogsDefeated(), 1200);
+    }
+  }
+  function punchGeorgeBoss() {
+    if (!GR.fight) return false;
+    let hit = false;
+    for (const a of [GR.george, ...GR.dogs]) {
+      if (!a || a.hp <= 0) continue;
+      const dx = a.x - hero.x, dz = a.z - hero.z, d = Math.hypot(dx, dz);
+      const facing = (dx * Math.sin(hero.yaw) + dz * Math.cos(hero.yaw)) / (d || 1);
+      if (d < 2.6 && facing > 0.0) { a.hp -= a.kind === 'dog' ? 34 : 20; hit = true; sfx.hit(0.7); if (a.hp <= 0) a.o.rotation.z = Math.PI / 2; }
+    }
+    return hit;
+  }
 
   // ---------- level2_paul_reveal v2 (Cutscene Director, approved by Lenny Dec 20) replaces the old scripted beats ----------
   const tokenCount = () => Object.keys(story.tokens || {}).length;
@@ -514,8 +680,15 @@ export function createBackHalf(ctx) {
       if (!H.done && hermitReady() && hermitNear() && !H.started) return 'TALK';
       return '';
     }
+    if (climb.on) return '';
+    if (B.state === 'loft') {
+      const [lx, lz] = bL(hero.x, hero.z);
+      if (Math.hypot(lx - LADDER_T[0], lz - LADDER_T[1]) < 1.5 || Math.hypot(lx - LOFT_LAND[0], lz - LOFT_LAND[1]) < 1.3) return 'CLIMB DOWN';
+      return '';
+    }
     if (B.state === 'inside') {
       const [lx, lz] = bL(hero.x, hero.z);
+      if (Math.hypot(lx - LADDER_B[0], lz - LADDER_B[1]) < 1.4) return 'CLIMB UP';
       if (Math.hypot(lx - HATCH[0], lz - HATCH[1]) < 1.8) return B.hatchOpen ? 'GO DOWN' : 'OPEN HATCH';
       if (lz < -2.0 && Math.abs(lx + 1.15) < 1.6) return 'EXIT';
       return '';
@@ -537,7 +710,8 @@ export function createBackHalf(ctx) {
     else if (l === 'EXIT') { if (T.state === 'in') exitTaj(); else exitBill(); }
     else if (l === 'OPEN HATCH') openHatch();
     else if (l === 'GO DOWN') enterBasement();
-    else if (l === 'CLIMB UP') leaveBasement();
+    else if (l === 'CLIMB UP') { if (B.state === 'inside') startClimb(true); else leaveBasement(); }
+    else if (l === 'CLIMB DOWN') startClimb(false);
     else if (l === "TAKE PAUL'S KEY") takePaulKey();
     else if (l === 'SHOWER') shower();
     else if (l === 'ENTER PORTAL') completeLevel();
@@ -550,9 +724,44 @@ export function createBackHalf(ctx) {
   // per-frame
   // =====================================================================
   let lastMooseDead = false;
+  // Dec 20: Bill's cabin doorway. Once the cabin can be entered, the solid cabin collision box gets a gap at the front door
+  // (local x -1.15) and walking in through that gap takes Shelly inside, no button needed.
+  const billL = (x, z) => { const c = Math.cos(BILL_ROT), sn = Math.sin(BILL_ROT), dx = x - BILL_POS[0], dz = z - BILL_POS[2]; return [c * dx - sn * dz, sn * dx + c * dz]; };
+  const billW = (lx, lz) => { const c = Math.cos(BILL_ROT), sn = Math.sin(BILL_ROT); return [BILL_POS[0] + c * lx + sn * lz, BILL_POS[2] - sn * lx + c * lz]; };
+  let billGapDone = false;
+  function openBillDoorway() {
+    if (billGapDone || !ctx.world || B.state !== 'out' || !billOpenable()) return;
+    const main = ctx.world.boxes.find((b) => b.house === 'bill_cabin' && b.hx > 1);
+    if (!main) return;
+    billGapDone = true;
+    const mk = (x0, x1, z0, z1) => { const [wx, wz] = billW((x0 + x1) / 2, (z0 + z1) / 2); const b = makeBox(wx, wz, (x1 - x0) / 2, (z1 - z0) / 2, BILL_ROT, 'house'); b.house = 'bill_cabin'; b.billGap = true; return b; };
+    const hx = main.hx, hz = main.hz;
+    ctx.world.boxes = ctx.world.boxes.filter((b) => b !== main);
+    ctx.world.boxes.push(mk(-hx, -1.95, -hz, hz), mk(-0.35, hx, -hz, hz), mk(-1.95, -0.35, -2.2, hz));
+  }
+  function stepBillWalkIn() {
+    if (!billOpenable() || ctx.cutscenePlaying()) return;
+    openBillDoorway();
+    if (B.state !== 'out' || B.loading || !billGapDone) return;
+    const [lx, lz] = billL(hero.x, hero.z);
+    if (Math.abs(lx + 1.15) < 0.8 && lz > -3.05 && lz < -1.6) enterBill();
+  }
+  // Ed truck parked by Four Hands' cabin (Forge 2 world placement), lazy-loaded when Shelly gets near
+  const ED = { obj: null, loading: false, pos: [378.0, 2873.8], rotY: 1.5708, box: null };
+  function stepEdTruck() {
+    if (ED.obj || ED.loading || Math.hypot(hero.x - ED.pos[0], hero.z - ED.pos[1]) > 80) return;
+    ED.loading = true;
+    load('four_hands_ed_truck_web.glb').then((g) => {
+      const o = g.scene.clone(true); o.traverse((x) => { if (/_LOD[1-9]$/.test(x.name) || /_col$/.test(x.name)) x.visible = false; });
+      o.position.set(ED.pos[0], groundAt(ED.pos[0], ED.pos[1]), ED.pos[1]); o.rotation.y = ED.rotY; o.name = 'four_hands_ed_truck';
+      scene.add(o); ED.obj = o;
+      if (ctx.world) { const b = makeBox(ED.pos[0], ED.pos[1], 1.05, 3.0, ED.rotY, 'car'); b.house = 'ed_truck'; ctx.world.boxes.push(b); ED.box = b; }
+    }).catch((e) => { console.warn('ed truck failed', e); ED.loading = false; });
+  }
   function step(dt) {
-    stepTopic(); stepBeats(dt); stepDogs(dt); stepShowerHint(dt);
+    stepTopic(); stepBeats(dt); stepDogs(dt); stepShowerHint(dt); stepGeorgeSpot(dt); stepBillWalkIn(); stepEdTruck();
     const md = ctx.mooseDead(); if (md && !lastMooseDead) { lastMooseDead = true; dropMooseLeg(); } if (md) lastMooseDead = true;
+    if (leg.breakT > 0) { leg.breakT -= dt; if (leg.breakT <= 0 && !leg.broken) breakLeg(); }
     if (leg.swingT > 0 && leg.obj) { leg.swingT -= dt; leg.obj.rotation.x = (leg.restX || 0) + Math.sin(Math.max(0, leg.swingT) / 0.3 * Math.PI) * 1.2; }
     if (T.paulMix && T.paul && T.paul.visible) T.paulMix.update(dt);
     if (T.doorL || T.doorR) {
@@ -564,7 +773,13 @@ export function createBackHalf(ctx) {
     if (T.portalFx && T.portalFx.visible) { T.portalFx.rotation.z += dt * 0.8; T.portalFx.material.opacity = 0.6 + 0.2 * Math.sin(ctx.simT() * 4); }
     // keep the player inside the rooms
     if (B.state === 'inside') { let [lx, lz] = bL(hero.x, hero.z); lx = Math.max(-3.25, Math.min(3.4, lx)); lz = Math.max(-2.65, Math.min(2.65, lz)); const w = bW(lx, 0, lz); hero.x = w.x; hero.z = w.z; }
-    if (B.state === 'basement') { let [lx, lz] = bL(hero.x, hero.z); lx = Math.max(-2.75, Math.min(0.45, lx)); lz = Math.max(-1.85, Math.min(1.75, lz)); const w = bW(lx, 0, lz); hero.x = w.x; hero.z = w.z; }
+    if (B.state === 'basement') { let [lx, lz] = bL(hero.x, hero.z); lx = Math.max(-3.0, Math.min(2.4, lx)); lz = Math.max(-1.5, Math.min(1.4, lz)); const w = bW(lx, 0, lz); hero.x = w.x; hero.z = w.z; }
+    if (B.state === 'loft') {   // stay on the loft floor (bill_cabin_loft, z -0.85..0.85) and out of the ladder opening (x 1.30..1.86, z 0.13..0.85)
+      let [lx, lz] = bL(hero.x, hero.z); lx = Math.max(-3.15, Math.min(3.15, lx)); lz = Math.max(-0.5, Math.min(0.5, lz));
+      if (lx > 1.05 && lx < 2.1 && lz > -0.12) lz = -0.12;
+      const w = bW(lx, 0, lz); hero.x = w.x; hero.z = w.z;
+    }
+    stepClimb(dt);
     if (T.state === 'in') tajClamp();
     if (T.state === 'in' && !T.showered && !T.locked) {   // walking into the upstairs shower stall starts the Paul reveal by itself
       const [lx, lz] = tL(hero.x, hero.z);
@@ -572,12 +787,40 @@ export function createBackHalf(ctx) {
     }
   }
   function floorY() {
+    if (climb.on) return climbY();
+    if (B.state === 'loft') return bt()[1] + LOFT_Y;
     if (B.state === 'inside') return bt()[1] + 0.6;
     if (B.state === 'basement') return bt()[1] - 2.5;
     if (T.state === 'in') { const [lx, lz] = tL(hero.x, hero.z); T.floorL = tajFloor(lx, lz); return TAJ_OFF.y + T.floorL; }
     return null;
   }
-  const inScene = () => B.state === 'inside' || B.state === 'basement' || T.state === 'in';
+  const inScene = () => B.state === 'inside' || B.state === 'loft' || B.state === 'basement' || T.state === 'in';
+  function startClimb(up) {
+    if (climb.on || B.loading) return;
+    if (up && B.state !== 'inside') return; if (!up && B.state !== 'loft') return;
+    climb.on = true; climb.t = 0; climb.up = up;
+    setBillCols(null);
+    sfx.crash(0.05);
+  }
+  const smooth = (k) => k * k * (3 - 2 * k);
+  function climbPose() {   // [lx, ly, lz] along the ladder: bottom -> ladder top -> loft floor beside the opening
+    let k = Math.min(1, climb.t / climb.dur); if (!climb.up) k = 1 - k;
+    if (k < 0.75) { const u = smooth(k / 0.75); return [LADDER_B[0], 0.6 + (LOFT_Y - 0.6) * u, LADDER_B[1] + (LADDER_T[1] - LADDER_B[1]) * u]; }
+    const u = smooth((k - 0.75) / 0.25); return [LADDER_B[0], LOFT_Y, LADDER_T[1] + (LOFT_LAND[1] - LADDER_T[1]) * u];
+  }
+  function climbY() { return bt()[1] + climbPose()[1]; }
+  function stepClimb(dt) {
+    if (!climb.on) return;
+    climb.t += dt;
+    const [lx, , lz] = climbPose(); const w = bW(lx, 0, lz); hero.x = w.x; hero.z = w.z;
+    hero.yaw = bt()[3] + (climb.up ? 0 : Math.PI);
+    if (climb.t >= climb.dur) {
+      climb.on = false;
+      if (climb.up) { B.state = 'loft'; const p = bW(LOFT_LAND[0], 0, LOFT_LAND[1]); hero.place(p.x, p.z, bt()[3] + Math.PI); setBillCols('loft'); }
+      else { B.state = 'inside'; const p = bW(LADDER_B[0], 0, LADDER_B[1]); hero.place(p.x, p.z, bt()[3]); setBillCols('ground'); }
+      ctx.camReset();
+    }
+  }
   function onTajChaseEnd() { enterTaj(); }
 
 
@@ -600,6 +843,13 @@ export function createBackHalf(ctx) {
       return [TAJ_OFF.x + cx, gy + 2.6, TAJ_OFF.z + cz, hero.x, gy + 1.2, hero.z];
     }
     const [hx, hz] = bL(hero.x, hero.z);
+    if (B.state === 'loft' || (climb.on && climb.up && climb.t > climb.dur * 0.5) || (climb.on && !climb.up && climb.t < climb.dur * 0.5)) {
+      // up in the loft: look along the loft from one end, under the ridge
+      const ex = hx >= 0 ? -1 : 1; let cx = hx + ex * 2.6; cx = Math.max(-3.2, Math.min(3.2, cx));
+      const cz = Math.max(-0.6, Math.min(0.6, hz * 0.5));
+      const w = bW(cx, 0, cz);
+      return [w.x, bt()[1] + LOFT_Y + 1.35, w.z, hero.x, bt()[1] + LOFT_Y + 1.0, hero.z];
+    }
     if (B.state === 'basement') {   // fixed corner view: the cellar is only 3.2 x 3.6 m
       const w = bW(-2.45, 0, 1.5);
       const t = bW(0.0, 0, -0.6);
@@ -612,20 +862,27 @@ export function createBackHalf(ctx) {
     if (base) { cx = Math.max(-2.8, Math.min(0.5, cx)); cz = Math.max(-1.9, Math.min(1.8, cz)); }
     else { cx = Math.max(-3.3, Math.min(3.45, cx)); cz = Math.max(-2.0, Math.min(2.7, cz)); if (Math.hypot(cx - hx, cz - hz) < 1.3) cz = Math.min(2.7, hz + 1.8); }
     const w = bW(cx, 0, cz);
-    return [w.x, gy + (base ? 2.0 : 2.6), w.z, hero.x, gy + 1.1, hero.z];
+    // interior v4: the loft floor (underside 2.94) hangs over the middle of the cabin, so keep the ground-floor camera below it
+    let cy = gy + (base ? 2.0 : 2.6);
+    if (!base && cz > -1.1 && cz < 1.1) cy = Math.min(cy, bt()[1] + 2.7);
+    return [w.x, cy, w.z, hero.x, gy + 1.1, hero.z];
   }
   return {
     cam, topicDone: () => topic.done,
     step, action, actionLabel, floorY, inScene, onTajChaseEnd,
-    locked: () => !!(T.locked || H.locked || B.loading),
+    locked: () => !!(T.locked || H.locked || B.loading || climb.on),
     holdsLeg: () => leg.held,
     swingLeg, punchDogs,
-    inDogFight: () => B.state === 'basement' && B.fight === 'fight',
+    inDogFight: () => (B.state === 'basement' && B.fight === 'fight') || GR.fight,
+    punchGeorgeBoss, startGeorgeNoseBack,
+    georgeBoss: () => ({ started: GR.started, done: GR.done, fight: GR.fight, over: GR.over, model: GR.model, nose: GR.nose, george: GR.george ? [GR.george.hp, GR.george.o.visible] : null, dogs: GR.dogs.map((d) => [d.hp, d.o.visible]) }),
     camHint: () => (T.state === 'in' ? 'taj' : B.state !== 'out' ? 'bill' : null),
     debug: {
       topic: () => ({ ...topic }), pick: (id) => pickTopic(id),
-      leg: () => ({ dropped: leg.dropped, held: leg.held, pos: leg.obj ? leg.obj.position.toArray().map((v) => +v.toFixed(2)) : null }),
-      bill: () => ({ state: B.state, hatchOpen: B.hatchOpen, keyTaken: B.keyTaken, fight: B.fight, dogs: dogs.map((d) => [d.state, d.hp]), interior: !!B.interior, basement: !!B.basement, openable: billOpenable() }),
+      leg: () => ({ dropped: leg.dropped, held: leg.held, uses: leg.uses, broken: leg.broken, pos: leg.obj ? leg.obj.position.toArray().map((v) => +v.toFixed(2)) : null }),
+      ed: () => ({ loaded: !!ED.obj, pos: ED.obj ? ED.obj.position.toArray().map((v) => +v.toFixed(2)) : null, ground: +groundAt(ED.pos[0], ED.pos[1]).toFixed(2), box: !!ED.box }),
+      billGap: () => billGapDone,
+      bill: () => ({ state: B.state, climbing: climb.on, heroL: bL(hero.x, hero.z).map((v) => +v.toFixed(2)), gy: +hero.groundY.toFixed(2), baseY: +bt()[1].toFixed(2), cols: billCols ? billCols.length : 0, label: actionLabel(), hatchOpen: B.hatchOpen, keyTaken: B.keyTaken, fight: B.fight, dogs: dogs.map((d) => [d.state, d.hp]), interior: !!B.interior, basement: !!B.basement, openable: billOpenable() }),
       taj: () => ({ water: W.on, explored: !!T.explored, coosSaid: !!T.coosSaid, callDone: !!T.callDone, hintDone: !!T.hintDone, local: tL(hero.x, hero.z).map((v) => +v.toFixed(2)), gy: +(hero.groundY - TAJ_OFF.y).toFixed(2), label: actionLabel(), locked: !!T.locked, state: T.state, loaded: !!T.obj, showered: T.showered, fell: T.fell, paulStage: T.paulStage, portalOpen: T.portalOpen, complete: T.complete, doorsOpen: !!T.doorsOpen, doorK: +(T.doorK || 0).toFixed(2), doorDeg: [T.doorL ? +((T.doorL.rotation.y - T.doorL0) * 180 / Math.PI).toFixed(1) : null, T.doorR ? +((T.doorR.rotation.y - T.doorR0) * 180 / Math.PI).toFixed(1) : null], doorCols: T.obj ? ['canyon_door_left_col', 'canyon_door_right_col'].map((n) => { const o = T.obj.getObjectByName(n); return o ? o.visible : 'missing'; }) : null, beats: beatQ.length, heroL: tL(hero.x, hero.z).map((v) => +v.toFixed(2)), floor: +(hero.groundY - TAJ_OFF.y).toFixed(2) }),
       hermit: () => ({ started: H.started, done: H.done, i: H.i, ready: hermitReady() }),
       dogPos: () => dogs.map((d) => [+d.x.toFixed(2), +d.z.toFixed(2)]),

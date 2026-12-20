@@ -372,12 +372,16 @@ async function main() {
     for (const id of ['l3Tokens', 'l3Arrow']) $(id).classList.remove('on');
     $('subtitle').classList.remove('show');
     const sp = Number(params.get('creditsSpeed')) || 1;
-    // End Credits are silent for now (Lenny will supply the music): no track is loaded, and any voice/effect audio is stopped.
+    // End Credits music (Lenny's track): loaded only now, never with the page. Voice and effect audio are stopped first.
     if (voiceAudio) { try { voiceAudio.pause(); } catch (e) {} voiceAudio = null; }
     if (sfx.ctx && sfx.ctx.suspend) sfx.ctx.suspend().catch(() => {});
-    creditsRef = playCredits({ muted: true, musicUrl: null, speed: sp });
+    creditsRef = playCredits({ musicUrl: 'audio/music/end_credits.mp3', muted: !sfx.on, speed: sp, onMuteToggle: (m) => setSound(!m) });
     await sleep(1300); fade.classList.remove('on');
   }
+
+  // sound button (top right): one switch for voices, effects and the credits music
+  function setSound(on) { sfx.on = !!on; const b = $('btnSound'); if (b) b.innerHTML = sfx.on ? '&#128266;' : '&#128263;'; if (!sfx.on && voiceAudio) { try { voiceAudio.pause(); } catch (e) {} } if (creditsRef) creditsRef.setMuted(!sfx.on); }
+  { const b = $('btnSound'); if (b) b.addEventListener('click', () => { setSound(!sfx.on); if (sfx.on) sfx.unlock(); }); }
 
   // ---------- frame loop ----------
   const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(), dirv = new THREE.Vector3();
@@ -449,7 +453,7 @@ async function main() {
         } else arrow.classList.remove('on');
       }
     }
-    renderer.render(scene, camera);
+    if (stage !== 'credits') renderer.render(scene, camera);   // the credits cover the whole screen: skip the 3D draw so the reel keeps exact time on phones
   }
 
   // ---------- test hook ----------
@@ -459,7 +463,7 @@ async function main() {
     force(x, y, run = false) { forced = (x === null || x === undefined) ? null : { x, y, len: Math.min(1, Math.hypot(x, y)) }; sprint.on = !!run; },
     debugCam: null,
     setCamYaw(y) { camYaw = y; }, teleport(x, y, z, yaw = hero.yaw) { placeHero(x, y, z, yaw); },
-    action: doAction, place: (i) => placeToken(TOKENS[i]), skipCredits: () => creditsRef && creditsRef.skip(),
+    action: doAction, place: (i) => placeToken(TOKENS[i]), skipCredits: () => creditsRef && creditsRef.skip(), creditsSeek: (t) => creditsRef && creditsRef.seek(t), creditsLog: () => (creditsRef ? creditsRef.cueLog : []),
     walk, anchors, tokens: TOKENS, startFinale, hooks,
   };
   window.__game = game;

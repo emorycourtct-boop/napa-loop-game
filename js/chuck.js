@@ -70,7 +70,7 @@ export function createChuck(ctx) {
   // ---------- sounds ----------
   function kaChing() { if (!sfx.on) return; const a = new Audio('audio/sfx/level-2/cash_register.mp3'); a.volume = 0.9; a.play().catch(() => {}); }
   function queue(key, after = 0.15) { if (K.q.length > 5) K.q.splice(0, 1); K.q.push([key, after]); }
-  function stepQueue(dt) { K.qT -= dt; if (K.qT <= 0 && K.q.length) { const [k, a] = K.q.shift(); K.qT = say(k) + a; } }
+  function stepQueue(dt) { K.qT -= dt; if (K.qT <= 0 && K.q.length) { const [k, a] = K.q.shift(); const d = say(k); K.qT = (k === 'chuck_m4_red' ? Math.max(d, 4.3) : d) + a; } }   // Dec 20: chuck_m4_red recording is 4.08 s
   function runSeq(steps) { K.seq = steps; K.seqI = 0; K.seqT = 0; }
   function stepSeq(dt) { if (!K.seq) return; K.seqT -= dt; while (K.seq && K.seqT <= 0) { const s = K.seq[K.seqI++]; if (!s) { K.seq = null; break; } K.seqT = s() || 0; } }
   const busyTalking = () => K.q.length > 0 || K.qT > 0;
@@ -101,6 +101,8 @@ export function createChuck(ctx) {
   }
 
   function startGame() {
+    // Dec 20: straight-on shelf camera, perpendicular to the shelf front (shelf faces +Z local), so every item is clear to tap
+    K.cam = [...W(-3.3, 1.55, 4.74 + 7.2).toArray(), ...W(-3.3, 1.35, 4.74).toArray()];
     K.state = 'play'; K.t = TIME; K.found = {}; K.wrong = 0; ui.classList.add('show'); tapLayer.classList.add('show'); drawUI();
   }
   function penalty() { K.t -= PENALTY; penEl.textContent = '-' + PENALTY + 's'; clearTimeout(K.penT); K.penT = setTimeout(() => { penEl.textContent = ''; }, 900); }
@@ -153,7 +155,7 @@ export function createChuck(ctx) {
       () => { if (busyTalking()) { K.seqI--; return 0.3; } cam([0.5, 2.0, 6.55], [2.4, 1.4, 5.0]); return 0.6; },
       () => { kaChing(); K.drawerT = 0; return say('chuck_m4_ring_up') + 0.2; },
       () => say('shelly_m4_chuck_haggle') + 0.2,
-      () => say('chuck_m4_offscreen_shotgun') + 0.2,
+      () => Math.max(say('chuck_m4_offscreen_shotgun'), 3.2) + 0.2,   // Dec 20: redone recording is 2.77 s; don't let Mort's reply cut it off
       () => say('mort_m4_offscreen_franks') + 0.3,
       () => say('shelly_m4_chuck_pays') + 0.2,
       () => { K.token.visible = true; K.tokenT = 0; return say('chuck_m4_gives_token') + 0.4; },

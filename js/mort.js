@@ -147,7 +147,7 @@ export function createMort(ctx) {
     M.state = 'between'; ui.classList.remove('show'); M.armTo = 0;
     const steps = [() => (talking() ? (M.seqI--, 0.3) : 0.3)];
     if (M.dodges === 2 && !M.jetsDone) steps.push(...jets());
-    else if (M.dodges === 3 && !M.shotgunDone) steps.push(() => { M.shotgunDone = true; return say('chuck_m4_offscreen_shotgun') + 0.3; });
+    else if (M.dodges === 3 && !M.shotgunDone) steps.push(() => { M.shotgunDone = true; return Math.max(say('chuck_m4_offscreen_shotgun'), 3.2) + 0.2; });   // Dec 20: redone recording is 2.77 s
     else if (Math.random() < 0.4) steps.push(() => { M.armTo = 1; return say('mort_m4_franks') + 0.2; });
     steps.push(() => { next(); return 0; });
     runSeq(steps);

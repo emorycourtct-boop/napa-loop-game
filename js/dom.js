@@ -11,6 +11,7 @@ const TIME = 90, LOAD_R = 70, INTRO_R = 16, GREEN = [0.32, 0.68], SNAP_AT = 0.92
 // driveway snowbank + van (world x/z). Tow truck already streams as car_dom_tow_truck near Dom's house.
 // driveway (layout, world x/z): road end [275.92, 2645.95] -> [287.89, 2642.08] -> [299.34, 2632.24]
 const BANK = [278.4, 2644.8], VAN = [282.39, 2643.51];
+const VAN_LIFT = 0.31;   // driveway surface is up to ~0.44 m above the van's tyre bottoms once it is pulled out
 const VAN_YAW = Math.atan2(BANK[0] - VAN[0], BANK[1] - VAN[1]), BANK_YAW = VAN_YAW;   // nose (+Z) into the snowbank
 const DOM_SPOT = [289.6, 2637.2], TOURIST_SPOT = [284.6, 2645.6];
 const EXPLAIN = ['tourist_m4_explain_01', 'tourist_m4_explain_02', 'tourist_m4_explain_03'];
@@ -20,7 +21,7 @@ export function createDom(ctx) {
   const [PX, , PZ] = house.position;
   const D = { state: 'far', loaded: false, loading: false, t: TIME, hold: false, tension: 0.5, pull: 0, snapPull: 0.66,
     yellOn: false, yelled: false, yellFlash: 0, carrying: false, hooked: false, q: [], qT: 0, seq: null, seqI: 0, seqT: 0,
-    locked: false, cam: null, hasToken: false, tries: 0, explainI: 0, truck: null, hookHome: null, cable: null, cablePivot: null };
+    locked: false, cam: null, talkCam: false, fiveT: null, hasToken: false, tries: 0, explainI: 0, truck: null, hookHome: null, cable: null, cablePivot: null };
 
   // ---------- UI: bingo clock, tension meter, YELL ----------
   const ui = document.createElement('div'); ui.id = 'domUI';
@@ -159,9 +160,11 @@ export function createDom(ctx) {
   function win() {
     D.state = 'win'; holdBtn.classList.remove('show'); yellBtn.classList.remove('show'); meter.classList.remove('show'); onHold(false);
     anim('five_fingers');
+    // Dec 20: camera pause on the win: frame Shelly and Dom together, from the side, at head height
+    D.locked = true; D.talkCam = true;
     runSeq([
       () => (talking() ? (D.seqI--, 0.3) : 0.2),
-      () => say('dom_m4_five_hundred') + 0.2,
+      () => { D.fiveT = 0; anim('five_fingers'); return Math.max(say('dom_m4_five_hundred'), 3.4) + 0.2; },   // Dec 20: redone recording is 2.98 s; hold long enough, no dead pause
       () => { tourAnim('wave'); return say('tourist_m4_pays') + 0.1; },
       () => say('dom_m4_cant_hear') + 0.2,
       () => { D.dauber.visible = true; D.dauberT = 0; return say('dom_m4_gives_token') + 0.3; },
@@ -210,7 +213,7 @@ export function createDom(ctx) {
     stepQueue(dt); stepSeq(dt);
     // Dom faces Shelly / the van
     if (D.dom) {
-      const tx = D.state === 'win' || D.state === 'done' ? TOURIST_SPOT[0] : hero.x, tz = D.state === 'win' || D.state === 'done' ? TOURIST_SPOT[1] : hero.z;
+      const tx = D.state === 'done' ? TOURIST_SPOT[0] : hero.x, tz = D.state === 'done' ? TOURIST_SPOT[1] : hero.z;   // Dec 20: on the win Dom faces Shelly
       D.dom.rotation.y = Math.atan2(tx - D.dom.position.x, tz - D.dom.position.z);
     }
     if (D.tourist) D.tourist.rotation.y = Math.atan2(D.dom.position.x - D.tourist.position.x, D.dom.position.z - D.tourist.position.z);
@@ -249,6 +252,45 @@ export function createDom(ctx) {
       if (D.yellOn) { D.yellFlash -= dt; if (D.yellFlash <= 0) { D.yellOn = false; yellBtn.classList.remove('show'); D.tension = Math.min(1, D.tension + 0.25); } }
       drawUI();
       if (D.pull >= 1) win();
+    }
+    if (D.van && (D.state === 'win' || D.state === 'done') && D.driveOff == null) D.van.position.y = gy(D.van.position.x, D.van.position.z) + VAN_LIFT;   // Dec 20: pulled-out van sits on top of the dirt driveway, tyres not sunk
+    if (D.talkCam && D.dom && (D.state === 'win')) {
+      // Dec 20 (late): Shelly stands on the dirt beside the van (not inside it); camera sits just past Shelly, looking back at Dom's front
+      const vanP = D.van ? D.van.position : new THREE.Vector3(VAN[0], 0, VAN[1]);
+      const vanYaw = D.van ? D.van.rotation.y : VAN_YAW;
+      const vanC = new THREE.Vector3(0.2, 0, -0.1).applyAxisAngle(new THREE.Vector3(0, 1, 0), vanYaw).add(vanP);   // footprint centre
+      if (!D.talkSpot) {
+        // beside the van on the side facing Dom, 2.3 m out from the van's side, level with its middle
+        const side = new THREE.Vector3(1, 0, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), vanYaw);
+        if (side.x * (D.dom.position.x - vanC.x) + side.z * (D.dom.position.z - vanC.z) < 0) side.negate();
+        D.talkSpot = [vanC.x + side.x * 2.3, vanC.z + side.z * 2.3];
+      }
+      hero.x = D.talkSpot[0]; hero.z = D.talkSpot[1];
+      const dx = D.dom.position.x, dz = D.dom.position.z;
+      let sx = hero.x, sz = hero.z;
+      let vx = sx - dx, vz = sz - dz; const sep = Math.hypot(vx, vz);
+      if (sep < 0.5) { vx = 0; vz = 1; } else { vx /= sep; vz /= sep; }
+      const px = -vz, pz = vx;
+      const cx = sx + vx * 6.6 + px * 1.0, cz = sz + vz * 6.6 + pz * 1.0;   // past Shelly, offset to one side for a three-quarter view of Dom
+      D.cam = [cx, gy(cx, cz) + 3.0, cz, dx * 0.58 + vanC.x * 0.42, gy(dx, dz) + 0.9, dz * 0.58 + vanC.z * 0.42];
+      if (sep > 0.5 && !hero.dead) hero.yaw = Math.atan2(dx - sx, dz - sz);   // Shelly faces Dom while they talk
+    }
+    if (D.fiveT != null && D.dom) {   // five fingers forward: raise Dom's right arm toward the camera during "FIVE HUNDRED DOLLARS"
+      D.fiveT += dt;
+      const dur = 4.2, k = D.fiveT < dur ? Math.min(1, D.fiveT / 0.35) * Math.min(1, (dur - D.fiveT) / 0.4) : 0;
+      const ua = D.dom.getObjectByName('upperarm_r'), la = D.dom.getObjectByName('lowerarm_r'), hd = D.dom.getObjectByName('hand_r');
+      if (k > 0 && ua && ctx.camera) {
+        const cam = ctx.camera; const sh = ua.getWorldPosition(new THREE.Vector3());
+        const dir = cam.position.clone().sub(sh).normalize();
+        const parentQ = ua.parent.getWorldQuaternion(new THREE.Quaternion());
+        const localDir = dir.clone().applyQuaternion(parentQ.clone().invert());
+        // arm bones run along +Y toward the hand: rotate so +Y aims at the camera
+        const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), localDir);
+        ua.quaternion.slerp(q, k);
+        if (la) la.quaternion.slerp(new THREE.Quaternion(), k);
+        if (hd) hd.quaternion.slerp(new THREE.Quaternion(), k);
+      }
+      if (D.fiveT >= dur) D.fiveT = null;
     }
     if (D.dauber && D.dauber.visible) {
       D.dauberT = Math.min(1, D.dauberT + dt / 1.0);

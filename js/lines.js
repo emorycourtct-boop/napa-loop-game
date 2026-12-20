@@ -43,6 +43,8 @@ export const LINES = {
   shelly_m3_ditch_gear: { speaker: 'SHELLY', text: "I'm not walking through Maine in flippers.", file: 'audio/voice/level-2/shelly_m3_ditch_gear.mp3', audio: 'auto' },
   shelly_m4_one_moon: { speaker: 'SHELLY', text: "George, there's one moon. And nobody's coming off it to fuck you.", file: 'audio/voice/level-2/shelly_m4_one_moon.mp3', audio: 'auto' },
   shelly_m4_recap_10b: { speaker: 'SHELLY', text: "Then he shot it off again.", file: 'audio/voice/level-2/shelly_m4_recap_10b.mp3', audio: 'auto' },
+  shelly_m4_its_locked: { speaker: 'SHELLY', text: "It's locked!", file: 'audio/voice/level-2/shelly_m4_its_locked.mp3', audio: 'auto' },
+  shelly_m4_mary_hint: { speaker: 'SHELLY', text: "Mary doesn't take orders — I have to pay attention to what she wants to make and choose that.", file: 'audio/voice/level-2/shelly_m4_mary_hint.mp3', audio: 'auto' },
   shelly_m4_locked_door: { speaker: 'SHELLY', text: "I'll have to try Bill's shit hole. He probably has a spare key.", file: 'audio/voice/level-2/shelly_m4_locked_door.mp3', audio: 'auto' },
   shelly_m4_wheels_on_bus: { speaker: 'SHELLY', text: "...Is that 'The Wheels on the Bus'?", file: 'audio/voice/level-2/shelly_m4_wheels_on_bus.mp3', audio: 'auto' },
   shelly_m4_bus_dive: { speaker: 'SHELLY', text: "How is he driving with just a passport!!??", file: 'audio/voice/level-2/shelly_m4_bus_dive.mp3', audio: 'auto' },

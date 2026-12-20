@@ -12,7 +12,7 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { gltfLoader, keepLod0 } from './gltf.js';
 
 const JSON_DIR = 'data/cutscenes/';
-export const CUTSCENE_IDS = ['level1_opening', 'level1_egg_roll', 'level1_christine_defeat', 'level2_moose_intro', 'level2_four_hands_sunset', 'level2_four_hands_out_of_breath', 'level2_sunrise', 'level2_bus_crash', 'level2_post_elmo', 'level2_elmo_beef_transform', 'level2_taj_stairs_chase', 'level2_four_hands_chase_caught', 'level2_paul_reveal', 'level2_paul_reveal_missing', 'level2_paul_reveal_tail', 'level2_chase_beat_1', 'level2_chase_beat_2', 'level2_chase_beat_3', 'level2_chase_beat_4', 'final_level_ending'];
+export const CUTSCENE_IDS = ['level1_opening', 'level1_egg_roll', 'level1_christine_defeat', 'level2_moose_intro', 'level2_four_hands_sunset', 'level2_four_hands_out_of_breath', 'level2_sunrise', 'level2_bus_crash', 'level2_post_elmo', 'level2_elmo_beef_transform', 'level2_taj_stairs_chase', 'level2_four_hands_chase_caught', 'level2_paul_reveal', 'level2_paul_reveal_missing', 'level2_paul_reveal_tail', 'level2_chase_beat_1', 'level2_chase_beat_2', 'level2_chase_beat_3', 'level2_chase_beat_4', 'level2_george_nose_back', 'final_level_ending'];
 // The json files name models by their web path (web/models/...). Remaps for files the game ships under another name:
 // the Level 2 south woods ship as models/l2/woods_south.glb (0.66 MB slim copy of uncle_four_hands_woods_south_web.glb, same frame).
 const REMAP = { 'models/l2/uncle_four_hands_woods_south_web.glb': 'models/l2/woods_south.glb' };
@@ -161,6 +161,7 @@ const smokeLive = [];
 const keptMusic = [];   // music with continueAfterEnd, still looping after its cutscene ended   // smoke kept running after a cutscene ended (bus crash engine smoke)
 const cheapCache = new WeakMap();
 function cheapMaterial(old) {
+  if (old && /tinfoil/i.test(old.name || '')) return old;   // Dec 20: keep the metal foil shader so George's tinfoil hat reflects the environment (silver, not black)
   if (!old || !old.isMeshStandardMaterial) return old;
   if (cheapCache.has(old)) return cheapCache.get(old);
   const m = new THREE.MeshLambertMaterial({ map: old.map || null, color: old.color ? old.color.clone() : 0xffffff, emissive: old.emissive ? old.emissive.clone() : 0x000000, emissiveMap: old.emissiveMap || null,

@@ -5,7 +5,7 @@
 // pad (the token), Shelly grabs it ("Backpack! Backpack!"). Everything loads only when Shelly gets near her house.
 import * as THREE from 'three';
 
-const MENU = ['Lobster roll', 'Red hot dog', 'Fried clams', 'Whoopie pie', 'Italian sandwich', 'Birch beer', 'Fries', 'Chowder'];   // levels.md DECIDED defaults
+const MENU = ['Red hot dog', 'Whoopie pie', 'Chuckwich', 'Tuna salad rolls', 'Chicken salad rolls', 'Dagwood'];   // Dec 20: Lenny's 6 menu items   // levels.md DECIDED defaults
 const WIN_ORDERS = 5, MISSES = 3;          // tunable (story gives "3 misses"; the win count is a default)
 const T0 = 5.0, T_MIN = 2.6, T_STEP = 0.45; // seconds per order: the timer shrinks each order
 const LOAD_R = 55, TRIGGER_R = 1.6;
@@ -22,7 +22,7 @@ export function createMary(ctx) {
   const W = (lx, ly, lz) => new THREE.Vector3(PX + C * lx + S * lz, PY + ly, PZ - S * lx + C * lz);
   const WIN_POS = [3.0, 1.14, 4.175];                         // mary_takeout_window notes: house-local glTF position, rotation 0
   const SPOT = W(3.0, 0, 5.425);                              // customer_stand_spot (window-local 0,-0.75,1.25)
-  const M = { state: 'far', loaded: false, loading: false, t: 0, seq: null, seqI: 0, seqT: 0, misses: 0, done: 0, order: -1, orderT: 0, orderDur: T0,
+  const M = { state: 'far', loaded: false, loading: false, t: 0, seq: null, seqI: 0, seqT: 0, misses: 0, done: 0, failedOnce: false, order: -1, orderT: 0, orderDur: T0,
     insultT: 0, lastInsult: -1, hinge: null, hingeAngle: 0, hingeWant: 0, mary: null, maryMixer: null, dogs: [], pad: null, hasToken: false, tries: 0,
     lockedNow: false, retryReady: false, first: true };
   // ---------- UI: the menu board (tap targets), the call, the timer, misses ----------
@@ -150,7 +150,8 @@ export function createMary(ctx) {
   function endGameUI() { ui.classList.remove('show'); document.body.classList.remove('marygame'); }
   function fail() {   // 3 misses: "Next." and the window slams (retry)
     endGameUI(); M.state = 'failed'; M.retryReady = false;
-    runSeq([() => say('mary_m4_fail') * 0.5, () => { shutter(false, true); dogs('sit'); return 1.2; }, () => { M.lockedNow = false; M.retryReady = true; M.state = 'closed'; return 0; }]);
+    const firstFail = !M.failedOnce; M.failedOnce = true;
+    runSeq([() => say('mary_m4_fail') * 0.5, () => { shutter(false, true); dogs('sit'); return 1.2; }, () => firstFail ? Math.max(say('shelly_m4_mary_hint'), 5.0) + 0.3 : 0, () => { M.lockedNow = false; M.retryReady = true; M.state = 'closed'; return 0; }]);   // Dec 20: hint recording is 4.68 s
   }
   function win() {
     endGameUI(); M.state = 'won';
