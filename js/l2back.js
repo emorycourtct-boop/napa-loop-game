@@ -97,7 +97,7 @@ export function createBackHalf(ctx) {
   function swingLeg() {   // the moose leg does not break (it is Shelly's weapon from the moose, not a disposable body part)
     leg.swingT = 0.3; leg.restX = leg.obj.rotation.x;
     let hit = false;
-    for (const e of ctx.enemies()) {
+    for (const e of (typeof ctx.enemies === 'function' ? ctx.enemies() : ctx.enemies)) {   // level2 passes the enemies array (GGC-53: calling it as a function threw and froze the game)
       if (!e.group || e.state === 'dead') continue;
       const dx = e.x - hero.x, dz = e.z - hero.z, d = Math.hypot(dx, dz);
       if (d < 3.0) { ctx.hitEnemy(e, dx / (d || 1), dz / (d || 1)); hit = true; }

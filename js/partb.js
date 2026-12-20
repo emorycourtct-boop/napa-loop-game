@@ -17,7 +17,8 @@ export const PLACES = {
   clubDoor: { x: 317.445, z: -135.045 },  // main clubhouse door (clubhouse interior placement.json)
   clubDoorOut: { x: 319.773, z: -136.937 }, // approach point just outside the clubhouse door
   scubaShed: { x: 241.73, z: 3.02 },      // old spot: gear bench in the pool equipment shed (gear now sits inside the clubhouse)
-  parentsHouse: { x: 7.73, z: -6.23 },    // 20104 Napa Loop
+  parentsHouse: { x: 7.73, z: -6.23 },    // 20104 Napa Loop (centre of the house collider)
+  parentsDoor: { x: 15.6, z: -10.6 },     // front door + porch of 20104: the door sits in a recess at about (14.8, -10.7); the collider stops Shelly at x of about 17.9
   parentsPool: { x: -5.3, z: -2.7 },      // detected pool centre (20104 pool cage)
 };
 const CAVERN_OFFSET = new THREE.Vector3(0, -150, 0);   // the cavern lives far below the neighbourhood
@@ -73,7 +74,7 @@ export function installPartB(A) {
   if (hitBtn) hitBtn.textContent = 'HIT';
 
   const B = {
-    active: false, stage: 'off', hasScuba: false, houseDone: false, inCavern: false, depth: 0,
+    active: false, stage: 'off', hasScuba: false, houseDone: false, frankDone: false, inCavern: false, depth: 0,
     bossHits: 0, bossDefeated: false, portalOpen: false, gagT: 0, gagCount: 0, loaded: false, ended: false,
     marker: null, health: 100, invuln: 0, checkpointData: null,
   };
@@ -361,6 +362,7 @@ export function installPartB(A) {
   async function enterClub() {
     if (clubBusy || B.inClub) return;
     clubBusy = true; clubArmed = false;
+    clearBlur();
     await loadClub();
     await fadeTo(1);
     B.inClub = true;
@@ -438,6 +440,7 @@ export function installPartB(A) {
   function begin() {
     if (B.active) return;
     B.active = true; game.part = 'B';
+    clearBlur();
     $('partDone').classList.remove('show');
     loadAssets();
     B.stage = 'clubhouse';
@@ -457,19 +460,21 @@ export function installPartB(A) {
     if (game.preloadCutscene) game.preloadCutscene('level1_egg_roll');   // fetch the egg roll scene while he walks to the house
     B.stage = 'house';
     objective("Go to your parents' house.");
-    setMarker(PLACES.parentsHouse, "Parents' house");
+    setMarker(PLACES.parentsDoor, "Parents' house");
     checkpoint('scuba', { stage: 'house', x: hero.x, z: hero.z, scuba: true });
   }
 
   async function enterHouse() {
-    if (B.houseDone || B.inInterior) return;
+    if (B.inInterior || B.leavingInterior) return;
+    clearBlur();
+    if (B.houseDone) { document.body.classList.add('interior'); await goInside(); return; }   // went back in later: no second cutscene
     B.houseDone = true;
     checkpoint('house', { stage: 'house', x: hero.x, z: hero.z, scuba: B.hasScuba });
     document.body.classList.add('interior');
     await goInside();
     // Gavin's "Close the fucking door!" now plays inside Egg Roll v6 itself (0.7 s), so no separate call here (it doubled).
     const played = await trigger('level1_egg_roll', { house: '20104 Napa Loop', interior: 'models/l1/napa_loop_20104_interior_web.glb', note: 'Frank eats an egg roll; hook only' });
-    if (!played) { say('frank_m2_getting_hungry'); setTimeout(() => say('shelly_m2_youre_eating'), 3200); }
+    if (!played) { B.frankDone = true; say('frank_m2_getting_hungry'); setTimeout(() => say('shelly_m2_youre_eating'), 3200); }
   }
 
   function deckSpot() {
@@ -513,6 +518,12 @@ export function installPartB(A) {
       scene.add(grp); poolGavin = grp;
     }).catch((e) => console.warn('pool Gavin failed', e));
   }
+  // The pool blur has three parts (page class, water tint, timer). Always drop all three together.
+  function clearBlur() {
+    B.gagT = 0;
+    document.body.classList.remove('gag');
+    const d = $('diveBlur'); if (d) d.style.opacity = '0';
+  }
   function nogearGag() {
     showPoolGavin();
     B.gagCount++;
@@ -522,7 +533,7 @@ export function installPartB(A) {
     say(['gavin_m2_nogear_01', 'gavin_m2_nogear_02', 'gavin_m2_nogear_03'][Math.min(2, B.gagCount - 1)]);
   }
   function endGag() {
-    B.gagT = 0; $('diveBlur').style.opacity = '0';
+    clearBlur();
     const d = deckSpot(); hero.place(d.x, d.z, Math.atan2(PLACES.parentsPool.x - d.x, PLACES.parentsPool.z - d.z));
     hero.depth = 0; hero.swimming = false;
     say('shelly_m2_nogear_tank');
@@ -532,6 +543,7 @@ export function installPartB(A) {
 
   async function enterCavern(depth = 1.5) {
     await loadAssets();
+    clearBlur();
     B.inCavern = true; B.stage = B.bossDefeated ? 'portal' : 'cavern';
     setSurfaceVisible(false);
     cavern.visible = true;
@@ -630,6 +642,7 @@ export function installPartB(A) {
 
   function respawn(cp) {
     B.health = 100; B.invuln = 2;
+    clearBlur();
     if (game.freeRoamRespawn) game.freeRoamRespawn();
     if (!B.inCavern && !(cp && /^drain|^cavern/.test(cp.id))) {   // free-roam death on the surface: back to the last surface checkpoint
       const d0 = cp && cp.data ? cp.data : {};
@@ -687,21 +700,23 @@ export function installPartB(A) {
     if (B.gagT > 0) {
       B.gagT -= dt;
       hero.depth = Math.min(1.1, hero.depth + dt * 0.5);
-      if (B.gagT <= 0) endGag();
+      if (B.gagT <= 0) endGag(); else if (!isInParentsPool()) clearBlur();   // out of the pool some other way: drop the blur at once
       return;
     }
+    if (document.body.classList.contains('gag')) clearBlur();   // safety net: never leave the screen blurred
     // scuba pickup
     if (!(game.freeRoamDriving && game.freeRoamDriving())) clubDoorCheck();
     // enter-house trigger (after the gear, or anyway once near the house)
-    if (!B.houseDone && !(game.freeRoamDriving && game.freeRoamDriving())) {
-      const dh = Math.hypot(hero.x - PLACES.parentsHouse.x, hero.z - PLACES.parentsHouse.z);
+    // (measured from the real front door, covers the porch, doorstep and front walk; works before and after the Frank scene)
+    if (!(game.freeRoamDriving && game.freeRoamDriving())) {
+      const dh = Math.hypot(hero.x - PLACES.parentsDoor.x, hero.z - PLACES.parentsDoor.z);
       const dc = Math.hypot(hero.x - PLACES.clubDoor.x, hero.z - PLACES.clubDoor.z);
-      if (dh < 9 && dc >= 3.4) showDoor('OPEN DOOR', () => enterHouse());
+      if (dh < 7.5 && dc >= 3.4) showDoor('OPEN DOOR', () => enterHouse());
       else if (dc >= 3.4) showDoor(null, null);
     }
     // parents' pool
     if (hero.swimming && isInParentsPool()) {
-      if (!B.hasScuba) { if (B.gagT <= 0) nogearGag(); }
+      if (!B.hasScuba) { if (B.gagT <= 0 && B.frankDone) nogearGag(); }   // before the Frank scene the pool is just a pool (no blur, no Gavin, no gear objective)
       else enterCavern(1.5);
     } else if (hero.swimming) {
       // any other water: harmless. Nothing to do.
@@ -852,7 +867,7 @@ export function installPartB(A) {
 
   let clock = 0;
   function update(dt) {
-    if (!B.active || life.dead || B.ended) { if (B.active) updateArrow(); return; }
+    if (!B.active || life.dead || B.ended) { if (B.gagT <= 0 && document.body.classList.contains('gag')) clearBlur(); if (B.active) updateArrow(); return; }
     clock += dt;
     if (A.getMode() !== 'foot') return;
     if (B.inCavern) updateCavern(dt, clock); else if (B.inClub) updateClub(dt); else if (B.inInterior) updateInterior(dt); else if (B.loaded || true) updateSurface(dt);
@@ -869,8 +884,8 @@ export function installPartB(A) {
     async interior() { begin(); await loadAssets(); giveScuba(); hero.place(PLACES.parentsHouse.x + 9, PLACES.parentsHouse.z + 4, 0); await enterHouse(); },
     async pool() { begin(); await loadAssets(); giveScuba(); await enterHouse(); if (B.inInterior) { B.inInterior = false; interior.visible = false; for (const l of interiorLights) l.visible = false; scene.fog = savedInteriorLook.fog; scene.background = savedInteriorLook.bg; setSurfaceVisible(true); document.body.classList.remove('interior'); B.stage = 'pool'; } hero.place(PLACES.parentsPool.x + 4.5, PLACES.parentsPool.z + 1, 0); },
     async nogear() { begin(); await loadAssets(); hero.place(PLACES.parentsPool.x + 4.5, PLACES.parentsPool.z + 1, 0); },
-    async cavern() { begin(); await loadAssets(); giveScuba(); B.houseDone = true; await enterCavern(4); },
-    async boss() { begin(); await loadAssets(); giveScuba(); B.houseDone = true; await enterCavern(52); },
+    async cavern() { begin(); await loadAssets(); giveScuba(); B.houseDone = true; B.frankDone = true; await enterCavern(4); },
+    async boss() { begin(); await loadAssets(); giveScuba(); B.houseDone = true; B.frankDone = true; await enterCavern(52); },
     async hit1() { await stages.boss(); B.bossHits = 1; paintHits(); checkpoint('drain_1', { stage: 'cavern', hits: 1 }); },
     async hit2() { await stages.boss(); B.bossHits = 2; paintHits(); checkpoint('drain_2', { stage: 'cavern', hits: 2 }); },
     async portal() { await stages.boss(); B.bossHits = 3; finishBoss(); },
@@ -887,9 +902,11 @@ export function installPartB(A) {
   // ---------- cutscene hooks (js/cutscene.js) ----------
   game.csHooks = {
     interiorOffset: IO, interiorGroup: interior, interiorRoot: interior, cavernRoot: cavern,
-    eggRollBegin() { if (B.tableEgg) B.tableEgg.visible = false; if (B.tablePhone) B.tablePhone.visible = false; exitHint.style.display = 'none'; },
+    eggRollBegin() { clearBlur(); if (B.tableEgg) B.tableEgg.visible = false; if (B.tablePhone) B.tablePhone.visible = false; exitHint.style.display = 'none'; },
     // end state of the egg roll (also after SKIP): Shelly by the table facing the lanai glass door, objective "Go to the pool"
     eggRollEnd(p) {
+      B.frankDone = true;   // the pool gag and the scuba objective can fire from now on
+      clearBlur();
       if (B.tableEgg) B.tableEgg.visible = true;   // Gavin took his phone with him; the egg roll plate stays
       hero.place(IO.x + p.x, IO.z + p.z, p.yaw); hero.group.visible = true;
       const o = p.objective || {}; B.objectiveId = o.id || 'go_to_pool';
@@ -925,7 +942,7 @@ export function installPartB(A) {
     get blocked() { return life.dead || B.ended || B.gagT > 0; },
     mapMarkers() {
       if (B.inCavern || B.inInterior || B.inClub) return [];
-      const out = [{ ...PLACES.parentsHouse, label: "Parents' house", kind: 'home' }];   // marked from the start of Level 1
+      const out = [{ ...PLACES.parentsDoor, label: "Parents' house", kind: 'home' }];   // marked from the start of Level 1
       if (B.marker && B.marker.label !== "Parents' house") out.push(B.marker);
       // scuba gear (clubhouse): only after the failed no-gear dive, and gone once he has the gear
       if (B.nogearSeen && !B.hasScuba && !(B.marker && B.marker.label === 'Clubhouse: scuba gear')) out.push({ ...PLACES.clubDoor, label: 'Clubhouse: scuba gear' });

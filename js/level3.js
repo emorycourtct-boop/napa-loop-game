@@ -45,7 +45,7 @@ const TOKENS = [
   { id: 'pad', name: "MARY'S ORDER PAD", short: 'ORDER PAD', file: 'mary_order_pad_web.glb', scale: 1.0, off: [-0.014, 0, -0.012], yaw: 0, pos: [3.3, 0.97, -22.86], from: [3.3, 0.05, -21.9], placed: "MARY'S ORDER PAD PLACED", where: 'the kitchen counter' },
   { id: 'nozzle', name: "JIM'S BRASS NOZZLE", short: 'HOSE NOZZLE', file: 'coiled_hose_token_web.glb', scale: 0.4, off: [0, 0.0122, 0], yaw: 0.6, pos: [-1.55, 0.51, -28.0], from: [-1.55, 0.03, -27.0], placed: "JIM'S BRASS NOZZLE PLACED", where: 'the lanai, between the chairs' },
   { id: 'bonbon', name: "MORT'S BON BON", short: 'BON BON', file: 'mort_bon_bon_web.glb', scale: 2.25, off: [0, 0, 0], yaw: 0, pos: [-3.45, 4.2, -14.3], from: [-2.9, 3.3, -14.3], placed: "MORT'S BON BON PLACED", where: 'the master bath vanity upstairs' },
-  { id: 'dauber', name: "DOM'S BINGO DAUBER", short: 'BINGO DAUBER', file: 'dom_bingo_dauber_web.glb', scale: 1.0, off: [0, 0, 0], yaw: 0, pos: [-3.49, 3.9, -25.9], from: [-3.0, 3.3, -25.9], placed: "DOM'S BINGO DAUBER PLACED", where: 'the upstairs bedroom nightstand' },
+  { id: 'dauber', name: "DOM'S BINGO DAUBER", short: 'BINGO DAUBER', file: 'dom_bingo_dauber_web.glb', scale: 1.0, off: [0, 0, 0], yaw: 0, pos: [-3.49, 3.9, -25.9], from: [-2.8, 3.3, -25.95], placed: "DOM'S BINGO DAUBER PLACED", where: 'the upstairs bedroom nightstand' },
 ];
 // [model, x, z, yaw, scale]: front yard (z -10..0), both side yards (windows), and out back past the screened lanai (z < -31)
 const DRESS = [
@@ -367,7 +367,10 @@ async function main() {
     for (const id of ['l3Tokens', 'l3Arrow']) $(id).classList.remove('on');
     $('subtitle').classList.remove('show');
     const sp = Number(params.get('creditsSpeed')) || 1;
-    creditsRef = playCredits({ muted: !sfx.on, speed: sp });
+    // End Credits are silent for now (Lenny will supply the music): no track is loaded, and any voice/effect audio is stopped.
+    if (voiceAudio) { try { voiceAudio.pause(); } catch (e) {} voiceAudio = null; }
+    if (sfx.ctx && sfx.ctx.suspend) sfx.ctx.suspend().catch(() => {});
+    creditsRef = playCredits({ muted: true, musicUrl: null, speed: sp });
     await sleep(1300); fade.classList.remove('on');
   }
 

@@ -386,10 +386,11 @@
     ]
    },
    "interact_from": [
-    -3.0,
+    -2.8,
     3.3,
-    -25.9
-   ]
+    -25.95
+   ],
+   "access": "interact_from moved to x -2.8, z -25.95 (0.45 m clear of the bed and nightstand) so a 0.30 m body fits."
   }
  ],
  "lanai_layout": {
@@ -604,6 +605,7 @@
    "landing_to_bath_door": 0.36,
    "landing_to_vanity": 0.34,
    "gavin_stand_to_front_door": 0.31
-  }
+  },
+  "second_pass_2026_12_20": "Loft loveseat moved from the hall-bath doorway to the west wall (-3.34,21.78); loft|bedroom 3 partition moved to z -23.0 and bedroom 2 door widened to a clean 0.8 m gap (z -22.1..-22.9) so no wall cuts it; loft bookshelves moved to the partition west of the bedroom 3 door; bedroom 2 dresser moved east; garage water heater moved off the laundry door; living plant moved out of the lanai slider opening; kitchen peninsula counter trimmed and bar stools nudged so the dining room is reachable. Full audit of 12 doorways + all rooms at 0.30 m: 0 failures."
  }
 }
