@@ -1448,7 +1448,7 @@ async function main() {
   function stepChase(dt) {
     if (story.stage === 'hasLight' && !interiorOn && mode === 'foot') startChase();
     if (!chase.active) return;
-    if (ghChase && ghChase.caught()) { ghChase.step(dt); return; }
+    if (ghChase && (ghChase.caught() || ghChase.inCutaway())) { ghChase.step(dt); return; }
     story.chaseLineT -= dt; if (ghChase && ghChase.linesBusy()) story.chaseLineT = Math.max(story.chaseLineT, 3);   // let the drop lines finish first
     if (story.chaseLineT <= 0) { say(CHASE_LINES[story.chaseLineI % CHASE_LINES.length]); story.chaseLineI++; story.chaseLineT = 6.5; }
     // progress: distance Shelly has covered since the chase began
@@ -1463,7 +1463,7 @@ async function main() {
       const sp = Math.min(FH_RUN, d / dt * 0.5 + 2.0) * (d > 14 ? 1.25 : 1);   // catches up when far behind
       fourHands.x += dx / d * sp * dt; fourHands.z += dz / d * sp * dt;
       fourHands.yaw = Math.atan2(dx, dz);
-    } else if (mode === 'foot' && !hero.swimming && story.caught <= 0 && !(ghChase && ghChase.running())) {
+    } else if (mode === 'foot' && !hero.swimming && story.caught <= 0 && !ghChase) {
       story.caught = 2.5; hero.hurt(6, fourHands.x, fourHands.z, 7); sfx.hurt(); if (hero.health <= 0) killHero();
     }
     story.caught -= dt;
@@ -1524,11 +1524,13 @@ async function main() {
     // Sunrise v4 (Dec 19): Shelly throws the flashlight away at the end (onEnd.flashlight held:false, thrown:true), also when skipped
     story.hasLight = false; story.lightOn = false; if (heldModel) heldModel.visible = false;
     story.objectiveId = 'go_to_taj_ma_paul'; story.stage = 'free'; setObjective(OBJ_TAJ);
+    document.body.classList.remove('ghchase');
   }
   function startChaseEnd() {
     if (story.chaseEndStarted) return;
     story.chaseEndStarted = true;
     chase.active = false; chase.ended = true; story.stage = 'chaseEnd';
+    document.body.classList.add('ghchase');   // Dec 20: controls stay hidden through out-of-breath + sunrise; normal control only after the sun comes up
     story.part2 = true; streamHouses(hero.x, hero.z); streamCars(hero.x, hero.z);   // Part 2 houses/cars load while the two scenes play
     railsOn = false; setObjective(''); arrow.visible = false; hudArrow.style.display = 'none';
     const hide = [hero.group, fourHands.group, moose.group, alicia.group, ...enemies.filter((e) => e.state !== 'dead').map((e) => e.group)].filter(Boolean);
@@ -2129,6 +2131,83 @@ async function main() {
     story.stage = 'tajInterior'; story.objectiveId = 'taj_interior';
   }
   }
+  // Dec 20 chase overhaul: cutaway beat staging. Lit medium shot of Shelly + Four Hands (+ tackle box on beat 3), fog pushed back.
+  let chaseCutCam = null, chaseCutFH = null; const _cutRay = new THREE.Raycaster(), _cutO = new THREE.Vector3(), _cutD = new THREE.Vector3();
+  const chaseCutLight = new THREE.PointLight(0xfff0d0, 0, 16, 1.2); scene.add(chaseCutLight);
+  let chaseCutSaved = null;
+  // cutaway: hide only the fern/bush instances standing between the cutaway camera and the two characters, restore after
+  let cutFoliageSaved = [];
+  const _fm = new THREE.Matrix4(), _fp = new THREE.Vector3(), _fs = new THREE.Vector3(), _fq = new THREE.Quaternion();
+  function hideCutFoliage(cx, cz, A, B) {
+    restoreCutFoliage();
+    const segs = [A, B];
+    scene.traverse((o) => {
+      if (!o.isInstancedMesh || !o.visible) return;
+      const mn = o.material && o.material.name;
+      if (mn !== 'woods_foliage' && mn !== 'site_foliage') return;
+      for (let i = 0; i < o.count; i++) {
+        o.getMatrixAt(i, _fm); _fp.setFromMatrixPosition(_fm);
+        const wp = _fp.clone().applyMatrix4(o.matrixWorld);
+        let hit = false;
+        for (const [tx, tz] of segs) {
+          const dx = tx - cx, dz = tz - cz, L2 = dx * dx + dz * dz; if (L2 < 0.01) continue;
+          const t = ((wp.x - cx) * dx + (wp.z - cz) * dz) / L2;
+          if (t < 0.05 || t > 0.97) continue;
+          const d = Math.hypot(wp.x - (cx + dx * t), wp.z - (cz + dz * t));
+          if (d < 2.2) { hit = true; break; }
+        }
+        if (hit) { cutFoliageSaved.push([o, i, _fm.clone()]); _fm.decompose(_fp, _fq, _fs); _fs.set(0.0001, 0.0001, 0.0001); _fm.compose(_fp, _fq, _fs); o.setMatrixAt(i, _fm); o.instanceMatrix.needsUpdate = true; }
+      }
+    });
+  }
+  function restoreCutFoliage() { for (const [o, i, m] of cutFoliageSaved) { o.setMatrixAt(i, m); o.instanceMatrix.needsUpdate = true; } cutFoliageSaved = []; }
+  function setChaseCutaway(on, beat) {
+    if (on) {
+      chaseCutSaved = { fogNear: scene.fog.near, fogFar: scene.fog.far, hemi: hemiL ? hemiL.intensity : 0, sun: sunL ? sunL.intensity : 0 };
+      scene.fog.near = 30; scene.fog.far = 140;
+      if (hemiL) hemiL.intensity = Math.max(hemiL.intensity, 1.3);
+      if (sunL) sunL.intensity = Math.max(sunL.intensity, 0.9);
+      // portrait phones have a narrow horizontal view, so shoot along the chase line from behind Four Hands (or ahead of Shelly),
+      // slightly off to one side: Shelly, Four Hands and the obstacle line up in depth and all stay in frame
+      // stage Four Hands close behind Shelly (about 3.2 m) so both read clearly in a medium shot; put him back after the cutaway
+      {
+        let sx = hero.x - fourHands.x, sz = hero.z - fourHands.z; const sl = Math.hypot(sx, sz);
+        if (sl > 3.2) { if (!chaseCutFH) chaseCutFH = [fourHands.x, fourHands.z]; sx /= sl; sz /= sl; fourHands.x = hero.x - sx * 1.4 + sz * 2.0; fourHands.z = hero.z - sz * 1.4 - sx * 2.0;   // beside Shelly (2 m to the side, 1.4 m behind), so neither hides the other
+          if (fourHands.group) { fourHands.group.position.x = fourHands.x; fourHands.group.position.z = fourHands.z; fourHands.group.position.y = groundAt(fourHands.x, fourHands.z); } }
+      }
+      let fx = hero.x - fourHands.x, fz = hero.z - fourHands.z; const fl = Math.hypot(fx, fz);
+      if (fl < 0.5) { fx = Math.sin(hero.yaw); fz = Math.cos(hero.yaw); } else { fx /= fl; fz /= fl; }
+      const rx = fz, rz = -fx;
+      const mx = (hero.x + fourHands.x) / 2, mz = (hero.z + fourHands.z) / 2, my = groundAt(mx, mz);
+      const clear = (x, z, tx, tz) => { const cy = groundAt(x, z) + 2.2; _cutD.set(tx - x, (my + 1.0) - cy, tz - z); const L = Math.hypot(_cutD.x, _cutD.z); _cutD.normalize(); _cutRay.set(_cutO.set(x, cy, z), _cutD); _cutRay.far = Math.max(0.5, L - 0.8); return !_cutRay.intersectObjects(camBlockers, true).length; };
+      // candidate spots all around the pair, scored by how much foliage sits between the camera and each character's chest
+      const cands = [];
+      for (const R of [9.5, 11.5]) for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6; cands.push([mx + Math.sin(a) * R, mz + Math.cos(a) * R]); }
+      const blockers = [...camBlockers, ...scene.children.filter((o) => o.isInstancedMesh || /bush|fern|foliage|shrub/i.test(o.name || ''))];
+      const chest = (x, z) => new THREE.Vector3(x, groundAt(x, z) + 1.15, z);
+      const occ = (cx, cy, cz, tx, tz) => { const t = chest(tx, tz); const d = t.clone().sub(_cutO.set(cx, cy, cz)); const L = d.length(); _cutRay.set(_cutO, d.normalize()); _cutRay.far = Math.max(0.3, L - 0.5); return _cutRay.intersectObjects(blockers, true).length; };
+      let best = null;
+      for (const [px, pz] of cands) {
+        const py = Math.max(my + 3.4, groundAt(px, pz) + 3.0);
+        let score = occ(px, py, pz, hero.x, hero.z) * 2 + occ(px, py, pz, fourHands.x, fourHands.z) * 2;
+        // mild preference: behind Four Hands, or ahead of Shelly on the jigs beat
+        const vx = px - mx, vz = pz - mz; const along = (vx * fx + vz * fz) / (Math.hypot(vx, vz) || 1);
+        score += (beat === 2 ? along < 0.3 : along > -0.3) ? 0.5 : 0;
+        if (!best || score < best.score) best = { px, py, pz, score };
+      }
+      const cx = best.px, cz = best.pz;
+      chaseCutCam = [cx, best.py, cz, mx, my + 0.9, mz];
+      hideCutFoliage(cx, cz, [hero.x, hero.z], [fourHands.x, fourHands.z]);
+      chaseCutLight.position.set(cx + (mx - cx) * 0.35, my + 3.2, cz + (mz - cz) * 0.35); chaseCutLight.intensity = 30;
+      camInit = false;
+    } else {
+      chaseCutCam = null; chaseCutLight.intensity = 0;
+      restoreCutFoliage();
+      if (chaseCutFH) { fourHands.x = chaseCutFH[0]; fourHands.z = chaseCutFH[1]; chaseCutFH = null; if (fourHands.group) { fourHands.group.position.x = fourHands.x; fourHands.group.position.z = fourHands.z; fourHands.group.position.y = groundAt(fourHands.x, fourHands.z); } }
+      if (chaseCutSaved) { scene.fog.near = chaseCutSaved.fogNear; scene.fog.far = chaseCutSaved.fogFar; if (hemiL) hemiL.intensity = chaseCutSaved.hemi; if (sunL) sunL.intensity = chaseCutSaved.sun; chaseCutSaved = null; }
+      camInit = false;
+    }
+  }
   ghChase = createChaseGame({
     scene, loader: gltfLoader(), BASE, hero, say, groundAt, fourHands, sfx,
     progress: () => chase.walked || 0, heroPos: () => [+hero.x.toFixed(1), +hero.group.position.y.toFixed(1), +hero.z.toFixed(1)], chaseActive: () => chase.active,
@@ -2141,7 +2220,21 @@ async function main() {
       if (fourHands.group) { fourHands.group.rotation.x = 0; fourHands.group.rotation.z = 0; }
       story.hasLight = true; story.lightOn = true; if (heldModel) heldModel.visible = true; setDusk(2);
     },
+    cutaway: (on, beat) => setChaseCutaway(on, beat),
     caughtCutsceneId: () => chaseCaughtCutsceneId,
+    playBeatScene: (id, beat, done, fail) => {   // Dec 20: approved GLB cutaway beats, played like the caught cutscene
+      const hide = [hero.group, fourHands.group, moose.group, alicia.group, ...enemies.filter((e) => e.state !== 'dead').map((e) => e.group)].filter(Boolean);
+      const shown = hide.map((o) => [o, o.visible]);
+      fadeEl.style.transition = 'opacity .25s'; fadeEl.style.opacity = '1';
+      setTimeout(() => {
+        playCutscene(id, () => {
+          for (const [o, v] of shown) o.visible = v;
+          done();
+          fadeEl.style.opacity = '0'; setTimeout(() => { fadeEl.style.transition = ''; }, 900);
+        }, { anchor: { x: CS_SHIFT.x, y: CS_SHIFT.y, z: CS_SHIFT.z, yaw: 0 }, hide, groundAt, chain: false })
+          .catch((e) => { console.warn('chase beat cutscene failed', id, e); for (const [o, v] of shown) o.visible = v; fadeEl.style.opacity = '0'; fail(); });
+      }, 260);
+    },
     playCaughtCutscene: (id, done) => {   // fade the chase to black, play the catch scene at its fixed spot (shifted like the chase end), then reset
       const hide = [hero.group, fourHands.group, moose.group, alicia.group, ...enemies.filter((e) => e.state !== 'dead').map((e) => e.group)].filter(Boolean);
       const shown = hide.map((o) => [o, o.visible]);
@@ -2305,9 +2398,10 @@ async function main() {
       if (((ctl().attack && !attackWas) || attackLatch) && (story.fightOn || enemyEngaged || (boss.active && !boss.asleep) || (back && (back.holdsLeg() || back.inDogFight())))) heroPunch();
       attackLatch = false;
       attackWas = ctl().attack;
-      if (ghChase && chase.active && (ghChase.running() || ghChase.caught())) {   // Guitar Hero chase: Shelly runs on rails by himself
+      if (chase.ended && !story.sunriseDone) mv = { x: 0, y: 0, len: 0 };   // Dec 20: no control between beat 4 and the end of the sunrise
+      if (ghChase && chase.active) {   // Guitar Hero chase mini-game is the whole scene: no player steering; Shelly runs on rails by himself only while the note track plays
         const n = nearestOnPath(hero.x, hero.z); const ty = Math.atan2(n.tx, n.tz);
-        mv = ghChase.caught() ? { x: 0, y: 0, len: 0 } : { x: 0, y: 1, len: 1 }; moveYawChase = ty; hero.sprinting = true;
+        mv = ghChase.running() ? { x: 0, y: 1, len: 1 } : { x: 0, y: 0, len: 0 }; moveYawChase = ty; hero.sprinting = ghChase.running();
       }
       if (stepOutT > 0 || (started && introStage === 0)) { stepOutT -= dt; mv = { x: 0, y: 0.6, len: 0.6 }; camYaw = SPAWN_YAW; }   // walking out of the tree trunk
       if ((back && back.locked()) || mary.locked() || jim.locked() || chuck.locked() || mort.locked() || dom.locked()) mv = { x: 0, y: 0, len: 0 };
@@ -2407,6 +2501,7 @@ async function main() {
   const _mcp = new THREE.Vector3(), _mcl = new THREE.Vector3(), _mct = new THREE.Vector3();
   function updateCamera(dt) {
     stepSpotCam(dt);
+    if (chaseCutCam) { const c = chaseCutCam; camera.position.set(c[0], c[1], c[2]); camera.lookAt(c[3], c[4], c[5]); return; }
     if (camOverride) { camera.position.set(camOverride[0], camOverride[1], camOverride[2]); camera.lookAt(camOverride[3], camOverride[4], camOverride[5]); return; }
     const mc = mode === 'foot' && (mary.camShot() || jim.camShot() || chuck.camShot() || mort.camShot() || dom.camShot());   // Mary's takeout window: look in over Shelly's shoulder
     if (mc) { const k = Math.min(1, dt * 4); camera.position.lerp(_mcp.set(mc[0], mc[1], mc[2]), k); _mcl.lerp(_mct.set(mc[3], mc[4], mc[5]), camInit ? k : 1); camera.lookAt(_mcl); camInit = true; return; }
@@ -2509,7 +2604,7 @@ async function main() {
     view(v) { camOverride = v; },
     turret() { const v = vehicles.find((w) => w.turret); const T = v.turret; return T && T.yaw ? { yaw: +T.yawA.toFixed(3), pitch: +T.pitchA.toFixed(3), shots: T.shots, target: T.target ? { x: +T.target.x.toFixed(1), z: +T.target.z.toFixed(1) } : null } : null; },
     georgeDogsDefeated: () => startTajStairsChase(),
-    chaseGame: () => ghChase && ghChase.debug(), chaseTap: () => ghChase && ghChase.hitTap(), set chaseCaughtCutscene(id) { chaseCaughtCutsceneId = id; },
+    chaseGame: () => ghChase && ghChase.debug(), chaseBeatVideo: (i, on) => ghChase && ghChase.setBeatVideo(i, on), chaseCutCam: () => chaseCutCam, chaseTap: () => ghChase && ghChase.hitTap(), set chaseCaughtCutscene(id) { chaseCaughtCutsceneId = id; },
     back: () => back, backDbg: () => back && ({ topic: back.debug.topic(), leg: back.debug.leg(), bill: back.debug.bill(), taj: back.debug.taj(), hermit: back.debug.hermit() }),
     elmo: () => ({ sub: ($('subtitle') || {}).dataset ? $('subtitle').dataset.key : '', active: boss.active, state: boss.state, phase: boss.phase, hp: +boss.hp.toFixed(1), checkpoint: boss.checkpoint, asleep: boss.asleep, keyTaken: boss.keyTaken, held: !!boss.held,
       canGrab: boss.canGrab, canTakeKey: boss.canTakeKey, meatLoaded: !!boss.meat, meatVisible: !!(boss.meat && boss.meat.visible), humanVisible: !!(boss.human && boss.human.visible), bottles: boss.bottles.length,

@@ -173,6 +173,10 @@ async function main() {
   const doorPivot = exterior.scene.getObjectByName('front_door_20552_pivot');
   // the ending cutscene hides these five while it plays (the game shows them the rest of the time)
   const cutsceneHide = ['int_kitchen_coffee_maker', 'int_kitchen_toaster', 'int_living_sofa_throw', 'int_living_sofa_pillow_04', 'int_living_sofa_pillow_05'].map((n) => interior.scene.getObjectByName(n)).filter(Boolean);
+  // The master bedroom door is part of the house model (closed pose = rest pose). The game keeps it swung open so the walk grid matches what you see;
+  // the ending cutscene (v2, bedroom) animates this same node, so it is put back to the closed pose right before the cutscene starts.
+  const masterDoor = interior.scene.getObjectByName('int_master_door_pivot');
+  if (masterDoor) masterDoor.rotation.y = -1.72;
 
   // ---------- state ----------
   const P = { x: SPAWN.x, y: SPAWN.y, z: SPAWN.z, gy: SPAWN.y };
@@ -316,10 +320,11 @@ async function main() {
     finaleKind = 'cutscene';
     // the cutscene brings its own Shelly, Gavin, Destiny and hinged front door; the game's copies are hidden while it plays
     const hide = [hero.group, gavin.root, destiny.root, doorPivot, ...cutsceneHide].filter(Boolean);
+    if (masterDoor) masterDoor.rotation.set(0, 0, 0);   // closed: the cutscene's door keys start from this pose
     fade.classList.remove('on');
     await new Promise((resolve) => {
       const done = () => { fade.style.transition = 'none'; fade.classList.add('on'); void fade.offsetWidth; fade.style.transition = ''; resolve(); };   // black behind the credits so the house never flashes
-      playCutscene('final_level_ending', done, { anchor: { x: 0, y: 0, z: 0, yaw: 0 }, hide, scene, camera, renderer, chain: false })
+      playCutscene('final_level_ending', done, { anchor: { x: 0, y: 0, z: 0, yaw: 0 }, hide, world: interior.scene, scene, camera, renderer, chain: false })
         .catch((err) => { console.warn('ending cutscene failed', err); done(); });
     });
   }

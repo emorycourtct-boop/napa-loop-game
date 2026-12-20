@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { playCutscene, cutsceneState } from './cutscene.js';
 
 // Level 2 back half + Dec 19 extras (missions.md Mission 2 step 4, Mission 3 steps 2, 14-27; level2_part2_layout.json).
 // Lazy-loads Bill's basement, the Taj Ma"Paul" interior, George + his dogs, the Supercharger and the moose leg only when needed,
@@ -347,6 +348,53 @@ export function createBackHalf(ctx) {
     W.gain.gain.setTargetAtTime(target, W.ctx.currentTime, 0.3);
   }
 
+
+  // ---------- level2_paul_reveal v2 (Cutscene Director, approved by Lenny Dec 20) replaces the old scripted beats ----------
+  const tokenCount = () => Object.keys(story.tokens || {}).length;
+  function paulReveal(returning) {
+    if (T.revealPlaying || !T.obj) return;
+    T.revealPlaying = true; T.locked = true;
+    if (!returning) { T.showered = true; hero.health = 100; toast('SHOWER: HEALTH FULL', 1600); }
+    const missing = !returning && tokenCount() < 5;
+    const id = returning ? 'level2_paul_reveal_tail' : missing ? 'level2_paul_reveal_missing' : 'level2_paul_reveal';
+    const hide = [hero.group, T.paul, T.portalFx].filter(Boolean);
+    const shown = hide.map((o) => [o, o.visible]);
+    let healthSet = false;
+    const watch = setInterval(() => {   // t = 19.6 s: the stair fall sets Shelly to exactly 50% health
+      const st = cutsceneState && cutsceneState();
+      if (!returning && st && st.id && String(st.id).startsWith('level2_paul_reveal') && st.t >= 19.6 && !healthSet) { healthSet = true; hero.health = 50; }
+    }, 100);
+    if (T.keptAtv) { T.keptAtv.removeFromParent(); T.keptAtv = null; }   // a replay replaces the parked ATV
+    if (T.keptGlow) { T.keptGlow.removeFromParent(); T.keptGlow = null; }
+    playCutscene(id, (r) => {
+      clearInterval(watch);
+      const ad = (r && r.adopted) || {};
+      if (ad.atv) { T.keptAtv = ad.atv.object; const c = T.keptAtv.getObjectByName('paul_atv_col'); if (c) c.visible = false; }
+      const glowActive = !(missing || (!returning && tokenCount() < 5));
+      if (ad.portal_glow) { if (glowActive) T.keptGlow = ad.portal_glow.object; else ad.portal_glow.object.removeFromParent(); }
+      for (const [o, v] of shown) o.visible = v;
+      T.revealPlaying = false;
+      hero.health = 50;   // also on skip
+      T.fell = true;
+      const p = tW(-0.95, 0, -9.15); hero.place(p.x, p.z, 3.534); hero.groundY = TAJ_OFF.y;
+      ctx.setCamYaw(3.534); ctx.camReset();
+      if (T.paul) { T.paul.visible = true; T.paul.position.copy(tW(-2.0, 0, -11.2)); T.paul.rotation.y = 0; T.paulStage = 3; }
+      const door = T.obj.getObjectByName('basement_door_hinge');
+      const cold = missing || (!returning && tokenCount() < 5);
+      if (cold) {
+        T.portalOpen = false; T.portalCold = true; if (T.portalFx) T.portalFx.visible = false;
+        story.objectiveId = 'find_missing_tokens'; story.missingTokensMarked = true;
+        toast('THE FIREPLACE STAYS COLD: FIND THE MISSING TOKENS', 2600);
+      } else {
+        T.portalOpen = true; T.portalCold = false; if (T.portalFx) T.portalFx.visible = true;
+        story.objectiveId = 'fireplace_portal';
+      }
+      story.checkpoint = 'taj_paul_reveal';
+      T.locked = false;
+    }, { anchor: { x: TAJ_OFF.x, y: TAJ_OFF.y, z: TAJ_OFF.z, yaw: 0 }, world: T.obj, hide, chain: false, startAt: returning ? 121.0704069999999 : 0, adopt: ['atv', 'portal_glow'] })
+      .catch((e) => { console.warn('paul reveal cutscene failed', e); clearInterval(watch); for (const [o, v] of shown) o.visible = v; T.revealPlaying = false; T.locked = false; });
+  }
+
   // scripted beats: shower -> stair fall -> Paul robe reveal -> recap -> portal
   let beatQ = [], beatT = 0;
   function runBeats(list) { beatQ = list.slice(); beatT = 0; }
@@ -371,6 +419,7 @@ export function createBackHalf(ctx) {
     ['shelly_m4_recap_13', "I'm forty-five and I live with my parents.", 'paul_m4_not_good_shit', 'Not good shit.'],
   ];
   function shower() {
+    if (!T.showered && !T.revealPlaying) { paulReveal(false); return; }
     if (T.showered) return; T.showered = true; T.locked = true;
     hero.health = 100; toast('SHOWER: HEALTH FULL', 1600);
     runBeats([
@@ -452,6 +501,7 @@ export function createBackHalf(ctx) {
       const [lx, lz] = tL(hero.x, hero.z); const gy = hero.groundY - TAJ_OFF.y;
       if (T.locked) return '';
       if (T.portalOpen && Math.hypot(lx - MK.hearth[0], lz - MK.hearth[2]) < 2.2) return 'ENTER PORTAL';
+      if (T.portalCold && !T.portalOpen && tokenCount() >= 5 && T.paul && Math.hypot(hero.x - T.paul.position.x, hero.z - T.paul.position.z) < 2.6) return 'TALK TO PAUL';
       if (!T.showered && gy > 1.5 && Math.hypot(lx - MK.shower[0], lz - MK.shower[2]) < 2.0) return 'SHOWER';
       if (T.doorL && gy > -0.3 && gy < 1.5 && Math.hypot(lx - 2.5, lz + 12.3) < 2.6 && lz > -12.6) return T.doorsOpen ? 'CLOSE DOORS' : 'OPEN DOORS';
       if (lz > -1.0 && Math.abs(lx) < 1.4) return 'EXIT';
@@ -491,6 +541,7 @@ export function createBackHalf(ctx) {
     else if (l === "TAKE PAUL'S KEY") takePaulKey();
     else if (l === 'SHOWER') shower();
     else if (l === 'ENTER PORTAL') completeLevel();
+    else if (l === 'TALK TO PAUL') paulReveal(true);
     else if (l === 'OPEN DOORS' || l === 'CLOSE DOORS') { T.doorsOpen = !T.doorsOpen; sfx.crash(0.08); if (T.doorsOpen && !T.coosSaid) { T.coosSaid = true; T.doorOpenT = 0; setTimeout(() => voice('shelly_m4_coos_reveal', 'Shelly', 'How did Coos get in here?'), 900); } }
     return true;
   }

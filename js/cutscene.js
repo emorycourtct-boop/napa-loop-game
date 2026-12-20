@@ -12,7 +12,7 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { gltfLoader, keepLod0 } from './gltf.js';
 
 const JSON_DIR = 'data/cutscenes/';
-export const CUTSCENE_IDS = ['level1_opening', 'level1_egg_roll', 'level1_christine_defeat', 'level2_moose_intro', 'level2_four_hands_sunset', 'level2_four_hands_out_of_breath', 'level2_sunrise', 'level2_bus_crash', 'level2_post_elmo', 'level2_elmo_beef_transform', 'level2_taj_stairs_chase', 'level2_four_hands_chase_caught', 'final_level_ending'];
+export const CUTSCENE_IDS = ['level1_opening', 'level1_egg_roll', 'level1_christine_defeat', 'level2_moose_intro', 'level2_four_hands_sunset', 'level2_four_hands_out_of_breath', 'level2_sunrise', 'level2_bus_crash', 'level2_post_elmo', 'level2_elmo_beef_transform', 'level2_taj_stairs_chase', 'level2_four_hands_chase_caught', 'level2_paul_reveal', 'level2_paul_reveal_missing', 'level2_paul_reveal_tail', 'level2_chase_beat_1', 'level2_chase_beat_2', 'level2_chase_beat_3', 'level2_chase_beat_4', 'final_level_ending'];
 // The json files name models by their web path (web/models/...). Remaps for files the game ships under another name:
 // the Level 2 south woods ship as models/l2/woods_south.glb (0.66 MB slim copy of uncle_four_hands_woods_south_web.glb, same frame).
 const REMAP = { 'models/l2/uncle_four_hands_woods_south_web.glb': 'models/l2/woods_south.glb' };
@@ -154,7 +154,7 @@ function modelPaths(cs, skip = new Set()) {
 // a world model that only the preview tool draws (the game already has its own terrain): gameLoaded true, a retired l2p2 tile, or a file marked missing
 function previewOnlyWorld(w) { return !w || w.gameLoaded === true || w.exists === false || /\/l2p2\/tile_\d+_\d+/.test(w.model || ''); }
 const loadSound = loadVoice;
-function musicEntries(cs) { return (cs.audio || []).filter((a) => a.kind === 'music' && a.owner === 'cutscene' && a.file && a.exists !== false && (a.volumeKeys || a.hardStop || a.loopMethod || a.stopAt != null)); }
+function musicEntries(cs) { return (cs.audio || []).filter((a) => ((a.kind === 'music' && a.owner === 'cutscene') || (a.kind === 'sfx' && a.exists === true)) && a.file && a.exists !== false && (a.kind === 'sfx' || a.volumeKeys || a.hardStop || a.loopMethod || a.stopAt != null)); }   // Dec 20: existing sfx (Paul reveal ATV pull-in, fire crackle) play from start to end
 function voicePaths(cs) { return (cs.dialogue || []).filter((d) => d.voice && d.voice.exists && d.voice.path).map((d) => d.voice.path); }
 
 const smokeLive = [];
@@ -1031,8 +1031,9 @@ async function play(id, opts) {
   clearTimeout(loadT); U.load.style.display = 'none';
   run.saveGameLook();
   if (ad.begin) ad.begin(run);
-  run.seek(0);
-  run.playing = true; run.t0 = performance.now();
+  const startAt = ad.opts && ad.opts.startAt > 0 ? ad.opts.startAt : 0;
+  run.seek(startAt);
+  run.playing = true; run.t0 = performance.now() - startAt * 1000;   // opts.startAt: begin part-way in (Paul reveal return-with-tokens)
   if (cs.skippable !== false && (!cs.skip || cs.skip.allowed !== false)) {
     const show = () => { if (run.playing && !run.finishing) U.skip.classList.add('show'); };
     setTimeout(show, (cs.skip && cs.skip.showAfterMs) || 0);
@@ -1225,7 +1226,7 @@ export async function playCutscene(id, onDone, opts = {}) {
   // trigger.type "after_cutscene": a scene that plays straight after this one ends or is skipped (sunrise after the chase end)
   const nextId = opts.chain === false ? null : await findAfterCutscene(id);
   if (nextId) preloadCutscene(nextId);
-  const res = await play(id, { env, holdBlack: !!nextId, adapter: { anchor: () => anchor, hideWhilePlaying: () => hide, cameraFloor: opts.groundAt || null, groundCarY: typeof opts.groundCarY === 'function' ? opts.groundCarY : null, groundCharY: typeof opts.groundCharY === 'function' ? opts.groundCharY : null, adopt: opts.adopt || null, opts, end() {} } });
+  const res = await play(id, { env, holdBlack: !!nextId, adapter: { world: opts.world ? () => opts.world : undefined, anchor: () => anchor, hideWhilePlaying: () => hide, cameraFloor: opts.groundAt || null, groundCarY: typeof opts.groundCarY === 'function' ? opts.groundCarY : null, groundCharY: typeof opts.groundCharY === 'function' ? opts.groundCharY : null, adopt: opts.adopt || null, opts, end() {} } });
   const oe = res.onEnd || {};
   if (oe.player && oe.player.pos) res.player = toWorld(oe.player.pos, oe.player.yaw);
   if (oe.bus && oe.bus.pos) res.bus = { actor: oe.bus.actor, rot: oe.bus.rot || [0, 0, 0], model: oe.bus.model, ...toWorld(oe.bus.pos, oe.bus.yaw) };
