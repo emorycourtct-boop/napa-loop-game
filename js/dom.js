@@ -6,6 +6,7 @@
 // van_horn.mp3 (Game Audio, approved Dec 17) plays when the van honks for the YELL prompt.
 import * as THREE from 'three';
 
+const LEAVE_R = 30;   // farther than this from the bank and Dom: Shelly ran away, the mini-game stops
 const TIME = 90, LOAD_R = 70, INTRO_R = 16, GREEN = [0.32, 0.68], SNAP_AT = 0.92, SLOW_AT = 0.12;
 // driveway snowbank + van (world x/z). Tow truck already streams as car_dom_tow_truck near Dom's house.
 // driveway (layout, world x/z): road end [275.92, 2645.95] -> [287.89, 2642.08] -> [299.34, 2632.24]
@@ -177,9 +178,17 @@ export function createDom(ctx) {
     runSeq([
       () => say('dom_m4_fail') + 0.4,
       () => { D.tries++; D.t = TIME; D.pull = 0; D.snapPull = 0.66; D.yelled = false; D.yellOn = false; D.van.position.set(VAN[0], gy(...VAN), VAN[1]); return 1.0; },
-      () => { startPlay(); return 0; },
+      () => { D.state = 'stopped'; D.locked = false; D.cam = null; ui.classList.remove('show'); return 0; },   // Dec 19: stays stopped until Shelly comes back and presses RETRY
     ]);
   }
+  function stopAway() {   // Shelly ran away mid-game: stop it cleanly (no timer, no auto-restart from afar)
+    D.state = 'stopped'; D.locked = false; D.cam = null; D.seq = null; onHold(false); D.q.length = 0; D.qT = 0; D.carrying = false; D.hooked = false;
+    holdBtn.classList.remove('show'); yellBtn.classList.remove('show'); meter.classList.remove('show'); ui.classList.remove('show');
+    if (D.hookCarry) { D.hookCarry.removeFromParent(); D.hookCarry.visible = false; }
+    if (D.hookNode) { D.hookNode.visible = true; if (D.hookHome) D.hookNode.position.copy(D.hookHome); }
+    D.yellOn = false; D.pull = 0; D.snapPull = 0.66; D.yelled = false; D.t = TIME; D.van.position.set(VAN[0], gy(...VAN), VAN[1]); D.tries++;
+  }
+  function retry() { D.seq = null; startPlay(); }
   function startPlay() {
     D.state = 'hook'; D.t = TIME; ui.classList.add('show'); meter.classList.remove('show'); holdBtn.classList.remove('show');
     hint.textContent = 'Take the hook from Dom\'s tow truck'; D.locked = false; D.cam = null; drawUI();
@@ -216,6 +225,8 @@ export function createDom(ctx) {
     }
 
     if (D.state === 'hook' || D.state === 'carry' || D.state === 'reel') {
+      const away = Math.min(dHero(...BANK), dHero(DOM_SPOT[0], DOM_SPOT[1]));
+      if (away > LEAVE_R) { stopAway(); return; }
       D.t -= dt; drawUI(); if (D.t <= 0) fail();
       // tourist keeps trying to explain; Dom cuts him off
       if (!talking() && Math.random() < dt * 0.08) { tourAnim('wave'); queue(EXPLAIN[D.explainI++ % EXPLAIN.length]); queue('dom_m4_cant_hear'); }
@@ -262,13 +273,14 @@ export function createDom(ctx) {
     slow: () => D.carrying,   // carrying the hook through the snow
     camShot: () => (D.locked && D.cam ? D.cam : null),
     actionLabel() {
+      if (D.state === 'stopped' && dHero(...BANK) < 12) return 'RETRY';
       if (D.state === 'hook' && nearTruck()) return 'TAKE HOOK';
       if (D.state === 'carry' && nearBumper()) return 'HOOK VAN';
       return '';
     },
     action() {
       const l = this.actionLabel(); if (!l) return false;
-      if (l === 'TAKE HOOK') takeHook(); else if (l === 'HOOK VAN') hookVan();
+      if (l === 'RETRY') retry(); else if (l === 'TAKE HOOK') takeHook(); else if (l === 'HOOK VAN') hookVan();
       return true;
     },
     debug: {

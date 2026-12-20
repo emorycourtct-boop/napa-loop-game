@@ -327,6 +327,12 @@ export async function installFreeRoam(A) {
   }
   function exitCar() {
     if (!F.cur) return;
+    if (F.cur.golfCart) {
+      const g = F.cur.g; CE().leaveCart();
+      hero.place(g.x + Math.cos(g.yaw) * 1.6, g.z - Math.sin(g.yaw) * 1.6, g.yaw);
+      F.cur = null; A.setMode('foot'); A.setCamYaw(g.yaw);
+      return;
+    }
     const car = F.cur.car;
     car._axes();
     const cands = [[car.hx + 0.7, 0.4], [-(car.hx + 0.7), 0.4], [0, -(car.hz + 0.9)], [0, car.hz + 0.9]];
@@ -344,6 +350,23 @@ export async function installFreeRoam(A) {
     for (const v of vehicles) { if (v.exploded || v.sunk) continue; const d = Math.hypot(hero.x - v.car.x, hero.z - v.car.z) - v.car.hx * 0.5; if (d < bd) { bd = d; best = v; } }
     return best;
   };
+  // ---------- Dec 19: stolen golf cart (clubenemies.js) ----------
+  const CE = () => game.clubEnemies;
+  let cartVeh = null;
+  function cartVehicle() {
+    const ce = CE(); if (!ce || !ce.loaded || !ce.gary) return null;
+    if (!cartVeh || cartVeh.g !== ce.gary) {
+      const g = ce.gary;
+      const proxy = { get x() { return g.x; }, set x(v) { g.x = v; }, get z() { return g.z; }, set z(v) { g.z = v; }, get yaw() { return g.yaw; }, get speed() { return Math.abs(g.speed); },
+        hx: 0.8, hz: 1.3, ax: 1, az: 0, bx: 0, bz: 1, vx: 0, vz: 0, _axes() {}, place(x, z, yaw) { g.x = x; g.z = z; g.yaw = yaw; }, step() {} };
+      cartVeh = { g, car: proxy, golfCart: true, damage: { health: 100, stolenRule: true }, stolen: false, exploded: false, sunk: false };
+    }
+    cartVeh.damage.health = Math.max(0, 100 * (1 - ce.cartHits / 3));
+    cartVeh.exploded = !!ce.gary.cartBlown;
+    return cartVeh;
+  }
+  const nearCart = () => { const ce = CE(); return !!(ce && ce.cartNear && ce.cartNear(hero.x, hero.z)) && !hero.swimming; };
+
   function enterCar(v) {
     F.cur = v; A.setMode('car'); A.setCamYaw(v.car.yaw);
     hero.place(v.car.x, v.car.z, v.car.yaw);
@@ -353,7 +376,7 @@ export async function installFreeRoam(A) {
   function action() {
     if (!F.active || F.dead || (game.life && game.life.dead) || blockedInside()) return;
     if (inCar()) exitCar();
-    else if (!hero.swimming) { const v = nearestCar(); if (v) enterCar(v); }
+    else if (!hero.swimming) { const v = nearestCar(); if (v && !nearCart()) enterCar(v); else if (nearCart()) { const cv = cartVehicle(); CE().stealCart(); cv.stolen = true; F.cur = cv; A.setMode('car'); A.setCamYaw(cv.car.yaw); toast('GOLF CART STOLEN!'); } else if (v) enterCar(v); }
   }
   input.onAction = action;
   $('btnAction').addEventListener('pointerdown', (e) => { e.preventDefault(); sfx.unlock(); action(); });
@@ -376,6 +399,12 @@ export async function installFreeRoam(A) {
     }
     n.taken = true; if (n.stump) n.stump.visible = true; particles.bloodBurst(n.x, 0.5, n.z, 14); sfx.hit(0.7);
   }
+  function takeClubPart(e) {
+    const id = CE().takePart(e), spec = CONFIG.WEAPONS[id];
+    if (hero.weapon) dropHeld();
+    hero.hold(spec, weaponMesh(spec)); hero.weaponId = id; hero.uses = 2; toast(spec.name.toUpperCase());
+    particles.bloodBurst(e.x, 0.5, e.z, 14); sfx.hit(0.7);
+  }
   function dropHeld() {
     const mesh = hero.weaponMesh, id = hero.weaponId;
     hero.hold(null, null); hero.weaponId = null;
@@ -384,10 +413,12 @@ export async function installFreeRoam(A) {
   function pickOrDrop() {
     if (!F.active || F.dead || inCar() || blockedInside()) return;
     const it = pickups.nearest(hero.x, hero.z), body = hero.swimming ? null : crowd.nearestBody(hero.x, hero.z), bb = hero.swimming ? null : flock.nearestBody(hero.x, hero.z);
+    const cb = (!hero.swimming && CE() && CE().nearestBody) ? CE().nearestBody(hero.x, hero.z) : null;
     const dist = (o) => Math.hypot(o.x - hero.x, o.z - hero.z) - (o === body ? 1.0 : 0);
-    const cands = [[it, 'item'], [body, 'body'], [bb, 'bird']].filter((c) => c[0]).sort((a, b) => dist(a[0]) - dist(b[0]));
+    const cands = [[it, 'item'], [body, 'body'], [bb, 'bird'], [cb, 'club']].filter((c) => c[0]).sort((a, b) => dist(a[0]) - dist(b[0]));
     if (cands.length) {
       const [o, kind] = cands[0];
+      if (kind === 'club') return takeClubPart(o);
       if (kind === 'body') return takePart(o);
       if (kind === 'bird') return takeBirdPart(o);
       if (hero.weapon) dropHeld();
@@ -450,6 +481,15 @@ export async function installFreeRoam(A) {
   let rippleT = 0, noFightT = 0;
   function step(dt) {
     if (!F.active) return;
+    { const ce = CE(); if (ce && !ce.onCartBoom) ce.onCartBoom = () => { const wasIn = !!(F.cur && F.cur.golfCart); if (wasIn) exitCar(); if (ce.gary) explosions.boom(ce.gary.x, ce.gary.z); if (hero.health <= 0) checkDead(); }; }
+    if (F.cur && F.cur.golfCart) {
+      const ce = CE();
+      if (ce.gary.cartBlown) { exitCar(); }
+      else ce.driveCart(dt, { gas: input.gas, brake: input.brake, steer: input.steer }, world);
+      if (F.cur && F.cur.golfCart) { hero.place(F.cur.g.x, F.cur.g.z, F.cur.g.yaw); hero.group.visible = false; }
+    }
+    // cars hit clubhouse enemies hard
+    if (CE() && CE().carHit) for (const v of vehicles) if (v.car.speed >= 2.5) CE().carHit(v.car);
     for (const v of vehicles) {
       if (v.traffic && v !== F.cur && !v.stolen && !v.exploded && !v.sunk) { driveTraffic(v, dt); continue; }
       if (v === F.cur) continue;   // the driven car is stepped by Level 1 with the player's input
@@ -461,7 +501,7 @@ export async function installFreeRoam(A) {
         for (const n of crowd.list) {
           if (!n.active || n.dead) continue;
           if (circleVsObb(n.x, n.z, n.r, c)) {
-            if (n.hit(c.speed * 7, c.x - c.vx, c.z - c.vz, c.speed * 0.8, c.speed * 0.3)) crowd.kills++;
+            if (n.hit(Math.max(45, c.speed * 14), c.x - c.vx, c.z - c.vz, c.speed * 0.8, c.speed * 0.3)) crowd.kills++;   // Dec 19: cars hit enemies hard
             c.vx *= n.spec.build === 'monster' ? 0.5 : 0.92; c.vz *= n.spec.build === 'monster' ? 0.5 : 0.92;
             if (v === F.cur) { shake.add(0.3); sfx.hit(1); }
           }
@@ -498,13 +538,14 @@ export async function installFreeRoam(A) {
   const actionEl = $('btnAction'), pickEl = $('btnPick'), pHealthEl = $('pHealthFill'), weaponEl = $('weaponName'), armorEl = $('armorPips');
   let shownAction = '', shownPick = '', shownPH = -1, shownW = '', shownArmor = -1;
   function hud(dead) {
-    const want = dead || blockedInside() ? '' : inCar() ? 'EXIT CAR' : (!hero.swimming && nearestCar()) ? 'ENTER CAR' : '';
+    const want = dead || blockedInside() ? '' : inCar() ? (F.cur && F.cur.golfCart ? 'EXIT CART' : 'EXIT CAR') : nearCart() ? 'STEAL CART' : (!hero.swimming && nearestCar()) ? 'ENTER CAR' : '';
     if (want !== shownAction) { shownAction = want; actionEl.textContent = want; actionEl.classList.toggle('show', !!want); }
     let pk = '';
     if (!dead && !inCar() && !blockedInside()) {
       const it = pickups.nearest(hero.x, hero.z), bd = hero.swimming ? null : crowd.nearestBody(hero.x, hero.z), bbd = hero.swimming ? null : flock.nearestBody(hero.x, hero.z);
+      const cbd = (!hero.swimming && CE() && CE().nearestBody) ? CE().nearestBody(hero.x, hero.z) : null;
       let bestD = 99;
-      for (const [o, label] of [[it, 'PICK UP'], [bd, 'TAKE PART'], [bbd, 'TAKE PART']]) if (o) { const d = Math.hypot(o.x - hero.x, o.z - hero.z) - (o === bd ? 1.0 : 0); if (d < bestD) { bestD = d; pk = label; } }
+      for (const [o, label] of [[it, 'PICK UP'], [bd, 'TAKE PART'], [bbd, 'TAKE PART'], [cbd, 'TAKE PART']]) if (o) { const d = Math.hypot(o.x - hero.x, o.z - hero.z) - (o === bd ? 1.0 : 0); if (d < bestD) { bestD = d; pk = label; } }
       if (!pk) pk = hero.weapon ? 'DROP' : '';
     }
     if (pk !== shownPick) { shownPick = pk; pickEl.textContent = pk; pickEl.classList.toggle('show', !!pk); }

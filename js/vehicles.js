@@ -3,6 +3,9 @@ import { Car } from './car.js';
 import { CarDamage } from './damage.js';
 
 // One drivable car: driving + damage + burning/exploding.
+// seconds a stolen car burns (fire) before it blows up (Lenny, Dec 19)
+export const STOLEN_FIRE_SECONDS = 5;
+
 export class Vehicle {
   constructor(config, particles, spec) {
     this.cfg = config; this.spec = spec;
@@ -26,7 +29,7 @@ export class Vehicle {
     this.damage.update(dt);
     if (this.damage.wrecked && !this.exploded) {
       this.burnT += dt;
-      if (this.burnT >= this.cfg.EXPLODE_DELAY) { this.exploded = true; this.damage.exploded = true; this.damage.burnOut(); return true; }
+      if (this.burnT >= (this.damage.stolenRule ? (this.damage.fireDelay || STOLEN_FIRE_SECONDS) : this.cfg.EXPLODE_DELAY)) { this.exploded = true; this.damage.exploded = true; this.damage.burnOut(); return true; }
     }
     return false;
   }

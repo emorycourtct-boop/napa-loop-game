@@ -2,6 +2,9 @@
 // No audio is recorded yet, so every line shows as a subtitle only.
 // When a recording arrives: put the file at the "file" path (relative to index.html) and set audio: true.
 export const LINES = {
+  shelly_m4_coos_reveal: { speaker: 'SHELLY', text: "How did Coos get in here?", file: 'audio/voice/level-2/shelly_m4_coos_reveal.mp3', audio: 'auto' },
+  shelly_m4_paul_call: { speaker: 'SHELLY', text: "Paul?! You home, Paul?!", file: 'audio/voice/level-2/shelly_m4_paul_call.mp3', audio: 'auto' },
+  shelly_m4_need_shower: { speaker: 'SHELLY', text: "Being at Bill's cabin that long, I could really use a shower.", file: 'audio/voice/level-2/shelly_m4_need_shower.mp3', audio: 'auto' },
   // ---- Level 2 (story/voice-lines.md) ----
   shelly_m3_cabin_smell: { speaker: "SHELLY", text: "Guess this cabin's gonna smell like me now, isn't it, motherfucker?", file: 'audio/voice/level-2/shelly_m3_cabin_smell.mp3', audio: 'auto' },
   moose_m3_intro: { speaker: "MOOSE", text: "Load me... or get loaded.", file: 'audio/voice/level-2/moose_m3_intro.mp3', audio: 'auto' },
@@ -29,6 +32,12 @@ export const LINES = {
   fourhands_m4_chase_03: { speaker: "FOUR HANDS", text: "Shelly, you shit bag! Get back here, you shit bag!", file: 'audio/voice/level-2/fourhands_m4_chase_03.mp3', audio: 'auto' },
   fourhands_m4_chase_04: { speaker: "FOUR HANDS", text: "Don't do that! Don't you run from me!", file: 'audio/voice/level-2/fourhands_m4_chase_04.mp3', audio: 'auto' },
   fourhands_m4_chase_05: { speaker: "FOUR HANDS", text: "You're not gonna bang me for a flashlight! Not this time!", file: 'audio/voice/level-2/fourhands_m4_chase_05.mp3', audio: 'auto' },
+  fourhands_m4_chase_sales: { speaker: 'FOUR HANDS', text: "I lead a team of highly competitive sales people! You think that's gonna stop me?!", file: 'audio/voice/level-2/fourhands_m4_chase_sales.mp3', audio: 'auto' },
+  shelly_m4_chase_consequence: { speaker: 'SHELLY', text: "Jesus, all these branches — there'd be a real CONSEQUENCE if I drove my Tesla through here.", file: 'audio/voice/level-2/shelly_m4_chase_consequence.mp3', audio: 'auto' },
+  fourhands_m4_chase_cockzilla: { speaker: 'FOUR HANDS', text: "Cockzilla's coming for you, Shelly!", file: 'audio/voice/level-2/fourhands_m4_chase_cockzilla.mp3', audio: 'auto' },
+  fourhands_m4_chase_jigs: { speaker: 'FOUR HANDS', text: 'NOT MY JIGS! THOSE ARE MY GOOD JIGS!', file: 'audio/voice/level-2/fourhands_m4_chase_jigs.mp3', audio: 'auto' },
+  fourhands_m4_chase_pretty: { speaker: 'FOUR HANDS', text: '...Am I pretty?', file: 'audio/voice/level-2/fourhands_m4_chase_pretty.mp3', audio: 'auto' },
+  fourhands_m4_chase_caught: { speaker: 'FOUR HANDS', text: 'Cockzilla gotcha, shit bag!', file: 'audio/voice/level-2/fourhands_m4_chase_caught.mp3', audio: 'auto' },
   fourhands_m4_out_of_breath: { speaker: "FOUR HANDS", text: "That's... my... flashlight... ...master degree.", file: 'audio/voice/level-2/fourhands_m4_out_of_breath.mp3', audio: 'auto' },
   shelly_m3_tree_exit: { speaker: 'SHELLY', text: "...Maine. Right where I left it.", file: 'audio/voice/level-2/shelly_m3_tree_exit.mp3', audio: 'auto' },
   shelly_m3_ditch_gear: { speaker: 'SHELLY', text: "I'm not walking through Maine in flippers.", file: 'audio/voice/level-2/shelly_m3_ditch_gear.mp3', audio: 'auto' },
@@ -49,6 +58,7 @@ export const LINES = {
   elmo_m4_taunt_05: { speaker: 'ELMO', text: "Elmo meant to do that.", file: 'audio/voice/level-2/elmo_m4_taunt_05.mp3', audio: 'auto' },
   elmo_m4_beef_transform: { speaker: 'ELMO', text: "Elmo feel... eighty percent lean.", file: 'audio/voice/level-2/elmo_m4_beef_transform.mp3', audio: 'auto' },
   shelly_m4_beef_reaction: { speaker: 'SHELLY', text: "...Twenty percent of that is fat, Mo Mo.", file: 'audio/voice/level-2/shelly_m4_beef_reaction.mp3', audio: 'auto' },
+  george_m4_hold_my_beer: { speaker: 'GEORGE', text: "Hold my beer\u2014", file: 'audio/voice/level-2/george_m4_hold_my_beer.mp3', audio: 'auto' },
   elmo_m4_ice_cream: { speaker: 'ELMO', text: "...Elmo say yes yes yes.", file: 'audio/voice/level-2/elmo_m4_ice_cream.mp3', audio: 'auto' },
   elmo_m4_passes_out: { speaker: 'ELMO', text: "(snores)", file: 'audio/voice/level-2/elmo_m4_passes_out.mp3', audio: 'auto' },
   mary_m4_window_open: { speaker: 'MARY', text: "What.", file: 'audio/voice/level-2/mary_m4_window_open.mp3', audio: 'auto' },
@@ -161,14 +171,14 @@ export const LINES = {
   frank_m2_getting_hungry: { speaker: 'FRANK', text: 'Mmmm. Michael. Getting hungry!', file: 'audio/voice/level-1/frank_m2_getting_hungry.mp3', audio: false },
   shelly_m2_youre_eating: { speaker: 'SHELLY', text: "You're literally eating right now.", file: 'audio/voice/level-1/shelly_m2_youre_eating.mp3', audio: false },
   // Part B: squid Christine boss fight
-  christine_m2_boss_01: { speaker: 'CHRISTINE', text: "Michael, you're forty-five. Your father had a Lexus at your age. And a mistress. Both paid off.", file: 'audio/voice/level-1/christine_m2_boss_01.mp3', audio: false },
-  christine_m2_boss_02: { speaker: 'CHRISTINE', text: 'Look at you in that scuba gear. Like a sausage somebody gave up on.', file: 'audio/voice/level-1/christine_m2_boss_02.mp3', audio: false },
-  christine_m2_boss_03: { speaker: 'CHRISTINE', text: 'I told the girls at bridge you died. It was easier.', file: 'audio/voice/level-1/christine_m2_boss_03.mp3', audio: false },
-  christine_m2_boss_04: { speaker: 'CHRISTINE', text: 'Did you see that private jet went down? Rich people falling out of the sky. I slept like a baby.', file: 'audio/voice/level-1/christine_m2_boss_04.mp3', audio: false },
-  christine_m2_boss_05: { speaker: 'CHRISTINE', text: "Costco optometrist. I tell people you're a doctor. Then I laugh.", file: 'audio/voice/level-1/christine_m2_boss_05.mp3', audio: false },
-  christine_m2_boss_06: { speaker: 'CHRISTINE', text: "Gavin's going to turn out just like you. I've started praying against it.", file: 'audio/voice/level-1/christine_m2_boss_06.mp3', audio: false },
-  christine_m2_boss_07: { speaker: 'CHRISTINE', text: "Swim faster, Michael. Oh, you can't. You never could.", file: 'audio/voice/level-1/christine_m2_boss_07.mp3', audio: false },
-  christine_m2_boss_08: { speaker: 'CHRISTINE', text: 'Come give Mommy a hug.', file: 'audio/voice/level-1/christine_m2_boss_08.mp3', audio: false },
+  christine_m2_boss_01: { speaker: 'CHRISTINE', text: "Michael, you're forty-five. Your father had a Lexus at your age. And a mistress. Both paid off.", file: 'audio/voice/level-1/christine_m2_boss_01.mp3', audio: 'auto' },
+  christine_m2_boss_02: { speaker: 'CHRISTINE', text: 'Look at you in that scuba gear. Like a sausage somebody gave up on.', file: 'audio/voice/level-1/christine_m2_boss_02.mp3', audio: 'auto' },
+  christine_m2_boss_03: { speaker: 'CHRISTINE', text: 'I told the girls at bridge you died. It was easier.', file: 'audio/voice/level-1/christine_m2_boss_03.mp3', audio: 'auto' },
+  christine_m2_boss_04: { speaker: 'CHRISTINE', text: 'Did you see that private jet went down? Rich people falling out of the sky. I slept like a baby.', file: 'audio/voice/level-1/christine_m2_boss_04.mp3', audio: 'auto' },
+  christine_m2_boss_05: { speaker: 'CHRISTINE', text: "Costco optometrist. I tell people you're a doctor. Then I laugh.", file: 'audio/voice/level-1/christine_m2_boss_05.mp3', audio: 'auto' },
+  christine_m2_boss_06: { speaker: 'CHRISTINE', text: "Gavin's going to turn out just like you. I've started praying against it.", file: 'audio/voice/level-1/christine_m2_boss_06.mp3', audio: 'auto' },
+  christine_m2_boss_07: { speaker: 'CHRISTINE', text: "Swim faster, Michael. Oh, you can't. You never could.", file: 'audio/voice/level-1/christine_m2_boss_07.mp3', audio: 'auto' },
+  christine_m2_boss_08: { speaker: 'CHRISTINE', text: 'Come give Mommy a hug.', file: 'audio/voice/level-1/christine_m2_boss_08.mp3', audio: 'auto' },
   christine_m2_defeat: { speaker: 'CHRISTINE', text: 'WHO SHIT IN MY PANTS!?', file: 'audio/voice/level-1/christine_m2_defeat.mp3', audio: false },
   // Level 1 clubhouse enemies (FINAL, approved by Lenny Dec 16, 2026)
   enemy_m2_walt_01: { speaker: 'WALT', text: "I fought in a war! I don't remember which one!", file: 'audio/voice/level-1/enemy_m2_walt_01.mp3', audio: 'auto' },
@@ -179,6 +189,37 @@ export const LINES = {
   enemy_m2_gary_01: { speaker: 'GARY', text: "I have the right of way! I'm seventy-nine!", file: 'audio/voice/level-1/enemy_m2_gary_01.mp3', audio: 'auto' },
   enemy_m2_gary_02: { speaker: 'GARY', text: "Hold on. Hold on. I'm coming back around.", file: 'audio/voice/level-1/enemy_m2_gary_02.mp3', audio: 'auto' },
   enemy_m2_gary_03: { speaker: 'GARY', text: 'Get the fuck outta the way!', file: 'audio/voice/level-1/enemy_m2_gary_03.mp3', audio: 'auto' },
+  // Dec 19 playtest (Lenny): rage line after the Tesla dies; bicep jiggles after each drain hit
+  shelly_m2_tesla_rage: { speaker: 'SHELLY', text: "My Tesla's dead. Somebody's paying for this.", file: 'audio/voice/level-1/shelly_m2_tesla_rage.mp3', audio: 'auto' },
+  christine_m2_bicep_jiggles: { speaker: 'CHRISTINE', text: 'Feel the power of my bicep jiggles!', file: 'audio/voice/level-1/christine_m2_bicep_jiggles.mp3', audio: 'auto' },
+  // Batch 12 (Dec 19, 2026)
+  // Dec 19: VibeVoice en-Shelly_man placeholder lines (Lenny OK'd as temporary until Fish Shelly1 credits reset)
+  shelly_m3_getting_dark: { speaker: 'SHELLY', text: "Sun's dropping fast. It's gonna be pitch black out here soon.", file: 'audio/voice/level-2/shelly_m3_getting_dark.mp3', audio: 'auto' },
+  shelly_m3_need_distraction: { speaker: 'SHELLY', text: "Only way I'm getting that flashlight is if I get these two fighting.", file: 'audio/voice/level-2/shelly_m3_need_distraction.mp3', audio: 'auto' },
+  shelly_m4_elmo_dagwood: { speaker: 'SHELLY', text: "Look at you, Mo Mo... almost as good as a Dagwood.", file: 'audio/voice/level-2/shelly_m4_elmo_dagwood.mp3', audio: 'auto' },
+  gavin_m2_close_door: { speaker: 'GAVIN', text: 'Close the fucking door!', file: 'audio/voice/level-1/gavin_m2_close_door.mp3', audio: 'auto' },
+  shelly_cp_369: { speaker: 'SHELLY', text: 'Three six nine.', file: 'audio/voice/shelly/shelly_cp_369.mp3', audio: 'auto' },
+  shelly_cp_369_fine: { speaker: 'SHELLY', text: 'Three six nine, damn she fine.', file: 'audio/voice/shelly/shelly_cp_369_fine.mp3', audio: 'auto' },
+  shelly_end_destiny_fine: { speaker: 'SHELLY', text: 'Three six nine, DAAAMN you fine!', file: 'audio/voice/level-2/shelly_end_destiny_fine.mp3', audio: 'auto' },
+  fourhands_m3_wrong_sunset: { speaker: 'FOUR HANDS', text: 'Yeah, real nice sunset. Shut up, Shelly.', file: 'audio/voice/level-2/fourhands_m3_wrong_sunset.mp3', audio: 'auto' },
+  fourhands_m3_wrong_degree: { speaker: 'FOUR HANDS', text: 'Damn right. Masters degree!', file: 'audio/voice/level-2/fourhands_m3_wrong_degree.mp3', audio: 'auto' },
+  alicia_m3_wrong_engaged: { speaker: 'ALICIA', text: "We're not doing that today, Shelly.", file: 'audio/voice/level-2/alicia_m3_wrong_engaged.mp3', audio: 'auto' },
+  shelly_m4_time_traveling: { speaker: 'SHELLY', text: 'I am time traveling, son!', file: 'audio/voice/level-2/shelly_m4_time_traveling.mp3', audio: 'auto' },
+  mort_m4_mash_fest: { speaker: 'MORT', text: 'You missed the mayonnaise midget mash fest!', file: 'audio/voice/level-2/mort_m4_mash_fest.mp3', audio: 'auto' },
+  fourhands_m4_jim_01: { speaker: 'FOUR HANDS', text: 'FUCK YOU, JIM!', file: 'audio/voice/level-2/fourhands_m4_jim_01.mp3', audio: 'auto' },
+  fourhands_m4_jim_02: { speaker: 'FOUR HANDS', text: "JIM'S A FUCKIN' QUEER!", file: 'audio/voice/level-2/fourhands_m4_jim_02.mp3', audio: 'auto' },
+  jim_m4_honey_badger: { speaker: 'JIM', text: "You hear that? That damn honey badger's out there talking shit again. Did you hear anything?", file: 'audio/voice/level-2/jim_m4_honey_badger.mp3', audio: 'auto' },
+  shelly_m4_jim_nothing: { speaker: 'SHELLY', text: "Nope. Didn't hear a thing.", file: 'audio/voice/level-2/shelly_m4_jim_nothing.mp3', audio: 'auto' },
+  // ---- Final Level: Shelly's new house (Mission 4, "It's My Day"), story/voice-lines.md "Ending: Shelly's new house" ----
+  gavin_end_01: { speaker: 'GAVIN', text: "What's up, my nikka!?", file: 'audio/voice/final-level/gavin_end_01.mp3', audio: 'auto' },
+  shelly_end_01: { speaker: 'SHELLY', text: 'How do you like the new house?', file: 'audio/voice/final-level/shelly_end_01.mp3', audio: 'auto' },
+  gavin_end_02: { speaker: 'GAVIN', text: 'We got a new house?', file: 'audio/voice/final-level/gavin_end_02.mp3', audio: 'auto' },
+  gavin_end_03: { speaker: 'GAVIN', text: "Oh sweet! Hey MA! You've got to get out here and see the new house!", file: 'audio/voice/final-level/gavin_end_03.mp3', audio: 'auto' },
+  shelly_end_destiny_fine: { speaker: 'SHELLY', text: 'Three six nine, DAAAMN you fine!', file: 'audio/voice/final-level/shelly_end_destiny_fine.mp3', audio: 'auto' },
+  destiny_end_01: { speaker: 'DESTINY', text: 'Thanks sweetheart. Keep watching your TikTok. Destiny needs to drain your daddy.', file: 'audio/voice/final-level/destiny_end_01.mp3', audio: 'auto' },
+  destiny_end_02: { speaker: 'DESTINY', text: 'Anyway, quantum entanglement is when two particles become linked so that measuring one instantly determines the state of the other, no matter how far apart they are. Even across the universe, they behave as a single system.', file: 'audio/voice/final-level/destiny_end_02.mp3', audio: 'auto' },
+  shelly_end_02: { speaker: 'SHELLY', text: "I'm going to quantum entangle that pussy.", file: 'audio/voice/final-level/shelly_end_02.mp3', audio: 'auto' },
+  shelly_cp_close_door: { speaker: 'SHELLY', text: "Close the fuckin' door!", file: 'audio/voice/shelly/shelly_cp_close_door.mp3', audio: 'auto' },
 };
 
 const voiceCache = new Map();
@@ -214,3 +255,7 @@ export function makeSay(el, sfx) {
     return dur;
   };
 }
+
+// Shelly's random catchphrases for combat/action quips (Dec 19). Destiny's ending line shelly_end_destiny_fine is kept separate.
+export const SHELLY_QUIPS = ['shelly_cp_369', 'shelly_cp_369_fine', 'shelly_cp_threaten', 'shelly_cp_smell_this', 'shelly_cp_my_day', 'shelly_cp_backpack'];
+export function randomShellyQuip() { return SHELLY_QUIPS[Math.floor(Math.random() * SHELLY_QUIPS.length)]; }

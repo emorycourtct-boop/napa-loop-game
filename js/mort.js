@@ -21,6 +21,23 @@ const DODGES = [
 const ANGLES = [[0.0, 0.0], [-0.35, 0.3], [0.35, -0.25], [-0.3, -0.35], [0.3, 0.35], [0.0, 0.45], [0.0, -0.4]];
 
 export function createMort(ctx) {
+
+  // ---------- Dec 19: Level 2 voice hook for recordings that may not be copied into web/ yet ----------
+  // Plays audio/voice/level-2/<key>.mp3 only if it is listed in the voice manifest (never requests a missing file), and always shows the subtitle.
+  let l2Manifest = null;
+  function l2Voice(key, speaker, text, vol = 1) {
+    const el = document.getElementById('subtitle');
+    const dur = Math.max(1.8, text.split(' ').length * 0.38 + 0.6);
+    if (el) { el.innerHTML = '<b>' + speaker + ':</b> ' + text; el.dataset.key = key; el.classList.add('show'); setTimeout(() => { if (el.dataset.key === key) el.classList.remove('show'); }, dur * 1000); }
+    if (!l2Manifest) l2Manifest = fetch(new URL('../audio/voice/manifest.json', import.meta.url)).then((r) => (r.ok ? r.json() : [])).catch(() => []);
+    l2Manifest.then((m) => {
+      const list = Array.isArray(m) ? m : (m && m.files) || [];
+      if (!list.some((x) => String(typeof x === 'string' ? x : x && x.file).endsWith('/' + key + '.mp3'))) return;
+      if (sfx && sfx.on === false) return;
+      const a = new Audio(new URL('../audio/voice/level-2/' + key + '.mp3', import.meta.url)); a.volume = vol; a.play().catch(() => {});
+    });
+    return dur;
+  }
   const { scene, loader, BASE, house, hero, say, sfx, shake, groundAt } = ctx;
   const [PX, PY, PZ] = house.position, RY = house.rotY, C = Math.cos(RY), S = Math.sin(RY);
   const wx = (lx, lz) => PX + C * lx + S * lz, wz = (lx, lz) => PZ - S * lx + C * lz;
@@ -147,6 +164,7 @@ export function createMort(ctx) {
     if (M.state !== 'round' || M.used[id] || !M.offered.includes(id)) return false;
     const d = DODGES.find((x) => x[0] === id); M.used[id] = true; M.dodges++; btns.classList.add('off'); M.armTo = 0; M.state = 'dodging';
     for (const k of d[2]) queue(k, 0.1);
+    M.hopT = 0;   // Dec 19: Shelly jumps back and returns each time he picks an excuse
     if (id === 'boombox') M.duck = 1;
     countEl.textContent = 'DODGES ' + M.dodges + '/' + WIN;
     if (M.dodges >= WIN) runSeq([() => (talking() ? (M.seqI--, 0.3) : 0.2), ...win()]);
@@ -158,9 +176,13 @@ export function createMort(ctx) {
     runSeq([
       () => say('shelly_m4_mort_fail') + 0.4,
       () => { M.armTo = 0; M.tries++; M.used = {}; M.dodges = 0; M.round = 0; M.jetsDone = false; return 1.0; },
-      () => { startRound(); return 0; },
+      () => { M.locked = false; M.cam = null; stopGame(); return 0; },   // Dec 19: stopped until Shelly is back and presses RETRY
     ]);
   }
+  function stopGame() { M.state = 'stopped'; M.locked = false; ui.classList.remove('show'); btns.classList.add('off'); M.armTo = 0; M.duck = 0; }
+  function retry() { M.seq = null; M.used = {}; M.dodges = 0; M.round = 0; M.jetsDone = false; M.locked = true;
+    hero.x = wx(...SHELLY); hero.z = wz(...SHELLY); hero.yaw = Math.atan2(wx(...MORT_SPOT) - hero.x, wz(...MORT_SPOT) - hero.z);
+    M.cam = [...W(5.2, 2.0, 7.9).toArray(), ...W(0.0, 1.25, 7.9).toArray()]; startRound(); }
   function win() {
     return [
       () => { M.state = 'win'; ui.classList.remove('show'); M.armTo = 0; return say('mort_m4_crying') + 0.2; },
@@ -204,7 +226,16 @@ export function createMort(ctx) {
       M.bonT = Math.min(1, M.bonT + dt / 0.9); const a = W(MORT_SPOT[0] + 0.25, porchY(...MORT_SPOT) - PY + 1.3, MORT_SPOT[1] + 0.3), b = shellyHand();
       M.bon.position.lerpVectors(a, b, M.bonT); M.bon.position.y += Math.sin(M.bonT * Math.PI) * 0.8; M.bon.rotation.y += dt * 8; M.bon.scale.setScalar(2.5);
     }
+    if (!M.mashSaid && M.state === 'far' && dHero(...SHELLY) < INTRO_R + 5) { M.mashSaid = true; l2Voice('mort_m4_mash_fest', 'Mort', 'You missed the mayonnaise midget mash fest!'); }
     if (M.state === 'far' && ctx.mode() === 'foot' && !ctx.busy() && dHero(...SHELLY) < INTRO_R) intro();
+    if (M.hopT != null && M.hopT < 0.8) {
+      M.hopT += dt; const k = Math.min(1, M.hopT / 0.8);
+      const back = Math.sin(k * Math.PI) * 0.8, up = Math.sin(k * Math.PI) * 0.55;
+      const ax = wx(...SHELLY), az = wz(...SHELLY), bx = wx(...MORT_SPOT), bz = wz(...MORT_SPOT), l = Math.hypot(bx - ax, bz - az) || 1;
+      if (M.locked) { hero.x = ax - (bx - ax) / l * back; hero.z = az - (bz - az) / l * back; }
+      hero.group.position.y = hero.groundY + up;
+      if (k >= 1) { if (M.locked) { hero.x = ax; hero.z = az; } hero.group.position.y = hero.groundY; M.hopT = null; }
+    }
     if (M.state === 'round') {
       M.t -= dt; M.reach = Math.min(1, M.reach + dt / M.dur * (M.jetsDone ? 0.65 : 1)); fill.style.width = Math.max(0, M.t / M.dur * 100).toFixed(1) + '%'; timerEl.classList.toggle('low', M.t < 1.2);
       if (M.t <= 0) contact();
@@ -215,8 +246,8 @@ export function createMort(ctx) {
     step,
     locked: () => M.locked,
     camShot: () => (M.locked && M.cam ? M.cam : null),
-    actionLabel: () => '',
-    action: () => false,
+    actionLabel: () => (M.state === 'stopped' && dHero(...SHELLY) < 4 ? 'RETRY' : ''),
+    action: () => { if (M.state === 'stopped' && dHero(...SHELLY) < 4) { retry(); return true; } return false; },
     debug: {
       state: () => ({ state: M.state, loaded: M.loaded, dodges: M.dodges, round: M.round, t: +M.t.toFixed(2), offered: M.offered || [], used: Object.keys(M.used), jets: M.jetsDone, tries: M.tries,
         locked: M.locked, hasToken: M.hasToken, arm: +M.arm.toFixed(2), music: music ? +music.gain.gain.value.toFixed(2) : null, door: +M.doorA.toFixed(2), mort: M.pos.map((v) => +v.toFixed(2)), ui: ui.classList.contains('show') }),

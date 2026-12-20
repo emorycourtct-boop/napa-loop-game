@@ -42,8 +42,14 @@ const CSS = [
   '#bossBar .hits i.on { background: #ff4a4a; }',
   '#switchState { position: fixed; left: 50%; bottom: 22%; transform: translateX(-50%); z-index: 9; display: none; color: #fff; font-weight: 800; font-size: 14px; background: rgba(0,0,0,.45); padding: 4px 10px; border-radius: 10px; pointer-events: none; }',
   '#fadeBlack { position: fixed; inset: 0; z-index: 50; background: #000; opacity: 0; pointer-events: none; transition: opacity .45s; }',
+  '#btnDoor { position: fixed; left: 50%; bottom: calc(max(18px, env(safe-area-inset-bottom)) + 150px); transform: translateX(-50%); z-index: 13; display: none; min-width: 130px; height: 52px; padding: 0 18px; border-radius: 16px; border: 3px solid rgba(255,255,255,.85); background: rgba(40,120,200,.88); color: #fff; font: 900 17px system-ui,sans-serif; letter-spacing: .5px; }',
+  '#btnDoor.show { display: block; }',
   '#exitHint { position: fixed; left: 50%; bottom: 24%; transform: translateX(-50%); z-index: 9; display: none; color: #fff; font-weight: 800; font-size: 14px; background: rgba(0,0,0,.45); padding: 4px 10px; border-radius: 10px; pointer-events: none; }',
-  '#diveBlur { position: fixed; inset: 0; z-index: 8; pointer-events: none; opacity: 0; backdrop-filter: blur(6px); background: rgba(20,80,140,.25); transition: opacity .4s; }',
+  '#diveBlur { position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0; background: rgba(20,80,140,.25); transition: opacity .4s; }',
+  'body.gag #game { filter: blur(6px); }',
+  '#hud { z-index: 6; }',   // Dec 19: keep subtitles/toasts above the no-gear water tint (diveBlur is z-index 1)
+  '#subtitle { transform: none; left: 7vw; right: 7vw; margin-left: auto; margin-right: auto; width: auto; }',
+  'body.level1.foot #subtitle { bottom: calc(max(18px, env(safe-area-inset-bottom)) + min(26vmin, 150px) + 96px); }',   // Dec 19: keep subtitles off the STEAL CART / ENTER CAR button   // no half-pixel transform: sharp text on phones   // Dec 19: blur only the 3D view, so the subtitles stay sharp
   '#levelEnd { position: fixed; inset: 0; z-index: 55; display: none; align-items: center; justify-content: center; background: rgba(0,10,20,.78); }',
   '#levelEnd.show { display: flex; }',
   '#levelEnd .box { width: min(88vw, 460px); background: #14243a; border-radius: 16px; padding: 18px 20px; text-align: center; color: #fff; }',
@@ -167,6 +173,7 @@ export function installPartB(A) {
     [-4.85, 1.1, -10.45, -3.55],  // great room
     [0.6, 1.6, -7.6, -3.9],       // opening between the great room and the kitchen
     [1.2, 4.75, -13.85, -5.75],   // kitchen and breakfast nook
+    [-2.1, -0.4, -10.5, -9.9],    // up to the great-room sliding back door (Dec 19)
   ];
   const TABLE = { x: 3.316, z: -12.46, r: 0.62 + 0.3 };
   function loadInterior() {
@@ -220,7 +227,7 @@ export function installPartB(A) {
     await fadeTo(0);
   }
   let savedInteriorLook = { fog: null, bg: null };
-  async function goOutside() {
+  async function goOutside(which = 'front') {
     if (!B.inInterior || B.leavingInterior) return;
     B.leavingInterior = true;
     await fadeTo(1);
@@ -229,16 +236,18 @@ export function installPartB(A) {
     for (const l of interiorLights) l.visible = false;
     scene.fog = savedInteriorLook.fog; scene.background = savedInteriorLook.bg;
     setSurfaceVisible(true);
-    const o = outsideSpot || { x: PLACES.parentsHouse.x + 9, z: PLACES.parentsHouse.z + 4, yaw: 0 };
+    let o = outsideSpot || { x: PLACES.parentsHouse.x + 9, z: PLACES.parentsHouse.z + 4, yaw: 0 };
+    if (which === 'back') { const d = deckSpot(); o = { x: d.x, z: d.z, yaw: Math.atan2(PLACES.parentsPool.x - d.x, PLACES.parentsPool.z - d.z) }; }   // straight out to the pool area behind the house
     hero.place(o.x, o.z, o.yaw);
     B.stage = 'pool';
     objective(B.hasScuba ? "Jump into your parents' pool and dive down." : "Jump into your parents' pool.");
     setMarker(PLACES.parentsPool, "Parents' pool");
-    exitHint.style.display = 'none';
+    exitHint.style.display = 'none'; showDoor(null, null);
     document.body.classList.remove('interior');
     B.leavingInterior = false;
     await fadeTo(0);
   }
+  const BACK_DOOR = { x: -1.24, z: -10.25 };   // just inside the great-room sliding door to the lanai/pool side (door_great_room_slider)
   function inWalk(x, z) { for (const [x0, x1, z0, z1] of WALK) if (x > x0 && x < x1 && z > z0 && z < z1) return true; return false; }
   function updateInterior(dt) {
     const ox = hero.x, oz = hero.z;
@@ -253,9 +262,12 @@ export function installPartB(A) {
     }
     hero.sync();
     const dDoor = Math.hypot(hero.x - IO.x, hero.z - (IO.z - 0.55));
-    if (!exitArmed && dDoor > 2.2) exitArmed = true;   // don't leave until he has walked away from the door area
-    exitHint.style.display = dDoor < 2.4 ? 'block' : 'none';
-    if (exitArmed && dDoor < 1.1) goOutside();
+    if (!exitArmed && dDoor > 2.2) exitArmed = true;
+    const dBack = Math.hypot(lx - BACK_DOOR.x, lz - BACK_DOOR.z);
+    exitHint.style.display = 'none';
+    if (dBack < 2.0) showDoor('OPEN BACK DOOR', () => goOutside('back'));
+    else if (dDoor < 2.2 && exitArmed) showDoor('OPEN FRONT DOOR', () => goOutside('front'));
+    else showDoor(null, null);
   }
   function interiorCamera() {
     const yaw = A.getCamYaw();
@@ -296,6 +308,17 @@ export function installPartB(A) {
   function setMarker(p, label) { B.marker = p ? { ...p, label } : null; if (markerBeam) { markerBeam.visible = !!p && !B.inCavern; if (p) markerBeam.position.set(p.x, 0, p.z); } }
 
 
+  // ---------- Dec 19 playtest (Lenny): press a button to open doors (no auto-enter) ----------
+  const doorBtn = mk('btnDoor', 'OPEN DOOR');
+  let doorBtnFn = null, doorBtnShown = '';
+  doorBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); if (doorBtnFn) doorBtnFn(); });
+  function showDoor(label, fn) {
+    doorBtnFn = fn || null;
+    const key = fn ? label : '';
+    if (key !== doorBtnShown) { doorBtnShown = key; doorBtn.textContent = label || ''; doorBtn.classList.toggle('show', !!fn); }
+  }
+  let frontArmed = true, backArmed = true, houseArmed = true, clubBtnArmed = true, clubOutBtnArmed = true;
+
   // ---------- clubhouse interior ----------
   // Parked away from the neighbourhood, like the 20104 interior. Origin = doorway threshold; the room runs toward -Z,
   // the porch/outside toward +Z (placement.json). Colliders from the model's 12 boxes.
@@ -332,7 +355,8 @@ export function installPartB(A) {
     if (clubBusy || B.inClub || B.inInterior || B.inCavern) return;
     const d = Math.hypot(hero.x - PLACES.clubDoor.x, hero.z - PLACES.clubDoor.z);
     if (d > 4.5) clubArmed = true;
-    if (clubArmed && d < 2.6) enterClub();
+    if (d < 3.4 && !(game.freeRoamDriving && game.freeRoamDriving())) showDoor('OPEN DOOR', () => enterClub());
+    else if (!B.inClub) showDoor(null, null);
   }
   async function enterClub() {
     if (clubBusy || B.inClub) return;
@@ -362,6 +386,7 @@ export function installPartB(A) {
     setSurfaceVisible(true);
     hero.place(PLACES.clubDoorOut.x, PLACES.clubDoorOut.z, Math.atan2(PLACES.clubDoorOut.x - PLACES.clubDoor.x, PLACES.clubDoorOut.z - PLACES.clubDoor.z));
     clubArmed = false;
+    showDoor(null, null);
     document.body.classList.remove('interior');
     await fadeTo(0);
     clubBusy = false;
@@ -379,7 +404,7 @@ export function installPartB(A) {
     if (!B.hasScuba && scubaProp && Math.hypot(hero.x - (CO.x + CLUB_GEAR.x), hero.z - (CO.z + CLUB_GEAR.z)) < 2.6) { giveScuba(); scubaProp.visible = false; }
     const dExit = Math.hypot(hero.x - CO.x, hero.z - (CO.z + 1.6));   // exit_outside
     if (dExit > 2.0) clubOutArmed = true;
-    if (clubOutArmed && dExit < 0.9) leaveClub();
+    if (dExit < 2.0) showDoor('OPEN DOOR', () => leaveClub()); else showDoor(null, null);
   }
   function clubCamera() {
     const yaw = A.getCamYaw();
@@ -442,6 +467,7 @@ export function installPartB(A) {
     checkpoint('house', { stage: 'house', x: hero.x, z: hero.z, scuba: B.hasScuba });
     document.body.classList.add('interior');
     await goInside();
+    // Gavin's "Close the fucking door!" now plays inside Egg Roll v6 itself (0.7 s), so no separate call here (it doubled).
     const played = await trigger('level1_egg_roll', { house: '20104 Napa Loop', interior: 'models/l1/napa_loop_20104_interior_web.glb', note: 'Frank eats an egg roll; hook only' });
     if (!played) { say('frank_m2_getting_hungry'); setTimeout(() => say('shelly_m2_youre_eating'), 3200); }
   }
@@ -593,6 +619,7 @@ export function installPartB(A) {
       const cx = christine ? christine.position.x : B.switchPoint.x, cz = christine ? christine.position.z : B.switchPoint.z;
       let dx = hero.x - cx, dz = hero.z - cz; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
       hurtShelly(15, 'christine');
+      say('christine_m2_bicep_jiggles');   // Dec 19 (Lenny): after each drain hit (subtitle only until the MP3 is in web)
       hero.x += dx * 3.5; hero.z += dz * 3.5;
       hero.kx = (hero.kx || 0) + dx * 6; hero.kz = (hero.kz || 0) + dz * 6;
       toast('CHRISTINE HIT SHELLY!', 1200);
@@ -666,7 +693,12 @@ export function installPartB(A) {
     // scuba pickup
     if (!(game.freeRoamDriving && game.freeRoamDriving())) clubDoorCheck();
     // enter-house trigger (after the gear, or anyway once near the house)
-    if (!B.houseDone && !(game.freeRoamDriving && game.freeRoamDriving()) && Math.hypot(hero.x - PLACES.parentsHouse.x, hero.z - PLACES.parentsHouse.z) < 13) enterHouse();
+    if (!B.houseDone && !(game.freeRoamDriving && game.freeRoamDriving())) {
+      const dh = Math.hypot(hero.x - PLACES.parentsHouse.x, hero.z - PLACES.parentsHouse.z);
+      const dc = Math.hypot(hero.x - PLACES.clubDoor.x, hero.z - PLACES.clubDoor.z);
+      if (dh < 9 && dc >= 3.4) showDoor('OPEN DOOR', () => enterHouse());
+      else if (dc >= 3.4) showDoor(null, null);
+    }
     // parents' pool
     if (hero.swimming && isInParentsPool()) {
       if (!B.hasScuba) { if (B.gagT <= 0) nogearGag(); }

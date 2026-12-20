@@ -1,7 +1,7 @@
 {
  "schema": "gta-cutscene/1",
  "id": "level1_egg_roll",
- "title": "Level 1: the egg roll at the kitchen table (v5c: retimed to the real voice recordings)",
+ "title": "Level 1: the egg roll at the kitchen table (v6: Dec 19 edits - Gavin \"Close the fucking door!\", duck sauce dunk + splashes, food flying onto Gavin, messy Gavin)",
  "level": "level-1",
  "mission": "m1_part_b_step_5",
  "duration": 76.6,
@@ -109,12 +109,12 @@
    "id": "frank",
    "type": "character",
    "model": {
-    "path": "web/models/l1/frank_perf.glb",
+    "path": "web/models/l1/frank_eggroll_v6_perf.glb",
     "exists": false,
-    "fullPath": "cutscenes/level-1/egg-roll/_v5c/frank_perf.glb",
+    "fullPath": "cutscenes/level-1/egg-roll/_v6/frank_perf.glb",
     "bytes": 702912,
-    "note": "v3: Frank with one continuous baked performance clip 'perf' (0-59 s): seated, slurp/bite/yell/finger-lick motions that bring the hand to the mouth and back, smooth blends, breathing and small head motion, right fingers curled around the egg roll. Made from _posed/frank_kitchen_poses.glb. Web-slim. Needs copying to web/models/l1/ as frank_perf.glb; preview uses previewFallback until then. v5 (Dec 16, 2026): re-baked to 57 s; 45-49.5 s Frank chews with his mouth full and waves the egg roll (same closed-finger grip). v5b (Dec 16, 2026): re-baked to 59 s; 57-59 s keeps the seated idle with breathing and small head motion. v5b Gavin lines (Dec 16, 2026): re-baked to 62.7 s; the performance holds (with breathing) for 0.8 s after old 8.0 s, 1.1 s after old 15.5 s and 1.8 s after old 35.0 s, and continues unchanged, shifted, in between. v5c (Dec 16, 2026): re-baked to 76.6 s, timed to the real recordings. Holds with breathing at the end of the lengthened shots; s12 is lengthened by letting Gavin keep walking.",
-    "previewFallback": "cutscenes/level-1/egg-roll/_v5c/frank_perf.glb"
+    "note": "v6 (Dec 19, 2026): copy of the v5c frank_perf.glb with a duck-sauce dunk added 25.6-28.6 s (right hand lifts the egg roll, moves it sideways to the cup, dips the tip in, lifts, returns). Everything else unchanged. Needs copying to web/models/l1/.",
+    "previewFallback": "cutscenes/level-1/egg-roll/_v6/frank_perf.glb"
    },
    "modelYaw": 0,
    "scale": 1,
@@ -144,12 +144,12 @@
    "id": "gavin",
    "type": "character",
    "model": {
-    "path": "web/models/l1/gavin_perf.glb",
+    "path": "web/models/l1/gavin_eggroll_v6_perf.glb",
     "exists": false,
-    "fullPath": "cutscenes/level-1/egg-roll/_v5c/gavin_perf.glb",
+    "fullPath": "cutscenes/level-1/egg-roll/_v6/gavin_perf.glb",
     "bytes": 616248,
-    "note": "v3b: Gavin with one continuous baked performance clip 'perf' (0-45 s), rebuilt Dec 15, 2026 from the hair-fixed assets/characters/gavin/gavin_web.glb. No hair patch in this file. Web-slim. Needs copying to web/models/l1/ as gavin_perf.glb; preview uses previewFallback until then. v5b Gavin lines (Dec 16, 2026): re-baked to 62.7 s; the performance holds (with breathing) for 0.8 s after old 8.0 s, 1.1 s after old 15.5 s and 1.8 s after old 35.0 s, and continues unchanged, shifted, in between. Yelling energy on lines 3 and 4: bigger head and shoulder moves with small forward jabs. The rig has no jaw bone or face shapes, so the mouth stays as modelled. v5c (Dec 16, 2026): re-baked to 76.6 s, timed to the real recordings. Holds with breathing at the end of the lengthened shots; s12 is lengthened by letting Gavin keep walking.",
-    "previewFallback": "cutscenes/level-1/egg-roll/_v5c/gavin_perf.glb"
+    "note": "v6 (Dec 19, 2026): copy of the v5c gavin_perf.glb with a look up toward Shelly/the door 0.25-3.0 s while he yells \"Close the fucking door!\". Everything else unchanged. Needs copying to web/models/l1/.",
+    "previewFallback": "cutscenes/level-1/egg-roll/_v6/gavin_perf.glb"
    },
    "modelYaw": 0,
    "scale": 1,
@@ -551,7 +551,432 @@
      "loop": false
     }
    ],
-   "note": "seated on the east chair on his phone; stands up and walks out the front door at normal speed. v5b: clip re-baked to 62.7 s with the Gavin-line holds; track times shifted to match."
+   "note": "seated on the east chair on his phone; stands up and walks out the front door at normal speed. v5b: clip re-baked to 62.7 s with the Gavin-line holds; track times shifted to match.",
+   "visible": [
+    [
+     0,
+     43.2
+    ]
+   ]
+  },
+  {
+   "id": "gavin_messy",
+   "type": "character",
+   "model": {
+    "path": "web/models/l1/gavin_messy_eggroll_v6_perf.glb",
+    "exists": false,
+    "fullPath": "cutscenes/level-1/egg-roll/_v6/gavin_messy_perf.glb",
+    "previewFallback": "cutscenes/level-1/egg-roll/_v6/gavin_messy_perf.glb",
+    "bytes": 953580,
+    "note": "v6: assets/props/egg_roll_mess/gavin_messy_web.glb (Gavin with ~50% of his face covered in orange duck sauce and egg roll) carrying the v6 Gavin perf clip. Needs copying to web/models/l1/."
+   },
+   "modelYaw": 0,
+   "scale": 1,
+   "track": {
+    "keys": [
+     {
+      "t": 0.0,
+      "pos": [
+       4.02,
+       0,
+       -12.46
+      ],
+      "yaw": -1.5708
+     },
+     {
+      "t": 48.2,
+      "pos": [
+       4.02,
+       0,
+       -12.46
+      ],
+      "yaw": -1.5708
+     },
+     {
+      "t": 48.295,
+      "pos": [
+       4.02,
+       0,
+       -12.46
+      ],
+      "yaw": -1.5472
+     },
+     {
+      "t": 48.39,
+      "pos": [
+       4.02,
+       0,
+       -12.46
+      ],
+      "yaw": -1.4109
+     },
+     {
+      "t": 48.485,
+      "pos": [
+       4.02,
+       0,
+       -12.46
+      ],
+      "yaw": -1.1205
+     },
+     {
+      "t": 48.58,
+      "pos": [
+       4.02,
+       0,
+       -12.46
+      ],
+      "yaw": -0.6943
+     },
+     {
+      "t": 48.675,
+      "pos": [
+       4.02,
+       0,
+       -12.46
+      ],
+      "yaw": -0.1903
+     },
+     {
+      "t": 48.77,
+      "pos": [
+       4.02,
+       0,
+       -12.46
+      ],
+      "yaw": 0.3138
+     },
+     {
+      "t": 48.865,
+      "pos": [
+       4.02,
+       0,
+       -12.46
+      ],
+      "yaw": 0.74
+     },
+     {
+      "t": 48.96,
+      "pos": [
+       4.02,
+       0,
+       -12.46
+      ],
+      "yaw": 1.0304
+     },
+     {
+      "t": 49.055,
+      "pos": [
+       4.02,
+       0,
+       -12.46
+      ],
+      "yaw": 1.1667
+     },
+     {
+      "t": 49.15,
+      "pos": [
+       4.02,
+       0,
+       -12.46
+      ],
+      "yaw": 1.1903
+     },
+     {
+      "t": 49.4,
+      "pos": [
+       4.34,
+       0,
+       -12.332
+      ],
+      "yaw": 0.9859
+     },
+     {
+      "t": 49.65,
+      "pos": [
+       4.453,
+       0,
+       -12.044
+      ],
+      "yaw": 0.1293
+     },
+     {
+      "t": 49.9,
+      "pos": [
+       4.498,
+       0,
+       -11.703
+      ],
+      "yaw": 0.1293
+     },
+     {
+      "t": 50.15,
+      "pos": [
+       4.542,
+       0,
+       -11.361
+      ],
+      "yaw": 0.068
+     },
+     {
+      "t": 50.4,
+      "pos": [
+       4.527,
+       0,
+       -11.019
+      ],
+      "yaw": -0.0798
+     },
+     {
+      "t": 50.65,
+      "pos": [
+       4.5,
+       0,
+       -10.675
+      ],
+      "yaw": -0.0798
+     },
+     {
+      "t": 50.9,
+      "pos": [
+       4.473,
+       0,
+       -10.332
+      ],
+      "yaw": -0.0798
+     },
+     {
+      "t": 51.15,
+      "pos": [
+       4.444,
+       0,
+       -9.989
+      ],
+      "yaw": -0.0975
+     },
+     {
+      "t": 51.4,
+      "pos": [
+       4.408,
+       0,
+       -9.647
+      ],
+      "yaw": -0.1049
+     },
+     {
+      "t": 51.65,
+      "pos": [
+       4.371,
+       0,
+       -9.304
+      ],
+      "yaw": -0.1049
+     },
+     {
+      "t": 51.799,
+      "pos": [
+       4.35,
+       0,
+       -9.1
+      ],
+      "yaw": -0.1049
+     },
+     {
+      "t": 51.8,
+      "pos": [
+       1.75,
+       0,
+       -3.95
+      ],
+      "yaw": -0.4648
+     },
+     {
+      "t": 57.35,
+      "pos": [
+       1.582,
+       0,
+       -3.615
+      ],
+      "yaw": -0.4631
+     },
+     {
+      "t": 57.6,
+      "pos": [
+       1.415,
+       0,
+       -3.279
+      ],
+      "yaw": -0.4631
+     },
+     {
+      "t": 57.85,
+      "pos": [
+       1.247,
+       0,
+       -2.944
+      ],
+      "yaw": -0.4642
+     },
+     {
+      "t": 58.1,
+      "pos": [
+       1.079,
+       0,
+       -2.608
+      ],
+      "yaw": -0.4642
+     },
+     {
+      "t": 58.35,
+      "pos": [
+       0.911,
+       0,
+       -2.273
+      ],
+      "yaw": -0.4619
+     },
+     {
+      "t": 58.6,
+      "pos": [
+       0.745,
+       0,
+       -1.937
+      ],
+      "yaw": -0.4194
+     },
+     {
+      "t": 58.85,
+      "pos": [
+       0.606,
+       0,
+       -1.589
+      ],
+      "yaw": -0.3812
+     },
+     {
+      "t": 59.1,
+      "pos": [
+       0.466,
+       0,
+       -1.241
+      ],
+      "yaw": -0.3812
+     },
+     {
+      "t": 59.35,
+      "pos": [
+       0.327,
+       0,
+       -0.893
+      ],
+      "yaw": -0.3795
+     },
+     {
+      "t": 59.6,
+      "pos": [
+       0.188,
+       0,
+       -0.544
+      ],
+      "yaw": -0.3018
+     },
+     {
+      "t": 59.85,
+      "pos": [
+       0.105,
+       0,
+       -0.18
+      ],
+      "yaw": -0.195
+     },
+     {
+      "t": 60.1,
+      "pos": [
+       0.043,
+       0,
+       0.19
+      ],
+      "yaw": -0.1649
+     },
+     {
+      "t": 60.6,
+      "pos": [
+       -0.053,
+       0,
+       0.932
+      ],
+      "yaw": -0.0534
+     },
+     {
+      "t": 60.85,
+      "pos": [
+       -0.058,
+       0,
+       1.307
+      ],
+      "yaw": -0.0147
+     },
+     {
+      "t": 61.1,
+      "pos": [
+       -0.064,
+       0,
+       1.682
+      ],
+      "yaw": -0.0147
+     },
+     {
+      "t": 61.35,
+      "pos": [
+       -0.069,
+       0,
+       2.057
+      ],
+      "yaw": -0.0133
+     },
+     {
+      "t": 61.6,
+      "pos": [
+       -0.074,
+       0,
+       2.432
+      ],
+      "yaw": -0.0147
+     },
+     {
+      "t": 61.85,
+      "pos": [
+       -0.08,
+       0,
+       2.807
+      ],
+      "yaw": -0.0147
+     },
+     {
+      "t": 62.1,
+      "pos": [
+       -0.085,
+       0,
+       3.182
+      ],
+      "yaw": -0.0133
+     }
+    ]
+   },
+   "animation": [
+    {
+     "t": 0,
+     "clip": "perf",
+     "loop": false
+    }
+   ],
+   "note": "messy Gavin (face ~50% covered in egg roll and duck sauce), same motion as gavin; shown from 43.20 s (cut to the Gavin close-up s10) to the end, including his walk out.",
+   "visible": [
+    [
+     43.2,
+     1000000000.0
+    ]
+   ]
   },
   {
    "id": "shelly",
@@ -675,9 +1100,38 @@
      0.0785,
      0.5587
     ],
-    "visibleTo": 51.8
+    "visibleTo": 43.2
    },
    "note": "in Gavin's hands while he sits; hidden once he stands up"
+  },
+  {
+   "id": "gavin_phone_messy",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l1/gavin_phone_web.glb",
+    "exists": true,
+    "fullPath": "assets/props/gavin_phone/gavin_phone_web.glb",
+    "bytes": 66984,
+    "note": "Real phone from Game Asset Forge (14.7 x 7.1 x 0.8 cm, origin bottom centre of the back, phone_grip empty for Gavin's left hand, swappable screen mesh/material phone_screen). Needs copying to web/models/l1/."
+   },
+   "attach": {
+    "actor": "gavin_messy",
+    "bone": "hand_l",
+    "gripNode": "phone_grip",
+    "offset": [
+     0.004,
+     0.057,
+     0.022
+    ],
+    "rot": [
+     -1.6496,
+     0.0785,
+     0.5587
+    ],
+    "visibleTo": 51.8,
+    "visibleFrom": 43.2
+   },
+   "note": "same phone, attached to messy Gavin after the swap; hidden once he stands up"
   },
   {
    "id": "backyard_pool",
@@ -732,6 +1186,3091 @@
     ]
    },
    "note": "sits exactly where door_nook_lanai is (hinge at its origin, running diagonally to the north-west wall corner)."
+  },
+  {
+   "id": "duck_sauce_cup",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l1/duck_sauce_cup_web.glb",
+    "exists": false,
+    "fullPath": "assets/props/egg_roll_mess/duck_sauce_cup_web.glb",
+    "previewFallback": "web/models/l1/eggroll_v6_bits/duck_sauce_cup_web.glb"
+   },
+   "scale": 1,
+   "track": {
+    "keys": [
+     {
+      "t": 0.0,
+      "pos": [
+       2.96,
+       0.76,
+       -12.27
+      ],
+      "yaw": 0
+     }
+    ]
+   },
+   "note": "small orange duck sauce cup on the table in front of Frank (table top y=0.76). The loose lid is hidden by nodeStates. Needs copying to web/models/l1/."
+  },
+  {
+   "id": "gface_0",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l1/eggroll_v6_bits/bit_sauce_splat_3.glb",
+    "exists": true,
+    "fullPath": "web/models/l1/eggroll_v6_bits/bit_sauce_splat_3.glb",
+    "source": "assets/props/egg_roll_mess/egg_roll_splatter_bits_web.glb (piece sauce_splat_3)"
+   },
+   "scale": 0.03972,
+   "attach": {
+    "actor": "gavin",
+    "bone": "head",
+    "offset": [
+     0.047,
+     -0.012,
+     0.118
+    ],
+    "rot": [
+     1.5708,
+     0,
+     0
+    ],
+    "visibleFrom": 5.45,
+    "visibleTo": 43.2
+   },
+   "note": "v6: egg roll / duck sauce on Gavin face, from 5.45 s until the messy-Gavin swap at 43.20 s"
+  },
+  {
+   "id": "gface_1",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l1/eggroll_v6_bits/bit_sauce_drop_2.glb",
+    "exists": true,
+    "fullPath": "web/models/l1/eggroll_v6_bits/bit_sauce_drop_2.glb",
+    "source": "assets/props/egg_roll_mess/egg_roll_splatter_bits_web.glb (piece sauce_drop_2)"
+   },
+   "scale": 0.02116,
+   "attach": {
+    "actor": "gavin",
+    "bone": "head",
+    "offset": [
+     -0.04,
+     0.005,
+     0.116
+    ],
+    "rot": [
+     0.3,
+     0.7,
+     0.2
+    ],
+    "visibleFrom": 5.45,
+    "visibleTo": 43.2
+   },
+   "note": "v6: egg roll / duck sauce on Gavin face, from 5.45 s until the messy-Gavin swap at 43.20 s"
+  },
+  {
+   "id": "gface_2",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l1/eggroll_v6_bits/bit_eggroll_chunk_2.glb",
+    "exists": true,
+    "fullPath": "web/models/l1/eggroll_v6_bits/bit_eggroll_chunk_2.glb",
+    "source": "assets/props/egg_roll_mess/egg_roll_splatter_bits_web.glb (piece eggroll_chunk_2)"
+   },
+   "scale": 0.0206,
+   "attach": {
+    "actor": "gavin",
+    "bone": "head",
+    "offset": [
+     -0.045,
+     -0.03,
+     0.112
+    ],
+    "rot": [
+     0.6,
+     1.4,
+     0.4
+    ],
+    "visibleFrom": 14.65,
+    "visibleTo": 43.2
+   },
+   "note": "v6: egg roll / duck sauce on Gavin face, from 14.65 s until the messy-Gavin swap at 43.20 s"
+  },
+  {
+   "id": "gface_3",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l1/eggroll_v6_bits/bit_sauce_splat_2.glb",
+    "exists": true,
+    "fullPath": "web/models/l1/eggroll_v6_bits/bit_sauce_splat_2.glb",
+    "source": "assets/props/egg_roll_mess/egg_roll_splatter_bits_web.glb (piece sauce_splat_2)"
+   },
+   "scale": 0.05958,
+   "attach": {
+    "actor": "gavin",
+    "bone": "head",
+    "offset": [
+     0.0,
+     0.058,
+     0.116
+    ],
+    "rot": [
+     1.5708,
+     0,
+     0
+    ],
+    "visibleFrom": 14.65,
+    "visibleTo": 43.2
+   },
+   "note": "v6: egg roll / duck sauce on Gavin face, from 14.65 s until the messy-Gavin swap at 43.20 s"
+  },
+  {
+   "id": "gface_4",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l1/eggroll_v6_bits/bit_sauce_splat_1.glb",
+    "exists": true,
+    "fullPath": "web/models/l1/eggroll_v6_bits/bit_sauce_splat_1.glb",
+    "source": "assets/props/egg_roll_mess/egg_roll_splatter_bits_web.glb (piece sauce_splat_1)"
+   },
+   "scale": 0.07838,
+   "attach": {
+    "actor": "gavin",
+    "bone": "head",
+    "offset": [
+     -0.03,
+     0.035,
+     0.114
+    ],
+    "rot": [
+     1.5708,
+     0,
+     0
+    ],
+    "visibleFrom": 27.2,
+    "visibleTo": 43.2
+   },
+   "note": "v6: egg roll / duck sauce on Gavin face, from 27.20 s until the messy-Gavin swap at 43.20 s"
+  },
+  {
+   "id": "gface_5",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l1/eggroll_v6_bits/bit_sauce_splat_3.glb",
+    "exists": true,
+    "fullPath": "web/models/l1/eggroll_v6_bits/bit_sauce_splat_3.glb",
+    "source": "assets/props/egg_roll_mess/egg_roll_splatter_bits_web.glb (piece sauce_splat_3)"
+   },
+   "scale": 0.04369,
+   "attach": {
+    "actor": "gavin",
+    "bone": "head",
+    "offset": [
+     0.045,
+     -0.045,
+     0.112
+    ],
+    "rot": [
+     1.5708,
+     0,
+     0
+    ],
+    "visibleFrom": 27.2,
+    "visibleTo": 43.2
+   },
+   "note": "v6: egg roll / duck sauce on Gavin face, from 27.20 s until the messy-Gavin swap at 43.20 s"
+  },
+  {
+   "id": "gface_6",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l1/eggroll_v6_bits/bit_eggroll_filling_1.glb",
+    "exists": true,
+    "fullPath": "web/models/l1/eggroll_v6_bits/bit_eggroll_filling_1.glb",
+    "source": "assets/props/egg_roll_mess/egg_roll_splatter_bits_web.glb (piece eggroll_filling_1)"
+   },
+   "scale": 0.02216,
+   "attach": {
+    "actor": "gavin",
+    "bone": "head",
+    "offset": [
+     0.02,
+     -0.058,
+     0.112
+    ],
+    "rot": [
+     1.7999999999999998,
+     4.199999999999999,
+     1.2000000000000002
+    ],
+    "visibleFrom": 27.2,
+    "visibleTo": 43.2
+   },
+   "note": "v6: egg roll / duck sauce on Gavin face, from 27.20 s until the messy-Gavin swap at 43.20 s"
+  },
+  {
+   "id": "gface_7",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l1/eggroll_v6_bits/bit_sauce_drop_1.glb",
+    "exists": true,
+    "fullPath": "web/models/l1/eggroll_v6_bits/bit_sauce_drop_1.glb",
+    "source": "assets/props/egg_roll_mess/egg_roll_splatter_bits_web.glb (piece sauce_drop_1)"
+   },
+   "scale": 0.02604,
+   "attach": {
+    "actor": "gavin",
+    "bone": "head",
+    "offset": [
+     -0.052,
+     0.02,
+     0.112
+    ],
+    "rot": [
+     2.1,
+     4.8999999999999995,
+     1.4000000000000001
+    ],
+    "visibleFrom": 27.2,
+    "visibleTo": 43.2
+   },
+   "note": "v6: egg roll / duck sauce on Gavin face, from 27.20 s until the messy-Gavin swap at 43.20 s"
+  },
+  {
+   "id": "fface_0",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l1/eggroll_v6_bits/bit_sauce_splat_2.glb",
+    "exists": true,
+    "fullPath": "web/models/l1/eggroll_v6_bits/bit_sauce_splat_2.glb",
+    "source": "assets/props/egg_roll_mess/egg_roll_splatter_bits_web.glb (piece sauce_splat_2)"
+   },
+   "scale": 0.04469,
+   "attach": {
+    "actor": "frank",
+    "bone": "head",
+    "offset": [
+     0.04,
+     0.03,
+     0.112
+    ],
+    "rot": [
+     1.5708,
+     0,
+     0
+    ],
+    "visibleFrom": 27.2
+   },
+   "note": "v6: duck sauce splash on Frank from the dunk (27.2 s) to the end"
+  },
+  {
+   "id": "fface_1",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l1/eggroll_v6_bits/bit_sauce_drop_1.glb",
+    "exists": true,
+    "fullPath": "web/models/l1/eggroll_v6_bits/bit_sauce_drop_1.glb",
+    "source": "assets/props/egg_roll_mess/egg_roll_splatter_bits_web.glb (piece sauce_drop_1)"
+   },
+   "scale": 0.02821,
+   "attach": {
+    "actor": "frank",
+    "bone": "head",
+    "offset": [
+     -0.045,
+     -0.005,
+     0.118
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ],
+    "visibleFrom": 27.2
+   },
+   "note": "v6: duck sauce splash on Frank from the dunk (27.2 s) to the end"
+  },
+  {
+   "id": "fface_2",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l1/eggroll_v6_bits/bit_sauce_splat_3.glb",
+    "exists": true,
+    "fullPath": "web/models/l1/eggroll_v6_bits/bit_sauce_splat_3.glb",
+    "source": "assets/props/egg_roll_mess/egg_roll_splatter_bits_web.glb (piece sauce_splat_3)"
+   },
+   "scale": 0.03575,
+   "attach": {
+    "actor": "frank",
+    "bone": "head",
+    "offset": [
+     0.0,
+     0.062,
+     0.105
+    ],
+    "rot": [
+     1.5708,
+     0,
+     0
+    ],
+    "visibleFrom": 27.2
+   },
+   "note": "v6: duck sauce splash on Frank from the dunk (27.2 s) to the end"
+  },
+  {
+   "id": "fly_bite1a",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l1/eggroll_v6_bits/bit_eggroll_chunk_1.glb",
+    "exists": true,
+    "fullPath": "web/models/l1/eggroll_v6_bits/bit_eggroll_chunk_1.glb",
+    "source": "assets/props/egg_roll_mess/egg_roll_splatter_bits_web.glb (piece eggroll_chunk_1)"
+   },
+   "scale": 0.026,
+   "track": {
+    "keys": [
+     {
+      "t": 5.35,
+      "pos": [
+       2.78,
+       1.07,
+       -12.47
+      ],
+      "rot": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "t": 5.395,
+      "pos": [
+       2.8925,
+       1.1396,
+       -12.466
+      ],
+      "rot": [
+       0.7,
+       0.3,
+       0.5
+      ]
+     },
+     {
+      "t": 5.44,
+      "pos": [
+       3.005,
+       1.1964,
+       -12.462
+      ],
+      "rot": [
+       1.4,
+       0.6,
+       1.0
+      ]
+     },
+     {
+      "t": 5.485,
+      "pos": [
+       3.1175,
+       1.2404,
+       -12.458
+      ],
+      "rot": [
+       2.1,
+       0.9,
+       1.5
+      ]
+     },
+     {
+      "t": 5.53,
+      "pos": [
+       3.23,
+       1.2716,
+       -12.454
+      ],
+      "rot": [
+       2.8,
+       1.2,
+       2.0
+      ]
+     },
+     {
+      "t": 5.575,
+      "pos": [
+       3.3425,
+       1.29,
+       -12.45
+      ],
+      "rot": [
+       3.5,
+       1.5,
+       2.5
+      ]
+     },
+     {
+      "t": 5.62,
+      "pos": [
+       3.455,
+       1.2956,
+       -12.446
+      ],
+      "rot": [
+       4.2,
+       1.8,
+       3.0
+      ]
+     },
+     {
+      "t": 5.665,
+      "pos": [
+       3.5675,
+       1.2884,
+       -12.442
+      ],
+      "rot": [
+       4.9,
+       2.1,
+       3.5
+      ]
+     },
+     {
+      "t": 5.71,
+      "pos": [
+       3.68,
+       1.2684,
+       -12.438
+      ],
+      "rot": [
+       5.6,
+       2.4,
+       4.0
+      ]
+     },
+     {
+      "t": 5.755,
+      "pos": [
+       3.7925,
+       1.2356,
+       -12.434
+      ],
+      "rot": [
+       6.3,
+       2.7,
+       4.5
+      ]
+     },
+     {
+      "t": 5.8,
+      "pos": [
+       3.905,
+       1.19,
+       -12.43
+      ],
+      "rot": [
+       7.0,
+       3.0,
+       5.0
+      ]
+     }
+    ]
+   },
+   "note": "v6: after Frank's first bite, a bit of egg roll flies across and hits Gavin"
+  },
+  {
+   "id": "fly_bite1b",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l1/eggroll_v6_bits/bit_sauce_drop_1.glb",
+    "exists": true,
+    "fullPath": "web/models/l1/eggroll_v6_bits/bit_sauce_drop_1.glb",
+    "source": "assets/props/egg_roll_mess/egg_roll_splatter_bits_web.glb (piece sauce_drop_1)"
+   },
+   "scale": 0.03472,
+   "track": {
+    "keys": [
+     {
+      "t": 5.4,
+      "pos": [
+       2.8,
+       1.05,
+       -12.45
+      ],
+      "rot": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "t": 5.445,
+      "pos": [
+       2.911,
+       1.1012,
+       -12.455
+      ],
+      "rot": [
+       0.21,
+       0.09,
+       0.15
+      ]
+     },
+     {
+      "t": 5.49,
+      "pos": [
+       3.022,
+       1.1428,
+       -12.46
+      ],
+      "rot": [
+       0.42,
+       0.18,
+       0.3
+      ]
+     },
+     {
+      "t": 5.535,
+      "pos": [
+       3.133,
+       1.1748,
+       -12.465
+      ],
+      "rot": [
+       0.63,
+       0.27,
+       0.45
+      ]
+     },
+     {
+      "t": 5.58,
+      "pos": [
+       3.244,
+       1.1972,
+       -12.47
+      ],
+      "rot": [
+       0.84,
+       0.36,
+       0.6
+      ]
+     },
+     {
+      "t": 5.625,
+      "pos": [
+       3.355,
+       1.21,
+       -12.475
+      ],
+      "rot": [
+       1.05,
+       0.45,
+       0.75
+      ]
+     },
+     {
+      "t": 5.67,
+      "pos": [
+       3.466,
+       1.2132,
+       -12.48
+      ],
+      "rot": [
+       1.26,
+       0.54,
+       0.9
+      ]
+     },
+     {
+      "t": 5.715,
+      "pos": [
+       3.577,
+       1.2068,
+       -12.485
+      ],
+      "rot": [
+       1.47,
+       0.63,
+       1.05
+      ]
+     },
+     {
+      "t": 5.76,
+      "pos": [
+       3.688,
+       1.1908,
+       -12.49
+      ],
+      "rot": [
+       1.68,
+       0.72,
+       1.2
+      ]
+     },
+     {
+      "t": 5.805,
+      "pos": [
+       3.799,
+       1.1652,
+       -12.495
+      ],
+      "rot": [
+       1.89,
+       0.81,
+       1.35
+      ]
+     },
+     {
+      "t": 5.85,
+      "pos": [
+       3.91,
+       1.13,
+       -12.5
+      ],
+      "rot": [
+       2.1,
+       0.9,
+       1.5
+      ]
+     }
+    ]
+   },
+   "note": "v6: after Frank's first bite, a sauce/food bit hits Gavin"
+  },
+  {
+   "id": "fly_bite2a",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l1/eggroll_v6_bits/bit_eggroll_chunk_2.glb",
+    "exists": true,
+    "fullPath": "web/models/l1/eggroll_v6_bits/bit_eggroll_chunk_2.glb",
+    "source": "assets/props/egg_roll_mess/egg_roll_splatter_bits_web.glb (piece eggroll_chunk_2)"
+   },
+   "scale": 0.02403,
+   "track": {
+    "keys": [
+     {
+      "t": 14.55,
+      "pos": [
+       2.78,
+       1.07,
+       -12.48
+      ],
+      "rot": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "t": 14.595,
+      "pos": [
+       2.8925,
+       1.1346,
+       -12.481
+      ],
+      "rot": [
+       0.7,
+       0.3,
+       0.5
+      ]
+     },
+     {
+      "t": 14.64,
+      "pos": [
+       3.005,
+       1.1864,
+       -12.482
+      ],
+      "rot": [
+       1.4,
+       0.6,
+       1.0
+      ]
+     },
+     {
+      "t": 14.685,
+      "pos": [
+       3.1175,
+       1.2254,
+       -12.483
+      ],
+      "rot": [
+       2.1,
+       0.9,
+       1.5
+      ]
+     },
+     {
+      "t": 14.73,
+      "pos": [
+       3.23,
+       1.2516,
+       -12.484
+      ],
+      "rot": [
+       2.8,
+       1.2,
+       2.0
+      ]
+     },
+     {
+      "t": 14.775,
+      "pos": [
+       3.3425,
+       1.265,
+       -12.485
+      ],
+      "rot": [
+       3.5,
+       1.5,
+       2.5
+      ]
+     },
+     {
+      "t": 14.82,
+      "pos": [
+       3.455,
+       1.2656,
+       -12.486
+      ],
+      "rot": [
+       4.2,
+       1.8,
+       3.0
+      ]
+     },
+     {
+      "t": 14.865,
+      "pos": [
+       3.5675,
+       1.2534,
+       -12.487
+      ],
+      "rot": [
+       4.9,
+       2.1,
+       3.5
+      ]
+     },
+     {
+      "t": 14.91,
+      "pos": [
+       3.68,
+       1.2284,
+       -12.488
+      ],
+      "rot": [
+       5.6,
+       2.4,
+       4.0
+      ]
+     },
+     {
+      "t": 14.955,
+      "pos": [
+       3.7925,
+       1.1906,
+       -12.489
+      ],
+      "rot": [
+       6.3,
+       2.7,
+       4.5
+      ]
+     },
+     {
+      "t": 15.0,
+      "pos": [
+       3.905,
+       1.14,
+       -12.49
+      ],
+      "rot": [
+       7.0,
+       3.0,
+       5.0
+      ]
+     }
+    ]
+   },
+   "note": "v6: after Frank's second bite, a bit of egg roll flies across and hits Gavin"
+  },
+  {
+   "id": "fly_bite2b",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l1/eggroll_v6_bits/bit_eggroll_shard_1.glb",
+    "exists": true,
+    "fullPath": "web/models/l1/eggroll_v6_bits/bit_eggroll_shard_1.glb",
+    "source": "assets/props/egg_roll_mess/egg_roll_splatter_bits_web.glb (piece eggroll_shard_1)"
+   },
+   "scale": 0.03478,
+   "track": {
+    "keys": [
+     {
+      "t": 14.6,
+      "pos": [
+       2.8,
+       1.05,
+       -12.46
+      ],
+      "rot": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "t": 14.645,
+      "pos": [
+       2.911,
+       1.1128,
+       -12.458
+      ],
+      "rot": [
+       0.7,
+       0.3,
+       0.5
+      ]
+     },
+     {
+      "t": 14.69,
+      "pos": [
+       3.022,
+       1.1652,
+       -12.456
+      ],
+      "rot": [
+       1.4,
+       0.6,
+       1.0
+      ]
+     },
+     {
+      "t": 14.735,
+      "pos": [
+       3.133,
+       1.2072,
+       -12.454
+      ],
+      "rot": [
+       2.1,
+       0.9,
+       1.5
+      ]
+     },
+     {
+      "t": 14.78,
+      "pos": [
+       3.244,
+       1.2388,
+       -12.452
+      ],
+      "rot": [
+       2.8,
+       1.2,
+       2.0
+      ]
+     },
+     {
+      "t": 14.825,
+      "pos": [
+       3.355,
+       1.26,
+       -12.45
+      ],
+      "rot": [
+       3.5,
+       1.5,
+       2.5
+      ]
+     },
+     {
+      "t": 14.87,
+      "pos": [
+       3.466,
+       1.2708,
+       -12.448
+      ],
+      "rot": [
+       4.2,
+       1.8,
+       3.0
+      ]
+     },
+     {
+      "t": 14.915,
+      "pos": [
+       3.577,
+       1.2712,
+       -12.446
+      ],
+      "rot": [
+       4.9,
+       2.1,
+       3.5
+      ]
+     },
+     {
+      "t": 14.96,
+      "pos": [
+       3.688,
+       1.2612,
+       -12.444
+      ],
+      "rot": [
+       5.6,
+       2.4,
+       4.0
+      ]
+     },
+     {
+      "t": 15.005,
+      "pos": [
+       3.799,
+       1.2408,
+       -12.442
+      ],
+      "rot": [
+       6.3,
+       2.7,
+       4.5
+      ]
+     },
+     {
+      "t": 15.05,
+      "pos": [
+       3.91,
+       1.21,
+       -12.44
+      ],
+      "rot": [
+       7.0,
+       3.0,
+       5.0
+      ]
+     }
+    ]
+   },
+   "note": "v6: after Frank's second bite, a bit of egg roll hits Gavin"
+  },
+  {
+   "id": "hit_bite1a",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l1/eggroll_v6_bits/bit_eggroll_chunk_1.glb",
+    "exists": true,
+    "fullPath": "web/models/l1/eggroll_v6_bits/bit_eggroll_chunk_1.glb",
+    "source": "assets/props/egg_roll_mess/egg_roll_splatter_bits_web.glb (piece eggroll_chunk_1)"
+   },
+   "scale": 0.03,
+   "track": {
+    "keys": [
+     {
+      "t": 7.55,
+      "pos": [
+       3.3,
+       1.27,
+       -12.4
+      ],
+      "rot": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "t": 7.58,
+      "pos": [
+       3.3605,
+       1.279,
+       -12.404
+      ],
+      "rot": [
+       0.7,
+       0.3,
+       0.5
+      ]
+     },
+     {
+      "t": 7.61,
+      "pos": [
+       3.421,
+       1.284,
+       -12.408
+      ],
+      "rot": [
+       1.4,
+       0.6,
+       1.0
+      ]
+     },
+     {
+      "t": 7.64,
+      "pos": [
+       3.4815,
+       1.285,
+       -12.412
+      ],
+      "rot": [
+       2.1,
+       0.9,
+       1.5
+      ]
+     },
+     {
+      "t": 7.67,
+      "pos": [
+       3.542,
+       1.282,
+       -12.416
+      ],
+      "rot": [
+       2.8,
+       1.2,
+       2.0
+      ]
+     },
+     {
+      "t": 7.7,
+      "pos": [
+       3.6025,
+       1.275,
+       -12.42
+      ],
+      "rot": [
+       3.5,
+       1.5,
+       2.5
+      ]
+     },
+     {
+      "t": 7.73,
+      "pos": [
+       3.663,
+       1.264,
+       -12.424
+      ],
+      "rot": [
+       4.2,
+       1.8,
+       3.0
+      ]
+     },
+     {
+      "t": 7.76,
+      "pos": [
+       3.7235,
+       1.249,
+       -12.428
+      ],
+      "rot": [
+       4.9,
+       2.1,
+       3.5
+      ]
+     },
+     {
+      "t": 7.79,
+      "pos": [
+       3.784,
+       1.23,
+       -12.432
+      ],
+      "rot": [
+       5.6,
+       2.4,
+       4.0
+      ]
+     },
+     {
+      "t": 7.82,
+      "pos": [
+       3.8445,
+       1.207,
+       -12.436
+      ],
+      "rot": [
+       6.3,
+       2.7,
+       4.5
+      ]
+     },
+     {
+      "t": 7.85,
+      "pos": [
+       3.905,
+       1.18,
+       -12.44
+      ],
+      "rot": [
+       7.0,
+       3.0,
+       5.0
+      ]
+     }
+    ]
+   },
+   "note": "v6: first-bite food arriving on Gavin (Gavin close-up s03)"
+  },
+  {
+   "id": "hit_bite1b",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l1/eggroll_v6_bits/bit_sauce_drop_1.glb",
+    "exists": true,
+    "fullPath": "web/models/l1/eggroll_v6_bits/bit_sauce_drop_1.glb",
+    "source": "assets/props/egg_roll_mess/egg_roll_splatter_bits_web.glb (piece sauce_drop_1)"
+   },
+   "scale": 0.03689,
+   "track": {
+    "keys": [
+     {
+      "t": 7.58,
+      "pos": [
+       3.32,
+       1.22,
+       -12.52
+      ],
+      "rot": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "t": 7.61,
+      "pos": [
+       3.379,
+       1.2264,
+       -12.517
+      ],
+      "rot": [
+       0.21,
+       0.09,
+       0.15
+      ]
+     },
+     {
+      "t": 7.64,
+      "pos": [
+       3.438,
+       1.2296,
+       -12.514
+      ],
+      "rot": [
+       0.42,
+       0.18,
+       0.3
+      ]
+     },
+     {
+      "t": 7.67,
+      "pos": [
+       3.497,
+       1.2296,
+       -12.511
+      ],
+      "rot": [
+       0.63,
+       0.27,
+       0.45
+      ]
+     },
+     {
+      "t": 7.7,
+      "pos": [
+       3.556,
+       1.2264,
+       -12.508
+      ],
+      "rot": [
+       0.84,
+       0.36,
+       0.6
+      ]
+     },
+     {
+      "t": 7.73,
+      "pos": [
+       3.615,
+       1.22,
+       -12.505
+      ],
+      "rot": [
+       1.05,
+       0.45,
+       0.75
+      ]
+     },
+     {
+      "t": 7.76,
+      "pos": [
+       3.674,
+       1.2104,
+       -12.502
+      ],
+      "rot": [
+       1.26,
+       0.54,
+       0.9
+      ]
+     },
+     {
+      "t": 7.79,
+      "pos": [
+       3.733,
+       1.1976,
+       -12.499
+      ],
+      "rot": [
+       1.47,
+       0.63,
+       1.05
+      ]
+     },
+     {
+      "t": 7.82,
+      "pos": [
+       3.792,
+       1.1816,
+       -12.496
+      ],
+      "rot": [
+       1.68,
+       0.72,
+       1.2
+      ]
+     },
+     {
+      "t": 7.85,
+      "pos": [
+       3.851,
+       1.1624,
+       -12.493
+      ],
+      "rot": [
+       1.89,
+       0.81,
+       1.35
+      ]
+     },
+     {
+      "t": 7.88,
+      "pos": [
+       3.91,
+       1.14,
+       -12.49
+      ],
+      "rot": [
+       2.1,
+       0.9,
+       1.5
+      ]
+     }
+    ]
+   },
+   "note": "v6: first-bite food arriving on Gavin (Gavin close-up s03)"
+  },
+  {
+   "id": "hit_bite2a",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l1/eggroll_v6_bits/bit_eggroll_chunk_2.glb",
+    "exists": true,
+    "fullPath": "web/models/l1/eggroll_v6_bits/bit_eggroll_chunk_2.glb",
+    "source": "assets/props/egg_roll_mess/egg_roll_splatter_bits_web.glb (piece eggroll_chunk_2)"
+   },
+   "scale": 0.02575,
+   "track": {
+    "keys": [
+     {
+      "t": 15.85,
+      "pos": [
+       3.3,
+       1.25,
+       -12.5
+      ],
+      "rot": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "t": 15.88,
+      "pos": [
+       3.3605,
+       1.258,
+       -12.498
+      ],
+      "rot": [
+       0.7,
+       0.3,
+       0.5
+      ]
+     },
+     {
+      "t": 15.91,
+      "pos": [
+       3.421,
+       1.262,
+       -12.496
+      ],
+      "rot": [
+       1.4,
+       0.6,
+       1.0
+      ]
+     },
+     {
+      "t": 15.94,
+      "pos": [
+       3.4815,
+       1.262,
+       -12.494
+      ],
+      "rot": [
+       2.1,
+       0.9,
+       1.5
+      ]
+     },
+     {
+      "t": 15.97,
+      "pos": [
+       3.542,
+       1.258,
+       -12.492
+      ],
+      "rot": [
+       2.8,
+       1.2,
+       2.0
+      ]
+     },
+     {
+      "t": 16.0,
+      "pos": [
+       3.6025,
+       1.25,
+       -12.49
+      ],
+      "rot": [
+       3.5,
+       1.5,
+       2.5
+      ]
+     },
+     {
+      "t": 16.03,
+      "pos": [
+       3.663,
+       1.238,
+       -12.488
+      ],
+      "rot": [
+       4.2,
+       1.8,
+       3.0
+      ]
+     },
+     {
+      "t": 16.06,
+      "pos": [
+       3.7235,
+       1.222,
+       -12.486
+      ],
+      "rot": [
+       4.9,
+       2.1,
+       3.5
+      ]
+     },
+     {
+      "t": 16.09,
+      "pos": [
+       3.784,
+       1.202,
+       -12.484
+      ],
+      "rot": [
+       5.6,
+       2.4,
+       4.0
+      ]
+     },
+     {
+      "t": 16.12,
+      "pos": [
+       3.8445,
+       1.178,
+       -12.482
+      ],
+      "rot": [
+       6.3,
+       2.7,
+       4.5
+      ]
+     },
+     {
+      "t": 16.15,
+      "pos": [
+       3.905,
+       1.15,
+       -12.48
+      ],
+      "rot": [
+       7.0,
+       3.0,
+       5.0
+      ]
+     }
+    ]
+   },
+   "note": "v6: second-bite food arriving on Gavin (Gavin close-up s06)"
+  },
+  {
+   "id": "hit_bite2b",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l1/eggroll_v6_bits/bit_eggroll_shard_1.glb",
+    "exists": true,
+    "fullPath": "web/models/l1/eggroll_v6_bits/bit_eggroll_shard_1.glb",
+    "source": "assets/props/egg_roll_mess/egg_roll_splatter_bits_web.glb (piece eggroll_shard_1)"
+   },
+   "scale": 0.03767,
+   "track": {
+    "keys": [
+     {
+      "t": 15.88,
+      "pos": [
+       3.32,
+       1.3,
+       -12.42
+      ],
+      "rot": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "t": 15.91,
+      "pos": [
+       3.379,
+       1.308,
+       -12.423
+      ],
+      "rot": [
+       0.7,
+       0.3,
+       0.5
+      ]
+     },
+     {
+      "t": 15.94,
+      "pos": [
+       3.438,
+       1.312,
+       -12.426
+      ],
+      "rot": [
+       1.4,
+       0.6,
+       1.0
+      ]
+     },
+     {
+      "t": 15.97,
+      "pos": [
+       3.497,
+       1.312,
+       -12.429
+      ],
+      "rot": [
+       2.1,
+       0.9,
+       1.5
+      ]
+     },
+     {
+      "t": 16.0,
+      "pos": [
+       3.556,
+       1.308,
+       -12.432
+      ],
+      "rot": [
+       2.8,
+       1.2,
+       2.0
+      ]
+     },
+     {
+      "t": 16.03,
+      "pos": [
+       3.615,
+       1.3,
+       -12.435
+      ],
+      "rot": [
+       3.5,
+       1.5,
+       2.5
+      ]
+     },
+     {
+      "t": 16.06,
+      "pos": [
+       3.674,
+       1.288,
+       -12.438
+      ],
+      "rot": [
+       4.2,
+       1.8,
+       3.0
+      ]
+     },
+     {
+      "t": 16.09,
+      "pos": [
+       3.733,
+       1.272,
+       -12.441
+      ],
+      "rot": [
+       4.9,
+       2.1,
+       3.5
+      ]
+     },
+     {
+      "t": 16.12,
+      "pos": [
+       3.792,
+       1.252,
+       -12.444
+      ],
+      "rot": [
+       5.6,
+       2.4,
+       4.0
+      ]
+     },
+     {
+      "t": 16.15,
+      "pos": [
+       3.851,
+       1.228,
+       -12.447
+      ],
+      "rot": [
+       6.3,
+       2.7,
+       4.5
+      ]
+     },
+     {
+      "t": 16.18,
+      "pos": [
+       3.91,
+       1.2,
+       -12.45
+      ],
+      "rot": [
+       7.0,
+       3.0,
+       5.0
+      ]
+     }
+    ]
+   },
+   "note": "v6: second-bite food arriving on Gavin (Gavin close-up s06)"
+  },
+  {
+   "id": "splash_frank1",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l1/eggroll_v6_bits/bit_sauce_drop_1.glb",
+    "exists": true,
+    "fullPath": "web/models/l1/eggroll_v6_bits/bit_sauce_drop_1.glb",
+    "source": "assets/props/egg_roll_mess/egg_roll_splatter_bits_web.glb (piece sauce_drop_1)"
+   },
+   "scale": 0.03255,
+   "track": {
+    "keys": [
+     {
+      "t": 27.0,
+      "pos": [
+       2.96,
+       0.81,
+       -12.27
+      ],
+      "rot": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "t": 27.028,
+      "pos": [
+       2.934,
+       0.934,
+       -12.283
+      ],
+      "rot": [
+       0.21,
+       0.09,
+       0.15
+      ]
+     },
+     {
+      "t": 27.056,
+      "pos": [
+       2.908,
+       1.038,
+       -12.296
+      ],
+      "rot": [
+       0.42,
+       0.18,
+       0.3
+      ]
+     },
+     {
+      "t": 27.084,
+      "pos": [
+       2.882,
+       1.122,
+       -12.309
+      ],
+      "rot": [
+       0.63,
+       0.27,
+       0.45
+      ]
+     },
+     {
+      "t": 27.112,
+      "pos": [
+       2.856,
+       1.186,
+       -12.322
+      ],
+      "rot": [
+       0.84,
+       0.36,
+       0.6
+      ]
+     },
+     {
+      "t": 27.14,
+      "pos": [
+       2.83,
+       1.23,
+       -12.335
+      ],
+      "rot": [
+       1.05,
+       0.45,
+       0.75
+      ]
+     },
+     {
+      "t": 27.168,
+      "pos": [
+       2.804,
+       1.254,
+       -12.348
+      ],
+      "rot": [
+       1.26,
+       0.54,
+       0.9
+      ]
+     },
+     {
+      "t": 27.196,
+      "pos": [
+       2.778,
+       1.258,
+       -12.361
+      ],
+      "rot": [
+       1.47,
+       0.63,
+       1.05
+      ]
+     },
+     {
+      "t": 27.224,
+      "pos": [
+       2.752,
+       1.242,
+       -12.374
+      ],
+      "rot": [
+       1.68,
+       0.72,
+       1.2
+      ]
+     },
+     {
+      "t": 27.252,
+      "pos": [
+       2.726,
+       1.206,
+       -12.387
+      ],
+      "rot": [
+       1.89,
+       0.81,
+       1.35
+      ]
+     },
+     {
+      "t": 27.28,
+      "pos": [
+       2.7,
+       1.15,
+       -12.4
+      ],
+      "rot": [
+       2.1,
+       0.9,
+       1.5
+      ]
+     }
+    ]
+   },
+   "note": "v6: dunk splash droplet toward Frank"
+  },
+  {
+   "id": "splash_frank2",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l1/eggroll_v6_bits/bit_sauce_drop_2.glb",
+    "exists": true,
+    "fullPath": "web/models/l1/eggroll_v6_bits/bit_sauce_drop_2.glb",
+    "source": "assets/props/egg_roll_mess/egg_roll_splatter_bits_web.glb (piece sauce_drop_2)"
+   },
+   "scale": 0.02604,
+   "track": {
+    "keys": [
+     {
+      "t": 27.02,
+      "pos": [
+       2.96,
+       0.81,
+       -12.27
+      ],
+      "rot": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "t": 27.05,
+      "pos": [
+       2.93,
+       0.9132,
+       -12.293
+      ],
+      "rot": [
+       0.21,
+       0.09,
+       0.15
+      ]
+     },
+     {
+      "t": 27.08,
+      "pos": [
+       2.9,
+       0.9988,
+       -12.316
+      ],
+      "rot": [
+       0.42,
+       0.18,
+       0.3
+      ]
+     },
+     {
+      "t": 27.11,
+      "pos": [
+       2.87,
+       1.0668,
+       -12.339
+      ],
+      "rot": [
+       0.63,
+       0.27,
+       0.45
+      ]
+     },
+     {
+      "t": 27.14,
+      "pos": [
+       2.84,
+       1.1172,
+       -12.362
+      ],
+      "rot": [
+       0.84,
+       0.36,
+       0.6
+      ]
+     },
+     {
+      "t": 27.17,
+      "pos": [
+       2.81,
+       1.15,
+       -12.385
+      ],
+      "rot": [
+       1.05,
+       0.45,
+       0.75
+      ]
+     },
+     {
+      "t": 27.2,
+      "pos": [
+       2.78,
+       1.1652,
+       -12.408
+      ],
+      "rot": [
+       1.26,
+       0.54,
+       0.9
+      ]
+     },
+     {
+      "t": 27.23,
+      "pos": [
+       2.75,
+       1.1628,
+       -12.431
+      ],
+      "rot": [
+       1.47,
+       0.63,
+       1.05
+      ]
+     },
+     {
+      "t": 27.26,
+      "pos": [
+       2.72,
+       1.1428,
+       -12.454
+      ],
+      "rot": [
+       1.68,
+       0.72,
+       1.2
+      ]
+     },
+     {
+      "t": 27.29,
+      "pos": [
+       2.69,
+       1.1052,
+       -12.477
+      ],
+      "rot": [
+       1.89,
+       0.81,
+       1.35
+      ]
+     },
+     {
+      "t": 27.32,
+      "pos": [
+       2.66,
+       1.05,
+       -12.5
+      ],
+      "rot": [
+       2.1,
+       0.9,
+       1.5
+      ]
+     }
+    ]
+   },
+   "note": "v6: dunk splash droplet toward Frank"
+  },
+  {
+   "id": "splash_gavin1",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l1/eggroll_v6_bits/bit_sauce_drop_1.glb",
+    "exists": true,
+    "fullPath": "web/models/l1/eggroll_v6_bits/bit_sauce_drop_1.glb",
+    "source": "assets/props/egg_roll_mess/egg_roll_splatter_bits_web.glb (piece sauce_drop_1)"
+   },
+   "scale": 0.03472,
+   "track": {
+    "keys": [
+     {
+      "t": 27.0,
+      "pos": [
+       2.96,
+       0.81,
+       -12.27
+      ],
+      "rot": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "t": 27.04,
+      "pos": [
+       3.055,
+       0.954,
+       -12.287
+      ],
+      "rot": [
+       0.21,
+       0.09,
+       0.15
+      ]
+     },
+     {
+      "t": 27.08,
+      "pos": [
+       3.15,
+       1.074,
+       -12.304
+      ],
+      "rot": [
+       0.42,
+       0.18,
+       0.3
+      ]
+     },
+     {
+      "t": 27.12,
+      "pos": [
+       3.245,
+       1.17,
+       -12.321
+      ],
+      "rot": [
+       0.63,
+       0.27,
+       0.45
+      ]
+     },
+     {
+      "t": 27.16,
+      "pos": [
+       3.34,
+       1.242,
+       -12.338
+      ],
+      "rot": [
+       0.84,
+       0.36,
+       0.6
+      ]
+     },
+     {
+      "t": 27.2,
+      "pos": [
+       3.435,
+       1.29,
+       -12.355
+      ],
+      "rot": [
+       1.05,
+       0.45,
+       0.75
+      ]
+     },
+     {
+      "t": 27.24,
+      "pos": [
+       3.53,
+       1.314,
+       -12.372
+      ],
+      "rot": [
+       1.26,
+       0.54,
+       0.9
+      ]
+     },
+     {
+      "t": 27.28,
+      "pos": [
+       3.625,
+       1.314,
+       -12.389
+      ],
+      "rot": [
+       1.47,
+       0.63,
+       1.05
+      ]
+     },
+     {
+      "t": 27.32,
+      "pos": [
+       3.72,
+       1.29,
+       -12.406
+      ],
+      "rot": [
+       1.68,
+       0.72,
+       1.2
+      ]
+     },
+     {
+      "t": 27.36,
+      "pos": [
+       3.815,
+       1.242,
+       -12.423
+      ],
+      "rot": [
+       1.89,
+       0.81,
+       1.35
+      ]
+     },
+     {
+      "t": 27.4,
+      "pos": [
+       3.91,
+       1.17,
+       -12.44
+      ],
+      "rot": [
+       2.1,
+       0.9,
+       1.5
+      ]
+     }
+    ]
+   },
+   "note": "v6: dunk splash droplet onto Gavin"
+  },
+  {
+   "id": "splash_gavin2",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l1/eggroll_v6_bits/bit_sauce_drop_3.glb",
+    "exists": true,
+    "fullPath": "web/models/l1/eggroll_v6_bits/bit_sauce_drop_3.glb",
+    "source": "assets/props/egg_roll_mess/egg_roll_splatter_bits_web.glb (piece sauce_drop_3)"
+   },
+   "scale": 0.02232,
+   "track": {
+    "keys": [
+     {
+      "t": 27.03,
+      "pos": [
+       2.96,
+       0.81,
+       -12.27
+      ],
+      "rot": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "t": 27.069,
+      "pos": [
+       3.055,
+       0.9346,
+       -12.292
+      ],
+      "rot": [
+       0.21,
+       0.09,
+       0.15
+      ]
+     },
+     {
+      "t": 27.108,
+      "pos": [
+       3.15,
+       1.0384,
+       -12.314
+      ],
+      "rot": [
+       0.42,
+       0.18,
+       0.3
+      ]
+     },
+     {
+      "t": 27.147,
+      "pos": [
+       3.245,
+       1.1214,
+       -12.336
+      ],
+      "rot": [
+       0.63,
+       0.27,
+       0.45
+      ]
+     },
+     {
+      "t": 27.186,
+      "pos": [
+       3.34,
+       1.1836,
+       -12.358
+      ],
+      "rot": [
+       0.84,
+       0.36,
+       0.6
+      ]
+     },
+     {
+      "t": 27.225,
+      "pos": [
+       3.435,
+       1.225,
+       -12.38
+      ],
+      "rot": [
+       1.05,
+       0.45,
+       0.75
+      ]
+     },
+     {
+      "t": 27.264,
+      "pos": [
+       3.53,
+       1.2456,
+       -12.402
+      ],
+      "rot": [
+       1.26,
+       0.54,
+       0.9
+      ]
+     },
+     {
+      "t": 27.303,
+      "pos": [
+       3.625,
+       1.2454,
+       -12.424
+      ],
+      "rot": [
+       1.47,
+       0.63,
+       1.05
+      ]
+     },
+     {
+      "t": 27.342,
+      "pos": [
+       3.72,
+       1.2244,
+       -12.446
+      ],
+      "rot": [
+       1.68,
+       0.72,
+       1.2
+      ]
+     },
+     {
+      "t": 27.381,
+      "pos": [
+       3.815,
+       1.1826,
+       -12.468
+      ],
+      "rot": [
+       1.89,
+       0.81,
+       1.35
+      ]
+     },
+     {
+      "t": 27.42,
+      "pos": [
+       3.91,
+       1.12,
+       -12.49
+      ],
+      "rot": [
+       2.1,
+       0.9,
+       1.5
+      ]
+     }
+    ]
+   },
+   "note": "v6: dunk splash droplet onto Gavin"
+  },
+  {
+   "id": "splash_gavin3",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l1/eggroll_v6_bits/bit_eggroll_filling_1.glb",
+    "exists": true,
+    "fullPath": "web/models/l1/eggroll_v6_bits/bit_eggroll_filling_1.glb",
+    "source": "assets/props/egg_roll_mess/egg_roll_splatter_bits_web.glb (piece eggroll_filling_1)"
+   },
+   "scale": 0.02401,
+   "track": {
+    "keys": [
+     {
+      "t": 27.05,
+      "pos": [
+       2.96,
+       0.81,
+       -12.27
+      ],
+      "rot": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "t": 27.09,
+      "pos": [
+       3.054,
+       0.9448,
+       -12.29
+      ],
+      "rot": [
+       0.7,
+       0.3,
+       0.5
+      ]
+     },
+     {
+      "t": 27.13,
+      "pos": [
+       3.148,
+       1.0572,
+       -12.31
+      ],
+      "rot": [
+       1.4,
+       0.6,
+       1.0
+      ]
+     },
+     {
+      "t": 27.17,
+      "pos": [
+       3.242,
+       1.1472,
+       -12.33
+      ],
+      "rot": [
+       2.1,
+       0.9,
+       1.5
+      ]
+     },
+     {
+      "t": 27.21,
+      "pos": [
+       3.336,
+       1.2148,
+       -12.35
+      ],
+      "rot": [
+       2.8,
+       1.2,
+       2.0
+      ]
+     },
+     {
+      "t": 27.25,
+      "pos": [
+       3.43,
+       1.26,
+       -12.37
+      ],
+      "rot": [
+       3.5,
+       1.5,
+       2.5
+      ]
+     },
+     {
+      "t": 27.29,
+      "pos": [
+       3.524,
+       1.2828,
+       -12.39
+      ],
+      "rot": [
+       4.2,
+       1.8,
+       3.0
+      ]
+     },
+     {
+      "t": 27.33,
+      "pos": [
+       3.618,
+       1.2832,
+       -12.41
+      ],
+      "rot": [
+       4.9,
+       2.1,
+       3.5
+      ]
+     },
+     {
+      "t": 27.37,
+      "pos": [
+       3.712,
+       1.2612,
+       -12.43
+      ],
+      "rot": [
+       5.6,
+       2.4,
+       4.0
+      ]
+     },
+     {
+      "t": 27.41,
+      "pos": [
+       3.806,
+       1.2168,
+       -12.45
+      ],
+      "rot": [
+       6.3,
+       2.7,
+       4.5
+      ]
+     },
+     {
+      "t": 27.45,
+      "pos": [
+       3.9,
+       1.15,
+       -12.47
+      ],
+      "rot": [
+       7.0,
+       3.0,
+       5.0
+      ]
+     }
+    ]
+   },
+   "note": "v6: dunk splash bit onto Gavin"
+  },
+  {
+   "id": "splash_table1",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l1/eggroll_v6_bits/bit_sauce_splat_3.glb",
+    "exists": true,
+    "fullPath": "web/models/l1/eggroll_v6_bits/bit_sauce_splat_3.glb",
+    "source": "assets/props/egg_roll_mess/egg_roll_splatter_bits_web.glb (piece sauce_splat_3)"
+   },
+   "scale": 0.03972,
+   "track": {
+    "keys": [
+     {
+      "t": 27.0,
+      "pos": [
+       2.96,
+       0.81,
+       -12.27
+      ],
+      "rot": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "t": 27.03,
+      "pos": [
+       2.989,
+       0.8704,
+       -12.283
+      ],
+      "rot": [
+       0.28,
+       0.12,
+       0.2
+      ]
+     },
+     {
+      "t": 27.06,
+      "pos": [
+       3.018,
+       0.9164,
+       -12.296
+      ],
+      "rot": [
+       0.56,
+       0.24,
+       0.4
+      ]
+     },
+     {
+      "t": 27.09,
+      "pos": [
+       3.047,
+       0.948,
+       -12.309
+      ],
+      "rot": [
+       0.84,
+       0.36,
+       0.6
+      ]
+     },
+     {
+      "t": 27.12,
+      "pos": [
+       3.076,
+       0.9652,
+       -12.322
+      ],
+      "rot": [
+       1.12,
+       0.48,
+       0.8
+      ]
+     },
+     {
+      "t": 27.15,
+      "pos": [
+       3.105,
+       0.968,
+       -12.335
+      ],
+      "rot": [
+       1.4,
+       0.6,
+       1.0
+      ]
+     },
+     {
+      "t": 27.18,
+      "pos": [
+       3.134,
+       0.9564,
+       -12.348
+      ],
+      "rot": [
+       1.68,
+       0.72,
+       1.2
+      ]
+     },
+     {
+      "t": 27.21,
+      "pos": [
+       3.163,
+       0.9304,
+       -12.361
+      ],
+      "rot": [
+       1.96,
+       0.84,
+       1.4
+      ]
+     },
+     {
+      "t": 27.24,
+      "pos": [
+       3.192,
+       0.89,
+       -12.374
+      ],
+      "rot": [
+       2.24,
+       0.96,
+       1.6
+      ]
+     },
+     {
+      "t": 27.27,
+      "pos": [
+       3.221,
+       0.8352,
+       -12.387
+      ],
+      "rot": [
+       2.52,
+       1.08,
+       1.8
+      ]
+     },
+     {
+      "t": 27.3,
+      "pos": [
+       3.25,
+       0.766,
+       -12.4
+      ],
+      "rot": [
+       2.8,
+       1.2,
+       2.0
+      ]
+     },
+     {
+      "t": 27.31,
+      "pos": [
+       3.25,
+       0.766,
+       -12.4
+      ],
+      "rot": [
+       0,
+       0.4,
+       0
+      ]
+     }
+    ]
+   },
+   "note": "v6: dunk splash lands on the table"
+  },
+  {
+   "id": "splash_table2",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l1/eggroll_v6_bits/bit_sauce_splat_2.glb",
+    "exists": true,
+    "fullPath": "web/models/l1/eggroll_v6_bits/bit_sauce_splat_2.glb",
+    "source": "assets/props/egg_roll_mess/egg_roll_splatter_bits_web.glb (piece sauce_splat_2)"
+   },
+   "scale": 0.05362,
+   "track": {
+    "keys": [
+     {
+      "t": 27.02,
+      "pos": [
+       2.96,
+       0.81,
+       -12.27
+      ],
+      "rot": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "t": 27.046,
+      "pos": [
+       2.962,
+       0.8596,
+       -12.255
+      ],
+      "rot": [
+       0.28,
+       0.12,
+       0.2
+      ]
+     },
+     {
+      "t": 27.072,
+      "pos": [
+       2.964,
+       0.8972,
+       -12.24
+      ],
+      "rot": [
+       0.56,
+       0.24,
+       0.4
+      ]
+     },
+     {
+      "t": 27.098,
+      "pos": [
+       2.966,
+       0.9228,
+       -12.225
+      ],
+      "rot": [
+       0.84,
+       0.36,
+       0.6
+      ]
+     },
+     {
+      "t": 27.124,
+      "pos": [
+       2.968,
+       0.9364,
+       -12.21
+      ],
+      "rot": [
+       1.12,
+       0.48,
+       0.8
+      ]
+     },
+     {
+      "t": 27.15,
+      "pos": [
+       2.97,
+       0.938,
+       -12.195
+      ],
+      "rot": [
+       1.4,
+       0.6,
+       1.0
+      ]
+     },
+     {
+      "t": 27.176,
+      "pos": [
+       2.972,
+       0.9276,
+       -12.18
+      ],
+      "rot": [
+       1.68,
+       0.72,
+       1.2
+      ]
+     },
+     {
+      "t": 27.202,
+      "pos": [
+       2.974,
+       0.9052,
+       -12.165
+      ],
+      "rot": [
+       1.96,
+       0.84,
+       1.4
+      ]
+     },
+     {
+      "t": 27.228,
+      "pos": [
+       2.976,
+       0.8708,
+       -12.15
+      ],
+      "rot": [
+       2.24,
+       0.96,
+       1.6
+      ]
+     },
+     {
+      "t": 27.254,
+      "pos": [
+       2.978,
+       0.8244,
+       -12.135
+      ],
+      "rot": [
+       2.52,
+       1.08,
+       1.8
+      ]
+     },
+     {
+      "t": 27.28,
+      "pos": [
+       2.98,
+       0.766,
+       -12.12
+      ],
+      "rot": [
+       2.8,
+       1.2,
+       2.0
+      ]
+     },
+     {
+      "t": 27.29,
+      "pos": [
+       2.98,
+       0.766,
+       -12.12
+      ],
+      "rot": [
+       0,
+       1.1,
+       0
+      ]
+     }
+    ]
+   },
+   "note": "v6: dunk splash lands on the table"
+  },
+  {
+   "id": "splash_table3",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l1/eggroll_v6_bits/bit_sauce_drop_2.glb",
+    "exists": true,
+    "fullPath": "web/models/l1/eggroll_v6_bits/bit_sauce_drop_2.glb",
+    "source": "assets/props/egg_roll_mess/egg_roll_splatter_bits_web.glb (piece sauce_drop_2)"
+   },
+   "scale": 0.02278,
+   "track": {
+    "keys": [
+     {
+      "t": 27.04,
+      "pos": [
+       2.96,
+       0.81,
+       -12.27
+      ],
+      "rot": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "t": 27.07,
+      "pos": [
+       3.004,
+       0.8634,
+       -12.265
+      ],
+      "rot": [
+       0.14,
+       0.06,
+       0.1
+      ]
+     },
+     {
+      "t": 27.1,
+      "pos": [
+       3.048,
+       0.904,
+       -12.26
+      ],
+      "rot": [
+       0.28,
+       0.12,
+       0.2
+      ]
+     },
+     {
+      "t": 27.13,
+      "pos": [
+       3.092,
+       0.9318,
+       -12.255
+      ],
+      "rot": [
+       0.42,
+       0.18,
+       0.3
+      ]
+     },
+     {
+      "t": 27.16,
+      "pos": [
+       3.136,
+       0.9468,
+       -12.25
+      ],
+      "rot": [
+       0.56,
+       0.24,
+       0.4
+      ]
+     },
+     {
+      "t": 27.19,
+      "pos": [
+       3.18,
+       0.949,
+       -12.245
+      ],
+      "rot": [
+       0.7,
+       0.3,
+       0.5
+      ]
+     },
+     {
+      "t": 27.22,
+      "pos": [
+       3.224,
+       0.9384,
+       -12.24
+      ],
+      "rot": [
+       0.84,
+       0.36,
+       0.6
+      ]
+     },
+     {
+      "t": 27.25,
+      "pos": [
+       3.268,
+       0.915,
+       -12.235
+      ],
+      "rot": [
+       0.98,
+       0.42,
+       0.7
+      ]
+     },
+     {
+      "t": 27.28,
+      "pos": [
+       3.312,
+       0.8788,
+       -12.23
+      ],
+      "rot": [
+       1.12,
+       0.48,
+       0.8
+      ]
+     },
+     {
+      "t": 27.31,
+      "pos": [
+       3.356,
+       0.8298,
+       -12.225
+      ],
+      "rot": [
+       1.26,
+       0.54,
+       0.9
+      ]
+     },
+     {
+      "t": 27.34,
+      "pos": [
+       3.4,
+       0.768,
+       -12.22
+      ],
+      "rot": [
+       1.4,
+       0.6,
+       1.0
+      ]
+     },
+     {
+      "t": 27.35,
+      "pos": [
+       3.4,
+       0.768,
+       -12.22
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "note": "v6: dunk splash lands on the table"
+  },
+  {
+   "id": "splash_table4",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l1/eggroll_v6_bits/bit_eggroll_chunk_2.glb",
+    "exists": true,
+    "fullPath": "web/models/l1/eggroll_v6_bits/bit_eggroll_chunk_2.glb",
+    "source": "assets/props/egg_roll_mess/egg_roll_splatter_bits_web.glb (piece eggroll_chunk_2)"
+   },
+   "scale": 0.01888,
+   "track": {
+    "keys": [
+     {
+      "t": 27.03,
+      "pos": [
+       2.96,
+       0.81,
+       -12.27
+      ],
+      "rot": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "t": 27.063,
+      "pos": [
+       2.979,
+       0.8854,
+       -12.258
+      ],
+      "rot": [
+       0.7,
+       0.3,
+       0.5
+      ]
+     },
+     {
+      "t": 27.096,
+      "pos": [
+       2.998,
+       0.9432,
+       -12.246
+      ],
+      "rot": [
+       1.4,
+       0.6,
+       1.0
+      ]
+     },
+     {
+      "t": 27.129,
+      "pos": [
+       3.017,
+       0.9834,
+       -12.234
+      ],
+      "rot": [
+       2.1,
+       0.9,
+       1.5
+      ]
+     },
+     {
+      "t": 27.162,
+      "pos": [
+       3.036,
+       1.006,
+       -12.222
+      ],
+      "rot": [
+       2.8,
+       1.2,
+       2.0
+      ]
+     },
+     {
+      "t": 27.195,
+      "pos": [
+       3.055,
+       1.011,
+       -12.21
+      ],
+      "rot": [
+       3.5,
+       1.5,
+       2.5
+      ]
+     },
+     {
+      "t": 27.228,
+      "pos": [
+       3.074,
+       0.9984,
+       -12.198
+      ],
+      "rot": [
+       4.2,
+       1.8,
+       3.0
+      ]
+     },
+     {
+      "t": 27.261,
+      "pos": [
+       3.093,
+       0.9682,
+       -12.186
+      ],
+      "rot": [
+       4.9,
+       2.1,
+       3.5
+      ]
+     },
+     {
+      "t": 27.294,
+      "pos": [
+       3.112,
+       0.9204,
+       -12.174
+      ],
+      "rot": [
+       5.6,
+       2.4,
+       4.0
+      ]
+     },
+     {
+      "t": 27.327,
+      "pos": [
+       3.131,
+       0.855,
+       -12.162
+      ],
+      "rot": [
+       6.3,
+       2.7,
+       4.5
+      ]
+     },
+     {
+      "t": 27.36,
+      "pos": [
+       3.15,
+       0.772,
+       -12.15
+      ],
+      "rot": [
+       7.0,
+       3.0,
+       5.0
+      ]
+     },
+     {
+      "t": 27.37,
+      "pos": [
+       3.15,
+       0.772,
+       -12.15
+      ],
+      "rot": [
+       0.2,
+       0.5,
+       0
+      ]
+     }
+    ]
+   },
+   "note": "v6: egg roll bit from the dunk lands on the table"
   }
  ],
  "worldNodes": [
@@ -774,7 +4313,7 @@
    "id": "s01_wide_doorway",
    "start": 0.0,
    "duration": 3,
-   "desc": "Wide from the kitchen doorway, slow push in. Shelly walks in from the great room. Frank at the table, egg roll raised, Gavin across from him on his phone.",
+   "desc": "Wide from the kitchen doorway, slow push in. Shelly walks in from the great room. Frank at the table, egg roll raised, Gavin across from him on his phone. v6: at 0.6 s cut to Gavin (close, same angle as shot 3); he looks up toward Shelly/the door and yells \"Close the fucking door!\" (gavin_m2_close_door).",
    "camera": {
     "space": "anchor",
     "handheld": 0.003,
@@ -809,7 +4348,32 @@
       "fov": 58
      }
     ]
-   }
+   },
+   "cuts": [
+    {
+     "t": 0.6,
+     "desc": "cut to Gavin, who looks up from his phone toward Shelly/the door and yells gavin_m2_close_door",
+     "camera": {
+      "space": "anchor",
+      "keys": [
+       {
+        "t": 0,
+        "pos": [
+         3.15,
+         1.3,
+         -12.1
+        ],
+        "target": [
+         4,
+         1.2,
+         -12.46
+        ],
+        "fov": 34
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "s02_frank_slurp",
@@ -1034,7 +4598,71 @@
       "fov": 80
      }
     ]
-   }
+   },
+   "cuts": [
+    {
+     "t": 2.3,
+     "desc": "v6: cut to Frank, centred, as he dunks the egg roll in the duck sauce cup and it splashes on him, Gavin and the table",
+     "camera": {
+      "space": "anchor",
+      "keys": [
+       {
+        "t": 0,
+        "pos": [
+         3.9,
+         1.25,
+         -11.55
+        ],
+        "target": [
+         2.85,
+         0.95,
+         -12.4
+        ],
+        "fov": 36
+       }
+      ]
+     }
+    },
+    {
+     "t": 4.0,
+     "desc": "v6: back to the v5c two-shot (the player compares cut t against time since the previous cut, so 4.0 + 2.3 = 6.3 s into the shot = 29.0 s; key times shifted -4.0 so the v5c move continues exactly)",
+     "camera": {
+      "space": "anchor",
+      "handheld": 0.003,
+      "keys": [
+       {
+        "t": -4.0,
+        "pos": [
+         4.55,
+         1.5,
+         -10.55
+        ],
+        "target": [
+         2.764,
+         1.2,
+         -11.763
+        ],
+        "fov": 80,
+        "ease": "easeInOutSine"
+       },
+       {
+        "t": 7.0,
+        "pos": [
+         4.45,
+         1.48,
+         -10.7
+        ],
+        "target": [
+         2.784,
+         1.2,
+         -11.779
+        ],
+        "fov": 80
+       }
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "s09_frank_fingers",
@@ -1315,6 +4943,25 @@
   }
  ],
  "dialogue": [
+  {
+   "id": "gavin_m2_close_door",
+   "speaker": "GAVIN",
+   "t": 0.7,
+   "duration": 1.72,
+   "delivery": "looks up when Shelly first walks into the house, yelling",
+   "voice": {
+    "path": "audio/voice/level-1/gavin_m2_close_door.mp3",
+    "exists": true,
+    "seconds": 1.72,
+    "fallback": "subtitle_only",
+    "note": "recorded; v6 plays the real audio"
+   },
+   "subtitle": {
+    "text": "Close the fucking door!",
+    "showFrom": 0,
+    "showTo": 1.87
+   }
+  },
   {
    "id": "frank_m2_getting_hungry",
    "speaker": "FRANK",
@@ -1819,8 +5466,208 @@
   "note": "skip = fade 150 ms, put everyone in the end state (Gavin gone, front door open, Shelly by the table turned toward the lanai door / pool) and do the onEnd handoff"
  },
  "version": {
-  "v": "5c",
-  "date": "2026-12-16",
-  "note": "v5b retimed so every recorded line plays in full plus a natural beat (Lenny: 'Yes, to both. Wait until we have the new Gavin lines recorded.', 6:36 AM ET). 76.6 s. v5b backed up in _v5b_bak/."
- }
+  "v": "6",
+  "date": "2026-12-19",
+  "note": "v5c plus Lenny Dec 19 playtest edits: Gavin yells \"Close the fucking door!\" on entry, duck sauce cup in front of Frank, dunk + splashes on Frank, Gavin and the table during the monologue, food bits fly onto Gavin after each bite, Gavin swaps to the messy face (~50% covered) at 43.20 s and stays messy when he leaves. Timing, shots (except the shot 1 cut), lines and onEnd unchanged from v5c; 76.6 s. v5c backed up in /workspace/eggroll_v6_bak/."
+ },
+ "nodeStates": [
+  {
+   "actor": "duck_sauce_cup",
+   "node": "sauce_lid",
+   "visible": [],
+   "note": "hide the loose lid so the cup is open"
+  },
+  {
+   "actor": "gavin",
+   "nodePattern": "^gavin_rig",
+   "visible": [
+    [
+     0,
+     43.2
+    ]
+   ],
+   "note": "clean Gavin until the swap"
+  },
+  {
+   "actor": "gavin_messy",
+   "nodePattern": "^gavin_rig",
+   "visible": [
+    [
+     43.2,
+     1000000000.0
+    ]
+   ],
+   "note": "messy Gavin from the swap on"
+  },
+  {
+   "actor": "fly_bite1a",
+   "node": "eggroll_chunk_1",
+   "visible": [
+    [
+     5.35,
+     5.8
+    ]
+   ]
+  },
+  {
+   "actor": "fly_bite1b",
+   "node": "sauce_drop_1",
+   "visible": [
+    [
+     5.4,
+     5.85
+    ]
+   ]
+  },
+  {
+   "actor": "fly_bite2a",
+   "node": "eggroll_chunk_2",
+   "visible": [
+    [
+     14.55,
+     15.0
+    ]
+   ]
+  },
+  {
+   "actor": "fly_bite2b",
+   "node": "eggroll_shard_1",
+   "visible": [
+    [
+     14.6,
+     15.05
+    ]
+   ]
+  },
+  {
+   "actor": "hit_bite1a",
+   "node": "eggroll_chunk_1",
+   "visible": [
+    [
+     7.55,
+     7.85
+    ]
+   ]
+  },
+  {
+   "actor": "hit_bite1b",
+   "node": "sauce_drop_1",
+   "visible": [
+    [
+     7.58,
+     7.88
+    ]
+   ]
+  },
+  {
+   "actor": "hit_bite2a",
+   "node": "eggroll_chunk_2",
+   "visible": [
+    [
+     15.85,
+     16.15
+    ]
+   ]
+  },
+  {
+   "actor": "hit_bite2b",
+   "node": "eggroll_shard_1",
+   "visible": [
+    [
+     15.88,
+     16.18
+    ]
+   ]
+  },
+  {
+   "actor": "splash_frank1",
+   "node": "sauce_drop_1",
+   "visible": [
+    [
+     27.0,
+     27.28
+    ]
+   ]
+  },
+  {
+   "actor": "splash_frank2",
+   "node": "sauce_drop_2",
+   "visible": [
+    [
+     27.02,
+     27.32
+    ]
+   ]
+  },
+  {
+   "actor": "splash_gavin1",
+   "node": "sauce_drop_1",
+   "visible": [
+    [
+     27.0,
+     27.4
+    ]
+   ]
+  },
+  {
+   "actor": "splash_gavin2",
+   "node": "sauce_drop_3",
+   "visible": [
+    [
+     27.03,
+     27.42
+    ]
+   ]
+  },
+  {
+   "actor": "splash_gavin3",
+   "node": "eggroll_filling_1",
+   "visible": [
+    [
+     27.05,
+     27.45
+    ]
+   ]
+  },
+  {
+   "actor": "splash_table1",
+   "node": "sauce_splat_3",
+   "visible": [
+    [
+     27.0,
+     1000000000.0
+    ]
+   ]
+  },
+  {
+   "actor": "splash_table2",
+   "node": "sauce_splat_2",
+   "visible": [
+    [
+     27.02,
+     1000000000.0
+    ]
+   ]
+  },
+  {
+   "actor": "splash_table3",
+   "node": "sauce_drop_2",
+   "visible": [
+    [
+     27.04,
+     1000000000.0
+    ]
+   ]
+  },
+  {
+   "actor": "splash_table4",
+   "node": "eggroll_chunk_2",
+   "visible": [
+    [
+     27.03,
+     1000000000.0
+    ]
+   ]
+  }
+ ]
 }

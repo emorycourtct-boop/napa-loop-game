@@ -6,6 +6,7 @@
 // (placement.json: Chuck's covered front porch). Loads only near Chuck's house.
 import * as THREE from 'three';
 
+const LEAVE_R = 25;
 const TIME = 60, PENALTY = 5, LOAD_R = 60, INTRO_R = 7.5;
 const DECK = 0.5;                                   // porch deck top (house-local y)
 const SHELLY = [-0.9, 8.0], CHUCK = [2.4, 4.95], PORCH = [0, 7.2];
@@ -165,9 +166,10 @@ export function createChuck(ctx) {
       () => say('chuck_m4_fail') + 0.1,
       () => { fade.classList.add('on'); sfx.crash(0.25); return 1.1; },
       () => { resetShelf(); K.tries++; fade.classList.remove('on'); return 0.6; },
-      () => { startGame(); return 0; },
+      () => { K.state = 'stopped'; K.locked = false; K.cam = null; return 0; },   // Dec 19: stopped until Shelly is back at the porch and presses RETRY
     ]);
   }
+  function retry() { K.seq = null; resetShelf(); startGame(); K.locked = true; }
   function intro() {
     K.state = 'intro'; K.locked = true;
     hero.x = wx(...SHELLY); hero.z = wz(...SHELLY); hero.yaw = Math.atan2(wx(-3.3, 4.7) - hero.x, wz(-3.3, 4.7) - hero.z); if (ctx.setCamYaw) ctx.setCamYaw(hero.yaw);
@@ -195,8 +197,8 @@ export function createChuck(ctx) {
     step,
     locked: () => K.locked,
     camShot: () => (K.locked && K.cam ? K.cam : null),
-    actionLabel: () => '',
-    action: () => false,
+    actionLabel: () => (K.state === 'stopped' && dHero(...PORCH) < 5 ? 'RETRY' : ''),
+    action: () => { if (K.state === 'stopped' && dHero(...PORCH) < 5) { retry(); return true; } return false; },
     debug: {
       state: () => ({ state: K.state, loaded: K.loaded, t: +K.t.toFixed(1), found: Object.keys(K.found), wrong: K.wrong, tries: K.tries, locked: K.locked, hasToken: K.hasToken,
         collapsed: !!K.fall || (K.boards && K.boards[3] && K.partHome ? K.boards[3].position.y < K.partHome.get(K.boards[3])[1] - 0.5 : false), drawer: K.drawer ? +(K.drawer.position.z - K.drawerZ).toFixed(3) : null, ui: ui.classList.contains('show'), q: K.q.length }),

@@ -1,5 +1,23 @@
 import * as THREE from 'three';
 
+// Every car damage object, so the on-screen fire countdown can be drawn (Level 1 and Level 2).
+const ALL_CAR_DAMAGE = new Set();
+let fireEl = null;
+function showFireCountdown() {
+  if (typeof document === 'undefined') return;
+  let best = null;
+  for (const d of ALL_CAR_DAMAGE) if (d.stolenRule && d.wrecked && !d.exploded && d.fireDelay) { const left = d.fireDelay - d.burnClock; if (best === null || left < best) best = left; }
+  if (best === null) { if (fireEl) fireEl.style.display = 'none'; return; }
+  if (!fireEl) {
+    fireEl = document.createElement('div'); fireEl.id = 'fireCountdown';
+    fireEl.style.cssText = 'position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:14;pointer-events:none;padding:6px 14px;border-radius:12px;background:rgba(120,20,0,.78);color:#fff;font:900 20px system-ui,sans-serif;text-align:center;text-shadow:0 2px 4px #000;display:none';
+    document.body.appendChild(fireEl);
+  }
+  fireEl.style.display = 'block';
+  fireEl.innerHTML = 'CAR ON FIRE!<br>GET AWAY! ' + Math.max(0, Math.ceil(best));
+}
+
+
 // Car damage that works on ANY car model (the simple box car or a Tesla .glb later):
 // - dents: vertices near the hit point get pushed in (each hit adds more)
 // - paint gets darker/sootier
@@ -8,6 +26,9 @@ export class CarDamage {
   constructor(car, particles) {
     this.car = car; this.particles = particles;
     this.health = 100; this.wrecked = false;
+    // Dec 19 playtest (Lenny): any car Shelly has stolen catches fire after 3 hits, then burns for 5 s before it blows up.
+    this.stolenRule = true; this.stolenHits = 0; this.fireDelay = 5;   // Dec 19: 3 hits -> fire, 5 s -> explosion (all cars Shelly can steal, Levels 1 and 2)
+    this.burnClock = 0; ALL_CAR_DAMAGE.add(this);
     this.parts = []; this.mats = [];
     this.smokeT = 0;
   }
@@ -41,6 +62,12 @@ export class CarDamage {
   hit(point, dir, impact, amount) {
     if (amount <= 0) return;
     this.health = Math.max(0, this.health - amount);
+    if (this.stolenRule && !this.wrecked) {
+      this.stolenHits++;
+      // health bar shows the 3 hits: 100 -> 67 -> 33 -> 0 (on fire)
+      this.health = Math.min(this.health, Math.max(0, 100 * (1 - this.stolenHits / 3)));
+      if (this.stolenHits >= 3) this.health = 0;
+    }
     const radius = 0.9 + Math.min(0.9, impact * 0.05);
     const depth = Math.min(0.45, 0.08 + impact * 0.025);
     const p = new THREE.Vector3(), d = new THREE.Vector3(), v = new THREE.Vector3();
@@ -84,6 +111,7 @@ export class CarDamage {
   }
 
   repair() {
+    this.stolenHits = 0; this.burnClock = 0;
     this.exploded = false; this.burntT = 0;
     this.health = 100; this.wrecked = false;
     for (const part of this.parts) { const a = part.mesh.geometry.attributes.position; a.array.set(part.orig); a.needsUpdate = true; part.mesh.geometry.computeVertexNormals(); }
@@ -92,6 +120,8 @@ export class CarDamage {
 
   // smoke / fire from the hood
   update(dt) {
+    if (this.wrecked && !this.exploded) this.burnClock += dt; else if (!this.wrecked) this.burnClock = 0;
+    if (this.stolenRule && this.fireDelay) showFireCountdown();
     if (this.health >= 60) return;
     const c = this.car, gy = c.groundY || 0;
     const hx = c.x + c.bx * c.hz * 0.6, hz = c.z + c.bz * c.hz * 0.6;

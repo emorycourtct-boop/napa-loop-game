@@ -20,7 +20,7 @@ import { Particles, Debris } from './effects.js';
 import { Minimap } from './minimap.js';
 import { makeBox } from './collision.js';
 import { gltfLoader, keepLod0 } from './gltf.js';
-import { LINES, makeSay } from './lines.js';
+import { LINES, makeSay, randomShellyQuip } from './lines.js';
 import { installPartB } from './partb.js';
 import { installFreeRoam } from './freeroam.js';
 import { buildHouseNumbers } from './housenumbers.js';
@@ -329,6 +329,7 @@ async function main() {
     if (cutsceneActive) return;
     const power = Math.min(1, impact / 16);
     shake.add(0.2 + power * 0.6); sfx.crash(power);
+    if (tesla.damage) tesla.damage.stolenRule = false;   // the story Tesla keeps its own scripted breakdown
     if (impact > 3) tesla.damage.hit(new THREE.Vector3(local.x, 0.75, local.z), new THREE.Vector3(local.nx, 0, local.nz), impact, (impact - 3) * 0.8);
     tesla.damage.health = Math.max(phase === 'drive' ? 60 : 30, tesla.damage.health);   // the Tesla can't die before the gate
   };
@@ -481,6 +482,26 @@ async function main() {
     toast('THE TESLA DIED', 1800);
     for (let i = 0; i < 6; i++) particles.smokePuff(car.x + car.bx * 2, 1.0, car.z + car.bz * 2, true);
   }
+  // Dec 19 playtest (Lenny): rampage objective after the Tesla dies: break things, kill 5 enemies, steal a car.
+  const rampage = { on: false, broke: false, kills: 0, stole: false, text: '' };
+  function updateRampage() {
+    if (!rampage.on || !freeRoam) return;
+    const pb = partB && partB.B;
+    if (pb && (pb.nogearSeen || pb.hasScuba || pb.houseDone || !['clubhouse', 'off'].includes(pb.stage))) { rampage.on = false; return; }   // story moved on
+    let broken = freeRoam.props ? freeRoam.props.broken : 0;
+    for (const it of pallets.items) if (it.broken) broken++;
+    if (broken > (rampage.baseBroken || 0)) rampage.broke = true;   // only things broken after the Tesla died count
+    let kills = freeRoam.crowd ? freeRoam.crowd.kills : 0;
+    if (clubEnemies) for (const e of clubEnemies.list) if (e.koCounted) kills++;
+    rampage.kills = kills;
+    if (freeRoam.vehicles.some((v) => v.stolen) || (clubEnemies && clubEnemies.cartStolen)) rampage.stole = true;
+    if (rampage.broke && rampage.kills >= 5 && rampage.stole) { rampage.on = false; objective(''); toast('RAMPAGE DONE!'); return; }
+    const t = 'Let off some steam: break things ' + (rampage.broke ? '\u2713' : '\u2717') + ', enemies ' + Math.min(5, rampage.kills) + '/5, steal a car ' + (rampage.stole ? '\u2713' : '\u2717');
+    if (t !== rampage.text) { rampage.text = t; objective(t); }
+  }
+  function startRampage() { rampage.on = true; rampage.broke = false; rampage.baseBroken = (freeRoam && freeRoam.props ? freeRoam.props.broken : 0) + pallets.items.filter((it) => it.broken).length; rampage.text = ''; updateRampage(); }
+  game.rampage = rampage;
+
   function partADone() {
     phase = 'foot';
     // Shelly gets out on the driver's side
@@ -488,11 +509,11 @@ async function main() {
     hero.place(x, z, car.yaw + Math.PI / 2); hero.health = 100;
     setMode('foot'); camYaw = car.yaw; snapCamera = true;
     introStop();   // music ends when Shelly gets out
-    setTimeout(() => say('shelly_m1_walking_home'), 250);   // right after Shelly gets out of the dead Tesla
+    setTimeout(() => say('shelly_m2_tesla_rage'), 250);   // Dec 19 (Lenny): "My Tesla's dead. Somebody's paying for this." (subtitle only if the MP3 isn't in web yet)
     if (freeRoam) freeRoam.start();   // free roam starts once Shelly is out of the Tesla
-    objective('Shelly needs to get out of town for a while.');
     window.dispatchEvent(new CustomEvent('level1-partA-complete'));
     partB.begin();
+    startRampage();   // after begin(), which clears the objective
   }
   function reset() {   // back to the last checkpoint (easy game: nothing is lost)
     if (phase === 'foot' && freeRoam && freeRoam.inCar) { freeRoam.action(); }
@@ -593,6 +614,7 @@ async function main() {
     pallets.update(STEP, freeRoam && freeRoam.inCar ? freeRoam.cur.car : car);
     if (freeRoam) freeRoam.step(STEP);
     if (clubEnemies) clubEnemies.update(STEP);   // clubhouse enemies (Walt, Juice Bro, Gary)
+    updateRampage();
     // story triggers
     if (phase === 'drive') {
       if (!gasSaid && s > GAS_S - 22) { gasSaid = true; say('shelly_cp_gas'); }
@@ -652,7 +674,8 @@ async function main() {
     const pp = mode === 'car' ? (freeRoam && freeRoam.inCar ? freeRoam.cur.car : car) : hero;
     minimap.draw(dt, { x: pp.x, z: pp.z, yaw: mode === 'car' ? car.yaw : hero.yaw, camYaw: game.freeCam ? 0 : camYaw, cars: freeRoam ? [car, ...freeRoam.vehicles.map((v) => v.car)] : [car], gear: partB.mapMarkers(), npcs: [], pickups: [], birds: [] });
     speedEl.textContent = Math.round((mode === 'car' ? car.speed : hero.speed) * 3.6);
-    const h = Math.round(tesla.damage.health);
+    const hv = freeRoam && freeRoam.inCar && freeRoam.cur && freeRoam.cur.damage ? freeRoam.cur.damage : tesla.damage;   // show the car Shelly is driving
+    const h = Math.round(hv.health);
     if (h !== shownH) { shownH = h; healthEl.style.width = h + '%'; healthEl.style.background = h > 60 ? '#5be37d' : h > 30 ? '#f2c14e' : '#ff5a4a'; }
     frames++; fpsT += dt;
     if (fpsT >= 1) { game.fps = frames / fpsT; frames = 0; fpsT = 0; if (showFps) fpsEl.textContent = Math.round(game.fps) + ' fps, ' + renderer.info.render.calls + ' calls'; }
@@ -678,6 +701,17 @@ async function main() {
   });
   game.partBApi = partB;
   const clubEnemies = installClubEnemies({ scene, world, hero, game, say, toast, particles, sfx });
+  // Batch 12 (Dec 19): Shelly sometimes shouts a random catchphrase (incl. "Three six nine") when a swing connects
+  {
+    const prevSwing = hero.onSwingHit; let quipT = 0, swings = 0;
+    hero.onSwingHit = (weapon) => {
+      const res = prevSwing ? prevSwing(weapon) : undefined;
+      swings++;
+      const now = performance.now() / 1000;
+      if (phase === 'foot' && !hero.swimming && now > quipT && Math.random() < 0.3) { quipT = now + 9; say(randomShellyQuip()); }
+      return res;
+    };
+  }
   installCutscenes(game);   // js/cutscene.js: opening, egg roll, Christine defeat (pallet hit keeps the game's own version)
 
   // ---------- go ----------

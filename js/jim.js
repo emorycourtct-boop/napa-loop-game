@@ -8,12 +8,15 @@
 import * as THREE from 'three';
 
 const MAX_FIRE = 6, DECAY = 10, HITS = 3, LOGS_PER_TREE = 2;   // tunable (story: ~3 hits per tree, 2 logs per tree, ~10 s decay)
-const LOAD_R = 60, INTRO_R = 14;
+const LOAD_R = 60, INTRO_R = 14, LEAVE_R = 38;
+let glowT = 0;
 // house-local layout (h5 front faces +Z; porch at z 4-7). Story: fire pit at the edge of the yard, his NO OPEN FIRES sign,
 // a hose coiled by the porch, an axe stuck in the chopping block, trees around the yard.
 const PIT = [-4.0, 15.0], SIGN = [-5.8, 13.0], BLOCK = [3.0, 13.0], HOSE = [-2.4, 7.6], JIM_PORCH = [1.6, 5.2], JIM_HOSE = [-1.9, 8.3], JIM_LAWN = [2.6, 11.0];
 const PAUL = [-12.5, 24.0], DIG = [-0.6, 4.62];
-const TREES = [['birch', -9.5, 9.0], ['fir', -11.5, 15.5], ['birch', -8.5, 21.5], ['fir', 1.0, 23.0], ['birch', 8.5, 18.5], ['fir', 11.5, 9.5]];
+const TREES = [['birch', -9.5, 9.0], ['fir', -11.5, 15.5], ['birch', -8.5, 21.5], ['fir', 1.0, 23.0], ['birch', 8.5, 18.5], ['fir', 11.5, 9.5],
+  // Dec 19: 3 more cuttable trees near the fire pit
+  ['birch', -0.8, 16.8], ['fir', -8.6, 17.6], ['birch', -6.9, 11.3]];
 const RAGE = ['jim_m4_rage_01', 'jim_m4_rage_02', 'jim_m4_rage_03', 'jim_m4_rage_04', 'jim_m4_rage_05'];   // in order, then loop the last two
 
 export function createJim(ctx) {
@@ -92,7 +95,9 @@ export function createJim(ctx) {
       J.trees = TREES.map(([k, lx, lz], i) => {
         const a = proto[k][0].clone(), b = proto[k][1].clone(); const yaw = i * 1.3;
         place(a, lx, lz, yaw); place(b, lx, lz, yaw); b.visible = false;
-        return { k, lx, lz, a, b, hits: 0, down: false };
+        const glowMats = [];   // Dec 19: cuttable trees glow green so they are easy to spot
+        a.traverse((o) => { if (!o.isMesh) return; const ms = Array.isArray(o.material) ? o.material : [o.material]; const cl = ms.map((m) => { const c = m.clone(); if (c.emissive) { c.emissive.set(0x1fbf3a); c.emissiveIntensity = 0.45; glowMats.push(c); } return c; }); o.material = Array.isArray(o.material) ? cl : cl[0]; });
+        return { k, lx, lz, a, b, hits: 0, down: false, glowMats };
       });
       J.fireLight = new THREE.PointLight(0xff8a30, 0, 22, 1.4); J.fireLight.position.copy(W(PIT[0], 0, PIT[1])); J.fireLight.position.y = groundAt(J.fireLight.position.x, J.fireLight.position.z) + 1.4; scene.add(J.fireLight);
       J.houseLight = { intensity: 0 };   // one real light only (phones): the fire light moves to the house while it burns
@@ -147,8 +152,15 @@ export function createJim(ctx) {
     runSeq([() => 2.6, () => {
       for (const t of J.trees) { t.down = false; t.hits = 0; t.a.visible = true; t.b.visible = false; }
       for (const l of J.logs) l.removeFromParent(); J.logs.length = 0; if (J.carrying) { J.carrying.removeFromParent(); J.carrying = null; }
-      J.rageI = 0; J.yell = 0; J.peak = 0; J.jimTarget = JIM_PORCH; J.tries++; setFire(0); J.state = 'play'; J.decayT = DECAY; ui.classList.add('show'); return 0;
+      J.rageI = 0; J.yell = 0; J.peak = 0; J.jimTarget = JIM_PORCH; J.tries++; setFire(0); J.state = 'stopped'; ui.classList.remove('show'); return 0;   // Dec 19: stopped until Shelly comes back and presses RETRY
     }]);
+  }
+  function retry() {
+    J.seq = null;
+    for (const t of J.trees) { t.down = false; t.hits = 0; t.a.visible = true; t.b.visible = false; }
+    for (const l of J.logs) l.removeFromParent(); J.logs.length = 0; if (J.carrying) { J.carrying.removeFromParent(); J.carrying = null; }
+    if (J.hasAxe) { J.state = 'play'; J.decayT = DECAY; ui.classList.add('show'); drawMeter(); } else J.state = 'axe';
+    J.leftAway = false;
   }
   function stage(n) { for (const k in J.burnStages) if (J.burnStages[k]) J.burnStages[k].visible = k === n; }
   function burnDown() {   // max fire: it jumps to the porch and the house burns to the ground
@@ -157,7 +169,7 @@ export function createJim(ctx) {
     runSeq([
       () => { cam([-6, 4.5, 25], [0, 2.6, 3]); return 0.3; },
       () => { if (J.q.length || J.qT > 0) { J.seqI--; return 0.3; } return 0.4; },   // let Shelly and Jim finish shouting first
-      () => { J.burn.visible = true; stage('smoking'); if (house.obj) house.obj.visible = false; J.hose.visible = false; J.jimTarget = JIM_LAWN; J.houseLight.intensity = 25; sfx.crash(0.4); return say('jim_m4_porch_catches') + 0.2; },
+      () => { J.burn.visible = true; stage('smoking'); if (house.obj) house.obj.visible = false; if (ctx.onHouseBurned) ctx.onHouseBurned(); J.hose.visible = false; J.jimTarget = JIM_LAWN; J.houseLight.intensity = 25; sfx.crash(0.4); return say('jim_m4_porch_catches') + 0.2; },
       () => say('shelly_m4_jim_porch') + 0.2,
       () => { stage('burning'); J.houseLight.intensity = 90; shake.add(0.25); sfx.crash(0.6); return say('jim_m4_house_burns') + 0.2; },
       () => say('shelly_m4_jim_electrical') + 1.0,
@@ -166,18 +178,52 @@ export function createJim(ctx) {
       () => say('jim_m4_ashes') + 0.2,
       () => say('shelly_m4_jim_no_association') + 0.2,
       () => say('jim_m4_starting_one') + 0.3,
-      () => { J.cam = null; J.locked = false; J.state = 'dig'; return 0; },
+      () => { J.cam = null; J.locked = false; J.state = 'dig'; if (ctx.toast) ctx.toast('DIG IN THE ASHES FOR THE BRASS NOZZLE', 3000); return 0; },
     ]);
   }
   function holdMelted() { const hand = J.jim.getObjectByName('hand_r'); J.melted.visible = true; if (hand) { hand.add(J.melted); J.melted.position.set(0, 0, 0); J.melted.scale.setScalar(0.6 / Math.max(0.001, hand.getWorldScale(new THREE.Vector3()).x)); } }
   function dig() {   // brass doesn't burn
     if (J.nozzle) J.nozzle.visible = false; J.hasToken = true; J.state = 'done'; faceTo(...DIG); sfx.hit(0.4);
     const dur = say('shelly_cp_my_day'); ctx.onToken('jim');
+    if (ctx.toast) ctx.toast('BRASS NOZZLE TOKEN!  JIM\'S TOKEN COLLECTED', 3200);
     runSeq([() => dur + 0.5, () => {   // Paul at the tree line, lit by the fire, then gone
       J.paul.visible = true; place(J.paul, ...PAUL, 0); J.paul.rotation.y = Math.atan2(wx(...PIT) - J.paul.position.x, wz(...PIT) - J.paul.position.z);
       return say('paul_m4_jim_silhouette') + 0.6;
     }, () => { J.paulLeave = 2.2; const w = J.paulActs.walk; if (w) { w.reset().play(); if (J.paulActs.idle) w.crossFadeFrom(J.paulActs.idle, 0.3, false); } return 2.2; },
        () => { J.paul.visible = false; J.paulLeave = 0; return 0; }]);
+  }
+  // ---------- Dec 19: Four Hands yells from afar while Jim's fire mini-game runs; Jim pauses and looks toward the sound ----------
+  let l2Manifest = null;
+  function l2Voice(key, speaker, text, vol = 1) {
+    const el = document.getElementById('subtitle');
+    const dur = Math.max(1.8, text.split(' ').length * 0.38 + 0.6);
+    if (el) { el.innerHTML = '<b>' + speaker + ':</b> ' + text; el.dataset.key = key; el.classList.add('show'); setTimeout(() => { if (el.dataset.key === key) el.classList.remove('show'); }, dur * 1000); }
+    if (!l2Manifest) l2Manifest = fetch(new URL('../audio/voice/manifest.json', import.meta.url)).then((r) => (r.ok ? r.json() : [])).catch(() => []);
+    l2Manifest.then((m) => {
+      const list = Array.isArray(m) ? m : (m && m.files) || [];
+      if (!list.some((x) => String(typeof x === 'string' ? x : x && x.file).endsWith('/' + key + '.mp3'))) return;
+      if (sfx && sfx.on === false) return;
+      const a = new Audio(new URL('../audio/voice/level-2/' + key + '.mp3', import.meta.url)); a.volume = vol; a.play().catch(() => {});
+    });
+    return dur;
+  }
+  const YELL_DIR = ctx.fourHands ? [ctx.fourHands[0], ctx.fourHands[2]] : null;   // world x/z of Four Hands' cabin
+  function jimLookAt(wxz) { if (!wxz) return; J.jimYaw = Math.atan2(wxz[0] - wx(J.jimPos[0], J.jimPos[1]), wxz[1] - wz(J.jimPos[0], J.jimPos[1])) - RY; }
+  function stepYells(dt) {
+    if (J.state !== 'play') { if (J.lookT > 0) J.lookT = 0; return; }
+    J.yellT = (J.yellT || 0) + dt;
+    if (J.lookT > 0) { J.lookT -= dt; J.jimTarget = null; jimAnim('idle'); jimLookAt(YELL_DIR); if (J.lookT <= 0) J.yellPause = false; return; }
+    const n = J.yellsDone || 0;
+    if (n === 0 && J.yellT > 9) yell(1);
+    else if (n === 1 && J.yellT > 24) yell(2);
+  }
+  function yell(n) {
+    J.yellsDone = n; J.lookT = n === 2 ? 7.5 : 3.0; J.yellPause = true;
+    if (n === 1) l2Voice('fourhands_m4_jim_01', 'Four Hands (distant)', 'FUCK YOU, JIM!', 0.55);
+    else {
+      l2Voice('fourhands_m4_jim_02', 'Four Hands (distant)', "JIM'S A FUCKIN' QUEER!", 0.55);
+      setTimeout(() => { if (J.state === 'play' || J.state === 'stopped') { const d = l2Voice('jim_m4_honey_badger', 'Jim', "You hear that? That damn honey badger's out there talking shit again. Did you hear anything?"); setTimeout(() => l2Voice('shelly_m4_jim_nothing', 'Shelly', "Nope. Didn't hear a thing."), (d + 0.3) * 1000); } }, 2600);
+    }
   }
   function step(dt) {
     const d = Math.hypot(hero.x - PX, hero.z - PZ);
@@ -195,6 +241,12 @@ export function createJim(ctx) {
     J.jim.rotation.y = RY + J.jimYaw;
     if (J.paulLeave > 0) { J.paulLeave -= dt; const yaw = J.paul.rotation.y + Math.PI; J.paul.position.x += Math.sin(yaw) * 1.1 * dt; J.paul.position.z += Math.cos(yaw) * 1.1 * dt; J.paul.rotation.y = yaw - Math.PI; }
     if (J.state === 'far' && ctx.mode() === 'foot' && !ctx.busy() && (dHero(...PIT) < INTRO_R || dHero(...BLOCK) < INTRO_R)) { J.state = 'intro'; queue('jim_m4_intro'); runSeq([() => 3.4, () => { J.state = 'axe'; return 0; }]); }
+    if (J.state === 'play' && ctx.mode() === 'foot' && Math.hypot(hero.x - PX, hero.z - PZ) > LEAVE_R) {   // ran away: stop cleanly, no auto-restart
+      J.state = 'stopped'; ui.classList.remove('show'); for (const l of J.logs) l.removeFromParent(); J.logs.length = 0; if (J.carrying) { J.carrying.removeFromParent(); J.carrying = null; } setFire(0);
+    }
+    glowT += dt;
+    for (const t of J.trees) if (t.glowMats) { const on = !t.down && (J.state === 'play' || J.state === 'axe'); for (const m of t.glowMats) m.emissiveIntensity = on ? 0.75 + 0.3 * Math.sin(glowT * 3) : 0; }
+    stepYells(dt);
     if (J.state === 'play') {
       if (J.fire > 0) { J.decayT -= dt; if (J.decayT <= 0) { J.decayT = DECAY; setFire(J.fire - 1); if (J.fire === 0) fireOut(); } }
       if (J.fire > 0) drawMeter();
@@ -210,17 +262,18 @@ export function createJim(ctx) {
     actionLabel() {
       if (!J.loaded || ctx.mode() !== 'foot') return '';
       if (J.state === 'axe' && dHero(...BLOCK) < 2.3) return 'TAKE AXE';
+      if (J.state === 'stopped' && (dHero(...PIT) < 6 || dHero(...BLOCK) < 4)) return 'RETRY';
       if (J.state === 'play') {
         if (J.carrying) return dHero(...PIT) < 3.0 ? 'THROW LOG' : '';
         if (nearLog()) return 'PICK UP LOG';
         if (nearTree()) return 'CHOP';
       }
-      if (J.state === 'dig' && dHero(...DIG) < 3.3) return 'DIG';   // the dig spot sits in the ashes, just inside the old house footprint
+      if (J.state === 'dig' && (dHero(...DIG) < 5.0 || Math.hypot(hero.x - PX, hero.z - PZ) < 7.0)) return 'DIG';   // Dec 19: reachable from the ashes even if the old walls still block   // the dig spot sits in the ashes, just inside the old house footprint
       return '';
     },
     action() {
       const l = this.actionLabel(); if (!l) return false;
-      if (l === 'TAKE AXE') takeAxe(); else if (l === 'CHOP') chop(nearTree()); else if (l === 'PICK UP LOG') pickLog(nearLog()); else if (l === 'THROW LOG') throwLog(); else if (l === 'DIG') dig();
+      if (l === 'RETRY') retry(); else if (l === 'TAKE AXE') takeAxe(); else if (l === 'CHOP') chop(nearTree()); else if (l === 'PICK UP LOG') pickLog(nearLog()); else if (l === 'THROW LOG') throwLog(); else if (l === 'DIG') dig();
       return true;
     },
     debug: {

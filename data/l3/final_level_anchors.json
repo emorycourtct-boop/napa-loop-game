@@ -1,0 +1,609 @@
+{
+ "schema": "final_level_anchors/1",
+ "asset": "larino_loop_home (20552 Larino Loop, Final Level Mission 4 \"It's My Day\")",
+ "generated": "2026-12-19",
+ "coordinate_system": {
+  "name": "glTF_Y_up_meters",
+  "units": "meters",
+  "axes": "x = right/east, y = up, z = toward the street (+Z). The house sits at negative z.",
+  "origin": "front-centre of the 20552 lot at the curb line (same origin for larino_loop_home.glb and larino_loop_interior.glb, loaded at identity with no extra transform)",
+  "house_front_faces": "+Z (street). Walking into the house from the front door = moving toward -Z. Rear lanai is at z -24 to -31.",
+  "floor_y": {
+   "first_floor_interior": 0.05,
+   "second_floor_interior": 3.3,
+   "exterior_ground_front_porch_pavers": 0.02,
+   "lanai_covered_recess_ground": 0.0,
+   "lanai_screen_cage_slab": 0.03
+  },
+  "ceiling_y": {
+   "first_floor": 3.0,
+   "second_floor": 6.15
+  },
+  "yaw_convention": "yaw_rad is rotation about +Y (Three.js object.rotation.y) for a model whose forward is +Z (Gavin, Destiny, Shelly all face +Z at rest). yaw = atan2(dx, dz) of the facing direction. yaw 0 = facing +Z (toward street/front door), yaw pi = facing -Z (toward the rear lanai), yaw +pi/2 = facing +X, yaw -pi/2 = facing -X. Matches GLTFLoader: no axis flip is needed, positions are used as written.",
+  "blender_equivalent": "Blender (x, y, z) = (gltf x, -gltf z, gltf y); the .blend sources use this.",
+  "note_on_position_arrays": "every \"position\" is [x, y, z] = point on the floor/surface (character origin = feet; token marker origin = base of the ring)."
+ },
+ "source": {
+  "interior_glb": "larino_loop_interior.glb (identical node transforms in larino_loop_interior_web.glb, verified)",
+  "home_glb": "larino_loop_home.glb (LOD0 = lot + building + lanai cage)",
+  "mission": "story/missions.md Mission 4",
+  "values_measured_from": "world-space triangles of the glb meshes (not guessed)"
+ },
+ "shelly_spawn": {
+  "description": "Living-room entry mark, east of the rug and in front of the TV armoire, 0.8 m clear of furniture and walls, facing Gavin on the sofa.",
+  "position": [
+   -0.95,
+   0.05,
+   -19.95
+  ],
+  "floor": 1,
+  "yaw_rad": -0.8707,
+  "yaw_deg": -49.9,
+  "look_at": [
+   -2.6,
+   1.2,
+   -18.56
+  ],
+  "clearance_m": 0.8,
+  "alt_front_door_entry": {
+   "position": [
+    -2.4,
+    0.05,
+    -13.3
+   ],
+   "yaw_rad": 3.1416,
+   "yaw_deg": 180.0,
+   "note": "inside the foyer right behind the front door, if the game wants Shelly to walk in; faces -Z toward the stairs and living room."
+  },
+  "also_used_as": "shelly_talk_mark for the finale (Shelly stands here while Gavin gets up and Destiny arrives)."
+ },
+ "gavin_couch_sit": {
+  "description": "Gavin on the sectional with his phone, sit_couch clip (character origin at the feet, 1.85 m, rig faces +Z). Right-hand seat of the short arm of the L, back against the sofa back, facing the coffee table and the rear slider.",
+  "position": [
+   -2.6,
+   0.05,
+   -18.56
+  ],
+  "floor": 1,
+  "yaw_rad": 3.1416,
+  "yaw_deg": 180.0,
+  "facing": "-Z (toward the coffee table, rug and rear lanai slider)",
+  "support_node": "int_living_sofa_sectional",
+  "support_bbox": {
+   "min": [
+    -3.765,
+    0.05,
+    -20.63
+   ],
+   "max": [
+    -1.515,
+    0.99,
+    -17.88
+   ]
+  },
+  "seat_top_y": 0.62,
+  "backrest_top_y": 0.99,
+  "seat_depth_z_range": [
+   -18.85,
+   -18.3
+  ],
+  "backrest_z_range": [
+   -18.3,
+   -17.88
+  ],
+  "pose_check": {
+   "pelvis": [
+    -2.6,
+    0.75,
+    -18.46
+   ],
+   "feet": [
+    [
+     -2.765,
+     0.107,
+     -18.894
+    ],
+    [
+     -2.435,
+     0.107,
+     -18.894
+    ]
+   ],
+   "head": [
+    -2.6,
+    1.441,
+    -18.371
+   ],
+   "phone_hand_r": [
+    -2.527,
+    0.968,
+    -18.809
+   ],
+   "source": "sit_couch frame 0 measured against larino_loop_interior.blend (/workspace/gavin_fl/seat_chk.out)"
+  },
+  "notes": "Coffee table moved 0.7 m away from the sofa (toe is no longer touching it); sit pose unchanged.",
+  "clips": [
+   "sit_couch",
+   "idle",
+   "walk"
+  ],
+  "phone_node": "gavin_phone (toggle visible)",
+  "stand_up_exit": {
+   "description": "Finale: Gavin stands, walks out the front door. No hidden nodes needed.",
+   "waypoints": [
+    [
+     -2.45,
+     0.05,
+     -19.25
+    ],
+    [
+     -1.31,
+     0.05,
+     -19.05
+    ],
+    [
+     -1.31,
+     0.05,
+     -17.69
+    ],
+    [
+     -2.4,
+     0.05,
+     -16.45
+    ],
+    [
+     -2.4,
+     0.05,
+     -12.8
+    ]
+   ],
+   "path_clearance_m": 0.31,
+   "path_length_m": 8.0,
+   "ends_at": "front_door.interior_stand",
+   "stand_mark": {
+    "position": [
+     -2.45,
+     0.05,
+     -19.25
+    ],
+    "note": "walking strip between the sofa seat edge and the coffee table (0.78 m wide)"
+   }
+  }
+ },
+ "destiny_kitchen_walkout": {
+  "description": "Destiny walks out of the kitchen and stops in the living room facing Shelly (and Gavin behind him).",
+  "start": {
+   "position": [
+    2.8,
+    0.05,
+    -20.6
+   ],
+   "floor": 1,
+   "yaw_rad": -1.7578,
+   "yaw_deg": -100.7,
+   "clearance_m": 1.25,
+   "note": "kitchen floor; walks west through the new 1.2 m cased opening between the fridge/armoire and the range."
+  },
+  "waypoints": [
+   [
+    0.42,
+    0.05,
+    -20.62
+   ],
+   [
+    -0.4,
+    0.05,
+    -21.3
+   ]
+  ],
+  "stop": {
+   "position": [
+    -0.9,
+    0.05,
+    -21.3
+   ],
+   "floor": 1,
+   "yaw_rad": -0.037,
+   "yaw_deg": -2.1,
+   "look_at": [
+    -0.95,
+    1.55,
+    -19.95
+   ],
+   "clearance_m": 1.43,
+   "note": "living room, 1.35 m from shelly_spawn / talk mark, stands to Shelly's right of the armoire, Gavin visible beyond."
+  },
+  "path_length_m": 4.05,
+  "requires_hide_at_load": null,
+  "clips": [
+   "idle",
+   "walk"
+  ],
+  "permanent_option": "DONE: opening is real geometry now; no hides needed."
+ },
+ "maine_tokens": [
+  {
+   "index": 1,
+   "id": "chuck_vhs_tumbledown",
+   "label": "Chuck's \"TUMBLEDOWN\" VHS tape -> TV armoire",
+   "surface_node": "int_living_entertainment_armoire",
+   "position": [
+    -0.005,
+    0.7,
+    -19.45
+   ],
+   "floor": 1,
+   "surface_bbox": {
+    "min": [
+     -0.105,
+     0.05,
+     -19.84
+    ],
+    "max": [
+     0.5,
+     1.95,
+     -18.56
+    ]
+   },
+   "detail": "lies on the lower media shelf in front of the TV (shelf top y 0.70, 0.10 m deep strip between the shelf front and the TV screen face). The token marker ring is 0.28 m wide so it overlaps the TV a little; that is visual only.",
+   "alt_position_armoire_top": [
+    0.2,
+    1.95,
+    -19.2
+   ],
+   "interact_from": [
+    -0.7,
+    0.05,
+    -19.45
+   ],
+   "facing_for_interact": {
+    "yaw_rad": 1.5708,
+    "yaw_deg": 90.0
+   }
+  },
+  {
+   "index": 2,
+   "id": "mary_order_pad",
+   "label": "Mary's order pad -> open kitchen counter",
+   "surface_node": "int_kitchen_counter_03",
+   "position": [
+    3.3,
+    0.97,
+    -22.86
+   ],
+   "floor": 1,
+   "surface_bbox": {
+    "min": [
+     0.66,
+     0.93,
+     -23.325
+    ],
+    "max": [
+     4.06,
+     0.97,
+     -22.375
+    ]
+   },
+   "detail": "peninsula counter top (y 0.97), clear of the sink (x 2.01-2.81), faucet and fruit bowl (x 1.55-1.87). Stand on the kitchen side (z -22.0).",
+   "interact_from": [
+    3.3,
+    0.05,
+    -21.9
+   ],
+   "requires": "none (kitchen opening is real geometry)"
+  },
+  {
+   "index": 3,
+   "id": "jim_brass_hose_nozzle",
+   "label": "Jim's brass hose nozzle -> screened lanai by the Adirondack chairs",
+   "surface_node": "larino_loop_home.glb: lanai screen-cage slab (floor y 0.03) + patio_side_table from props/lanai_grill (top y 0.51)",
+   "position": [
+    -1.55,
+    0.51,
+    -28.0
+   ],
+   "floor": 1,
+   "detail": "The house model has NO chairs or furniture on the lanai (empty screen cage, 8.6 m x 4.6 m, z -26.6 to -31.2). Place the reused level-2 adirondack_chair (origin ground-centre, faces +Z at rest) as listed in lanai_layout and the final-level lanai_grill side table (0.48 m cube, base-centre origin) between them; the token rests on that table top.",
+   "position_on_floor_if_no_table": [
+    -1.55,
+    0.03,
+    -28.0
+   ],
+   "interact_from": [
+    -1.55,
+    0.03,
+    -27.0
+   ],
+   "reach_path": "slider -> covered recess -> cage"
+  },
+  {
+   "index": 4,
+   "id": "mort_bon_bon",
+   "label": "Mort's bon bon -> master bath double-sink vanity",
+   "surface_node": "int_masterbath_counter",
+   "position": [
+    -3.45,
+    4.2,
+    -14.3
+   ],
+   "floor": 2,
+   "surface_bbox": {
+    "min": [
+     -3.75,
+     4.16,
+     -15.125
+    ],
+    "max": [
+     -3.17,
+     4.2,
+     -13.475
+    ]
+   },
+   "detail": "counter top y 4.20, midway between sink_basin_01 (z -13.68..-14.12) and sink_basin_02 (z -14.48..-14.92), right next to both sinks; faucets are at z -14.70 so this spot is clear.",
+   "also_touches": [
+    "int_masterbath_vanity (cabinet below)",
+    "int_masterbath_sink_basin_01",
+    "int_masterbath_sink_basin_02"
+   ],
+   "interact_from": [
+    -2.75,
+    3.3,
+    -14.3
+   ],
+   "access": "Bath door is clear now (tub is 1.0 m long). Walk-in verified at 0.30 m radius from the landing; stand point moved to x -2.75 (0.4 m from vanity) so a 0.3 m body fits."
+  },
+  {
+   "index": 5,
+   "id": "dom_lucky_bingo_dauber",
+   "label": "Dom's lucky bingo dauber -> upstairs bedroom nightstand",
+   "surface_node": "int_bedroom3_nightstand_mirrored_02",
+   "position": [
+    -3.49,
+    3.9,
+    -25.9
+   ],
+   "floor": 2,
+   "surface_bbox": {
+    "min": [
+     -3.715,
+     3.3,
+     -26.14
+    ],
+    "max": [
+     -3.256,
+     3.9,
+     -25.66
+    ]
+   },
+   "detail": "the empty (no lamp) nightstand in the rear-left upstairs bedroom, top y 3.90, 0.46 x 0.48 m. The master nightstands (int_master_nightstand_01/02, top 3.98) are covered by a table lamp, so there is no room for the marker there.",
+   "alt_position_master": {
+    "surface_node": "int_master_nightstand_02",
+    "note": "only if the lamp int_master_table_lamp_02 is hidden",
+    "position": [
+     4.39,
+     3.98,
+     -16.05
+    ]
+   },
+   "interact_from": [
+    -3.0,
+    3.3,
+    -25.9
+   ]
+  }
+ ],
+ "lanai_layout": {
+  "note": "Suggested placement so token 3 and the Adirondack chairs exist; the house glb itself has an empty lanai. All on slab y 0.03 inside the screen cage (x -3.9..4.7, z -26.6..-31.2, covered part x -3.35..0.5).",
+  "adirondack_chair_asset": "assets/level-2/props/adirondack_chair/adirondack_chair_web.glb (reuse, 0.81 x 1.69 m footprint incl. reclined back, faces +Z at rest)",
+  "chairs": [
+   {
+    "id": "adirondack_chair_a",
+    "position": [
+     -2.5,
+     0.03,
+     -28.0
+    ],
+    "yaw_rad": 3.1416,
+    "yaw_deg": 180.0
+   },
+   {
+    "id": "adirondack_chair_b",
+    "position": [
+     -0.6,
+     0.03,
+     -28.0
+    ],
+    "yaw_rad": 3.1416,
+    "yaw_deg": 180.0
+   }
+  ],
+  "side_table": {
+   "asset": "assets/final-level/props/lanai_grill/lanai_grill_web.glb node patio_side_table (move it out of the grill assembly)",
+   "position": [
+    -1.55,
+    0.03,
+    -28.0
+   ],
+   "top_y": 0.51
+  },
+  "grill": {
+   "asset": "assets/final-level/props/lanai_grill/lanai_grill_web.glb",
+   "suggested_position": [
+    2.6,
+    0.03,
+    -30.2
+   ],
+   "note": "against the rear screen on the east half, out of the walking path"
+  },
+  "chairs_face": "-Z (look out through the rear screen)"
+ },
+ "exits": {
+  "front_door": {
+   "door_nodes": [
+    "front_door_20552_pivot (hinge empty, in larino_loop_home.glb)",
+    "front_door_20552_LOD0",
+    "front_door_20552_LOD1"
+   ],
+   "hinge_position": [
+    -2.9,
+    0.0,
+    -12.07
+   ],
+   "leaf": "door leaf spans +X from the hinge to x -1.9 (1.0 m wide), 2.45 m tall; rotate the pivot about local Y: negative angle swings the leaf outward (toward +Z), positive swings it inward (toward -Z). Leaf sits at the exterior face of the wall.",
+   "door_centre": [
+    -2.4,
+    0.0,
+    -12.07
+   ],
+   "opening_bbox": {
+    "min": [
+     -2.9,
+     0.0,
+     -12.25
+    ],
+    "max": [
+     -1.9,
+     2.45,
+     -12.04
+    ]
+   },
+   "interior_stand": {
+    "position": [
+     -2.4,
+     0.05,
+     -12.8
+    ],
+    "yaw_rad": 0.0,
+    "yaw_deg": 0.0,
+    "note": "inside the foyer, faces the door (+Z)"
+   },
+   "threshold": [
+    -2.4,
+    0.05,
+    -12.19
+   ],
+   "exterior_stand": {
+    "position": [
+     -2.4,
+     0.02,
+     -11.4
+    ],
+    "yaw_rad": 3.1416,
+    "yaw_deg": 180.0,
+    "note": "front porch pavers, faces into the house (-Z)"
+   },
+   "walk_out_direction": "+Z (street)",
+   "trigger_suggestion": "sphere r 1.0 m around [-2.4,0.9,-12.6]"
+  },
+  "lanai_slider": {
+   "slider_nodes": [
+    "int_living_slider_glass_01 (fixed panel, x -2.9..-1.44)",
+    "int_living_slider_glass_02_pivot (moving panel, motion slide_x)",
+    "int_living_slider_glass_02 (panel mesh, child of pivot)"
+   ],
+   "opening_bbox": {
+    "min": [
+     -2.9,
+     0.05,
+     -23.97
+    ],
+    "max": [
+     0.05,
+     2.35,
+     -23.85
+    ]
+   },
+   "open": "translate int_living_slider_glass_02_pivot by -1.46 m along local X (panel stacks in front of the fixed panel); clear walk-through is then x -1.42..0.05 (1.47 m wide), centre x -0.69.",
+   "interior_stand": {
+    "position": [
+     -0.69,
+     0.05,
+     -23.2
+    ],
+    "yaw_rad": 3.1416,
+    "yaw_deg": 180.0,
+    "note": "living room side, faces -Z to the lanai"
+   },
+   "threshold": [
+    -0.69,
+    0.05,
+    -23.91
+   ],
+   "lanai_stand": {
+    "position": [
+     -0.69,
+     0.0,
+     -24.6
+    ],
+    "yaw_rad": 0.0,
+    "yaw_deg": 0.0,
+    "note": "covered lanai recess just outside the slider (ground y 0.0, 0.05 m below the living floor); faces the house (+Z)"
+   },
+   "lanai_cage_entry": [
+    -0.69,
+    0.03,
+    -26.7
+   ],
+   "step_down_m": 0.05
+  }
+ },
+ "stairs": {
+  "bottom": {
+   "position": [
+    -1.36,
+    0.05,
+    -12.6
+   ],
+   "note": "first riser, foyer; climb toward -Z"
+  },
+  "top": {
+   "position": [
+    -1.36,
+    3.3,
+    -16.75
+   ],
+   "note": "upstairs landing"
+  },
+  "width_m": 0.98,
+  "steps": 16,
+  "second_floor_y": 3.3,
+  "upstairs_walk": "landing -> hall -> master door (pivot int_master_door_pivot, x 0.0-0.85 at z -17.0) -> master bedroom -> master bath door (x -1.85, z -12.5..-13.3). Bedroom 3 (token 5) door: int_bedroom3_door_pivot at x -1.2..-0.4, z -22.8."
+ },
+ "gameplay_notes": [
+  "All interior doors are CLOSED in the glb; rotate each _pivot about local Y (see interior_manifest.json) or treat them as non-blocking for the player/cutscene.",
+  "Hide every child of interior_broken on load (see interior_manifest.json); colliders are the *_col boxes (hide them).",
+  "Recommended player capsule radius <= 0.3 m once the kitchen hide list is applied; the master bath still needs one of the fixes listed on token 4.",
+  "Gavin is only seated on the sectional; destiny is first visible in the kitchen at destiny_kitchen_walkout.start."
+ ],
+ "notes": [
+  "All numbers are glTF Y-up metres; larino_loop_interior_web.glb has identical node transforms to larino_loop_interior.glb.",
+  "Geometry walkability fixed: no node hiding is needed. Verified at 0.30 m body radius (kitchen, master bath, couch walk-out).",
+  "Tightest spot: 0.64 m gap east of the sofa end (Gavin route, 0.31 m max radius).",
+  "Lanai in the house glb is empty: chairs and side table positions in lanai_layout are suggestions to place.",
+  "Token 5 uses bedroom 3 nightstand because the master nightstands are covered by lamps."
+ ],
+ "geometry_walkability_fixed": true,
+ "node_hide_workarounds_needed": false,
+ "geometry_fix": {
+  "date": "2026-12-19",
+  "summary": "Interior source rebuilt so the house is walkable at 0.30 m body radius with zero hidden nodes. Kitchen: base/upper run 01 (z -19.65..-20.85) removed, 1.2 m cased walk-through; coffee maker + toaster moved to the sink-run counter. Master bath: tub shortened 1.7->1.0 m (x -3.7..-2.7, NW corner), toilet moved to east wall, second fixed glass panel added (int_masterbath_shower_glass_02). Living: throw draped on the sofa seat, coffee table moved 0.7 m away from the sofa (now z -19.65..-20.85). Hall art moved onto the wall (-0.45,-17.07).",
+  "removed_nodes": [
+   "int_kitchen_base_cabinet_01",
+   "int_kitchen_counter_01",
+   "int_kitchen_upper_cabinet_01",
+   "int_kitchen_drawer_01",
+   "int_kitchen_drawer_02",
+   "int_kitchen_cabinet_door_01",
+   "int_kitchen_cabinet_door_02",
+   "int_kitchen_cabinet_door_05",
+   "int_kitchen_cabinet_door_06"
+  ],
+  "min_clearance_radius_m": {
+   "shelly_spawn_to_kitchen_counter": 0.45,
+   "destiny_kitchen_to_living": 0.51,
+   "landing_to_bath_door": 0.36,
+   "landing_to_vanity": 0.34,
+   "gavin_stand_to_front_door": 0.31
+  }
+ }
+}

@@ -1,10 +1,10 @@
 {
  "schema": "gta-cutscene/1",
  "id": "level2_four_hands_sunset",
- "title": "Level 2: sunset at Uncle Four Hands' cabin (the tactical flashlight)",
+ "title": "Level 2: sunset at Uncle Four Hands' cabin (the tactical flashlight), v2 with 'getting dark' + 'get these two fighting'",
  "level": "level-2",
  "mission": "mission_3_step_3",
- "duration": 20.7,
+ "duration": 27.0,
  "skippable": true,
  "skip": {
   "allowed": true,
@@ -173,7 +173,230 @@
    ]
   },
   "timeOfDay": "sunset, starting to get dark",
-  "note": "Keep these values after the cutscene: Level 2 is at sunset here and goes fully dark after Shelly gets the flashlight (story)."
+  "note": "Keep these values after the cutscene: Level 2 is at sunset here and goes fully dark after Shelly gets the flashlight (story). v2 (Dec 19): environment.keys deepen the sunset from 14.6 s (Shelly: 'Sun's dropping fast') to the end (27 s); same key format as the sunrise. The game sets its own dusk level (setDusk(1)) after the cutscene, so nothing else changes; if the game ever wants the last look instead, add onEnd.timeOfDay like the sunrise.",
+  "keys": [
+   {
+    "skyGradient": [
+     [
+      0,
+      "#ff9a4a"
+     ],
+     [
+      0.25,
+      "#f7b36a"
+     ],
+     [
+      0.45,
+      "#d98f7a"
+     ],
+     [
+      0.65,
+      "#7f6f93"
+     ],
+     [
+      1,
+      "#2f3c66"
+     ]
+    ],
+    "fog": {
+     "color": "#c98a6a",
+     "near": 30,
+     "far": 220
+    },
+    "hemi": {
+     "sky": "#ffb985",
+     "ground": "#3b3328",
+     "intensity": 1.15
+    },
+    "sun": {
+     "color": "#ff9548",
+     "glow": "#ffa050",
+     "intensity": 1.9,
+     "position": [
+      -80,
+      10,
+      -15
+     ],
+     "note": "low warm sun just above the western drop, behind the couple from the trees"
+    },
+    "fill": {
+     "color": "#8d9ccc",
+     "intensity": 0.4,
+     "position": [
+      40,
+      30,
+      30
+     ]
+    },
+    "t": 0
+   },
+   {
+    "skyGradient": [
+     [
+      0,
+      "#ff9a4a"
+     ],
+     [
+      0.25,
+      "#f7b36a"
+     ],
+     [
+      0.45,
+      "#d98f7a"
+     ],
+     [
+      0.65,
+      "#7f6f93"
+     ],
+     [
+      1,
+      "#2f3c66"
+     ]
+    ],
+    "fog": {
+     "color": "#c98a6a",
+     "near": 30,
+     "far": 220
+    },
+    "hemi": {
+     "sky": "#ffb985",
+     "ground": "#3b3328",
+     "intensity": 1.15
+    },
+    "sun": {
+     "color": "#ff9548",
+     "glow": "#ffa050",
+     "intensity": 1.9,
+     "position": [
+      -80,
+      10,
+      -15
+     ],
+     "note": "low warm sun just above the western drop, behind the couple from the trees"
+    },
+    "fill": {
+     "color": "#8d9ccc",
+     "intensity": 0.4,
+     "position": [
+      40,
+      30,
+      30
+     ]
+    },
+    "t": 14.6,
+    "ease": "easeInOutSine"
+   },
+   {
+    "t": 18.0,
+    "ease": "easeInOutSine",
+    "skyGradient": [
+     [
+      0,
+      "#f0803e"
+     ],
+     [
+      0.25,
+      "#e58a62"
+     ],
+     [
+      0.45,
+      "#b5708a"
+     ],
+     [
+      0.65,
+      "#66588c"
+     ],
+     [
+      1,
+      "#222c58"
+     ]
+    ],
+    "fog": {
+     "color": "#b47860",
+     "near": 30,
+     "far": 220
+    },
+    "hemi": {
+     "sky": "#e0a07c",
+     "ground": "#2f2a24",
+     "intensity": 1.05
+    },
+    "sun": {
+     "color": "#ff8238",
+     "glow": "#ff8c44",
+     "intensity": 1.45,
+     "position": [
+      -80,
+      4,
+      -15
+     ]
+    },
+    "fill": {
+     "color": "#8d9ccc",
+     "intensity": 0.4,
+     "position": [
+      40,
+      30,
+      30
+     ]
+    }
+   },
+   {
+    "t": 27.0,
+    "ease": "easeInOutSine",
+    "skyGradient": [
+     [
+      0,
+      "#e46a38"
+     ],
+     [
+      0.25,
+      "#c9605a"
+     ],
+     [
+      0.45,
+      "#855c8c"
+     ],
+     [
+      0.65,
+      "#444a7c"
+     ],
+     [
+      1,
+      "#18204a"
+     ]
+    ],
+    "fog": {
+     "color": "#8c5a5c",
+     "near": 30,
+     "far": 220
+    },
+    "hemi": {
+     "sky": "#c08e8a",
+     "ground": "#282420",
+     "intensity": 0.95
+    },
+    "sun": {
+     "color": "#ff7a34",
+     "glow": "#ff9a52",
+     "intensity": 1.0,
+     "position": [
+      -80,
+      3,
+      -15
+     ]
+    },
+    "fill": {
+     "color": "#7482b8",
+     "intensity": 0.38,
+     "position": [
+      40,
+      30,
+      30
+     ]
+    }
+   }
+  ]
  },
  "actors": [
   {
@@ -184,7 +407,7 @@
     "exists": false,
     "fullPath": "cutscenes/level-2/four-hands-sunset/four_hands_perf.glb",
     "previewFallback": "cutscenes/level-2/four-hands-sunset/four_hands_perf.glb",
-    "note": "Uncle Four Hands (assets/level-2/characters/four_hands/four_hands_web.glb, not modified) with one baked clip 'perf' (0-20.7 s, 24 fps): seated in the Adirondack chair (the sit pose refit to the chair: pelvis on the seat, back toward the backrest, feet flat), flashlight in his LEFT fist the whole time (fingers closed, thumb on the switch). Rests it on the armrest, raises it for the clicks (thumb presses at 3.5, 5.05, 5.55, 6.5, 8.4, 13.45 s), lowers a little while Alicia talks, lifts it high for 'Not on my watch!', then holds it up at shoulder height. Breathing, head looks at the light, at Alicia and at the sunset."
+    "note": "Uncle Four Hands (assets/level-2/characters/four_hands/four_hands_web.glb, not modified) with one baked clip 'perf' (0-27.0 s, 24 fps): seated in the Adirondack chair (the sit pose refit to the chair: pelvis on the seat, back toward the backrest, feet flat), flashlight in his LEFT fist the whole time (fingers closed, thumb on the switch). Rests it on the armrest, raises it for the clicks (thumb presses at 3.5, 5.05, 5.55, 6.5, 8.4, 13.45 s), lowers a little while Alicia talks, lifts it high for 'Not on my watch!', then holds it up at shoulder height. Breathing, head looks at the light, at Alicia and at the sunset."
    },
    "modelYaw": 0,
    "scale": 1,
@@ -218,7 +441,7 @@
     "exists": false,
     "fullPath": "cutscenes/level-2/four-hands-sunset/alicia_perf.glb",
     "previewFallback": "cutscenes/level-2/four-hands-sunset/alicia_perf.glb",
-    "note": "Alicia (assets/level-2/characters/alicia/alicia_web.glb, not modified) with one baked clip 'perf' (0-20.7 s): standing, arms crossed (right hand on her left upper arm, left hand tucked under her right arm) over her trembling idle, slow weight shifts, looks at Four Hands; on her line a small head shake and a tilt, then an eye-roll tilt back; glances away at the sunset during 'Not on my watch!' with a shoulder drop, then back."
+    "note": "Alicia (assets/level-2/characters/alicia/alicia_web.glb, not modified) with one baked clip 'perf' (0-27.0 s): standing, arms crossed (right hand on her left upper arm, left hand tucked under her right arm) over her trembling idle, slow weight shifts, looks at Four Hands; on her line a small head shake and a tilt, then an eye-roll tilt back; glances away at the sunset during 'Not on my watch!' with a shoulder drop, then back."
    },
    "modelYaw": 0,
    "scale": 1,
@@ -252,7 +475,7 @@
     "exists": false,
     "fullPath": "cutscenes/level-2/four-hands-sunset/shelly_perf.glb",
     "previewFallback": "cutscenes/level-2/four-hands-sunset/shelly_perf.glb",
-    "note": "Shelly in his red Costco polo (assets/characters/shelly/shelly_web.glb, not modified, no scuba) with one baked clip 'perf' (0-20.7 s): slight peeking crouch at the tree line, watching the couple, leans in while he mutters his line with small head beats, nod and right-fist clench on 'It's my day', then straightens up to a normal stand by 20.5 s so the game's idle can take over."
+    "note": "Shelly in his red Costco polo (assets/characters/shelly/shelly_web.glb, not modified, no scuba) with one baked clip 'perf' (0-27.0 s): slight peeking crouch at the tree line, watching the couple; looks up at the sky and glances at the dark trees for 'getting dark' (15.2-18.0 s), leans in while he mutters the flashlight line with small head beats (18.5-21.8 s), nod and right-fist clench on 'It's my day', then a sly head tilt and eyes sliding Alicia to Four Hands on 'get these two fighting' (22.3-24.7 s), then straightens up to a normal stand by 26.9 s so the game's idle can take over."
    },
    "modelYaw": 0,
    "scale": 1,
@@ -359,7 +582,7 @@
      ],
      [
       13.45,
-      20.7
+      27.0
      ]
     ]
    },
@@ -533,9 +756,50 @@
    }
   },
   {
-   "id": "s5_shelly_peeks",
+   "id": "s5_shelly_sun_dropping",
    "start": 14.9,
-   "duration": 3.8,
+   "duration": 3.6,
+   "desc": "Medium low-angle on Shelly at the tree line, orange sky behind him: he looks up at the sun and says 'Sun's dropping fast. It's gonna be pitch black out here soon.' then glances at the dark trees. The sky and light deepen as he talks.",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.002,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       370.5,
+       -91.75,
+       2893.9
+      ],
+      "target": [
+       375.1,
+       -90.75,
+       2892.6
+      ],
+      "fov": 33,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 3.6,
+      "pos": [
+       371.1,
+       -91.7,
+       2893.7
+      ],
+      "target": [
+       375.1,
+       -90.7,
+       2892.6
+      ],
+      "fov": 27
+     }
+    ]
+   }
+  },
+  {
+   "id": "s6_shelly_peeks",
+   "start": 18.5,
+   "duration": 3.7,
    "desc": "Close-up of Shelly peeking from between the maple and a spruce at the tree line, muttering to himself: 'If I'm making it to the Taj Ma'Paul, I need that flashlight. It's my day.'",
    "camera": {
     "space": "anchor",
@@ -557,7 +821,7 @@
       "ease": "easeInOutSine"
      },
      {
-      "t": 3.8,
+      "t": 3.7,
       "pos": [
        368.9,
        -90.8,
@@ -574,9 +838,50 @@
    }
   },
   {
-   "id": "s6_shelly_pov_zoom",
-   "start": 18.7,
-   "duration": 2,
+   "id": "s7_shelly_eyes_the_couple",
+   "start": 22.2,
+   "duration": 2.8,
+   "desc": "Close profile of Shelly, orange sky behind him, eyes sliding from Alicia to Four Hands: 'Only way I'm getting that flashlight is if I get these two fighting.' Sly head tilt, small knowing nod on 'fighting'.",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.002,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       372.6,
+       -91.0,
+       2894.4
+      ],
+      "target": [
+       375.1,
+       -90.95,
+       2892.6
+      ],
+      "fov": 27,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 2.8,
+      "pos": [
+       372.85,
+       -91.0,
+       2894.3
+      ],
+      "target": [
+       375.1,
+       -90.93,
+       2892.6
+      ],
+      "fov": 24
+     }
+    ]
+   }
+  },
+  {
+   "id": "s8_shelly_pov_zoom",
+   "start": 25.0,
+   "duration": 2.0,
    "desc": "Shelly's point of view: slow zoom onto the glowing flashlight in Four Hands' hand, then fade out.",
    "camera": {
     "space": "anchor",
@@ -677,9 +982,29 @@
    }
   },
   {
+   "id": "shelly_m3_getting_dark",
+   "speaker": "SHELLY",
+   "t": 15.2,
+   "duration": 2.8,
+   "delivery": "to himself, glancing up at the dropping sun, then at the dark trees",
+   "voice": {
+    "path": "audio/voice/level-2/shelly_m3_getting_dark.mp3",
+    "exists": true,
+    "status": "recorded",
+    "fallback": "subtitle_only",
+    "seconds": 2.8,
+    "note": "ffprobe 2.795 s. Words (cutscene time): 'Sun's dropping fast' 15.36-16.72 (looks up at the sky), pause, 'gonna be pitch black out here soon' 16.95-17.82 (glances at the dark trees). Sky and light deepen from 14.6 s."
+   },
+   "subtitle": {
+    "text": "Sun's dropping fast. It's gonna be pitch black out here soon.",
+    "showFrom": 0,
+    "showTo": 2.95
+   }
+  },
+  {
    "id": "shelly_m3_need_flashlight",
    "speaker": "SHELLY",
-   "t": 15,
+   "t": 18.5,
    "duration": 3.27,
    "delivery": "to himself, quiet and determined",
    "voice": {
@@ -688,12 +1013,32 @@
     "status": "recorded",
     "fallback": "subtitle_only",
     "seconds": 3.27,
-    "note": "'It's my day' about 17.54-18.08 s; small nod and fist clench."
+    "note": "'It's my day' about 21.04-21.58 s (v1 was 17.54-18.08, shifted +3.5 s); small nod and right-fist clench."
    },
    "subtitle": {
     "text": "If I'm making it to the Taj Ma'Paul, I need that flashlight. It's my day.",
     "showFrom": 0,
     "showTo": 3.42
+   }
+  },
+  {
+   "id": "shelly_m3_need_distraction",
+   "speaker": "SHELLY",
+   "t": 22.3,
+   "duration": 2.43,
+   "delivery": "to himself, sly and quiet, eyeing the couple",
+   "voice": {
+    "path": "audio/voice/level-2/shelly_m3_need_distraction.mp3",
+    "exists": true,
+    "status": "recorded",
+    "fallback": "subtitle_only",
+    "seconds": 2.43,
+    "note": "ffprobe 2.429 s. Eyes slide Alicia (22.4-23.1) to Four Hands (23.4-24.25), small knowing nod on 'fighting' (about 24.35 s). Handoff: the distraction mini-game picks start after this."
+   },
+   "subtitle": {
+    "text": "Only way I'm getting that flashlight is if I get these two fighting.",
+    "showFrom": 0,
+    "showTo": 2.58
    }
   }
  ],
@@ -706,7 +1051,7 @@
    "duration": 0.5
   },
   {
-   "t": 19.9,
+   "t": 26.2,
    "type": "fade",
    "from": 0,
    "to": 1,
@@ -721,7 +1066,7 @@
    "exists": false,
    "optional": true,
    "start": 0,
-   "end": 20.7,
+   "end": 27.0,
    "loop": true,
    "volume": 0.35,
    "note": "wind in the trees and a few evening birds; louder in shot 1"
@@ -816,8 +1161,20 @@
    "status": "recorded"
   },
   {
+   "ref": "shelly_m3_getting_dark",
+   "file": "audio/voice/level-2/shelly_m3_getting_dark.mp3",
+   "exists": true,
+   "status": "recorded"
+  },
+  {
    "ref": "shelly_m3_need_flashlight",
    "file": "audio/voice/level-2/shelly_m3_need_flashlight.mp3",
+   "exists": true,
+   "status": "recorded"
+  },
+  {
+   "ref": "shelly_m3_need_distraction",
+   "file": "audio/voice/level-2/shelly_m3_need_distraction.mp3",
    "exists": true,
    "status": "recorded"
   }
@@ -875,11 +1232,13 @@
   },
   "controls": "enable",
   "hud": "show",
-  "restoreEnvironment": false
+  "restoreEnvironment": false,
+  "note": "v2: after the cutscene (and after a skip) the game puts Shelly at the tree line, Four Hands seated holding the flashlight up, Alicia arms crossed, then the distraction mini-game begins when the player walks up to them."
  },
  "skipBehavior": {
   "action": "jump_to_end_state",
-  "note": "skip = fade 150 ms, put Shelly at the tree line facing the couple, Four Hands seated holding the flashlight up, Alicia arms crossed, then do the onEnd handoff"
+  "note": "skip = fade 150 ms, put Shelly at the tree line facing the couple, Four Hands seated holding the flashlight up, Alicia arms crossed, then do the onEnd handoff (unchanged in v2)"
  },
- "notes": "Preview: /workspace/previews/level2_four_hands_sunset_preview_v1.mp4 (player: cutscenes/_preview-tool/preview_fhs.html). Placeholders: the ambience and click sound files don't exist yet (optional). No music."
+ "notes": "v2 (Dec 19, 2026): v1 beats 0-14.9 s untouched. Added Shelly 'getting dark' (shelly_m3_getting_dark, FINAL Dec 19) and 'get these two fighting' (shelly_m3_need_distraction, FINAL Dec 19) lead-in before the distraction mini-game; 20.7 s -> 27.0 s, 6 -> 8 shots. Preview: /workspace/previews/level2_four_hands_sunset_preview_v2.mp4 (player: cutscenes/_preview-tool/preview_fhs.html). Placeholders: the ambience and click sound files don't exist yet (optional). No music.",
+ "version": "v2 (Dec 19, 2026)"
 }

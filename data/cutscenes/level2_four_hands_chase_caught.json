@@ -1,0 +1,2556 @@
+{
+ "schema": "gta-cutscene/1",
+ "id": "level2_four_hands_chase_caught",
+ "title": "Level 2: Four Hands chase, missed drop, Four Hands catches Shelly",
+ "level": "level-2",
+ "mission": "mission_2_step_6 (dark Guitar Hero chase, missed drop = fail/reset)",
+ "duration": 6.8,
+ "skippable": true,
+ "skip": {
+  "allowed": true,
+  "button": "SKIP",
+  "position": "top_right",
+  "fadeMs": 150,
+  "showAfterMs": 0
+ },
+ "subtitles": {
+  "enabled": true,
+  "position": "bottom_center",
+  "showSpeakerName": true
+ },
+ "letterbox": true,
+ "aspect": "any (phone portrait + landscape): key characters kept inside the centre 9:16 strip of the 16:9 frame",
+ "world": {
+  "model": "assets/level-2-part-2/environment/terrain/tile_1_1/tile_1_1_web.glb",
+  "gameLoaded": true,
+  "previewExtras": [
+   {
+    "path": "assets/level-2/buildings/uncle_four_hands_woods/uncle_four_hands_woods_web.glb",
+    "position": [
+     362,
+     -92.29,
+     2880.5
+    ],
+    "rotY": 0.60007
+   },
+   {
+    "path": "assets/level-2-part-2/environment/terrain/tile_1_0/tile_1_0_web.glb",
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "rotY": 0
+   },
+   {
+    "instances": {
+     "placement": "assets/level-2-part-2/environment/terrain/tile_1_0/tile_1_0_placement.json",
+     "types": {
+      "tree_spruce": "assets/level-2-part-2/environment/trees/tree_spruce/tree_spruce_web.glb",
+      "tree_fir": "assets/level-2-part-2/environment/trees/tree_fir/tree_fir_web.glb",
+      "tree_maple": "assets/level-2-part-2/environment/trees/tree_maple/tree_maple_web.glb",
+      "tree_birch": "assets/level-2-part-2/environment/trees/tree_birch/tree_birch_web.glb",
+      "sapling": "assets/level-2-part-2/environment/trees/sapling/sapling_web.glb",
+      "fern": "assets/level-2-part-2/environment/undergrowth/fern/fern_web.glb",
+      "shrub": "assets/level-2-part-2/environment/undergrowth/shrub/shrub_web.glb",
+      "stump": "assets/level-2-part-2/environment/undergrowth/stump/stump_web.glb",
+      "slash_pile": "assets/level-2-part-2/environment/undergrowth/slash_pile/slash_pile_web.glb",
+      "brush_pile": "assets/level-2-part-2/environment/undergrowth/slash_pile/slash_pile_web.glb"
+     },
+     "center": [
+      211,
+      2768
+     ],
+     "radius": 100
+    }
+   },
+   {
+    "instances": {
+     "placement": "assets/level-2-part-2/environment/terrain/tile_1_1/tile_1_1_placement.json",
+     "types": {
+      "tree_spruce": "assets/level-2-part-2/environment/trees/tree_spruce/tree_spruce_web.glb",
+      "tree_fir": "assets/level-2-part-2/environment/trees/tree_fir/tree_fir_web.glb",
+      "tree_maple": "assets/level-2-part-2/environment/trees/tree_maple/tree_maple_web.glb",
+      "tree_birch": "assets/level-2-part-2/environment/trees/tree_birch/tree_birch_web.glb",
+      "sapling": "assets/level-2-part-2/environment/trees/sapling/sapling_web.glb",
+      "fern": "assets/level-2-part-2/environment/undergrowth/fern/fern_web.glb",
+      "shrub": "assets/level-2-part-2/environment/undergrowth/shrub/shrub_web.glb",
+      "stump": "assets/level-2-part-2/environment/undergrowth/stump/stump_web.glb",
+      "slash_pile": "assets/level-2-part-2/environment/undergrowth/slash_pile/slash_pile_web.glb",
+      "brush_pile": "assets/level-2-part-2/environment/undergrowth/slash_pile/slash_pile_web.glb"
+     },
+     "center": [
+      211,
+      2768
+     ],
+     "radius": 100
+    }
+   }
+  ]
+ },
+ "anchor": {
+  "type": "world",
+  "note": "world coordinates"
+ },
+ "environment": {
+  "timeOfDay": "night, pitch dark (dark woods chase)",
+  "restoreOnEnd": false,
+  "skyGradient": [
+   [
+    0,
+    "#0c1428"
+   ],
+   [
+    0.42,
+    "#070c1a"
+   ],
+   [
+    0.5,
+    "#050812"
+   ],
+   [
+    0.75,
+    "#03050c"
+   ],
+   [
+    1,
+    "#020308"
+   ]
+  ],
+  "fog": {
+   "color": "#04060c",
+   "near": 8,
+   "far": 45
+  },
+  "hemi": {
+   "sky": "#3d5080",
+   "ground": "#0b0d14",
+   "intensity": 0.9
+  },
+  "sun": {
+   "color": "#a8bcee",
+   "glow": "#000000",
+   "intensity": 0.8,
+   "position": [
+    25,
+    45,
+    -15
+   ],
+   "note": "moonlight, cool and dim, from high south-east"
+  },
+  "fill": {
+   "color": "#2c3c66",
+   "intensity": 0.2,
+   "position": [
+    -25,
+    15,
+    30
+   ]
+  },
+  "note": "Night: moonlight plus Shelly's flashlight beam are the only light. Keep night after the cutscene (free roam stays dark).",
+  "rim": {
+   "color": "#a8c0ff",
+   "intensity": 3.0,
+   "position": [
+    -8,
+    6,
+    10
+   ]
+  }
+ },
+ "actors": [
+  {
+   "id": "four_hands",
+   "type": "character",
+   "model": {
+    "path": "web/models/l2/four_hands_chase_caught_perf.glb",
+    "exists": false,
+    "fullPath": "cutscenes/level-2/four-hands-chase-caught/four_hands_perf.glb",
+    "previewFallback": "cutscenes/level-2/four-hands-chase-caught/four_hands_perf.glb",
+    "note": "Uncle Four Hands, shirtless, blue shorts (derived from assets/level-2/characters/four_hands/four_hands_web.glb, not modified): one baked clip 'perf' 0-7 s, 24 fps. Runs, takes off into a flying tackle, lands on Shelly, rises to kneel astride him and cocks a fist."
+   },
+   "modelYaw": 0,
+   "scale": 1,
+   "animation": [
+    {
+     "t": 0,
+     "clip": "perf",
+     "loop": false
+    }
+   ],
+   "track": {
+    "keys": [
+     {
+      "t": 0.0,
+      "pos": [
+       216.777,
+       -98.9,
+       2771.391
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0,
+       0,
+       -0.0
+      ]
+     },
+     {
+      "t": 0.1,
+      "pos": [
+       216.455,
+       -98.943,
+       2771.197
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0,
+       0,
+       -0.0
+      ]
+     },
+     {
+      "t": 0.2,
+      "pos": [
+       216.132,
+       -98.986,
+       2771.002
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0,
+       0,
+       -0.0
+      ]
+     },
+     {
+      "t": 0.3,
+      "pos": [
+       215.81,
+       -99.029,
+       2770.807
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0,
+       0,
+       -0.0
+      ]
+     },
+     {
+      "t": 0.4,
+      "pos": [
+       215.487,
+       -99.071,
+       2770.612
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0,
+       0,
+       -0.0
+      ]
+     },
+     {
+      "t": 0.5,
+      "pos": [
+       215.165,
+       -99.114,
+       2770.418
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0,
+       0,
+       -0.0
+      ]
+     },
+     {
+      "t": 0.6,
+      "pos": [
+       214.842,
+       -99.157,
+       2770.223
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0,
+       0,
+       -0.0
+      ]
+     },
+     {
+      "t": 0.7,
+      "pos": [
+       214.52,
+       -99.2,
+       2770.028
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0,
+       0,
+       -0.0
+      ]
+     },
+     {
+      "t": 0.8,
+      "pos": [
+       214.197,
+       -99.243,
+       2769.834
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0,
+       0,
+       -0.0
+      ]
+     },
+     {
+      "t": 0.9,
+      "pos": [
+       213.875,
+       -99.286,
+       2769.639
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0,
+       0,
+       -0.0
+      ]
+     },
+     {
+      "t": 1.0,
+      "pos": [
+       213.552,
+       -99.328,
+       2769.444
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0,
+       0,
+       -0.0
+      ]
+     },
+     {
+      "t": 1.1,
+      "pos": [
+       213.23,
+       -99.373,
+       2769.25
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0,
+       0,
+       -0.0
+      ]
+     },
+     {
+      "t": 1.2,
+      "pos": [
+       212.907,
+       -99.422,
+       2769.055
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0,
+       0,
+       -0.0
+      ]
+     },
+     {
+      "t": 1.3,
+      "pos": [
+       212.585,
+       -99.47,
+       2768.86
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0,
+       0,
+       -0.0
+      ]
+     },
+     {
+      "t": 1.4,
+      "pos": [
+       212.262,
+       -99.522,
+       2768.666
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0,
+       0,
+       -0.0
+      ]
+     },
+     {
+      "t": 1.5,
+      "pos": [
+       211.94,
+       -99.575,
+       2768.471
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0,
+       0,
+       -0.0
+      ]
+     },
+     {
+      "t": 1.6,
+      "pos": [
+       211.617,
+       -99.627,
+       2768.276
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0,
+       0,
+       -0.0
+      ]
+     },
+     {
+      "t": 1.7,
+      "pos": [
+       211.295,
+       -99.662,
+       2768.082
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0,
+       0,
+       -0.0
+      ]
+     },
+     {
+      "t": 1.8,
+      "pos": [
+       210.972,
+       -99.696,
+       2767.887
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0,
+       0,
+       -0.0
+      ]
+     },
+     {
+      "t": 1.9,
+      "pos": [
+       210.65,
+       -99.731,
+       2767.692
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0,
+       0,
+       -0.0
+      ]
+     },
+     {
+      "t": 2.0,
+      "pos": [
+       210.327,
+       -99.766,
+       2767.498
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0,
+       0,
+       -0.0
+      ]
+     },
+     {
+      "t": 2.1,
+      "pos": [
+       210.005,
+       -99.802,
+       2767.303
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0,
+       0,
+       -0.0
+      ]
+     },
+     {
+      "t": 2.2,
+      "pos": [
+       209.682,
+       -99.843,
+       2767.108
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0,
+       0,
+       -0.0
+      ]
+     },
+     {
+      "t": 2.3,
+      "pos": [
+       209.36,
+       -99.886,
+       2766.913
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0,
+       0,
+       -0.0
+      ]
+     },
+     {
+      "t": 2.4,
+      "pos": [
+       209.037,
+       -99.928,
+       2766.719
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0,
+       0,
+       -0.0
+      ]
+     },
+     {
+      "t": 2.5,
+      "pos": [
+       208.715,
+       -99.97,
+       2766.524
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0,
+       0,
+       -0.0
+      ]
+     },
+     {
+      "t": 2.6,
+      "pos": [
+       208.392,
+       -100.011,
+       2766.329
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0,
+       0,
+       -0.0
+      ]
+     },
+     {
+      "t": 2.7,
+      "pos": [
+       208.07,
+       -100.051,
+       2766.135
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0,
+       0,
+       -0.0
+      ]
+     },
+     {
+      "t": 2.8,
+      "pos": [
+       207.747,
+       -100.089,
+       2765.94
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0,
+       0,
+       -0.0
+      ]
+     },
+     {
+      "t": 2.9,
+      "pos": [
+       207.425,
+       -100.128,
+       2765.745
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0,
+       0,
+       -0.0
+      ]
+     },
+     {
+      "t": 3.0,
+      "pos": [
+       207.124,
+       -100.165,
+       2765.564
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0,
+       0,
+       -0.0
+      ]
+     },
+     {
+      "t": 3.1,
+      "pos": [
+       206.829,
+       -100.201,
+       2765.386
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0,
+       0,
+       -0.0
+      ]
+     },
+     {
+      "t": 3.2,
+      "pos": [
+       206.534,
+       -100.236,
+       2765.207
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0,
+       0,
+       -0.0
+      ]
+     },
+     {
+      "t": 3.3,
+      "pos": [
+       206.239,
+       -100.272,
+       2765.029
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0,
+       0,
+       -0.0
+      ]
+     },
+     {
+      "t": 3.4,
+      "pos": [
+       205.943,
+       -100.307,
+       2764.851
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0,
+       0,
+       -0.0
+      ]
+     },
+     {
+      "t": 3.5,
+      "pos": [
+       205.648,
+       -100.343,
+       2764.673
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0,
+       0,
+       -0.0
+      ]
+     },
+     {
+      "t": 3.6,
+      "pos": [
+       205.475,
+       -100.364,
+       2764.568
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0021,
+       0,
+       -0.0061
+      ]
+     },
+     {
+      "t": 3.7,
+      "pos": [
+       205.244,
+       -100.392,
+       2764.429
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0134,
+       0,
+       -0.039
+      ]
+     },
+     {
+      "t": 3.8,
+      "pos": [
+       204.914,
+       -100.431,
+       2764.229
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0349,
+       0,
+       -0.1016
+      ]
+     },
+     {
+      "t": 3.9,
+      "pos": [
+       204.508,
+       -100.48,
+       2763.985
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0619,
+       0,
+       -0.1799
+      ]
+     },
+     {
+      "t": 4.0,
+      "pos": [
+       204.103,
+       -100.529,
+       2763.74
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0869,
+       0,
+       -0.2528
+      ]
+     },
+     {
+      "t": 4.1,
+      "pos": [
+       203.779,
+       -100.568,
+       2763.544
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.1036,
+       0,
+       -0.3015
+      ]
+     },
+     {
+      "t": 4.2,
+      "pos": [
+       203.58,
+       -100.592,
+       2763.424
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.1097,
+       0,
+       -0.3191
+      ]
+     },
+     {
+      "t": 4.3,
+      "pos": [
+       203.511,
+       -100.601,
+       2763.383
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.11,
+       0,
+       -0.32
+      ]
+     },
+     {
+      "t": 4.4,
+      "pos": [
+       203.508,
+       -100.601,
+       2763.381
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.11,
+       0,
+       -0.32
+      ]
+     },
+     {
+      "t": 4.5,
+      "pos": [
+       203.508,
+       -100.601,
+       2763.381
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.1087,
+       0,
+       -0.3163
+      ]
+     },
+     {
+      "t": 4.6,
+      "pos": [
+       203.508,
+       -100.601,
+       2763.381
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.1016,
+       0,
+       -0.2955
+      ]
+     },
+     {
+      "t": 4.7,
+      "pos": [
+       203.508,
+       -100.601,
+       2763.381
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0869,
+       0,
+       -0.2528
+      ]
+     },
+     {
+      "t": 4.8,
+      "pos": [
+       203.508,
+       -100.601,
+       2763.381
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0664,
+       0,
+       -0.1931
+      ]
+     },
+     {
+      "t": 4.9,
+      "pos": [
+       203.508,
+       -100.601,
+       2763.381
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0436,
+       0,
+       -0.1269
+      ]
+     },
+     {
+      "t": 5.0,
+      "pos": [
+       203.508,
+       -100.601,
+       2763.381
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0231,
+       0,
+       -0.0672
+      ]
+     },
+     {
+      "t": 5.1,
+      "pos": [
+       203.508,
+       -100.601,
+       2763.381
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0084,
+       0,
+       -0.0245
+      ]
+     },
+     {
+      "t": 5.2,
+      "pos": [
+       203.508,
+       -100.601,
+       2763.381
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0013,
+       0,
+       -0.0037
+      ]
+     },
+     {
+      "t": 5.3,
+      "pos": [
+       203.508,
+       -100.601,
+       2763.381
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0,
+       0,
+       -0.0
+      ]
+     },
+     {
+      "t": 5.4,
+      "pos": [
+       203.508,
+       -100.601,
+       2763.381
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0,
+       0,
+       -0.0
+      ]
+     },
+     {
+      "t": 5.5,
+      "pos": [
+       203.508,
+       -100.601,
+       2763.381
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0,
+       0,
+       -0.0
+      ]
+     },
+     {
+      "t": 5.6,
+      "pos": [
+       203.508,
+       -100.601,
+       2763.381
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0,
+       0,
+       -0.0
+      ]
+     },
+     {
+      "t": 5.7,
+      "pos": [
+       203.508,
+       -100.601,
+       2763.381
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0,
+       0,
+       -0.0
+      ]
+     },
+     {
+      "t": 5.8,
+      "pos": [
+       203.508,
+       -100.601,
+       2763.381
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0,
+       0,
+       -0.0
+      ]
+     },
+     {
+      "t": 5.9,
+      "pos": [
+       203.508,
+       -100.601,
+       2763.381
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0,
+       0,
+       -0.0
+      ]
+     },
+     {
+      "t": 6.0,
+      "pos": [
+       203.508,
+       -100.601,
+       2763.381
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0,
+       0,
+       -0.0
+      ]
+     },
+     {
+      "t": 6.1,
+      "pos": [
+       203.508,
+       -100.601,
+       2763.381
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0,
+       0,
+       -0.0
+      ]
+     },
+     {
+      "t": 6.2,
+      "pos": [
+       203.508,
+       -100.601,
+       2763.381
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0,
+       0,
+       -0.0
+      ]
+     },
+     {
+      "t": 6.3,
+      "pos": [
+       203.508,
+       -100.601,
+       2763.381
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0,
+       0,
+       -0.0
+      ]
+     },
+     {
+      "t": 6.4,
+      "pos": [
+       203.508,
+       -100.601,
+       2763.381
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0,
+       0,
+       -0.0
+      ]
+     },
+     {
+      "t": 6.5,
+      "pos": [
+       203.508,
+       -100.601,
+       2763.381
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0,
+       0,
+       -0.0
+      ]
+     },
+     {
+      "t": 6.6,
+      "pos": [
+       203.508,
+       -100.601,
+       2763.381
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0,
+       0,
+       -0.0
+      ]
+     },
+     {
+      "t": 6.7,
+      "pos": [
+       203.508,
+       -100.601,
+       2763.381
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0,
+       0,
+       -0.0
+      ]
+     },
+     {
+      "t": 6.8,
+      "pos": [
+       203.508,
+       -100.601,
+       2763.381
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       0.0,
+       0,
+       -0.0
+      ]
+     }
+    ]
+   },
+   "note": "Starts 10 m behind Shelly on the route, closes, dives at 2.92 s, hits at 3.5 s."
+  },
+  {
+   "id": "shelly",
+   "type": "character",
+   "model": {
+    "path": "web/models/l2/shelly_chase_caught_perf.glb",
+    "exists": false,
+    "fullPath": "cutscenes/level-2/four-hands-chase-caught/shelly_perf.glb",
+    "previewFallback": "cutscenes/level-2/four-hands-chase-caught/shelly_perf.glb",
+    "note": "Shelly, red Costco polo, flashlight in right fist (derived from assets/characters/shelly/shelly_web.glb, not modified): one baked clip 'perf' 0-7 s. Runs, plants and turns, braces with flashlight up and left hand up, gets tackled onto his back."
+   },
+   "modelYaw": 0,
+   "scale": 1,
+   "animation": [
+    {
+     "t": 0,
+     "clip": "perf",
+     "loop": false
+    }
+   ],
+   "track": {
+    "keys": [
+     {
+      "t": 0.0,
+      "pos": [
+       208.216,
+       -100.033,
+       2766.223
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       -0.0,
+       0,
+       0.0
+      ]
+     },
+     {
+      "t": 0.1,
+      "pos": [
+       207.96,
+       -100.064,
+       2766.068
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       -0.0,
+       0,
+       0.0
+      ]
+     },
+     {
+      "t": 0.2,
+      "pos": [
+       207.703,
+       -100.095,
+       2765.913
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       -0.0,
+       0,
+       0.0
+      ]
+     },
+     {
+      "t": 0.3,
+      "pos": [
+       207.446,
+       -100.126,
+       2765.758
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       -0.0,
+       0,
+       0.0
+      ]
+     },
+     {
+      "t": 0.4,
+      "pos": [
+       207.189,
+       -100.157,
+       2765.603
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       -0.0,
+       0,
+       0.0
+      ]
+     },
+     {
+      "t": 0.5,
+      "pos": [
+       206.932,
+       -100.188,
+       2765.448
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       -0.0,
+       0,
+       0.0
+      ]
+     },
+     {
+      "t": 0.6,
+      "pos": [
+       206.675,
+       -100.219,
+       2765.293
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       -0.0,
+       0,
+       0.0
+      ]
+     },
+     {
+      "t": 0.7,
+      "pos": [
+       206.419,
+       -100.25,
+       2765.138
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       -0.0,
+       0,
+       0.0
+      ]
+     },
+     {
+      "t": 0.8,
+      "pos": [
+       206.162,
+       -100.281,
+       2764.983
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       -0.0,
+       0,
+       0.0
+      ]
+     },
+     {
+      "t": 0.9,
+      "pos": [
+       205.905,
+       -100.312,
+       2764.828
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       -0.0,
+       0,
+       0.0
+      ]
+     },
+     {
+      "t": 1.0,
+      "pos": [
+       205.648,
+       -100.343,
+       2764.673
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       -0.0,
+       0,
+       0.0
+      ]
+     },
+     {
+      "t": 1.1,
+      "pos": [
+       205.391,
+       -100.374,
+       2764.518
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       -0.0,
+       0,
+       0.0
+      ]
+     },
+     {
+      "t": 1.2,
+      "pos": [
+       205.158,
+       -100.402,
+       2764.377
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       -0.0,
+       0,
+       0.0
+      ]
+     },
+     {
+      "t": 1.3,
+      "pos": [
+       204.97,
+       -100.425,
+       2764.263
+      ],
+      "yaw": -2.1139,
+      "rot": [
+       -0.0,
+       0,
+       0.0
+      ]
+     },
+     {
+      "t": 1.4,
+      "pos": [
+       204.811,
+       -100.444,
+       2764.167
+      ],
+      "yaw": -2.1069,
+      "rot": [
+       -0.0,
+       0,
+       0.0
+      ]
+     },
+     {
+      "t": 1.5,
+      "pos": [
+       204.681,
+       -100.459,
+       2764.089
+      ],
+      "yaw": -1.9607,
+      "rot": [
+       -0.0,
+       0,
+       0.0
+      ]
+     },
+     {
+      "t": 1.6,
+      "pos": [
+       204.58,
+       -100.472,
+       2764.028
+      ],
+      "yaw": -1.5484,
+      "rot": [
+       -0.0,
+       0,
+       0.0
+      ]
+     },
+     {
+      "t": 1.7,
+      "pos": [
+       204.507,
+       -100.48,
+       2763.984
+      ],
+      "yaw": -0.9075,
+      "rot": [
+       -0.0,
+       0,
+       0.0
+      ]
+     },
+     {
+      "t": 1.8,
+      "pos": [
+       204.464,
+       -100.485,
+       2763.958
+      ],
+      "yaw": -0.1788,
+      "rot": [
+       -0.0,
+       0,
+       0.0
+      ]
+     },
+     {
+      "t": 1.9,
+      "pos": [
+       204.45,
+       -100.487,
+       2763.949
+      ],
+      "yaw": 0.4622,
+      "rot": [
+       -0.0,
+       0,
+       0.0
+      ]
+     },
+     {
+      "t": 2.0,
+      "pos": [
+       204.45,
+       -100.487,
+       2763.949
+      ],
+      "yaw": 0.8745,
+      "rot": [
+       -0.0,
+       0,
+       0.0
+      ]
+     },
+     {
+      "t": 2.1,
+      "pos": [
+       204.45,
+       -100.487,
+       2763.949
+      ],
+      "yaw": 1.0207,
+      "rot": [
+       -0.0,
+       0,
+       0.0
+      ]
+     },
+     {
+      "t": 2.2,
+      "pos": [
+       204.45,
+       -100.487,
+       2763.949
+      ],
+      "yaw": 1.0277,
+      "rot": [
+       -0.0,
+       0,
+       0.0
+      ]
+     },
+     {
+      "t": 2.3,
+      "pos": [
+       204.45,
+       -100.487,
+       2763.949
+      ],
+      "yaw": 1.0277,
+      "rot": [
+       -0.0,
+       0,
+       0.0
+      ]
+     },
+     {
+      "t": 2.4,
+      "pos": [
+       204.45,
+       -100.487,
+       2763.949
+      ],
+      "yaw": 1.0277,
+      "rot": [
+       -0.0,
+       0,
+       0.0
+      ]
+     },
+     {
+      "t": 2.5,
+      "pos": [
+       204.45,
+       -100.487,
+       2763.949
+      ],
+      "yaw": 1.0277,
+      "rot": [
+       -0.0,
+       0,
+       0.0
+      ]
+     },
+     {
+      "t": 2.6,
+      "pos": [
+       204.45,
+       -100.487,
+       2763.949
+      ],
+      "yaw": 1.0277,
+      "rot": [
+       -0.0,
+       0,
+       0.0
+      ]
+     },
+     {
+      "t": 2.7,
+      "pos": [
+       204.45,
+       -100.487,
+       2763.949
+      ],
+      "yaw": 1.0277,
+      "rot": [
+       -0.0,
+       0,
+       0.0
+      ]
+     },
+     {
+      "t": 2.8,
+      "pos": [
+       204.45,
+       -100.487,
+       2763.949
+      ],
+      "yaw": 1.0277,
+      "rot": [
+       -0.0,
+       0,
+       0.0
+      ]
+     },
+     {
+      "t": 2.9,
+      "pos": [
+       204.45,
+       -100.487,
+       2763.949
+      ],
+      "yaw": 1.0277,
+      "rot": [
+       -0.0,
+       0,
+       0.0
+      ]
+     },
+     {
+      "t": 3.0,
+      "pos": [
+       204.45,
+       -100.487,
+       2763.949
+      ],
+      "yaw": 1.0277,
+      "rot": [
+       -0.0,
+       0,
+       0.0
+      ]
+     },
+     {
+      "t": 3.1,
+      "pos": [
+       204.45,
+       -100.487,
+       2763.949
+      ],
+      "yaw": 1.0277,
+      "rot": [
+       -0.0,
+       0,
+       0.0
+      ]
+     },
+     {
+      "t": 3.2,
+      "pos": [
+       204.45,
+       -100.487,
+       2763.949
+      ],
+      "yaw": 1.0277,
+      "rot": [
+       -0.0,
+       0,
+       0.0
+      ]
+     },
+     {
+      "t": 3.3,
+      "pos": [
+       204.45,
+       -100.487,
+       2763.949
+      ],
+      "yaw": 1.0277,
+      "rot": [
+       -0.0,
+       0,
+       0.0
+      ]
+     },
+     {
+      "t": 3.4,
+      "pos": [
+       204.45,
+       -100.487,
+       2763.949
+      ],
+      "yaw": 1.0277,
+      "rot": [
+       -0.0,
+       0,
+       0.0
+      ]
+     },
+     {
+      "t": 3.5,
+      "pos": [
+       204.45,
+       -100.487,
+       2763.949
+      ],
+      "yaw": 1.0277,
+      "rot": [
+       -0.0,
+       0,
+       0.0
+      ]
+     },
+     {
+      "t": 3.6,
+      "pos": [
+       204.313,
+       -100.504,
+       2763.867
+      ],
+      "yaw": 1.0277,
+      "rot": [
+       -0.0021,
+       0,
+       0.0061
+      ]
+     },
+     {
+      "t": 3.7,
+      "pos": [
+       204.198,
+       -100.517,
+       2763.797
+      ],
+      "yaw": 1.0277,
+      "rot": [
+       -0.0134,
+       0,
+       0.039
+      ]
+     },
+     {
+      "t": 3.8,
+      "pos": [
+       204.104,
+       -100.529,
+       2763.74
+      ],
+      "yaw": 1.0277,
+      "rot": [
+       -0.0349,
+       0,
+       0.1016
+      ]
+     },
+     {
+      "t": 3.9,
+      "pos": [
+       204.03,
+       -100.538,
+       2763.696
+      ],
+      "yaw": 1.0277,
+      "rot": [
+       -0.0619,
+       0,
+       0.1799
+      ]
+     },
+     {
+      "t": 4.0,
+      "pos": [
+       203.978,
+       -100.544,
+       2763.665
+      ],
+      "yaw": 1.0277,
+      "rot": [
+       -0.0869,
+       0,
+       0.2528
+      ]
+     },
+     {
+      "t": 4.1,
+      "pos": [
+       203.946,
+       -100.548,
+       2763.646
+      ],
+      "yaw": 1.0277,
+      "rot": [
+       -0.1036,
+       0,
+       0.3015
+      ]
+     },
+     {
+      "t": 4.2,
+      "pos": [
+       203.936,
+       -100.549,
+       2763.639
+      ],
+      "yaw": 1.0277,
+      "rot": [
+       -0.1097,
+       0,
+       0.3191
+      ]
+     },
+     {
+      "t": 4.3,
+      "pos": [
+       203.936,
+       -100.549,
+       2763.639
+      ],
+      "yaw": 1.0277,
+      "rot": [
+       -0.11,
+       0,
+       0.32
+      ]
+     },
+     {
+      "t": 4.4,
+      "pos": [
+       203.936,
+       -100.549,
+       2763.639
+      ],
+      "yaw": 1.0277,
+      "rot": [
+       -0.11,
+       0,
+       0.32
+      ]
+     },
+     {
+      "t": 4.5,
+      "pos": [
+       203.936,
+       -100.549,
+       2763.639
+      ],
+      "yaw": 1.0277,
+      "rot": [
+       -0.11,
+       0,
+       0.32
+      ]
+     },
+     {
+      "t": 4.6,
+      "pos": [
+       203.936,
+       -100.549,
+       2763.639
+      ],
+      "yaw": 1.0277,
+      "rot": [
+       -0.11,
+       0,
+       0.32
+      ]
+     },
+     {
+      "t": 4.7,
+      "pos": [
+       203.936,
+       -100.549,
+       2763.639
+      ],
+      "yaw": 1.0277,
+      "rot": [
+       -0.11,
+       0,
+       0.32
+      ]
+     },
+     {
+      "t": 4.8,
+      "pos": [
+       203.936,
+       -100.549,
+       2763.639
+      ],
+      "yaw": 1.0277,
+      "rot": [
+       -0.11,
+       0,
+       0.32
+      ]
+     },
+     {
+      "t": 4.9,
+      "pos": [
+       203.936,
+       -100.549,
+       2763.639
+      ],
+      "yaw": 1.0277,
+      "rot": [
+       -0.11,
+       0,
+       0.32
+      ]
+     },
+     {
+      "t": 5.0,
+      "pos": [
+       203.936,
+       -100.549,
+       2763.639
+      ],
+      "yaw": 1.0277,
+      "rot": [
+       -0.11,
+       0,
+       0.32
+      ]
+     },
+     {
+      "t": 5.1,
+      "pos": [
+       203.936,
+       -100.549,
+       2763.639
+      ],
+      "yaw": 1.0277,
+      "rot": [
+       -0.11,
+       0,
+       0.32
+      ]
+     },
+     {
+      "t": 5.2,
+      "pos": [
+       203.936,
+       -100.549,
+       2763.639
+      ],
+      "yaw": 1.0277,
+      "rot": [
+       -0.11,
+       0,
+       0.32
+      ]
+     },
+     {
+      "t": 5.3,
+      "pos": [
+       203.936,
+       -100.549,
+       2763.639
+      ],
+      "yaw": 1.0277,
+      "rot": [
+       -0.11,
+       0,
+       0.32
+      ]
+     },
+     {
+      "t": 5.4,
+      "pos": [
+       203.936,
+       -100.549,
+       2763.639
+      ],
+      "yaw": 1.0277,
+      "rot": [
+       -0.11,
+       0,
+       0.32
+      ]
+     },
+     {
+      "t": 5.5,
+      "pos": [
+       203.936,
+       -100.549,
+       2763.639
+      ],
+      "yaw": 1.0277,
+      "rot": [
+       -0.11,
+       0,
+       0.32
+      ]
+     },
+     {
+      "t": 5.6,
+      "pos": [
+       203.936,
+       -100.549,
+       2763.639
+      ],
+      "yaw": 1.0277,
+      "rot": [
+       -0.11,
+       0,
+       0.32
+      ]
+     },
+     {
+      "t": 5.7,
+      "pos": [
+       203.936,
+       -100.549,
+       2763.639
+      ],
+      "yaw": 1.0277,
+      "rot": [
+       -0.11,
+       0,
+       0.32
+      ]
+     },
+     {
+      "t": 5.8,
+      "pos": [
+       203.936,
+       -100.549,
+       2763.639
+      ],
+      "yaw": 1.0277,
+      "rot": [
+       -0.11,
+       0,
+       0.32
+      ]
+     },
+     {
+      "t": 5.9,
+      "pos": [
+       203.936,
+       -100.549,
+       2763.639
+      ],
+      "yaw": 1.0277,
+      "rot": [
+       -0.11,
+       0,
+       0.32
+      ]
+     },
+     {
+      "t": 6.0,
+      "pos": [
+       203.936,
+       -100.549,
+       2763.639
+      ],
+      "yaw": 1.0277,
+      "rot": [
+       -0.11,
+       0,
+       0.32
+      ]
+     },
+     {
+      "t": 6.1,
+      "pos": [
+       203.936,
+       -100.549,
+       2763.639
+      ],
+      "yaw": 1.0277,
+      "rot": [
+       -0.11,
+       0,
+       0.32
+      ]
+     },
+     {
+      "t": 6.2,
+      "pos": [
+       203.936,
+       -100.549,
+       2763.639
+      ],
+      "yaw": 1.0277,
+      "rot": [
+       -0.11,
+       0,
+       0.32
+      ]
+     },
+     {
+      "t": 6.3,
+      "pos": [
+       203.936,
+       -100.549,
+       2763.639
+      ],
+      "yaw": 1.0277,
+      "rot": [
+       -0.11,
+       0,
+       0.32
+      ]
+     },
+     {
+      "t": 6.4,
+      "pos": [
+       203.936,
+       -100.549,
+       2763.639
+      ],
+      "yaw": 1.0277,
+      "rot": [
+       -0.11,
+       0,
+       0.32
+      ]
+     },
+     {
+      "t": 6.5,
+      "pos": [
+       203.936,
+       -100.549,
+       2763.639
+      ],
+      "yaw": 1.0277,
+      "rot": [
+       -0.11,
+       0,
+       0.32
+      ]
+     },
+     {
+      "t": 6.6,
+      "pos": [
+       203.936,
+       -100.549,
+       2763.639
+      ],
+      "yaw": 1.0277,
+      "rot": [
+       -0.11,
+       0,
+       0.32
+      ]
+     },
+     {
+      "t": 6.7,
+      "pos": [
+       203.936,
+       -100.549,
+       2763.639
+      ],
+      "yaw": 1.0277,
+      "rot": [
+       -0.11,
+       0,
+       0.32
+      ]
+     },
+     {
+      "t": 6.8,
+      "pos": [
+       203.936,
+       -100.549,
+       2763.639
+      ],
+      "yaw": 1.0277,
+      "rot": [
+       -0.11,
+       0,
+       0.32
+      ]
+     }
+    ]
+   },
+   "note": "Runs along the route, stops at u=4.4 and turns to face Four Hands, knocked back 0.6 m."
+  },
+  {
+   "id": "flashlight",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l2/tactical_flashlight_web.glb",
+    "exists": false,
+    "fullPath": "assets/level-2/props/tactical_flashlight/tactical_flashlight_web.glb",
+    "previewFallback": "assets/level-2/props/tactical_flashlight/tactical_flashlight_web.glb"
+   },
+   "attach": {
+    "actor": "shelly",
+    "bone": "hand_r",
+    "offset": [
+     -0.019,
+     0.104,
+     -0.004
+    ],
+    "rot": [
+     1.2373,
+     0.1723,
+     -2.3989
+    ]
+   },
+   "note": "Tactical flashlight, same closed-fist grip as the approved chase-end cutscene; stays in his hand."
+  },
+  {
+   "id": "flashlight_beam",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l2/four_hands_chase_beam.glb",
+    "exists": false,
+    "fullPath": "cutscenes/level-2/four-hands-chase-caught/flashlight_beam_long.glb",
+    "previewFallback": "cutscenes/level-2/four-hands-chase-caught/flashlight_beam_long.glb",
+    "note": "Longer copy of the sunset flashlight_beam.glb for the dark woods: 16 m soft cone plus 10 m core and lens glow, apex at origin, along local -Z."
+   },
+   "unlit": {
+    "color": "#fff6e6",
+    "opacity": 0.16,
+    "additive": true
+   },
+   "attach": {
+    "actor": "flashlight",
+    "node": "light_fx",
+    "offset": [
+     0,
+     0,
+     0
+    ],
+    "rot": [
+     -1.5708,
+     0,
+     0
+    ],
+    "visibleWindows": [
+     [
+      0,
+      1.55
+     ],
+     [
+      3.25,
+      6.2
+     ]
+    ]
+   },
+   "note": "On the whole scene. Bobs with Shelly's running arm."
+  }
+ ],
+ "shots": [
+  {
+   "id": "s1_chase_from_behind",
+   "start": 0,
+   "duration": 3.25,
+   "desc": "Low camera behind and left of Four Hands, tracking with him. Shelly's bobbing flashlight is far ahead; Shelly brakes, plants and turns round with the flashlight up.",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.004,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       218.984,
+       -97.737,
+       2773.541
+      ],
+      "target": [
+       214.261,
+       -98.159,
+       2769.755
+      ],
+      "fov": 44.0
+     },
+     {
+      "t": 0.5,
+      "pos": [
+       217.371,
+       -97.95,
+       2772.567
+      ],
+      "target": [
+       212.747,
+       -98.37,
+       2768.841
+      ],
+      "fov": 43.23076923076923
+     },
+     {
+      "t": 1.0,
+      "pos": [
+       215.759,
+       -98.165,
+       2771.594
+      ],
+      "target": [
+       211.233,
+       -98.589,
+       2767.927
+      ],
+      "fov": 42.46153846153846
+     },
+     {
+      "t": 1.5,
+      "pos": [
+       214.146,
+       -98.379,
+       2770.621
+      ],
+      "target": [
+       209.814,
+       -98.75,
+       2767.071
+      ],
+      "fov": 41.69230769230769
+     },
+     {
+      "t": 2.0,
+      "pos": [
+       212.534,
+       -98.609,
+       2769.647
+      ],
+      "target": [
+       208.616,
+       -98.906,
+       2766.347
+      ],
+      "fov": 40.92307692307692
+     },
+     {
+      "t": 2.5,
+      "pos": [
+       210.921,
+       -98.858,
+       2768.674
+      ],
+      "target": [
+       207.487,
+       -99.044,
+       2765.666
+      ],
+      "fov": 40.15384615384615
+     },
+     {
+      "t": 3.0,
+      "pos": [
+       209.331,
+       -99.04,
+       2767.714
+      ],
+      "target": [
+       206.373,
+       -99.179,
+       2764.994
+      ],
+      "fov": 39.38461538461539
+     },
+     {
+      "t": 3.25,
+      "pos": [
+       208.593,
+       -99.13,
+       2767.268
+      ],
+      "target": [
+       205.857,
+       -99.241,
+       2764.682
+      ],
+      "fov": 39.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "s2_flying_tackle",
+   "start": 3.25,
+   "duration": 0.9000000000000004,
+   "desc": "Low three-quarter side view from behind Shelly. Four Hands says the line, takes off and hits Shelly in a flying tackle; both go down.",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.003,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       200.227,
+       -100.966,
+       2765.138
+      ],
+      "target": [
+       205.391,
+       -99.574,
+       2764.518
+      ],
+      "fov": 36,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 0.9000000000000004,
+      "pos": [
+       199.32,
+       -101.251,
+       2764.707
+      ],
+      "target": [
+       203.508,
+       -100.101,
+       2763.381
+      ],
+      "fov": 37
+     }
+    ]
+   }
+  },
+  {
+   "id": "s3_pinned",
+   "start": 4.15,
+   "duration": 2.05,
+   "desc": "Low, from beside Shelly's head: Shelly on his back, flashlight lighting Four Hands' face from below, Four Hands kneels up astride him and cocks a fist. Hard cut to black as the fist drops.",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.003,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       201.849,
+       -100.242,
+       2761.678
+      ],
+      "target": [
+       203.508,
+       -99.801,
+       2763.381
+      ],
+      "fov": 48,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 2.05,
+      "pos": [
+       202.054,
+       -100.244,
+       2761.919
+      ],
+      "target": [
+       203.508,
+       -99.651,
+       2763.381
+      ],
+      "fov": 44
+     }
+    ]
+   }
+  },
+  {
+   "id": "s4_black",
+   "start": 6.2,
+   "duration": 0.5999999999999996,
+   "desc": "Black. Short beat before the retry.",
+   "camera": {
+    "space": "anchor",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       202.054,
+       -100.244,
+       2761.919
+      ],
+      "target": [
+       203.508,
+       -99.651,
+       2763.381
+      ],
+      "fov": 44
+     }
+    ]
+   }
+  }
+ ],
+ "dialogue": [
+  {
+   "id": "fourhands_m4_chase_caught",
+   "speaker": "FOUR HANDS",
+   "t": 2.0,
+   "duration": 1.75,
+   "delivery": "mid-air, gleeful roar",
+   "voice": {
+    "path": "audio/voice/level-2/fourhands_m4_chase_caught.mp3",
+    "exists": true,
+    "status": "recorded",
+    "fallback": "subtitle_only",
+    "seconds": 1.776
+   },
+   "subtitle": {
+    "text": "Cockzilla gotcha, shit bag!",
+    "showFrom": 0,
+    "showTo": 1.9
+   }
+  }
+ ],
+ "events": [
+  {
+   "t": 0,
+   "type": "fade",
+   "from": 1,
+   "to": 0,
+   "duration": 0.35
+  },
+  {
+   "t": 3.5,
+   "type": "shake",
+   "amplitude": 0.05,
+   "duration": 0.35
+  },
+  {
+   "t": 6.1000000000000005,
+   "type": "shake",
+   "amplitude": 0.03,
+   "duration": 0.1
+  },
+  {
+   "t": 6.2,
+   "type": "fade",
+   "from": 0,
+   "to": 1,
+   "duration": 0.05
+  },
+  {
+   "t": 6.8,
+   "type": "chase_failed",
+   "note": "hand back to the chase retry/reset"
+  }
+ ],
+ "audio": [],
+ "voice": [
+  {
+   "ref": "fourhands_m4_chase_caught",
+   "file": "audio/voice/level-2/fourhands_m4_chase_caught.mp3",
+   "exists": true,
+   "status": "recorded"
+  }
+ ],
+ "music": {
+  "cue": null,
+  "note": "No music or sound effects (no existing file fits)."
+ },
+ "trigger": {
+  "type": "chase_missed_drop",
+  "level": "level-2",
+  "when": "Mission 2 step 6, dark Guitar Hero chase: any missed drop (fail). Play instead of a plain fail screen, then reset the chase to its start.",
+  "note": "Fixed world spot on the north-west route extension (anchor world). Start with a quick fade to black from the chase view (this scene fades in from black over 0.35 s), so the player's real position does not matter."
+ },
+ "onEnd": {
+  "action": "fade_out_then_reset_chase",
+  "note": "Scene ends on black. Restore Shelly + Four Hands to the chase start, flashlight in hand, reset drop counter, fade in, chase restarts. Same as a normal chase fail reset.",
+  "controls": "enable",
+  "hud": "show",
+  "restoreEnvironment": false
+ },
+ "skipBehavior": {
+  "action": "jump_to_end_state",
+  "note": "skip = fade 150 ms then exactly the onEnd chase reset."
+ },
+ "notes": "v1, Dec 19 2026. Missed-drop catch/death cutscene. Preview: /workspace/previews/level2_four_hands_chase_caught_preview_v1.mp4",
+ "lights": [
+  {
+   "id": "flashlight_spot",
+   "follow": "flashlight_beam",
+   "color": "#fff1d6",
+   "intensity": 4.5,
+   "distance": 30,
+   "angleDeg": 11,
+   "penumbra": 0.5,
+   "decay": 0.3,
+   "windows": [
+    {
+     "from": 0.0,
+     "to": 6.2,
+     "fadeIn": 0.1,
+     "fadeOut": 0.05
+    }
+   ]
+  }
+ ],
+ "files": {
+  "four_hands": "four_hands_perf.glb",
+  "shelly": "shelly_perf.glb",
+  "beam": "flashlight_beam_long.glb",
+  "notes": "notes.txt"
+ },
+ "safeArea": "key action inside the centre 9:16 strip (middle 42% of a 16:9 frame)"
+}

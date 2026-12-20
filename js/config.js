@@ -61,7 +61,7 @@ export const CONFIG = {
   },
 
   // ---- Explosions ----
-  EXPLODE_DELAY: 4,               // seconds a wrecked (burning) car burns before it blows up
+  EXPLODE_DELAY: 5,               // Dec 19: 5 s to get away from a burning car (was 4)               // seconds a wrecked (burning) car burns before it blows up
   BLAST_RADIUS: 6,                // meters: the player dies inside this; things nearby get hurt/broken
   PLAYER_HEALTH: 100,
 

@@ -1,796 +1,2226 @@
 {
- "schema": "gta-cutscene/1",
- "id": "level2_sunrise",
- "title": "Level 2: sunrise after the chase",
- "level": "level-2",
- "mission": "mission_2_step_8_end",
- "duration": 10,
- "skippable": true,
- "skip": {
-  "allowed": true,
-  "button": "SKIP",
-  "position": "top_right",
-  "fadeMs": 150,
-  "showAfterMs": 0
- },
- "subtitles": {
-  "enabled": true,
-  "position": "bottom_center",
-  "showSpeakerName": true
- },
- "letterbox": true,
- "aspect": "any (phone portrait + landscape)",
- "world": {
-  "model": "assets/level-2-part-2/environment/terrain/tile_1_1/tile_1_1_web.glb",
-  "gameLoaded": true,
-  "previewExtras": [
-   {
-    "path": "assets/level-2/buildings/uncle_four_hands_woods/uncle_four_hands_woods_web.glb",
-    "position": [
-     362,
-     -92.29,
-     2880.5
-    ],
-    "rotY": 0.60007
-   },
-   {
-    "path": "assets/level-2-part-2/environment/terrain/tile_1_0/tile_1_0_web.glb",
-    "position": [
-     0,
-     0,
-     0
-    ],
-    "rotY": 0
-   },
-   {
-    "instances": {
-     "placement": "assets/level-2-part-2/environment/terrain/tile_1_0/tile_1_0_placement.json",
-     "types": {
-      "tree_spruce": "assets/level-2-part-2/environment/trees/tree_spruce/tree_spruce_web.glb",
-      "tree_fir": "assets/level-2-part-2/environment/trees/tree_fir/tree_fir_web.glb",
-      "tree_maple": "assets/level-2-part-2/environment/trees/tree_maple/tree_maple_web.glb",
-      "tree_birch": "assets/level-2-part-2/environment/trees/tree_birch/tree_birch_web.glb",
-      "sapling": "assets/level-2-part-2/environment/trees/sapling/sapling_web.glb",
-      "fern": "assets/level-2-part-2/environment/undergrowth/fern/fern_web.glb",
-      "shrub": "assets/level-2-part-2/environment/undergrowth/shrub/shrub_web.glb",
-      "stump": "assets/level-2-part-2/environment/undergrowth/stump/stump_web.glb",
-      "slash_pile": "assets/level-2-part-2/environment/undergrowth/slash_pile/slash_pile_web.glb",
-      "brush_pile": "assets/level-2-part-2/environment/undergrowth/slash_pile/slash_pile_web.glb"
-     },
-     "center": [
-      250,
-      2792
-     ],
-     "radius": 260
-    }
-   },
-   {
-    "instances": {
-     "placement": "assets/level-2-part-2/environment/terrain/tile_1_1/tile_1_1_placement.json",
-     "types": {
-      "tree_spruce": "assets/level-2-part-2/environment/trees/tree_spruce/tree_spruce_web.glb",
-      "tree_fir": "assets/level-2-part-2/environment/trees/tree_fir/tree_fir_web.glb",
-      "tree_maple": "assets/level-2-part-2/environment/trees/tree_maple/tree_maple_web.glb",
-      "tree_birch": "assets/level-2-part-2/environment/trees/tree_birch/tree_birch_web.glb",
-      "sapling": "assets/level-2-part-2/environment/trees/sapling/sapling_web.glb",
-      "fern": "assets/level-2-part-2/environment/undergrowth/fern/fern_web.glb",
-      "shrub": "assets/level-2-part-2/environment/undergrowth/shrub/shrub_web.glb",
-      "stump": "assets/level-2-part-2/environment/undergrowth/stump/stump_web.glb",
-      "slash_pile": "assets/level-2-part-2/environment/undergrowth/slash_pile/slash_pile_web.glb",
-      "brush_pile": "assets/level-2-part-2/environment/undergrowth/slash_pile/slash_pile_web.glb"
-     },
-     "center": [
-      250,
-      2792
-     ],
-     "radius": 260
-    }
-   }
-  ]
- },
- "anchor": {
-  "type": "world",
-  "note": "world coordinates"
- },
- "environment": {
-  "timeOfDay": "night to sunrise to morning",
-  "restoreOnEnd": false,
-  "note": "Starts in the night of the chase end (lifted a little so the treeline and horizon glow read on a phone), sunrise time-lapse 3.5-7 s, warm golden morning light from 8.2 s on. The morning sun is moved to the west side so it lights Shelly's face in shot 3 (the aerial shots look east, so the sun there is the glow on the horizon). Keep the last key (morning) for the rest of Level 2.",
-  "skyGradient": [
-   [
-    0,
-    "#d8703c"
-   ],
-   [
-    0.42,
-    "#5e3f64"
-   ],
-   [
-    0.5,
-    "#2c3c70"
-   ],
-   [
-    0.62,
-    "#202c5e"
-   ],
-   [
-    0.78,
-    "#182456"
-   ],
-   [
-    1,
-    "#0d1438"
-   ]
-  ],
-  "fog": {
-   "color": "#232c52",
-   "near": 80,
-   "far": 560
-  },
-  "hemi": {
-   "sky": "#566aa0",
-   "ground": "#161824",
-   "intensity": 2.4
-  },
-  "sun": {
-   "color": "#b4c6f2",
-   "glow": "#5a2c1c",
-   "intensity": 1.8,
-   "position": [
-    60,
-    -30,
-    10
-   ]
-  },
-  "fill": {
-   "color": "#34467a",
-   "intensity": 0.5,
-   "position": [
-    -25,
-    15,
-    30
-   ]
-  },
-  "sunDisc": {
-   "intensity": 0,
-   "sharpness": 6000
-  },
-  "keys": [
-   {
-    "t": 0,
-    "skyGradient": [
-     [
-      0,
-      "#d8703c"
-     ],
-     [
-      0.42,
-      "#5e3f64"
-     ],
-     [
-      0.5,
-      "#2c3c70"
-     ],
-     [
-      0.62,
-      "#202c5e"
-     ],
-     [
-      0.78,
-      "#182456"
-     ],
-     [
-      1,
-      "#0d1438"
-     ]
-    ],
-    "fog": {
-     "color": "#232c52",
-     "near": 80,
-     "far": 560
-    },
-    "hemi": {
-     "sky": "#566aa0",
-     "ground": "#161824",
-     "intensity": 2.4
-    },
-    "sun": {
-     "color": "#b4c6f2",
-     "glow": "#5a2c1c",
-     "intensity": 1.8,
-     "position": [
-      60,
-      -30,
-      10
-     ]
-    },
-    "fill": {
-     "color": "#34467a",
-     "intensity": 0.5,
-     "position": [
-      -25,
-      15,
-      30
-     ]
-    },
-    "sunDisc": {
-     "intensity": 0,
-     "sharpness": 6000
-    }
-   },
-   {
-    "t": 3.5,
-    "skyGradient": [
-     [
-      0,
-      "#d8703c"
-     ],
-     [
-      0.42,
-      "#5e3f64"
-     ],
-     [
-      0.5,
-      "#2c3c70"
-     ],
-     [
-      0.62,
-      "#202c5e"
-     ],
-     [
-      0.78,
-      "#182456"
-     ],
-     [
-      1,
-      "#0d1438"
-     ]
-    ],
-    "fog": {
-     "color": "#232c52",
-     "near": 80,
-     "far": 560
-    },
-    "hemi": {
-     "sky": "#566aa0",
-     "ground": "#161824",
-     "intensity": 2.4
-    },
-    "sun": {
-     "color": "#b4c6f2",
-     "glow": "#5a2c1c",
-     "intensity": 1.8,
-     "position": [
-      60,
-      -30,
-      10
-     ]
-    },
-    "fill": {
-     "color": "#34467a",
-     "intensity": 0.5,
-     "position": [
-      -25,
-      15,
-      30
-     ]
-    },
-    "sunDisc": {
-     "intensity": 0,
-     "sharpness": 6000
-    },
-    "ease": "easeInOutSine"
-   },
-   {
-    "t": 6.6,
-    "skyGradient": [
-     [
-      0,
-      "#ffb24a"
-     ],
-     [
-      0.42,
-      "#ff8a4e"
-     ],
-     [
-      0.5,
-      "#d98aa0"
-     ],
-     [
-      0.62,
-      "#8a6aa8"
-     ],
-     [
-      0.78,
-      "#4a4a90"
-     ],
-     [
-      1,
-      "#1e2a60"
-     ]
-    ],
-    "fog": {
-     "color": "#c08a88",
-     "near": 60,
-     "far": 600
-    },
-    "hemi": {
-     "sky": "#b09ab8",
-     "ground": "#3a3038",
-     "intensity": 1.7
-    },
-    "sun": {
-     "color": "#ffb060",
-     "glow": "#ff9a48",
-     "intensity": 1.8,
-     "position": [
-      100,
-      -3,
-      0
-     ]
-    },
-    "fill": {
-     "color": "#6a6aa8",
-     "intensity": 0.4,
-     "position": [
-      -25,
-      15,
-      30
-     ]
-    },
-    "sunDisc": {
-     "intensity": 2.2,
-     "sharpness": 5000
-    },
-    "ease": "easeInOutSine"
-   },
-   {
-    "t": 8.2,
-    "skyGradient": [
-     [
-      0,
-      "#ffd49a"
-     ],
-     [
-      0.42,
-      "#ffdcae"
-     ],
-     [
-      0.5,
-      "#f6dcc8"
-     ],
-     [
-      0.62,
-      "#c8d4ee"
-     ],
-     [
-      0.78,
-      "#8fb4e4"
-     ],
-     [
-      1,
-      "#4a7cc4"
-     ]
-    ],
-    "fog": {
-     "color": "#e2d6c8",
-     "near": 100,
-     "far": 900
-    },
-    "hemi": {
-     "sky": "#ffe2c0",
-     "ground": "#7a6448",
-     "intensity": 2.1
-    },
-    "sun": {
-     "color": "#ffc27a",
-     "glow": "#ffb870",
-     "intensity": 3.3,
-     "position": [
-      -80,
-      30,
-      45
-     ]
-    },
-    "fill": {
-     "color": "#ffd2a8",
-     "intensity": 0.6,
-     "position": [
-      60,
-      15,
-      -30
-     ]
-    },
-    "sunDisc": {
-     "intensity": 1.2,
-     "sharpness": 5000
-    }
-   },
-   {
-    "t": 10,
-    "skyGradient": [
-     [
-      0,
-      "#ffd49a"
-     ],
-     [
-      0.42,
-      "#ffdcae"
-     ],
-     [
-      0.5,
-      "#f6dcc8"
-     ],
-     [
-      0.62,
-      "#c8d4ee"
-     ],
-     [
-      0.78,
-      "#8fb4e4"
-     ],
-     [
-      1,
-      "#4a7cc4"
-     ]
-    ],
-    "fog": {
-     "color": "#e2d6c8",
-     "near": 100,
-     "far": 900
-    },
-    "hemi": {
-     "sky": "#ffe2c0",
-     "ground": "#7a6448",
-     "intensity": 2.1
-    },
-    "sun": {
-     "color": "#ffc27a",
-     "glow": "#ffb870",
-     "intensity": 3.3,
-     "position": [
-      -80,
-      30,
-      45
-     ]
-    },
-    "fill": {
-     "color": "#ffd2a8",
-     "intensity": 0.6,
-     "position": [
-      60,
-      15,
-      -30
-     ]
-    },
-    "sunDisc": {
-     "intensity": 1.2,
-     "sharpness": 5000
-    }
-   }
-  ]
- },
- "actors": [
-  {
-   "id": "shelly",
-   "type": "character",
-   "model": {
-    "path": "web/models/l2/shelly_sunrise_perf.glb",
-    "exists": false,
-    "fullPath": "cutscenes/level-2/sunrise/shelly_perf.glb",
-    "previewFallback": "cutscenes/level-2/sunrise/shelly_perf.glb",
-    "note": "Shelly in his red Costco polo (derived from assets/characters/shelly/shelly_web.glb, not modified, no scuba; same base as cutscenes/level-2/four-hands-sunset/shelly_perf.glb): one baked clip 'perf' 0-10 s, 24 fps. Stands in idle with breathing and small weight shifts, right arm bent holding the flashlight up in front of his chest, looks down at it from 7.7 to 8.6 s, thumb presses the switch at 8.75 s, keeps looking at it."
-   },
-   "modelYaw": 0,
-   "scale": 1,
-   "animation": [
-    {
-     "t": 0,
-     "clip": "perf",
-     "loop": false
-    }
-   ],
-   "track": {
-    "keys": [
-     {
-      "t": 0,
-      "pos": [
-       197.95,
-       -101.32,
-       2760.02
-      ],
-      "yaw": -2.114
-     }
-    ]
-   },
-   "note": "Stands on the path about 5 m further north-west along the chase route than where the chase-end scene leaves him (202.23, -100.62, 2762.60), facing the way he was walking (yaw -2.114 = 4.1692, NNW, toward Paul's). Only in shot 3."
-  },
-  {
-   "id": "flashlight",
-   "type": "prop",
-   "model": {
-    "path": "web/models/l2/tactical_flashlight_web.glb",
-    "exists": false,
-    "fullPath": "assets/level-2/props/tactical_flashlight/tactical_flashlight_web.glb",
-    "previewFallback": "assets/level-2/props/tactical_flashlight/tactical_flashlight_web.glb"
-   },
-   "attach": {
-    "actor": "shelly",
-    "bone": "hand_r",
-    "offset": [
-     -0.019,
-     0.104,
-     -0.004
-    ],
-    "rot": [
-     1.3248,
-     0.2494,
-     -2.4172
-    ]
-   },
-   "note": "Stolen tactical flashlight in Shelly's right fist, fingers closed around it, lens angled down toward the ground in front of him. Same grip offsets as the chase-end scene."
-  },
-  {
-   "id": "flashlight_beam",
-   "type": "prop",
-   "model": {
-    "path": "web/models/l2/sunrise_flashlight_beam.glb",
-    "exists": false,
-    "fullPath": "cutscenes/level-2/sunrise/flashlight_beam.glb",
-    "previewFallback": "cutscenes/level-2/sunrise/flashlight_beam.glb"
-   },
-   "unlit": {
-    "color": "#fff6e6",
-    "opacity": 0.05,
-    "additive": true
-   },
-   "attach": {
-    "actor": "flashlight",
-    "node": "light_fx",
-    "offset": [
-     0,
-     0,
-     0
-    ],
-    "rot": [
-     -1.5708,
-     0,
-     0
-    ],
-    "visibleWindows": [
-     [
-      7.0,
-      8.75
-     ]
-    ]
-   },
-   "note": "Fake beam, faint in daylight (opacity 0.05). On from the cut to 8.75 s, then gone: the click."
-  }
- ],
- "shots": [
-  {
-   "id": "s1_night_over_treetops",
-   "start": 0,
-   "duration": 3.5,
-   "desc": "Fade up from black on a high, wide shot over the dark treetops of the north woods, looking east. Deep blue sky, thin orange glow on the horizon. Slow drift.",
-   "camera": {
-    "space": "anchor",
-    "keys": [
-     {
-      "t": 0,
-      "pos": [
-       215,
-       -25,
-       2790
-      ],
-      "target": [
-       560,
-       -76,
-       2790
-      ],
-      "fov": 50,
-      "ease": "linear"
-     },
-     {
-      "t": 3.5,
-      "pos": [
-       217,
-       -26,
-       2790.3
-      ],
-      "target": [
-       560,
-       -75,
-       2790
-      ],
-      "fov": 50
-     }
-    ],
-    "show": []
-   }
-  },
-  {
-   "id": "s2_sun_comes_up",
-   "start": 3.5,
-   "duration": 3.5,
-   "desc": "Same view, slow drift on: the sun comes up over the eastern ridge in a quick time-lapse, orange dawn, then morning light spreading over the trees.",
-   "camera": {
-    "space": "anchor",
-    "keys": [
-     {
-      "t": 0,
-      "pos": [
-       217,
-       -26,
-       2790.3
-      ],
-      "target": [
-       560,
-       -75,
-       2790
-      ],
-      "fov": 50,
-      "ease": "linear"
-     },
-     {
-      "t": 3.5,
-      "pos": [
-       219,
-       -26.5,
-       2790.5
-      ],
-      "target": [
-       560,
-       -74,
-       2790
-      ],
-      "fov": 50
-     }
-    ],
-    "show": []
-   }
-  },
-  {
-   "id": "s3_shelly_clicks_it_off",
-   "start": 7.0,
-   "duration": 3.0,
-   "desc": "Cut to Shelly on the path in profile, camera at chest height looking slightly up: warm morning sky behind him, trees framing him. Framed so Shelly and the flashlight stay inside the upright-phone safe area. Flashlight still on in his right fist. He looks down at it and clicks it off (beam gone at 8.75 s), holds a beat, gameplay takes over.",
-   "camera": {
-    "space": "anchor",
-    "keys": [
-     {
-      "t": 0,
-      "pos": [
-       199.61,
-       -100.12,
-       2755.73
-      ],
-      "target": [
-       197.48,
-       -99.87,
-       2759.84
-      ],
-      "fov": 36,
-      "ease": "easeInOutSine"
-     },
-     {
-      "t": 3.0,
-      "pos": [
-       199.5,
-       -100.14,
-       2756.01
-      ],
-      "target": [
-       197.48,
-       -99.9,
-       2759.84
-      ],
-      "fov": 34
-     }
-    ],
-    "show": [
-     "shelly",
-     "flashlight",
-     "flashlight_beam"
-    ]
-   }
-  }
- ],
- "dialogue": [],
- "events": [
-  {
-   "t": 0,
-   "type": "fade",
-   "from": 1,
-   "to": 0,
-   "duration": 1.2
-  },
-  {
-   "t": 9.6,
-   "type": "fade",
-   "from": 0,
-   "to": 1,
-   "duration": 0.4
-  }
- ],
- "audio": [
-  {
-   "id": "morning_woods_ambience",
-   "kind": "sfx",
-   "file": "audio/sfx/morning_woods_birds_loop.ogg",
-   "exists": false,
-   "optional": true,
-   "start": 3.5,
-   "end": 10,
-   "loop": true,
-   "volume": 0.3,
-   "fadeIn": 2.0,
-   "note": "morning birds coming in with the light"
-  },
-  {
-   "id": "flashlight_click",
-   "kind": "sfx",
-   "file": "audio/sfx/flashlight_click.ogg",
-   "exists": false,
-   "optional": true,
-   "start": 8.75,
-   "volume": 0.8
-  }
- ],
- "voice": [],
- "trigger": {
-  "type": "after_cutscene",
-  "after": "level2_four_hands_out_of_breath",
+  "schema": "gta-cutscene/1",
+  "id": "level2_sunrise",
+  "title": "Level 2: sunrise after the chase",
   "level": "level-2",
-  "when": "Right after the Four Hands out-of-breath chase-end cutscene finishes or is skipped (it ends on a fade to black). Play once, at the end of Mission 2 step 8.",
-  "note": "Chain it: when level2_four_hands_out_of_breath reaches its end (or skip), start level2_sunrise from black instead of handing back to gameplay."
- },
- "onEnd": {
-  "action": "handoff_to_on_foot_gameplay",
-  "player": {
-   "actor": "shelly",
-   "useFinalPose": true,
-   "pos": [
-    197.95,
-    -101.32,
-    2760.02
-   ],
-   "yaw": -2.114,
-   "note": "Shelly stands on the path facing north-north-west, the way to Paul's"
+  "mission": "mission_2_step_8_end",
+  "duration": 14.5,
+  "skippable": true,
+  "skip": {
+    "allowed": true,
+    "button": "SKIP",
+    "position": "top_right",
+    "fadeMs": 150,
+    "showAfterMs": 0
   },
-  "timeOfDay": {
-   "set": "morning",
-   "keepForRestOfLevel": true,
-   "note": "use the last environment.keys entry (morning) as the Level 2 lighting from here on"
+  "subtitles": {
+    "enabled": true,
+    "position": "bottom_center",
+    "showSpeakerName": true
   },
-  "flashlight": {
-   "held": true,
-   "on": false,
-   "note": "still in his hand, switched off; the player can turn it on again"
+  "letterbox": true,
+  "aspect": "any (phone portrait + landscape)",
+  "world": {
+    "model": "assets/level-2-part-2/environment/terrain/tile_1_1/tile_1_1_web.glb",
+    "gameLoaded": true,
+    "previewExtras": [
+      {
+        "path": "assets/level-2/buildings/uncle_four_hands_woods/uncle_four_hands_woods_web.glb",
+        "position": [
+          362,
+          -92.29,
+          2880.5
+        ],
+        "rotY": 0.60007
+      },
+      {
+        "path": "assets/level-2-part-2/environment/terrain/tile_1_0/tile_1_0_web.glb",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotY": 0
+      },
+      {
+        "instances": {
+          "placement": "assets/level-2-part-2/environment/terrain/tile_1_0/tile_1_0_placement.json",
+          "types": {
+            "tree_spruce": "assets/level-2-part-2/environment/trees/tree_spruce/tree_spruce_web.glb",
+            "tree_fir": "assets/level-2-part-2/environment/trees/tree_fir/tree_fir_web.glb",
+            "tree_maple": "assets/level-2-part-2/environment/trees/tree_maple/tree_maple_web.glb",
+            "tree_birch": "assets/level-2-part-2/environment/trees/tree_birch/tree_birch_web.glb",
+            "sapling": "assets/level-2-part-2/environment/trees/sapling/sapling_web.glb",
+            "fern": "assets/level-2-part-2/environment/undergrowth/fern/fern_web.glb",
+            "shrub": "assets/level-2-part-2/environment/undergrowth/shrub/shrub_web.glb",
+            "stump": "assets/level-2-part-2/environment/undergrowth/stump/stump_web.glb",
+            "slash_pile": "assets/level-2-part-2/environment/undergrowth/slash_pile/slash_pile_web.glb",
+            "brush_pile": "assets/level-2-part-2/environment/undergrowth/slash_pile/slash_pile_web.glb"
+          },
+          "center": [
+            250,
+            2792
+          ],
+          "radius": 260
+        }
+      },
+      {
+        "instances": {
+          "placement": "assets/level-2-part-2/environment/terrain/tile_1_1/tile_1_1_placement.json",
+          "types": {
+            "tree_spruce": "assets/level-2-part-2/environment/trees/tree_spruce/tree_spruce_web.glb",
+            "tree_fir": "assets/level-2-part-2/environment/trees/tree_fir/tree_fir_web.glb",
+            "tree_maple": "assets/level-2-part-2/environment/trees/tree_maple/tree_maple_web.glb",
+            "tree_birch": "assets/level-2-part-2/environment/trees/tree_birch/tree_birch_web.glb",
+            "sapling": "assets/level-2-part-2/environment/trees/sapling/sapling_web.glb",
+            "fern": "assets/level-2-part-2/environment/undergrowth/fern/fern_web.glb",
+            "shrub": "assets/level-2-part-2/environment/undergrowth/shrub/shrub_web.glb",
+            "stump": "assets/level-2-part-2/environment/undergrowth/stump/stump_web.glb",
+            "slash_pile": "assets/level-2-part-2/environment/undergrowth/slash_pile/slash_pile_web.glb",
+            "brush_pile": "assets/level-2-part-2/environment/undergrowth/slash_pile/slash_pile_web.glb"
+          },
+          "center": [
+            250,
+            2792
+          ],
+          "radius": 260
+        }
+      }
+    ]
   },
-  "npcs": [
-   {
-    "actor": "four_hands",
-    "note": "left behind, bent over and winded where the chase-end scene left him (216.52, -98.81, 2771.23); out of sight"
-   }
+  "anchor": {
+    "type": "world",
+    "note": "world coordinates"
+  },
+  "environment": {
+    "timeOfDay": "night to sunrise to morning",
+    "restoreOnEnd": false,
+    "note": "Starts in the night of the chase end (lifted a little so the treeline and horizon glow read on a phone), sunrise time-lapse 3.5-7 s, warm golden morning light from 8.2 s on. The morning sun is moved to the west side so it lights Shelly's face in shot 3 (the aerial shots look east, so the sun there is the glow on the horizon). Keep the last key (morning) for the rest of Level 2.",
+    "skyGradient": [
+      [
+        0,
+        "#d8703c"
+      ],
+      [
+        0.42,
+        "#5e3f64"
+      ],
+      [
+        0.5,
+        "#2c3c70"
+      ],
+      [
+        0.62,
+        "#202c5e"
+      ],
+      [
+        0.78,
+        "#182456"
+      ],
+      [
+        1,
+        "#0d1438"
+      ]
+    ],
+    "fog": {
+      "color": "#232c52",
+      "near": 80,
+      "far": 560
+    },
+    "hemi": {
+      "sky": "#566aa0",
+      "ground": "#161824",
+      "intensity": 2.4
+    },
+    "sun": {
+      "color": "#b4c6f2",
+      "glow": "#5a2c1c",
+      "intensity": 1.8,
+      "position": [
+        60,
+        -30,
+        10
+      ]
+    },
+    "fill": {
+      "color": "#34467a",
+      "intensity": 0.5,
+      "position": [
+        -25,
+        15,
+        30
+      ]
+    },
+    "sunDisc": {
+      "intensity": 0,
+      "sharpness": 6000
+    },
+    "keys": [
+      {
+        "t": 0,
+        "skyGradient": [
+          [
+            0,
+            "#d8703c"
+          ],
+          [
+            0.42,
+            "#5e3f64"
+          ],
+          [
+            0.5,
+            "#2c3c70"
+          ],
+          [
+            0.62,
+            "#202c5e"
+          ],
+          [
+            0.78,
+            "#182456"
+          ],
+          [
+            1,
+            "#0d1438"
+          ]
+        ],
+        "fog": {
+          "color": "#232c52",
+          "near": 80,
+          "far": 560
+        },
+        "hemi": {
+          "sky": "#566aa0",
+          "ground": "#161824",
+          "intensity": 2.4
+        },
+        "sun": {
+          "color": "#b4c6f2",
+          "glow": "#5a2c1c",
+          "intensity": 1.8,
+          "position": [
+            60,
+            -30,
+            10
+          ]
+        },
+        "fill": {
+          "color": "#34467a",
+          "intensity": 0.5,
+          "position": [
+            -25,
+            15,
+            30
+          ]
+        },
+        "sunDisc": {
+          "intensity": 0,
+          "sharpness": 6000
+        }
+      },
+      {
+        "t": 3.5,
+        "skyGradient": [
+          [
+            0,
+            "#d8703c"
+          ],
+          [
+            0.42,
+            "#5e3f64"
+          ],
+          [
+            0.5,
+            "#2c3c70"
+          ],
+          [
+            0.62,
+            "#202c5e"
+          ],
+          [
+            0.78,
+            "#182456"
+          ],
+          [
+            1,
+            "#0d1438"
+          ]
+        ],
+        "fog": {
+          "color": "#232c52",
+          "near": 80,
+          "far": 560
+        },
+        "hemi": {
+          "sky": "#566aa0",
+          "ground": "#161824",
+          "intensity": 2.4
+        },
+        "sun": {
+          "color": "#b4c6f2",
+          "glow": "#5a2c1c",
+          "intensity": 1.8,
+          "position": [
+            60,
+            -30,
+            10
+          ]
+        },
+        "fill": {
+          "color": "#34467a",
+          "intensity": 0.5,
+          "position": [
+            -25,
+            15,
+            30
+          ]
+        },
+        "sunDisc": {
+          "intensity": 0,
+          "sharpness": 6000
+        },
+        "ease": "easeInOutSine"
+      },
+      {
+        "t": 6.6,
+        "skyGradient": [
+          [
+            0,
+            "#ffb24a"
+          ],
+          [
+            0.42,
+            "#ff8a4e"
+          ],
+          [
+            0.5,
+            "#d98aa0"
+          ],
+          [
+            0.62,
+            "#8a6aa8"
+          ],
+          [
+            0.78,
+            "#4a4a90"
+          ],
+          [
+            1,
+            "#1e2a60"
+          ]
+        ],
+        "fog": {
+          "color": "#c08a88",
+          "near": 60,
+          "far": 600
+        },
+        "hemi": {
+          "sky": "#b09ab8",
+          "ground": "#3a3038",
+          "intensity": 1.7
+        },
+        "sun": {
+          "color": "#ffb060",
+          "glow": "#ff9a48",
+          "intensity": 1.8,
+          "position": [
+            100,
+            -3,
+            0
+          ]
+        },
+        "fill": {
+          "color": "#6a6aa8",
+          "intensity": 0.4,
+          "position": [
+            -25,
+            15,
+            30
+          ]
+        },
+        "sunDisc": {
+          "intensity": 2.2,
+          "sharpness": 5000
+        },
+        "ease": "easeInOutSine"
+      },
+      {
+        "t": 8.2,
+        "skyGradient": [
+          [
+            0,
+            "#ffd49a"
+          ],
+          [
+            0.42,
+            "#ffdcae"
+          ],
+          [
+            0.5,
+            "#f6dcc8"
+          ],
+          [
+            0.62,
+            "#c8d4ee"
+          ],
+          [
+            0.78,
+            "#8fb4e4"
+          ],
+          [
+            1,
+            "#4a7cc4"
+          ]
+        ],
+        "fog": {
+          "color": "#e2d6c8",
+          "near": 100,
+          "far": 900
+        },
+        "hemi": {
+          "sky": "#ffe2c0",
+          "ground": "#7a6448",
+          "intensity": 2.1
+        },
+        "sun": {
+          "color": "#ffc27a",
+          "glow": "#ffb870",
+          "intensity": 3.3,
+          "position": [
+            -80,
+            30,
+            45
+          ]
+        },
+        "fill": {
+          "color": "#ffd2a8",
+          "intensity": 0.6,
+          "position": [
+            60,
+            15,
+            -30
+          ]
+        },
+        "sunDisc": {
+          "intensity": 1.2,
+          "sharpness": 5000
+        }
+      },
+      {
+        "t": 10,
+        "skyGradient": [
+          [
+            0,
+            "#ffd49a"
+          ],
+          [
+            0.42,
+            "#ffdcae"
+          ],
+          [
+            0.5,
+            "#f6dcc8"
+          ],
+          [
+            0.62,
+            "#c8d4ee"
+          ],
+          [
+            0.78,
+            "#8fb4e4"
+          ],
+          [
+            1,
+            "#4a7cc4"
+          ]
+        ],
+        "fog": {
+          "color": "#e2d6c8",
+          "near": 100,
+          "far": 900
+        },
+        "hemi": {
+          "sky": "#ffe2c0",
+          "ground": "#7a6448",
+          "intensity": 2.1
+        },
+        "sun": {
+          "color": "#ffc27a",
+          "glow": "#ffb870",
+          "intensity": 3.3,
+          "position": [
+            -80,
+            30,
+            45
+          ]
+        },
+        "fill": {
+          "color": "#ffd2a8",
+          "intensity": 0.6,
+          "position": [
+            60,
+            15,
+            -30
+          ]
+        },
+        "sunDisc": {
+          "intensity": 1.2,
+          "sharpness": 5000
+        }
+      },
+      {
+        "t": 14.5,
+        "skyGradient": [
+          [
+            0,
+            "#ffd49a"
+          ],
+          [
+            0.42,
+            "#ffdcae"
+          ],
+          [
+            0.5,
+            "#f6dcc8"
+          ],
+          [
+            0.62,
+            "#c8d4ee"
+          ],
+          [
+            0.78,
+            "#8fb4e4"
+          ],
+          [
+            1,
+            "#4a7cc4"
+          ]
+        ],
+        "fog": {
+          "color": "#e2d6c8",
+          "near": 100,
+          "far": 900
+        },
+        "hemi": {
+          "sky": "#ffe2c0",
+          "ground": "#7a6448",
+          "intensity": 2.1
+        },
+        "sun": {
+          "color": "#ffc27a",
+          "glow": "#ffb870",
+          "intensity": 3.3,
+          "position": [
+            -80,
+            30,
+            45
+          ]
+        },
+        "fill": {
+          "color": "#ffd2a8",
+          "intensity": 0.6,
+          "position": [
+            60,
+            15,
+            -30
+          ]
+        },
+        "sunDisc": {
+          "intensity": 1.2,
+          "sharpness": 5000
+        }
+      }
+    ]
+  },
+  "actors": [
+    {
+      "id": "shelly",
+      "type": "character",
+      "model": {
+        "path": "web/models/l2/shelly_sunrise_perf.glb",
+        "exists": false,
+        "fullPath": "cutscenes/level-2/sunrise/shelly_perf.glb",
+        "previewFallback": "cutscenes/level-2/sunrise/shelly_perf.glb",
+        "note": "Shelly in his red Costco polo (derived from assets/characters/shelly/shelly_web.glb, not modified, no scuba; same base as cutscenes/level-2/four-hands-sunset/shelly_perf.glb): one baked clip 'perf' 0-14.5 s, 24 fps. 0-10 s is exactly the approved v3 (idle with breathing, right arm holding the flashlight up, looks down at it 7.7-8.6 s, thumb click at 8.75 s). v4 adds: looks back up 9.95-10.5 s, says 'I am time traveling, son!' from 10.5 s, winds up (arm back) 11.5-11.9 s, swings forward and lets go at 12.25 s, follow-through, arm lowers to his side by 13.25 s."
+      },
+      "modelYaw": 0,
+      "scale": 1,
+      "animation": [
+        {
+          "t": 0,
+          "clip": "perf",
+          "loop": false
+        }
+      ],
+      "track": {
+        "keys": [
+          {
+            "t": 0,
+            "pos": [
+              197.95,
+              -101.32,
+              2760.02
+            ],
+            "yaw": -2.114
+          }
+        ]
+      },
+      "note": "Stands on the path about 5 m further north-west along the chase route than where the chase-end scene leaves him (202.23, -100.62, 2762.60), facing the way he was walking (yaw -2.114 = 4.1692, NNW, toward Paul's). Only in shot 3."
+    },
+    {
+      "id": "flashlight",
+      "type": "prop",
+      "model": {
+        "path": "web/models/l2/tactical_flashlight_web.glb",
+        "exists": false,
+        "fullPath": "assets/level-2/props/tactical_flashlight/tactical_flashlight_web.glb",
+        "previewFallback": "assets/level-2/props/tactical_flashlight/tactical_flashlight_web.glb"
+      },
+      "attach": {
+        "actor": "shelly",
+        "bone": "hand_r",
+        "offset": [
+          -0.019,
+          0.104,
+          0.076
+        ],
+        "rot": [
+          1.3248,
+          0.2494,
+          -2.4172
+        ],
+        "visibleTo": 12.25
+      },
+      "note": "Stolen tactical flashlight (assets/level-2/props/tactical_flashlight/tactical_flashlight_web.glb) in Shelly's right fist, fingers closed around it. Same grip offsets as the chase-end scene. v4: stays in his hand until he lets go at 12.25 s (visibleTo), then flashlight_thrown takes over. v4 fix: grip offset moved to [-0.019, 0.104, 0.076] so the flashlight sticks out of Shelly's right fist and is clearly visible 7.0-12.25 s (real size, 0.13 m, world scale 1)."
+    },
+    {
+      "id": "flashlight_beam",
+      "type": "prop",
+      "model": {
+        "path": "web/models/l2/sunrise_flashlight_beam.glb",
+        "exists": false,
+        "fullPath": "cutscenes/level-2/sunrise/flashlight_beam.glb",
+        "previewFallback": "cutscenes/level-2/sunrise/flashlight_beam.glb"
+      },
+      "unlit": {
+        "color": "#fff6e6",
+        "opacity": 0.05,
+        "additive": true
+      },
+      "attach": {
+        "actor": "flashlight",
+        "node": "light_fx",
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "rot": [
+          -1.5708,
+          0,
+          0
+        ],
+        "visibleWindows": [
+          [
+            7.0,
+            8.75
+          ]
+        ]
+      },
+      "note": "Fake beam, faint in daylight (opacity 0.05). On from the cut to 8.75 s, then gone: the click."
+    },
+    {
+      "id": "flashlight_thrown",
+      "type": "prop",
+      "model": {
+        "path": "web/models/l2/tactical_flashlight_web.glb",
+        "exists": false,
+        "fullPath": "assets/level-2/props/tactical_flashlight/tactical_flashlight_web.glb",
+        "previewFallback": "assets/level-2/props/tactical_flashlight/tactical_flashlight_web.glb"
+      },
+      "note": "v4 fix: the same tactical flashlight model after release, at its real size the whole time (no scale keys, no 2x scale-up). Track keys follow Shelly's hand from 9.5 s to the release at 12.25 s, where position, orientation and world size match the held flashlight exactly (both 0.13 m long, world scale 1), so the swap has no pop. Then a ballistic arc forward (about 0.85 m) with end-over-end spin (quat keys), lands on the ground ahead of him at 13.05 s, one small bounce, settled by 13.33 s. Hidden before 12.25 s by visible. From 11.6 s the shot-3 camera tilts down slightly so the landing spot stays above the bottom letterbox bar and inside the upright-phone safe area.",
+      "visible": [
+        [
+          12.25,
+          15.5
+        ]
+      ],
+      "track": {
+        "keys": [
+          {
+            "t": 9.5,
+            "pos": [
+              197.6554,
+              -100.0713,
+              2759.7183
+            ],
+            "quat": [
+              -0.47233,
+              0.25803,
+              -0.51795,
+              0.66487
+            ]
+          },
+          {
+            "t": 9.54167,
+            "pos": [
+              197.6554,
+              -100.072,
+              2759.718
+            ],
+            "quat": [
+              -0.47259,
+              0.25755,
+              -0.51729,
+              0.66539
+            ]
+          },
+          {
+            "t": 9.58333,
+            "pos": [
+              197.6555,
+              -100.0726,
+              2759.7176
+            ],
+            "quat": [
+              -0.47282,
+              0.25708,
+              -0.51663,
+              0.66592
+            ]
+          },
+          {
+            "t": 9.625,
+            "pos": [
+              197.6556,
+              -100.0732,
+              2759.7173
+            ],
+            "quat": [
+              -0.47302,
+              0.25663,
+              -0.51597,
+              0.66646
+            ]
+          },
+          {
+            "t": 9.66667,
+            "pos": [
+              197.6556,
+              -100.0738,
+              2759.7169
+            ],
+            "quat": [
+              -0.47319,
+              0.2562,
+              -0.51532,
+              0.66701
+            ]
+          },
+          {
+            "t": 9.70833,
+            "pos": [
+              197.6558,
+              -100.0743,
+              2759.7165
+            ],
+            "quat": [
+              -0.47331,
+              0.25581,
+              -0.51465,
+              0.66759
+            ]
+          },
+          {
+            "t": 9.75,
+            "pos": [
+              197.6561,
+              -100.0748,
+              2759.7159
+            ],
+            "quat": [
+              -0.47331,
+              0.25549,
+              -0.51385,
+              0.66833
+            ]
+          },
+          {
+            "t": 9.79167,
+            "pos": [
+              197.6562,
+              -100.0752,
+              2759.7155
+            ],
+            "quat": [
+              -0.47338,
+              0.25514,
+              -0.51322,
+              0.6689
+            ]
+          },
+          {
+            "t": 9.83333,
+            "pos": [
+              197.6563,
+              -100.0756,
+              2759.7151
+            ],
+            "quat": [
+              -0.47344,
+              0.25481,
+              -0.51265,
+              0.66941
+            ]
+          },
+          {
+            "t": 9.875,
+            "pos": [
+              197.6564,
+              -100.076,
+              2759.7148
+            ],
+            "quat": [
+              -0.47349,
+              0.25449,
+              -0.51212,
+              0.6699
+            ]
+          },
+          {
+            "t": 9.91667,
+            "pos": [
+              197.6566,
+              -100.0764,
+              2759.7144
+            ],
+            "quat": [
+              -0.47352,
+              0.2542,
+              -0.51163,
+              0.67037
+            ]
+          },
+          {
+            "t": 9.95833,
+            "pos": [
+              197.6566,
+              -100.0767,
+              2759.7141
+            ],
+            "quat": [
+              -0.47353,
+              0.25394,
+              -0.51118,
+              0.67081
+            ]
+          },
+          {
+            "t": 10,
+            "pos": [
+              197.6567,
+              -100.0768,
+              2759.7138
+            ],
+            "quat": [
+              -0.47342,
+              0.25383,
+              -0.51084,
+              0.67119
+            ]
+          },
+          {
+            "t": 10.04167,
+            "pos": [
+              197.6569,
+              -100.0763,
+              2759.7135
+            ],
+            "quat": [
+              -0.47295,
+              0.25414,
+              -0.51079,
+              0.67143
+            ]
+          },
+          {
+            "t": 10.08333,
+            "pos": [
+              197.6571,
+              -100.0751,
+              2759.7133
+            ],
+            "quat": [
+              -0.47199,
+              0.25503,
+              -0.51116,
+              0.67149
+            ]
+          },
+          {
+            "t": 10.125,
+            "pos": [
+              197.6574,
+              -100.0731,
+              2759.7132
+            ],
+            "quat": [
+              -0.47053,
+              0.25651,
+              -0.51193,
+              0.67136
+            ]
+          },
+          {
+            "t": 10.16667,
+            "pos": [
+              197.6578,
+              -100.0704,
+              2759.7131
+            ],
+            "quat": [
+              -0.46865,
+              0.2585,
+              -0.51305,
+              0.67106
+            ]
+          },
+          {
+            "t": 10.20833,
+            "pos": [
+              197.6582,
+              -100.0672,
+              2759.713
+            ],
+            "quat": [
+              -0.46648,
+              0.26081,
+              -0.51441,
+              0.67064
+            ]
+          },
+          {
+            "t": 10.25,
+            "pos": [
+              197.6586,
+              -100.0639,
+              2759.713
+            ],
+            "quat": [
+              -0.4642,
+              0.26325,
+              -0.51586,
+              0.67015
+            ]
+          },
+          {
+            "t": 10.29167,
+            "pos": [
+              197.659,
+              -100.0607,
+              2759.713
+            ],
+            "quat": [
+              -0.46201,
+              0.26559,
+              -0.51727,
+              0.66966
+            ]
+          },
+          {
+            "t": 10.33333,
+            "pos": [
+              197.6594,
+              -100.058,
+              2759.713
+            ],
+            "quat": [
+              -0.46008,
+              0.26763,
+              -0.51848,
+              0.66923
+            ]
+          },
+          {
+            "t": 10.375,
+            "pos": [
+              197.6597,
+              -100.0558,
+              2759.713
+            ],
+            "quat": [
+              -0.45855,
+              0.26921,
+              -0.51942,
+              0.66893
+            ]
+          },
+          {
+            "t": 10.41667,
+            "pos": [
+              197.66,
+              -100.0543,
+              2759.7129
+            ],
+            "quat": [
+              -0.45748,
+              0.27027,
+              -0.52003,
+              0.66876
+            ]
+          },
+          {
+            "t": 10.45833,
+            "pos": [
+              197.6601,
+              -100.0535,
+              2759.7128
+            ],
+            "quat": [
+              -0.45686,
+              0.27084,
+              -0.52034,
+              0.66872
+            ]
+          },
+          {
+            "t": 10.5,
+            "pos": [
+              197.6602,
+              -100.0531,
+              2759.7127
+            ],
+            "quat": [
+              -0.4565,
+              0.27111,
+              -0.52046,
+              0.66875
+            ]
+          },
+          {
+            "t": 10.54167,
+            "pos": [
+              197.6603,
+              -100.0528,
+              2759.7126
+            ],
+            "quat": [
+              -0.4562,
+              0.27135,
+              -0.52058,
+              0.66877
+            ]
+          },
+          {
+            "t": 10.58333,
+            "pos": [
+              197.6604,
+              -100.0524,
+              2759.7125
+            ],
+            "quat": [
+              -0.45587,
+              0.27162,
+              -0.52074,
+              0.66875
+            ]
+          },
+          {
+            "t": 10.625,
+            "pos": [
+              197.6604,
+              -100.0519,
+              2759.7125
+            ],
+            "quat": [
+              -0.45553,
+              0.27193,
+              -0.52094,
+              0.66871
+            ]
+          },
+          {
+            "t": 10.66667,
+            "pos": [
+              197.6605,
+              -100.0515,
+              2759.7125
+            ],
+            "quat": [
+              -0.45518,
+              0.27226,
+              -0.52118,
+              0.66862
+            ]
+          },
+          {
+            "t": 10.70833,
+            "pos": [
+              197.6606,
+              -100.051,
+              2759.7124
+            ],
+            "quat": [
+              -0.45481,
+              0.27264,
+              -0.52145,
+              0.66851
+            ]
+          },
+          {
+            "t": 10.75,
+            "pos": [
+              197.6606,
+              -100.0504,
+              2759.7125
+            ],
+            "quat": [
+              -0.45444,
+              0.27304,
+              -0.52176,
+              0.66836
+            ]
+          },
+          {
+            "t": 10.79167,
+            "pos": [
+              197.6607,
+              -100.0498,
+              2759.7125
+            ],
+            "quat": [
+              -0.45405,
+              0.27346,
+              -0.5221,
+              0.66818
+            ]
+          },
+          {
+            "t": 10.83333,
+            "pos": [
+              197.6608,
+              -100.0492,
+              2759.7126
+            ],
+            "quat": [
+              -0.45366,
+              0.27392,
+              -0.52247,
+              0.66797
+            ]
+          },
+          {
+            "t": 10.875,
+            "pos": [
+              197.6608,
+              -100.0486,
+              2759.7126
+            ],
+            "quat": [
+              -0.45327,
+              0.27439,
+              -0.52287,
+              0.66773
+            ]
+          },
+          {
+            "t": 10.91667,
+            "pos": [
+              197.6609,
+              -100.0479,
+              2759.7127
+            ],
+            "quat": [
+              -0.45287,
+              0.27489,
+              -0.5233,
+              0.66746
+            ]
+          },
+          {
+            "t": 10.95833,
+            "pos": [
+              197.661,
+              -100.0472,
+              2759.7129
+            ],
+            "quat": [
+              -0.45247,
+              0.27541,
+              -0.52375,
+              0.66716
+            ]
+          },
+          {
+            "t": 11,
+            "pos": [
+              197.661,
+              -100.0465,
+              2759.713
+            ],
+            "quat": [
+              -0.45207,
+              0.27594,
+              -0.52423,
+              0.66684
+            ]
+          },
+          {
+            "t": 11.04167,
+            "pos": [
+              197.6611,
+              -100.0458,
+              2759.7132
+            ],
+            "quat": [
+              -0.45167,
+              0.27649,
+              -0.52473,
+              0.66649
+            ]
+          },
+          {
+            "t": 11.08333,
+            "pos": [
+              197.6612,
+              -100.0451,
+              2759.7133
+            ],
+            "quat": [
+              -0.45128,
+              0.27704,
+              -0.52524,
+              0.66612
+            ]
+          },
+          {
+            "t": 11.125,
+            "pos": [
+              197.6612,
+              -100.0444,
+              2759.7135
+            ],
+            "quat": [
+              -0.45089,
+              0.27761,
+              -0.52577,
+              0.66573
+            ]
+          },
+          {
+            "t": 11.16667,
+            "pos": [
+              197.6613,
+              -100.0436,
+              2759.7138
+            ],
+            "quat": [
+              -0.45051,
+              0.27818,
+              -0.52632,
+              0.66532
+            ]
+          },
+          {
+            "t": 11.20833,
+            "pos": [
+              197.6613,
+              -100.0429,
+              2759.714
+            ],
+            "quat": [
+              -0.45014,
+              0.27876,
+              -0.52687,
+              0.66489
+            ]
+          },
+          {
+            "t": 11.25,
+            "pos": [
+              197.6614,
+              -100.0422,
+              2759.7142
+            ],
+            "quat": [
+              -0.44977,
+              0.27934,
+              -0.52744,
+              0.66444
+            ]
+          },
+          {
+            "t": 11.29167,
+            "pos": [
+              197.6615,
+              -100.0414,
+              2759.7145
+            ],
+            "quat": [
+              -0.44942,
+              0.27991,
+              -0.52801,
+              0.66399
+            ]
+          },
+          {
+            "t": 11.33333,
+            "pos": [
+              197.6615,
+              -100.0407,
+              2759.7147
+            ],
+            "quat": [
+              -0.44908,
+              0.28048,
+              -0.52858,
+              0.66352
+            ]
+          },
+          {
+            "t": 11.375,
+            "pos": [
+              197.6616,
+              -100.04,
+              2759.715
+            ],
+            "quat": [
+              -0.44876,
+              0.28104,
+              -0.52915,
+              0.66304
+            ]
+          },
+          {
+            "t": 11.41667,
+            "pos": [
+              197.6616,
+              -100.0393,
+              2759.7153
+            ],
+            "quat": [
+              -0.44846,
+              0.28159,
+              -0.52972,
+              0.66256
+            ]
+          },
+          {
+            "t": 11.45833,
+            "pos": [
+              197.6616,
+              -100.0386,
+              2759.7156
+            ],
+            "quat": [
+              -0.44817,
+              0.28213,
+              -0.53029,
+              0.66208
+            ]
+          },
+          {
+            "t": 11.5,
+            "pos": [
+              197.6617,
+              -100.038,
+              2759.7159
+            ],
+            "quat": [
+              -0.4479,
+              0.28265,
+              -0.53085,
+              0.66159
+            ]
+          },
+          {
+            "t": 11.54167,
+            "pos": [
+              197.6645,
+              -100.0368,
+              2759.7169
+            ],
+            "quat": [
+              -0.44765,
+              0.28315,
+              -0.5314,
+              0.6611
+            ]
+          },
+          {
+            "t": 11.58333,
+            "pos": [
+              197.6806,
+              -100.0331,
+              2759.7217
+            ],
+            "quat": [
+              -0.44734,
+              0.28353,
+              -0.532,
+              0.66066
+            ]
+          },
+          {
+            "t": 11.625,
+            "pos": [
+              197.715,
+              -100.0262,
+              2759.7307
+            ],
+            "quat": [
+              -0.44639,
+              0.28308,
+              -0.53314,
+              0.66057
+            ]
+          },
+          {
+            "t": 11.66667,
+            "pos": [
+              197.7654,
+              -100.0166,
+              2759.7433
+            ],
+            "quat": [
+              -0.44428,
+              0.28112,
+              -0.53526,
+              0.66113
+            ]
+          },
+          {
+            "t": 11.70833,
+            "pos": [
+              197.8246,
+              -100.0057,
+              2759.7581
+            ],
+            "quat": [
+              -0.44077,
+              0.27741,
+              -0.5385,
+              0.66241
+            ]
+          },
+          {
+            "t": 11.75,
+            "pos": [
+              197.8828,
+              -99.9954,
+              2759.7731
+            ],
+            "quat": [
+              -0.43589,
+              0.27199,
+              -0.5428,
+              0.66437
+            ]
+          },
+          {
+            "t": 11.79167,
+            "pos": [
+              197.9308,
+              -99.9873,
+              2759.7863
+            ],
+            "quat": [
+              -0.42989,
+              0.26516,
+              -0.54791,
+              0.66684
+            ]
+          },
+          {
+            "t": 11.83333,
+            "pos": [
+              197.9626,
+              -99.9824,
+              2759.7953
+            ],
+            "quat": [
+              -0.42314,
+              0.25743,
+              -0.55347,
+              0.66959
+            ]
+          },
+          {
+            "t": 11.875,
+            "pos": [
+              197.9779,
+              -99.9807,
+              2759.7991
+            ],
+            "quat": [
+              -0.41614,
+              0.24937,
+              -0.55908,
+              0.67236
+            ]
+          },
+          {
+            "t": 11.91667,
+            "pos": [
+              197.9836,
+              -99.9804,
+              2759.7995
+            ],
+            "quat": [
+              -0.40941,
+              0.24163,
+              -0.56434,
+              0.67491
+            ]
+          },
+          {
+            "t": 11.95833,
+            "pos": [
+              197.9737,
+              -99.9745,
+              2759.792
+            ],
+            "quat": [
+              -0.40348,
+              0.23481,
+              -0.56891,
+              0.67706
+            ]
+          },
+          {
+            "t": 12,
+            "pos": [
+              197.9313,
+              -99.9556,
+              2759.7663
+            ],
+            "quat": [
+              -0.39875,
+              0.2294,
+              -0.57253,
+              0.67866
+            ]
+          },
+          {
+            "t": 12.04167,
+            "pos": [
+              197.8581,
+              -99.9243,
+              2759.7223
+            ],
+            "quat": [
+              -0.39551,
+              0.22568,
+              -0.57506,
+              0.67966
+            ]
+          },
+          {
+            "t": 12.08333,
+            "pos": [
+              197.7682,
+              -99.8864,
+              2759.6682
+            ],
+            "quat": [
+              -0.39376,
+              0.22368,
+              -0.57653,
+              0.68009
+            ]
+          },
+          {
+            "t": 12.125,
+            "pos": [
+              197.6813,
+              -99.8501,
+              2759.6166
+            ],
+            "quat": [
+              -0.39325,
+              0.22305,
+              -0.57714,
+              0.68008
+            ]
+          },
+          {
+            "t": 12.16667,
+            "pos": [
+              197.6164,
+              -99.8232,
+              2759.5786
+            ],
+            "quat": [
+              -0.39332,
+              0.22304,
+              -0.57734,
+              0.67987
+            ]
+          },
+          {
+            "t": 12.20833,
+            "pos": [
+              197.5839,
+              -99.8098,
+              2759.5597
+            ],
+            "quat": [
+              -0.39347,
+              0.22303,
+              -0.57748,
+              0.67968
+            ]
+          },
+          {
+            "t": 12.25,
+            "pos": [
+              197.5779,
+              -99.8075,
+              2759.5562
+            ],
+            "quat": [
+              -0.39364,
+              0.22298,
+              -0.57758,
+              0.67951
+            ]
+          },
+          {
+            "t": 12.29167,
+            "pos": [
+              197.5494,
+              -99.7548,
+              2759.539
+            ],
+            "quat": [
+              -0.22897,
+              0.38951,
+              -0.68378,
+              0.57298
+            ]
+          },
+          {
+            "t": 12.33333,
+            "pos": [
+              197.5208,
+              -99.7192,
+              2759.5217
+            ],
+            "quat": [
+              -0.04655,
+              0.52587,
+              -0.73699,
+              0.42206
+            ]
+          },
+          {
+            "t": 12.375,
+            "pos": [
+              197.4923,
+              -99.7005,
+              2759.5045
+            ],
+            "quat": [
+              0.13947,
+              0.62149,
+              -0.73311,
+              0.23844
+            ]
+          },
+          {
+            "t": 12.41667,
+            "pos": [
+              197.4638,
+              -99.699,
+              2759.4873
+            ],
+            "quat": [
+              0.31468,
+              0.66895,
+              -0.67243,
+              0.03635
+            ]
+          },
+          {
+            "t": 12.45833,
+            "pos": [
+              197.4352,
+              -99.7144,
+              2759.4701
+            ],
+            "quat": [
+              0.46552,
+              0.66458,
+              -0.55965,
+              -0.16856
+            ]
+          },
+          {
+            "t": 12.5,
+            "pos": [
+              197.4067,
+              -99.7469,
+              2759.4528
+            ],
+            "quat": [
+              0.58029,
+              0.60873,
+              -0.40352,
+              -0.36041
+            ]
+          },
+          {
+            "t": 12.54167,
+            "pos": [
+              197.3782,
+              -99.7964,
+              2759.4356
+            ],
+            "quat": [
+              0.6501,
+              0.50571,
+              -0.21612,
+              -0.52434
+            ]
+          },
+          {
+            "t": 12.58333,
+            "pos": [
+              197.3496,
+              -99.8629,
+              2759.4184
+            ],
+            "quat": [
+              0.66954,
+              0.36352,
+              -0.01197,
+              -0.64764
+            ]
+          },
+          {
+            "t": 12.625,
+            "pos": [
+              197.3211,
+              -99.9465,
+              2759.4011
+            ],
+            "quat": [
+              0.63711,
+              0.19315,
+              0.1931,
+              -0.72077
+            ]
+          },
+          {
+            "t": 12.66667,
+            "pos": [
+              197.2925,
+              -100.0471,
+              2759.3839
+            ],
+            "quat": [
+              0.55531,
+              0.00783,
+              0.38321,
+              -0.73805
+            ]
+          },
+          {
+            "t": 12.70833,
+            "pos": [
+              197.264,
+              -100.1647,
+              2759.3667
+            ],
+            "quat": [
+              0.4305,
+              -0.17811,
+              0.54364,
+              -0.69815
+            ]
+          },
+          {
+            "t": 12.75,
+            "pos": [
+              197.2355,
+              -100.2994,
+              2759.3494
+            ],
+            "quat": [
+              0.27233,
+              -0.35024,
+              0.66194,
+              -0.60416
+            ]
+          },
+          {
+            "t": 12.79167,
+            "pos": [
+              197.2069,
+              -100.4511,
+              2759.3322
+            ],
+            "quat": [
+              0.09306,
+              -0.49524,
+              0.72896,
+              -0.46337
+            ]
+          },
+          {
+            "t": 12.83333,
+            "pos": [
+              197.1784,
+              -100.6198,
+              2759.315
+            ],
+            "quat": [
+              -0.09342,
+              -0.60187,
+              0.7395,
+              -0.28667
+            ]
+          },
+          {
+            "t": 12.875,
+            "pos": [
+              197.1499,
+              -100.8055,
+              2759.2978
+            ],
+            "quat": [
+              -0.27266,
+              -0.66187,
+              0.69274,
+              -0.08776
+            ]
+          },
+          {
+            "t": 12.91667,
+            "pos": [
+              197.1213,
+              -101.0083,
+              2759.2805
+            ],
+            "quat": [
+              -0.43078,
+              -0.67058,
+              0.59232,
+              0.11794
+            ]
+          },
+          {
+            "t": 12.95833,
+            "pos": [
+              197.0928,
+              -101.2282,
+              2759.2633
+            ],
+            "quat": [
+              -0.55552,
+              -0.62735,
+              0.446,
+              0.31451
+            ]
+          },
+          {
+            "t": 13.0,
+            "pos": [
+              197.0643,
+              -101.465,
+              2759.2461
+            ],
+            "quat": [
+              -0.63722,
+              -0.53551,
+              0.26513,
+              0.48672
+            ]
+          },
+          {
+            "t": 13.04167,
+            "pos": [
+              197.0643,
+              -101.4042,
+              2759.2461
+            ],
+            "quat": [
+              -0.65699,
+              -0.48423,
+              0.18246,
+              0.54827
+            ]
+          },
+          {
+            "t": 13.08333,
+            "pos": [
+              197.0643,
+              -101.3647,
+              2759.2461
+            ],
+            "quat": [
+              -0.6678,
+              -0.42634,
+              0.0973,
+              0.60235
+            ]
+          },
+          {
+            "t": 13.125,
+            "pos": [
+              197.0643,
+              -101.3464,
+              2759.2461
+            ],
+            "quat": [
+              -0.6695,
+              -0.36263,
+              0.01081,
+              0.6482
+            ]
+          },
+          {
+            "t": 13.16667,
+            "pos": [
+              197.0643,
+              -101.3494,
+              2759.2461
+            ],
+            "quat": [
+              -0.66206,
+              -0.29398,
+              -0.07583,
+              0.68521
+            ]
+          },
+          {
+            "t": 13.20833,
+            "pos": [
+              197.0643,
+              -101.3736,
+              2759.2461
+            ],
+            "quat": [
+              -0.64559,
+              -0.22131,
+              -0.16143,
+              0.71287
+            ]
+          },
+          {
+            "t": 13.25,
+            "pos": [
+              197.0643,
+              -101.4191,
+              2759.2461
+            ],
+            "quat": [
+              -0.62031,
+              -0.14563,
+              -0.24483,
+              0.7308
+            ]
+          },
+          {
+            "t": 13.29167,
+            "pos": [
+              197.0643,
+              -101.4858,
+              2759.2461
+            ],
+            "quat": [
+              -0.58657,
+              -0.06795,
+              -0.32489,
+              0.73877
+            ]
+          }
+        ]
+      },
+      "persistAfterEnd": false
+    }
   ],
-  "objective": {
-   "id": "go_to_taj_ma_paul",
-   "text": "Head through the dark woods to Uncle Paul's house, the Taj Ma\"Paul\"",
-   "target": null,
-   "note": "Same objective id and text as the chase-end scene's onEnd (Mission 3 step 4, free roam toward the Taj Ma Paul). By morning the woods are lit."
+  "shots": [
+    {
+      "id": "s1_night_over_treetops",
+      "start": 0,
+      "duration": 3.5,
+      "desc": "Fade up from black on a high, wide shot over the dark treetops of the north woods, looking east. Deep blue sky, thin orange glow on the horizon. Slow drift.",
+      "camera": {
+        "space": "anchor",
+        "keys": [
+          {
+            "t": 0,
+            "pos": [
+              215,
+              -25,
+              2790
+            ],
+            "target": [
+              560,
+              -76,
+              2790
+            ],
+            "fov": 50,
+            "ease": "linear"
+          },
+          {
+            "t": 3.5,
+            "pos": [
+              217,
+              -26,
+              2790.3
+            ],
+            "target": [
+              560,
+              -75,
+              2790
+            ],
+            "fov": 50
+          }
+        ],
+        "show": []
+      }
+    },
+    {
+      "id": "s2_sun_comes_up",
+      "start": 3.5,
+      "duration": 3.5,
+      "desc": "Same view, slow drift on: the sun comes up over the eastern ridge in a quick time-lapse, orange dawn, then morning light spreading over the trees.",
+      "camera": {
+        "space": "anchor",
+        "keys": [
+          {
+            "t": 0,
+            "pos": [
+              217,
+              -26,
+              2790.3
+            ],
+            "target": [
+              560,
+              -75,
+              2790
+            ],
+            "fov": 50,
+            "ease": "linear"
+          },
+          {
+            "t": 3.5,
+            "pos": [
+              219,
+              -26.5,
+              2790.5
+            ],
+            "target": [
+              560,
+              -74,
+              2790
+            ],
+            "fov": 50
+          }
+        ],
+        "show": []
+      }
+    },
+    {
+      "id": "s3_shelly_clicks_it_off_then_throws_it",
+      "start": 7.0,
+      "duration": 7.5,
+      "desc": "Cut to Shelly on the path in profile, camera at chest height looking slightly up: warm morning sky behind him, trees framing him. Framed so Shelly and the flashlight stay inside the upright-phone safe area. Flashlight still on in his right fist. He looks down at it and clicks it off (beam gone at 8.75 s). v4: from 10.0 s the camera eases back (to 11.6 s) so his whole body and the ground ahead fit the upright-phone safe area. He looks up, says 'I am time traveling, son!' (10.5-12.28 s), winds up and throws the flashlight forward at 12.25 s; it spins through an arc and lands on the ground ahead of him (13.05 s). Holds a beat, fade out 14.0-14.5 s, gameplay takes over.",
+      "camera": {
+        "space": "anchor",
+        "keys": [
+          {
+            "t": 0,
+            "pos": [
+              199.61,
+              -100.12,
+              2755.73
+            ],
+            "target": [
+              197.48,
+              -99.87,
+              2759.84
+            ],
+            "fov": 36,
+            "ease": "easeInOutSine"
+          },
+          {
+            "t": 3.0,
+            "pos": [
+              199.5,
+              -100.14,
+              2756.01
+            ],
+            "target": [
+              197.48,
+              -99.9,
+              2759.84
+            ],
+            "fov": 34,
+            "ease": "easeInOutSine"
+          },
+          {
+            "t": 4.6,
+            "pos": [
+              199.965,
+              -99.786,
+              2754.807
+            ],
+            "target": [
+              197.48,
+              -99.9,
+              2759.84
+            ],
+            "fov": 36
+          },
+          {
+            "t": 5.8,
+            "pos": [
+              199.965,
+              -99.786,
+              2754.807
+            ],
+            "target": [
+              197.48,
+              -100.35,
+              2759.84
+            ],
+            "fov": 36
+          }
+        ],
+        "show": [
+          "shelly",
+          "flashlight",
+          "flashlight_beam",
+          "flashlight_thrown"
+        ]
+      }
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "shelly_m4_time_traveling",
+      "speaker": "SHELLY",
+      "t": 10.5,
+      "duration": 1.776327,
+      "voice": {
+        "path": "audio/voice/level-2/shelly_m4_time_traveling.mp3",
+        "exists": true,
+        "status": "recorded",
+        "seconds": 1.776327
+      },
+      "subtitle": {
+        "text": "I am time traveling, son!",
+        "showFrom": 0,
+        "showTo": 2.05
+      }
+    }
+  ],
+  "events": [
+    {
+      "t": 0,
+      "type": "fade",
+      "from": 1,
+      "to": 0,
+      "duration": 1.2
+    },
+    {
+      "t": 14.0,
+      "type": "fade",
+      "from": 0,
+      "to": 1,
+      "duration": 0.5
+    }
+  ],
+  "audio": [
+    {
+      "id": "morning_woods_ambience",
+      "kind": "sfx",
+      "file": "audio/sfx/morning_woods_birds_loop.ogg",
+      "exists": false,
+      "optional": true,
+      "start": 3.5,
+      "end": 14.5,
+      "loop": true,
+      "volume": 0.3,
+      "fadeIn": 2.0,
+      "note": "morning birds coming in with the light"
+    },
+    {
+      "id": "flashlight_click",
+      "kind": "sfx",
+      "file": "audio/sfx/flashlight_click.ogg",
+      "exists": false,
+      "optional": true,
+      "start": 8.75,
+      "volume": 0.8
+    }
+  ],
+  "voice": [
+    {
+      "ref": "shelly_m4_time_traveling",
+      "file": "audio/voice/level-2/shelly_m4_time_traveling.mp3",
+      "exists": true,
+      "status": "recorded"
+    }
+  ],
+  "trigger": {
+    "type": "after_cutscene",
+    "after": "level2_four_hands_out_of_breath",
+    "level": "level-2",
+    "when": "Right after the Four Hands out-of-breath chase-end cutscene finishes or is skipped (it ends on a fade to black). Play once, at the end of Mission 2 step 8.",
+    "note": "Chain it: when level2_four_hands_out_of_breath reaches its end (or skip), start level2_sunrise from black instead of handing back to gameplay."
   },
-  "camera": {
-   "mode": "gameplay_follow",
-   "note": "normal on-foot camera behind Shelly"
+  "onEnd": {
+    "action": "handoff_to_on_foot_gameplay",
+    "player": {
+      "actor": "shelly",
+      "useFinalPose": true,
+      "pos": [
+        197.95,
+        -101.32,
+        2760.02
+      ],
+      "yaw": -2.114,
+      "note": "Shelly stands on the path facing north-north-west, the way to Paul's"
+    },
+    "timeOfDay": {
+      "set": "morning",
+      "keepForRestOfLevel": true,
+      "note": "use the last environment.keys entry (morning) as the Level 2 lighting from here on"
+    },
+    "flashlight": {
+      "held": false,
+      "on": false,
+      "thrown": true,
+      "thrownActor": "flashlight_thrown",
+      "note": "v4 (Lenny, Dec 19, 2026): Shelly throws the flashlight away at the end, so it is NOT in his hand afterwards and he has no flashlight in gameplay from here (until he gets another one, if the story says so). The thrown flashlight lies on the ground ahead of him; it is removed when the cutscene ends unless the game wants to leave it there."
+    },
+    "npcs": [
+      {
+        "actor": "four_hands",
+        "note": "left behind, bent over and winded where the chase-end scene left him (216.52, -98.81, 2771.23); out of sight"
+      }
+    ],
+    "objective": {
+      "id": "go_to_taj_ma_paul",
+      "text": "Head through the dark woods to Uncle Paul's house, the Taj Ma\"Paul\"",
+      "target": null,
+      "note": "Same objective id and text as the chase-end scene's onEnd (Mission 3 step 4, free roam toward the Taj Ma Paul). By morning the woods are lit."
+    },
+    "camera": {
+      "mode": "gameplay_follow",
+      "note": "normal on-foot camera behind Shelly"
+    },
+    "controls": "enable",
+    "hud": "show",
+    "restoreEnvironment": false
   },
-  "controls": "enable",
-  "hud": "show",
-  "restoreEnvironment": false
- },
- "skipBehavior": {
-  "action": "jump_to_end_state",
-  "note": "skip = fade 150 ms, then the same onEnd: Shelly on the path facing NNW, morning light, flashlight off"
- },
- "notes": "Preview: /workspace/previews/level2_sunrise_preview_v3.mp4 (player: cutscenes/_preview-tool/preview_sunrise.html). No dialogue."
+  "skipBehavior": {
+    "action": "jump_to_end_state",
+    "note": "skip = fade 150 ms, then the same onEnd: Shelly on the path facing NNW, morning light, flashlight thrown away (not in his hand)"
+  },
+  "notes": "Preview: /workspace/previews/level2_sunrise_preview_v4.mp4 (player: cutscenes/_preview-tool/preview_sunrise.html). v3 had no dialogue; v4 adds shelly_m4_time_traveling at 10.5 s and the flashlight throw. v4 fix (review): held flashlight grip offset adjusted so it is clearly visible in his fist 7.0-12.25 s; the 2x scale-up on flashlight_thrown removed so the handoff at 12.25 s has no size jump; shot-3 camera tilts down slightly 11.6-12.8 s so the throw arc and landing spot are on screen (above the bottom letterbox bar) and inside the centered 9:16 portrait safe area."
 }

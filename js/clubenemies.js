@@ -62,6 +62,7 @@ export function installClubEnemies(A) {
     const a = makeActor(root, gltf.animations);
     const spec = kind === 'walt'
       ? { hp: 24, speed: 0.75, aggro: 13, reach: 2.1, dmg: 6, hitAt: 0.55, cd: 2.4, r: 0.55, spot: ['enemy_m2_walt_01'], name: 'WALT' }
+      : kind === 'garyfoot' ? { hp: 12, speed: 1.4, aggro: 14, reach: 1.7, dmg: 6, hitAt: 0.5, cd: 2.0, r: 0.45, spot: ['enemy_m2_gary_01'], name: 'GARY' }
       : { hp: 32, speed: 1.7, aggro: 15, reach: 1.9, dmg: 7, hitAt: 0.5, cd: 1.9, r: 0.5, spot: ['enemy_m2_juicebro_01', 'enemy_m2_juicebro_03'], name: 'JUICE BRO' };
     const e = { kind, a, group, spec, x: home.x, z: home.z, r: spec.r, yaw: 0, hp: spec.hp, state: 'patrol', wp: 0, patrol,
       t: 0, atkT: -1, atkHit: false, cd: 0, spotted: false, koT: 0, thrown: false, throwT: -1, home };
@@ -88,6 +89,7 @@ export function installClubEnemies(A) {
 
   function knockOut(e) {
     e.state = 'ko'; e.koT = 0; e.atkT = -1;
+    e.koCounted = true;
     e.a.play('hit_knockdown', true, 0.1);
     toast(e.spec.name + ' KO!');
     particles.dust(e.x, 0.4, e.z, 6);
@@ -270,6 +272,77 @@ export function installClubEnemies(A) {
     return true;
   }
 
+  // ---------- cars hit the clubhouse enemies hard (Dec 19) ----------
+  E.carHit = (c) => {
+    if (!E.loaded || !c || c.speed < 2.5) return;
+    const dmg = Math.max(45, c.speed * 14);
+    for (const e of E.list) {
+      if (e.state === 'ko' || e.carHitT > E.time) continue;
+      if (Math.hypot(e.x - c.x, e.z - c.z) < e.r + Math.max(c.hx || 1, 1) + 0.6) { e.carHitT = E.time + 1.0; e.hp -= dmg; if (e.hp <= 0) knockOut(e); }
+    }
+    const g = E.gary;
+    if (g && !g.out && Math.hypot(g.x - c.x, g.z - c.z) < 2.6 && !(g.carHitT > E.time)) { g.carHitT = E.time + 1.0; hitGaryCart(dmg); }
+  };
+
+  // ---------- body-part salvage (story: every non-boss enemy drops a body part) ----------
+  E.nearestBody = (x, z, range = 2.2) => {
+    let best = null, bd = range;
+    for (const e of E.list) {
+      if (e.state !== 'ko' || e.taken) continue;
+      const d = Math.hypot(e.x - x, e.z - z);
+      if (d < bd) { bd = d; best = e; }
+    }
+    return best;
+  };
+  E.takePart = (e) => {
+    e.taken = true;
+    const id = e.kind === 'walt' ? 'leg' : 'arm';   // Walt: the walker leg; Juice Bro / Gary: an arm
+    return id;
+  };
+
+  // ---------- steal the golf cart (Dec 19) ----------
+  E.cartStolen = false;
+  E.cartDriven = false;
+  E.cartNear = (x, z) => {
+    const g = E.gary;
+    if (!E.loaded || !g || E.cartDriven || g.cartBlown) return false;
+    return Math.hypot(g.x - x, g.z - z) < 3.2;
+  };
+  E.stealCart = () => {
+    const g = E.gary; if (!g) return null;
+    if (!g.out) garyOut(g);
+    E.cartStolen = true; E.cartDriven = true;
+    g.speed = 0;
+    return g;
+  };
+  E.leaveCart = () => { E.cartDriven = false; };
+  E.cartPose = () => { const g = E.gary; return g ? { x: g.x, z: g.z, yaw: g.yaw } : null; };
+  E.driveCart = (dt, inp, world) => {
+    const g = E.gary; if (!g) return;
+    // same feel as the cars: gas, brake/reverse, steer
+    const maxF = 7.5, maxR = 3;
+    if (inp.gas) g.speed += 6 * dt; else if (inp.brake) g.speed -= (g.speed > 0.2 ? 10 : 4) * dt; else g.speed *= Math.exp(-1.2 * dt);
+    g.speed = Math.max(-maxR, Math.min(maxF, g.speed));
+    const steer = inp.steer || 0;
+    g.yaw -= steer * 1.6 * dt * Math.max(-1, Math.min(1, g.speed / 2)) ;
+    const px = g.x, pz = g.z;
+    g.x += Math.sin(g.yaw) * g.speed * dt; g.z += Math.cos(g.yaw) * g.speed * dt;
+    const c = { x: g.x, z: g.z, r: 1.2 }; resolveCircle(c, world, world.cars);
+    if (Math.hypot(c.x - g.x, c.z - g.z) > 0.01 && Math.abs(g.speed) > 3) E.cartHit(Math.abs(g.speed));
+    if (Math.hypot(c.x - g.x, c.z - g.z) > 0.01) g.speed *= 0.5;
+    g.x = c.x; g.z = c.z;
+    // cart runs over enemies
+    if (Math.abs(g.speed) > 2.5) E.carHit({ x: g.x, z: g.z, speed: Math.abs(g.speed), hx: 1.0 });
+    for (const w of g.wheels) w.rotation.x += g.speed * dt / 0.23;
+    g.cartGroup.position.set(g.x, 0, g.z); g.cartGroup.rotation.y = g.yaw;
+  };
+  E.cartHits = 0;
+  E.cartHit = (impact) => {
+    const g = E.gary; if (!g || g.cartBlown || g.cartFire) return;
+    E.cartHits++;
+    if (E.cartHits >= 3) { g.cartFire = true; g.fireT = 0; toast('GOLF CART ON FIRE! GET AWAY!'); if (sfx) sfx.fire(); }
+  };
+
   // ---------- Shelly's swing ----------
   const prevSwing = hero.onSwingHit;
   hero.onSwingHit = (weapon) => {
@@ -354,6 +427,23 @@ export function installClubEnemies(A) {
     if (inside()) { for (const e of E.list) e.a.mixer.update(dt); if (E.gary) E.gary.a.mixer.update(dt); return; }
     for (const e of E.list) { if (!flinchCheck(e, dt)) updateMelee(e, dt); }
     if (E.gary) updateGary(E.gary, dt);
+    if (E.cartDriven && E.gary) { const g = E.gary; g.cartGroup.position.set(g.x, 0, g.z); g.cartGroup.rotation.y = g.yaw; }
+    const g = E.gary;
+    if (g && g.cartFire && !g.cartBlown) {
+      g.fireT += dt;
+      particles.flame(g.x + (Math.random() - .5), 1.0, g.z + (Math.random() - .5));
+      E.fireLeft = 5 - g.fireT;
+      if (g.fireT >= 5) {
+        g.cartBlown = true; g.cartFire = false; E.fireLeft = 0;
+        particles.dust(g.x, 1, g.z, 12);
+        const inIt = E.cartDriven;
+        const d = Math.hypot(hero.x - g.x, hero.z - g.z);
+        if ((inIt || d < 4) && !hero.swimming) { hero.health = 0; }
+        if (E.onCartBoom) E.onCartBoom();
+        g.cartGroup.traverse((o) => { if (o.isMesh && o.material && o.material.color) { o.material = o.material.clone(); o.material.color.setHex(0x161616); } });
+      }
+    }
+    E.fireTick && E.fireTick(g && g.cartFire ? E.fireLeft : null);
   };
   E.debug = () => ({
     loaded: E.loaded,
@@ -362,6 +452,13 @@ export function installClubEnemies(A) {
     shots: E.shots.length, hero: { x: +hero.x.toFixed(1), z: +hero.z.toFixed(1), hp: Math.round(hero.health) },
   });
   E.hit = (kind, dmg) => { const e = E.list.find((q) => q.kind === kind && q.state !== 'ko'); if (e) { e.hp -= dmg; if (e.hp <= 0) knockOut(e); } };
+E.fireTick = (left) => {
+    let el = document.getElementById('fireCountdown');
+    if (left === null || left === undefined) { if (el && el.dataset.cart) { el.style.display = 'none'; delete el.dataset.cart; } return; }
+    if (!el) { el = document.createElement('div'); el.id = 'fireCountdown'; el.style.cssText = 'position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:14;pointer-events:none;padding:6px 14px;border-radius:12px;background:rgba(120,20,0,.78);color:#fff;font:900 20px system-ui,sans-serif;text-align:center;text-shadow:0 2px 4px #000'; document.body.appendChild(el); }
+    el.dataset.cart = '1'; el.style.display = 'block';
+    el.innerHTML = 'CART ON FIRE!<br>GET AWAY! ' + Math.max(0, Math.ceil(left));
+  };
   game.clubEnemies = E;
   return E;
 }

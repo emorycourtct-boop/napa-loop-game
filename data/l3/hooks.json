@@ -1,0 +1,4 @@
+{
+ "finalLevelEnding": true,
+ "note": "true = Talk to Gavin plays data/cutscenes/final_level_ending.json (lazy-loaded). false = the in-engine stand-in ending."
+}
