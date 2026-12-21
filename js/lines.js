@@ -223,6 +223,17 @@ export const LINES = {
   destiny_end_02: { speaker: 'CHASTITY', text: 'Anyway, quantum entanglement is when two particles become linked so that measuring one instantly determines the state of the other, no matter how far apart they are. Even across the universe, they behave as a single system.', file: 'audio/voice/final-level/destiny_end_02.mp3', audio: 'auto' },
   shelly_end_02: { speaker: 'SHELLY', text: "I'm going to quantum entangle that pussy.", file: 'audio/voice/final-level/shelly_end_02.mp3', audio: 'auto' },
   shelly_cp_close_door: { speaker: 'SHELLY', text: "Close the fuckin' door!", file: 'audio/voice/shelly/shelly_cp_close_door.mp3', audio: 'auto' },
+  // ---- Level 2: first meeting with George at the Taj Ma"Paul" door (story/voice-lines.md, missions.md steps 16-17) ----
+  george_m4_hold_it: { speaker: 'GEORGE', text: "Whoa whoa whoa. Hold it. I keep an eye on things. Bill's place. Paul's place. Nobody gets to Paul's without goin' through George.", file: 'audio/voice/level-2/george_m4_hold_it.mp3', audio: 'auto' },
+  shelly_m4_bills_on_fire: { speaker: 'SHELLY', text: "Bill's place is on fire.", file: 'audio/voice/level-2/shelly_m4_bills_on_fire.mp3', audio: 'auto' },
+  george_m4_one_eye: { speaker: 'GEORGE', text: "...I keep one eye on things.", file: 'audio/voice/level-2/george_m4_one_eye.mp3', audio: 'auto' },
+  shelly_m4_your_face: { speaker: 'SHELLY', text: "What happened to your face?", file: 'audio/voice/level-2/shelly_m4_your_face.mp3', audio: 'auto' },
+  george_m4_motorcycle: { speaker: 'GEORGE', text: "Motorcycle. Asphalt. Evan Williams. In that order. No, wait. Evan Williams first.", file: 'audio/voice/level-2/george_m4_motorcycle.mp3', audio: 'auto' },
+  george_m4_quit_doctors: { speaker: 'GEORGE', text: "Doctor said quit drinkin'. So I quit doctors.", file: 'audio/voice/level-2/george_m4_quit_doctors.mp3', audio: 'auto' },
+  george_m4_two_moons: { speaker: 'GEORGE', text: "You know there's really two moons, right? They only show you one. I seen both. Usually around beer nine.", file: 'audio/voice/level-2/george_m4_two_moons.mp3', audio: 'auto' },
+  george_m4_shotgun: { speaker: 'GEORGE', text: "Last month I brought my shotgun to a party. Fell down the stairs holdin' it. Real wake-up call. So I didn't bring the gun.", file: 'audio/voice/level-2/george_m4_shotgun.mp3', audio: 'auto' },
+  george_m4_no_pass: { speaker: 'GEORGE', text: "Nobody gets past George. Not you, not Bill, not the second moon.", file: 'audio/voice/level-2/george_m4_no_pass.mp3', audio: 'auto' },
+  george_m4_seek_hermit: { speaker: 'GEORGE', text: "You want advice, go west. There's a wise hermit out there. Knows everything. Won't shut up about it.", file: 'audio/voice/level-2/george_m4_seek_hermit.mp3', audio: 'auto' },
 };
 
 const voiceCache = new Map();
@@ -241,7 +252,7 @@ function voiceFile(file) {
 // Show a line as a subtitle (and play its audio when it exists). Returns the seconds it stays on screen.
 export function makeSay(el, sfx) {
   let timer = 0, current = null;
-  return function say(key, seconds) {
+  const say = function (key, seconds) {
     const L = LINES[key];
     if (!L) { console.warn('No line for', key); return 0; }
     const dur = seconds || Math.max(1.8, L.text.split(' ').length * 0.38 + 0.6);
@@ -257,6 +268,8 @@ export function makeSay(el, sfx) {
     } else if (L.audio && (!sfx || sfx.on)) { current = new Audio(L.file); current.play().catch(() => {}); }
     return dur;
   };
+  say.stop = () => { clearTimeout(timer); el.classList.remove('show'); if (current) { try { current.pause(); } catch (_) {} current = null; } };
+  return say;
 }
 
 // Shelly's random catchphrases for combat/action quips (Dec 19). Destiny's ending line shelly_end_destiny_fine is kept separate.

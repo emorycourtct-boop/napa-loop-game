@@ -225,7 +225,7 @@ export function createBackHalf(ctx) {
     const pl = B.interior && B.interior.getObjectByName('basement_hatch_padlock'); if (pl) pl.visible = false;
     sfx.crash(0.2);
   }
-  function takePaulKey() { B.keyTaken = true; if (B.key) B.key.visible = false; story.hasPaulKey = true; say('shelly_cp_backpack'); toast("PAUL'S FRONT DOOR KEY!", 2400); }
+  function takePaulKey() { B.keyTaken = true; if (B.key) B.key.visible = false; story.hasPaulKey = true; story.objectiveId = 'return_to_taj_with_key'; ctx.setObjective(OBJ_TAJ_KEY); say('shelly_cp_backpack'); toast("PAUL'S FRONT DOOR KEY!", 2400); }
   function punchDogs() {
     if (GR.fight) { punchGeorgeBoss(); return; }
     return false;   // GGC-79: the basement dog fight is gone; only the outdoor GR fight uses punches
@@ -362,9 +362,28 @@ export function createBackHalf(ctx) {
 
 
   // ---------- George at george_spawn: level2_george_nose_back v3 -> George (nose back) + 2 dogs boss fight (Dec 20) ----------
-  // Mission 4: Shelly comes back from Alicia's camp with the peptides and reaches George at george_spawn [147.02, -65.58, 2480.66].
+  // Mission 4: Shelly comes back from Alicia's camp with the peptides and reaches George, who now guards the Taj front door (GGC-81; george_spawn is only the cutscene's authored origin).
   const GS = { x: 147.02, y: -65.58, z: 2480.66 };
   const GR = { george: null, dogs: [], started: false, done: false, fight: false, over: false, loading: false, nose: false, model: null };
+  // GGC-81: George + his 2 dogs guard the Taj Ma"Paul" front door as soon as Shelly has Paul's key (story steps 16-17).
+  // Taj marks (level2_part2_layout): front_door_interact [163.68, 2517.69], chase_end_stairs_bottom [162.3, 2514.43]; the front stairs run north (-Z) from the door.
+  const TJ_DOOR = [163.68, 2517.69], TJ_FOOT = [162.3, 2514.43];
+  const TJ_U = (() => { const dx = TJ_FOOT[0] - TJ_DOOR[0], dz = TJ_FOOT[1] - TJ_DOOR[1], l = Math.hypot(dx, dz); return [dx / l, dz / l]; })();   // out from the door, down the stairs, toward Shelly
+  const TJ_P = [-TJ_U[1], TJ_U[0]];   // sideways
+  const TG = { x: TJ_FOOT[0] + TJ_U[0] * 1.8, z: TJ_FOOT[1] + TJ_U[1] * 1.8, yaw: Math.atan2(TJ_U[0], TJ_U[1]) };   // George stands just in front of the foot of the stairs, facing out
+  const TG_DOGS = [[1.5, 0.45], [-1.5, 0.45]].map(([s, f]) => ({ x: TG.x + TJ_P[0] * s + TJ_U[0] * f, z: TG.z + TJ_P[1] * s + TJ_U[1] * f, yaw: TG.yaw + (s > 0 ? 0.25 : -0.25) }));
+  const TG_BLOCK = 3.8;   // Shelly cannot get closer than this to the foot of the stairs while George guards the door
+  // the nose-back cutscene is authored at george_spawn; play it (and the boss fight after it) turned and moved onto the Taj door spot
+  const GS_YAW = -1.1165, GX_TH = TG.yaw - GS_YAW;
+  const GX_T = (() => { const c = Math.cos(GX_TH), sn = Math.sin(GX_TH); return [TG.x - (GS.x * c + GS.z * sn), TG.z - (-GS.x * sn + GS.z * c)]; })();
+  const GX = (x, z) => { const c = Math.cos(GX_TH), sn = Math.sin(GX_TH); return [GX_T[0] + x * c + z * sn, GX_T[1] - x * sn + z * c]; };
+  // first meeting (voice-lines.md, in order); secs = the recording's length
+  const MEET = [
+    ['george_m4_hold_it', 9.62], ['shelly_m4_bills_on_fire', 1.42], ['george_m4_one_eye', 1.86], ['shelly_m4_your_face', 1.23], ['george_m4_motorcycle', 6.85],
+    ['george_m4_quit_doctors', 4.34], ['george_m4_two_moons', 6.67], ['george_m4_shotgun', 7.48], ['george_m4_no_pass', 7.32], ['shelly_cp_threaten', 1.68], ['george_m4_seek_hermit', 5.93],
+  ];
+  const G = { talking: false, i: -1, timer: 0, cool: 0, armed: true };
+  const OBJ_TAJ_KEY = "Head back to the Taj Ma\"Paul\" with Paul's key", OBJ_HERMIT = 'Head west into the woods to find the wise hermit', OBJ_PEPTIDES = 'Take the peptides back to George at the Taj Ma"Paul"';
   const loadM = (f) => loader.loadAsync(BASE + f);
   function gAnim(o, n) { const a = o.acts[n]; if (!a || o.cur === n) return; a.reset().play(); if (o.acts[o.cur]) a.crossFadeFrom(o.acts[o.cur], 0.2, false); o.cur = n; }
   function mkActor(g, x, z, yaw) {
@@ -376,8 +395,8 @@ export function createBackHalf(ctx) {
     if (GR.george || GR.loading || story.georgeNoseBack) return; GR.loading = true;
     try {
       const [gg, d1, d2] = await Promise.all([loadM('george_web.glb'), loadM('george_dog_web.glb'), loadM('george_dog_b_web.glb')]);
-      GR.george = mkActor(gg, GS.x, GS.z, -1.1165); GR.george.hp = 100; GR.george.kind = 'george'; GR.model = 'george_web.glb';
-      GR.dogs = [mkActor(d1, 147.791, 2481.897, -1.939), mkActor(d2, 146.383, 2479.469, -0.248)];
+      GR.george = mkActor(gg, TG.x, TG.z, TG.yaw); GR.george.hp = 100; GR.george.kind = 'george'; GR.model = 'george_web.glb'; GR.george.rest = TG.yaw;
+      GR.dogs = [mkActor(d1, TG_DOGS[0].x, TG_DOGS[0].z, TG_DOGS[0].yaw), mkActor(d2, TG_DOGS[1].x, TG_DOGS[1].z, TG_DOGS[1].yaw)]; GR.dogs.forEach((d, i) => { d.rest = TG_DOGS[i].yaw; });
       GR.dogs.forEach((d, i) => { d.hp = 100; d.kind = 'dog'; d.i = i; });
     } catch (e) { console.warn('george spawn failed', e); }
     GR.loading = false;
@@ -401,23 +420,23 @@ export function createBackHalf(ctx) {
       clearInterval(watch);
       for (const [o, v] of shown) o.visible = v;
       onGeorgeNoseBackEnd(r);
-    }, { anchor: { x: 0, y: 0, z: 0, yaw: 0 }, hide, groundAt, chain: false })
+    }, { anchor: { x: GX_T[0], y: groundAt(TG.x, TG.z) - GS.y, z: GX_T[1], yaw: GX_TH }, hide, groundAt, chain: false })
       .catch((e) => { console.warn('george nose back cutscene failed', e); clearInterval(watch); for (const [o, v] of shown) o.visible = v; onGeorgeNoseBackEnd(null); });
     return true;
   }
   async function onGeorgeNoseBackEnd(r) {
     if (GR.done) return; GR.done = true;
     if (ctx.setMorning) ctx.setMorning(r && r.endLook);
-    hero.place(145.987, 2481.165, 2.0251); hero.groundY = groundAt(145.987, 2481.165); ctx.setCamYaw(2.0251); ctx.camReset();
+    { const [hx, hz] = GX(145.987, 2481.165); hero.place(hx, hz, 2.0251 + GX_TH); hero.groundY = groundAt(hx, hz); ctx.setCamYaw(2.0251 + GX_TH); ctx.camReset(); }
     if (!GR.george) { await spawnGeorgeSpot(); }
     await swapGeorgeNose();   // also on skip
     story.georgeNoseBack = true;
-    if (GR.george) { GR.george.o.visible = true; GR.george.x = GS.x; GR.george.z = GS.z; GR.george.o.position.set(GS.x, groundAt(GS.x, GS.z), GS.z); GR.george.o.rotation.y = -1.1165; }
-    const spots = [[147.437, 2481.76], [146.289, 2479.837]];
+    if (GR.george) { GR.george.o.visible = true; GR.george.x = TG.x; GR.george.z = TG.z; GR.george.o.position.set(TG.x, groundAt(TG.x, TG.z), TG.z); GR.george.o.rotation.y = TG.yaw; }
+    const spots = [GX(147.437, 2481.76), GX(146.289, 2479.837)];
     GR.dogs.forEach((d, i) => { d.o.visible = true; d.x = spots[i][0]; d.z = spots[i][1]; d.o.position.set(d.x, groundAt(d.x, d.z), d.z); });
     GR.fight = true;
     story.checkpoint = 'george_boss_fight_start'; story.stage = 'georgeBossFight'; story.objectiveId = 'george_boss_fight';
-    toast('GEORGE AND HIS DOGS!', 1800);
+    ctx.setObjective(''); toast('GEORGE AND HIS DOGS!', 1800);
   }
 
   // camera sits inside tree crowns at george_spawn: shrink foliage instances near the camera while the boss fight runs, restore after
@@ -442,7 +461,7 @@ export function createBackHalf(ctx) {
     if (!GR.started && story.hasPaulKey && B.state === 'out' && T.state !== 'in') spawnGeorgeSpot();
     if (GR.started && !GR.done) { if (GR.george) GR.george.o.visible = false; for (const d of GR.dogs) d.o.visible = false; }   // gameplay George + dogs hidden for the whole cutscene
     for (const a of [GR.george, ...GR.dogs]) if (a) a.mix.update(dt);
-    if (!GR.started && GR.george && story.hasPeptides && ctx.mode() === 'foot' && !ctx.cutscenePlaying() && Math.hypot(hero.x - GS.x, hero.z - GS.z) < 5.0) startGeorgeNoseBack();
+    stepGuard(dt);
     if (!GR.fight) return;
     const foes = [GR.george, ...GR.dogs].filter((a) => a && a.hp > 0);
     for (const a of foes) {
@@ -461,8 +480,64 @@ export function createBackHalf(ctx) {
       restoreFightFoliage();
       GR.fight = false; GR.over = true; story.georgeBossDone = true;
       toast('GEORGE AND HIS DOGS BEATEN', 1800);
-      setTimeout(() => ctx.georgeDogsDefeated(), 1200);
+      setTimeout(() => { for (const a of [GR.george, ...GR.dogs]) if (a) a.o.visible = false; ctx.georgeDogsDefeated(); }, 1200);   // the stairs-chase cutscene brings its own George
     }
+  }
+
+  // ---------- GGC-81: George guards the Taj Ma"Paul" door (first meeting -> seek the hermit -> peptides -> nose back + boss fight) ----------
+  const turnTo = (o, yaw, dt) => { let d = yaw - o.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); o.rotation.y += d * Math.min(1, 6 * dt); };
+  function endMeeting() {
+    clearTimeout(G.timer); G.timer = 0; G.talking = false;
+    if (say.stop) say.stop();
+    story.georgeMet = true; story.stage = 'georgeMet'; story.objectiveId = 'find_the_hermit';
+    ctx.setObjective(OBJ_HERMIT);
+    G.cool = 25; G.armed = false;
+  }
+  function meetingNext() {
+    clearTimeout(G.timer); G.i++;
+    if (G.i >= MEET.length) { endMeeting(); return; }
+    const [k, secs] = MEET[G.i]; say(k, secs + 0.2);
+    G.timer = setTimeout(meetingNext, (secs + 0.35) * 1000);
+  }
+  function startMeeting() {
+    G.talking = true; G.i = -1; story.stage = 'georgeMeeting'; story.objectiveId = 'meet_george_at_taj';
+    const yaw = Math.atan2(GR.george.x - hero.x, GR.george.z - hero.z);
+    hero.place(hero.x, hero.z, yaw); ctx.setCamYaw(yaw); ctx.camReset();
+    meetingNext();
+  }
+  function stepGuard(dt) {
+    const g = GR.george; if (!g || GR.started || GR.fight || story.georgeBossDone || story.georgeNoseBack) return;
+    const gd = Math.hypot(hero.x - g.x, hero.z - g.z);
+    for (const a of [g, ...GR.dogs]) {   // grounded on the terrain, turned toward Shelly when she is close, back to the door-guard pose when she is not
+      a.o.position.y = groundAt(a.x, a.z);
+      turnTo(a.o, gd < 14 ? Math.atan2(hero.x - a.x, hero.z - a.z) : a.rest, dt);
+    }
+    if (hero.dead) { if (G.talking) endMeeting(); return; }
+    if (G.talking) { if (ctx.cutscenePlaying()) endMeeting(); return; }
+    if (ctx.mode() !== 'foot' || ctx.cutscenePlaying() || T.state === 'in' || B.state !== 'out') return;
+    G.cool = Math.max(0, G.cool - dt); if (gd > 10) G.armed = true;
+    if (story.hasPeptides) { if (gd < 8) startGeorgeNoseBack(); return; }   // back with the peptides: nose back, then the fight
+    // not yet: George keeps the door shut (no sneaking past to the stairs)
+    // keep Shelly out of a corridor around the whole front stairs (foot -> door), not just the foot, so she cannot walk around George to the porch
+    const ex = TJ_DOOR[0] - TJ_FOOT[0], ez = TJ_DOOR[1] - TJ_FOOT[1], k = Math.max(0, Math.min(1, ((hero.x - TJ_FOOT[0]) * ex + (hero.z - TJ_FOOT[1]) * ez) / (ex * ex + ez * ez)));
+    const cx = TJ_FOOT[0] + ex * k, cz = TJ_FOOT[1] + ez * k, sx = hero.x - cx, sz = hero.z - cz, sd = Math.hypot(sx, sz);
+    if (sd < TG_BLOCK) { const n = sd < 1e-3 ? [TJ_U[0], TJ_U[1]] : [sx / sd, sz / sd]; hero.x = cx + n[0] * TG_BLOCK; hero.z = cz + n[1] * TG_BLOCK; }
+    if (!story.georgeMet) { if (gd < 6.5) startMeeting(); return; }
+    if (gd < 7 && G.armed && G.cool <= 0) { G.armed = false; G.cool = 20; say('george_m4_seek_hermit'); }
+  }
+  function georgeTarget() {   // quest marker / compass arrow
+    if (!story.hasPaulKey || story.georgeBossDone || GR.fight) return null;
+    if (!story.georgeMet || story.hasPeptides) return { x: TG.x, z: TG.z, label: 'taj' };
+    const a = ctx.hermitAnchor(); return { x: a[0], z: a[2], label: 'hermit' };
+  }
+  function georgeRespawn() {   // lost to George: start the fight again at the door
+    if (!GR.fight) return false;
+    for (const a of [GR.george, ...GR.dogs]) { a.hp = 100; a.o.rotation.z = 0; gAnim(a, 'idle'); }
+    GR.george.x = TG.x; GR.george.z = TG.z;
+    const spots = [GX(147.437, 2481.76), GX(146.289, 2479.837)]; GR.dogs.forEach((d, i) => { d.x = spots[i][0]; d.z = spots[i][1]; d.bite = 0; });
+    for (const a of [GR.george, ...GR.dogs]) a.o.position.set(a.x, groundAt(a.x, a.z), a.z);
+    const [hx, hz] = GX(145.987, 2481.165); hero.place(hx, hz, 2.0251 + GX_TH); hero.groundY = groundAt(hx, hz); ctx.setCamYaw(2.0251 + GX_TH); ctx.camReset();
+    return true;
   }
   function punchGeorgeBoss() {
     if (!GR.fight) return false;
@@ -660,11 +735,11 @@ export function createBackHalf(ctx) {
   hermitBar.style.cssText = 'position:fixed;left:10%;right:10%;top:12%;height:10px;border-radius:6px;background:rgba(0,0,0,.5);z-index:17;display:none';
   hermitBar.innerHTML = '<div style="height:100%;width:0;border-radius:6px;background:#f2c14e"></div>';
   document.body.appendChild(hermitBar);
-  const hermitReady = () => !!story.hasPaulKey;
+  const hermitReady = () => !!story.hasPaulKey && !!story.georgeMet;   // George sends Shelly west first (story step 17)
   function hermitNext() {
     H.i++;
     if (H.i >= HERMIT_LINES.length) {
-      H.done = true; H.started = false; hermitBar.style.display = 'none'; story.hasPeptides = true; say('shelly_cp_backpack'); toast('PEPTIDES!', 2200);
+      H.done = true; H.started = false; hermitBar.style.display = 'none'; story.hasPeptides = true; story.objectiveId = 'return_peptides_to_george'; ctx.setObjective(OBJ_PEPTIDES); say('shelly_cp_backpack'); toast('PEPTIDES!', 2200);
       if (story.meanwhileDone || M.started) H.locked = false; else { H.locked = true; M.wait = 2.0; }   // story step 19a: the Bill's loft cutaway plays next (after Shelly's pickup line), then back to Shelly
       return;
     }
@@ -680,6 +755,7 @@ export function createBackHalf(ctx) {
   // =====================================================================
   function actionLabel() {
     if (ctx.mode() !== 'foot') return '';
+    if (G.talking) return 'NEXT';
     if (H.started && !H.done) return 'NEXT';
     if (legNear()) return 'TAKE MOOSE LEG';
     if (T.state === 'in') {
@@ -722,7 +798,7 @@ export function createBackHalf(ctx) {
   }
   function action() {
     const l = actionLabel(); if (!l) return false;
-    if (l === 'NEXT') hermitNext();
+    if (l === 'NEXT') { if (G.talking) meetingNext(); else hermitNext(); }
     else if (l === 'TAKE MOOSE LEG') takeLeg();
     else if (l === 'TALK') startHermit();
     else if (l === 'OPEN DOOR') { if (B.state === 'out' && T.state === 'outside' && !(billDoor() && billOpenable() && d2(billDoor().x, billDoor().z) < 3.2)) reenterTaj(); else enterBill(); }
@@ -890,11 +966,13 @@ export function createBackHalf(ctx) {
   return {
     cam, topicDone: () => topic.done,
     step, action, actionLabel, floorY, inScene, onTajChaseEnd,
-    locked: () => !!(T.locked || H.locked || B.loading || climb.on),
+    locked: () => !!(T.locked || H.locked || G.talking || B.loading || climb.on),
+    target: georgeTarget, georgeRespawn,
     holdsLeg: () => leg.held,
     swingLeg, punchDogs,
     inDogFight: () => !!GR.fight,
     punchGeorgeBoss, startGeorgeNoseBack,
+    georgeGuard: () => ({ talking: G.talking, i: G.i, cool: +G.cool.toFixed(1), armed: G.armed, tg: [+TG.x.toFixed(2), +TG.z.toFixed(2), +TG.yaw.toFixed(3)], dogs: TG_DOGS.map((d) => [+d.x.toFixed(2), +d.z.toFixed(2)]), mode: ctx.mode(), bstate: B.state, tstate: T.state, g: GR.george ? [GR.george.x, GR.george.z, GR.george.o.position.y] : null }),
     georgeBoss: () => ({ started: GR.started, done: GR.done, fight: GR.fight, over: GR.over, model: GR.model, nose: GR.nose, george: GR.george ? [GR.george.hp, GR.george.o.visible] : null, dogs: GR.dogs.map((d) => [d.hp, d.o.visible]) }),
     camHint: () => (T.state === 'in' ? 'taj' : B.state !== 'out' ? 'bill' : null),
     debug: {

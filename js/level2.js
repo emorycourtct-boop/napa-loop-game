@@ -844,6 +844,7 @@ async function main() {
   function respawn() {
     deadT = -1; hero.dead = false; hero.health = 100; $('wasted').classList.remove('show'); wastedLineHide();
     if (boss.active && bossRespawn()) return;   // lost to Elmo: retry the fight from its checkpoint
+    if (back && back.georgeRespawn && back.georgeRespawn()) { resetEnemies(); return; }   // lost to George: retry at the Taj door
     hero.place(spawn[0], spawn[2], SPAWN_YAW); heroToGround(); camYaw = SPAWN_YAW;
     resetEnemies();
   }
@@ -1702,7 +1703,7 @@ async function main() {
     if (story.stage === 'toBill' && BILL_DOOR) return { ...BILL_DOOR, label: 'bill' };
     if (boss.active && boss.phase === 2 && !boss.asleep && !boss.held && boss.fridge && boss.state === 'fight') return { x: boss.fridge.x, z: boss.fridge.z, label: 'bill' };
     if (boss.asleep && !boss.keyTaken) return { x: boss.x, z: boss.z, label: 'bill' };
-    return null;
+    return (back && back.target && back.target()) || null;   // GGC-81: Paul's key -> George at the Taj door -> the hermit -> back to George
   }
   function stepPart2(dt) {
     if (hero.dead) return;
@@ -2411,7 +2412,7 @@ async function main() {
     meanwhileHide: () => [hero.group, fourHands.group, alicia.group, ...keptCrashCopies(), ...billObjs(), boss.postElmo && boss.postElmo.object].filter(Boolean),
     hideGameElmo: () => { for (const o of [boss.postElmo && boss.postElmo.object, boss.human, boss.meat]) if (o) o.visible = false; }, tajMarker: (n) => tajMarker(n, null), hermitAnchor: () => HERMIT.anchor,
     hasLine: (k) => !!LINES[k], hitEnemy, killHero, shake: (v) => shake.add(v), camYaw: () => camYaw,
-    setCamYaw: (y) => { camYaw = y; }, camReset: () => { camInit = false; },
+    setCamYaw: (y) => { camYaw = y; }, camReset: () => { camInit = false; }, setObjective: (t) => setObjective(t),
     startPeptidesTalk: () => { story.stage = 'talking'; story.talkStep = 0; story.talkT = 0; say(TALK[0]); if (railsOn) setObjective(OBJ_M2); },
     takeOffScuba: () => takeOffScuba(), georgeDogsDefeated: () => startTajStairsChase(), setMorning: (look) => setMorning(look), cutscenePlaying: () => cutscenePlaying(), mooseDead: () => !!mooseState.dead,
   });
