@@ -967,7 +967,7 @@ async function play(id, opts) {
   const U = overlay();
   const env = opts.env, cs = await loadJson(id), ad = opts.adapter || {};
   const run = new Run(env, cs, ad); current = run; run.muted = !!opts.muted;
-  document.body.classList.add('cs-playing');
+  document.body.classList.add('cs-playing'); { const _gs = document.getElementById('subtitle'); if (_gs) _gs.classList.remove('show'); }
   U.root.classList.add('on'); U.top.style.display = U.bot.style.display = cs.letterbox === false ? 'none' : 'block';
   U.fade.style.transition = 'none'; U.fade.style.opacity = '1'; U.skip.classList.remove('show'); U.lastSub = U.lastCred = '#'; U.credits.textContent = ''; U.sub.style.display = 'none'; U.flash.style.opacity = 0;
   const loadT = setTimeout(() => { U.load.style.display = 'block'; }, 400);
@@ -1030,7 +1030,7 @@ async function play(id, opts) {
     try { if (ad.end) await ad.end(run, result); } catch (e) { console.error('cutscene end failed', id, e); }
     if (!run.holding) { renderer.render = origRender; run.restoreGameLook(); run.dispose(); }
     current = null;
-    document.body.classList.remove('cs-playing');
+    document.body.classList.remove('cs-playing'); { const _gs = document.getElementById('subtitle'); if (_gs) _gs.classList.remove('show'); }
     if (run.holding) document.body.classList.add('cs-hold');
     U.sub.style.display = 'none'; U.title.style.opacity = 0; U.flash.style.opacity = 0; U.credits.textContent = ''; U.lastSub = U.lastCred = '#';
     // come back from black (the end fade or the skip fade) over the new game state

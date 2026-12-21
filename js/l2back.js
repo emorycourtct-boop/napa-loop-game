@@ -41,7 +41,7 @@ export function createBackHalf(ctx) {
   // =====================================================================
   const topic = { open: false, done: false, wrong: 0, picks: [] };
   const topicUI = document.createElement('div'); topicUI.id = 'topicPicker';
-  topicUI.style.cssText = 'position:fixed;left:50%;top:34%;transform:translateX(-50%);z-index:16;display:none;flex-direction:column;gap:8px;width:78vw;max-width:330px;padding:12px;border-radius:14px;background:rgba(10,14,20,.82);color:#fff;font:700 15px system-ui';
+  topicUI.style.cssText = 'position:fixed;left:50%;top:calc(max(8px, env(safe-area-inset-top)) + 360px);transform:translateX(-50%);z-index:16;display:none;flex-direction:column;gap:6px;width:78vw;max-width:320px;padding:10px;border-radius:14px;background:rgba(10,14,20,.84);color:#fff;font:700 14px system-ui';
   topicUI.innerHTML = '<div style="text-align:center;margin-bottom:2px">Pick a topic</div>';
   const TOPICS = [
     ['sunset', 'The sunset', 'fourhands_m3_wrong_sunset', 'FOUR HANDS', 'Yeah, real nice sunset. Shut up, Shelly.'],
@@ -51,7 +51,7 @@ export function createBackHalf(ctx) {
   ];
   for (const [id, label] of TOPICS) {
     const b = document.createElement('button'); b.textContent = label; b.dataset.topic = id;
-    b.style.cssText = 'padding:11px 10px;border-radius:10px;border:2px solid #f2c14e;background:#243044;color:#fff;font:700 15px system-ui';
+    b.style.cssText = 'padding:9px 10px;border-radius:10px;border:2px solid #f2c14e;background:#243044;color:#fff;font:700 14px system-ui';
     b.addEventListener('pointerdown', (e) => { e.preventDefault(); pickTopic(id); });
     topicUI.appendChild(b);
   }
@@ -237,7 +237,7 @@ export function createBackHalf(ctx) {
   const T = { state: 'none', obj: null, loading: false, showered: false, fell: false, paul: null, paulStage: 0, portalOpen: false, complete: false, seq: null };
   const tW = (lx, ly, lz) => new THREE.Vector3(TAJ_OFF.x + lx, TAJ_OFF.y + ly, TAJ_OFF.z + lz);
   const tL = (x, z) => [x - TAJ_OFF.x, z - TAJ_OFF.z];
-  const MK = { entry: [0, 0, -0.9], exit: [0, 0, -0.15], kitchen: [4.6, 0, -6], hearth: [-2.2, 0, -11], portal: [-2.2, 0.9, -12.35], canyon: [2.5, 0, -12.8],
+  const MK = { entry: [0, 0, -2.2], exit: [0, 0, -0.15], kitchen: [4.6, 0, -6], hearth: [-2.2, 0, -11], portal: [-2.2, 0.9, -12.35], canyon: [2.5, 0, -12.8],
     loftB: [1.9, 0, -5], loftT: [1.9, 2.9, -0.6], shower: [3.26, 3.04, -1.9], baseT: [1.9, 0, -0.55], baseB: [1.9, -2.7, -5.1], baseC: [2, -2.7, -6.5], emerge: [0.8, 0, -0.6], fall: [1.4, 0, -5.6] };
   async function enterTaj() {
     if (T.loading || T.obj) { if (T.obj) placeTaj(); return; }
@@ -248,14 +248,48 @@ export function createBackHalf(ctx) {
       for (const n of ['taj_ma_paul_interior_col', 'exit_portal_trigger', 'hallway_end_reveal_trigger', 'exit_void', 'canyon_door_left_col', 'canyon_door_right_col']) { const o = m.getObjectByName(n); if (o) o.visible = false; }
       T.doorL = m.getObjectByName('canyon_door_left_hinge'); T.doorR = m.getObjectByName('canyon_door_right_hinge');
       T.doorL0 = T.doorL ? T.doorL.rotation.y : 0; T.doorR0 = T.doorR ? T.doorR.rotation.y : 0; T.doorsOpen = false; T.doorK = 0;
-      const pg = await load('paul_robe_web.glb').catch(() => null);
-      if (pg) { T.paul = pg.scene; T.paul.visible = false; scene.add(T.paul); T.paulMix = new THREE.AnimationMixer(T.paul); const pi = pg.animations.find((a) => /idle/i.test(a.name)); if (pi) T.paulMix.clipAction(pi).play(); T.paulWalk = pg.animations.find((a) => /walk/i.test(a.name)); }
+      const pg = await load('paul_lod1_web.glb').catch(() => null);
+      if (pg) {
+        T.paul = pg.scene;
+        T.paul.traverse((o) => {
+          if (!o.isMesh || !o.material) return;
+          const ms = Array.isArray(o.material) ? o.material : [o.material];
+          for (const m of ms) {
+            if (m.normalScale) m.normalScale.set(0.35, 0.35);
+            for (const tk of ['map', 'normalMap', 'roughnessMap']) {
+              if (m[tk]) { m[tk].wrapS = THREE.ClampToEdgeWrapping; m[tk].wrapT = THREE.ClampToEdgeWrapping; m[tk].needsUpdate = true; }
+            }
+          }
+        });
+        T.paul.visible = false; scene.add(T.paul);
+        T.paulMix = new THREE.AnimationMixer(T.paul);
+        const pi = pg.animations.find((a) => /idle/i.test(a.name)); if (pi) T.paulMix.clipAction(pi).play();
+        T.paulWalk = pg.animations.find((a) => /walk/i.test(a.name));
+      }
       // portal glow in the fireplace (hidden until Paul opens it)
       T.portalFx = new THREE.Mesh(new THREE.CircleGeometry(1.1, 24), new THREE.MeshBasicMaterial({ color: 0x66e0ff, transparent: true, opacity: 0.75, side: THREE.DoubleSide }));
       T.portalFx.position.copy(tW(...MK.portal)); T.portalFx.visible = false; scene.add(T.portalFx);
       placeTaj();
     } catch (e) { console.warn('taj interior failed', e); }
     T.loading = false;
+  }
+  let lastTajObj = '';
+  function updateTajObjective(force) {
+    if (T.state !== 'in' || T.revealPlaying || T.complete) return;
+    const n = tokenCount();
+    let txt = '';
+    if (!T.showered) {
+      txt = (T.doorsOpen || T.explored || T.hintDone)
+        ? 'Head upstairs to the loft and take a shower'
+        : "Explore Uncle Paul's house — check the back doors";
+    } else if (n < 5) {
+      txt = "Find all 5 tokens (" + n + "/5) to open Paul's fireplace portal";
+    } else if (!T.portalOpen) {
+      txt = 'Talk to Uncle Paul by the fireplace to open the portal';
+    } else {
+      txt = 'Walk into the glowing fireplace portal';
+    }
+    if (force || txt !== lastTajObj) { lastTajObj = txt; ctx.setObjective(txt); }
   }
   function placeTaj() {
     T.state = 'in'; T.outside = { x: hero.x, z: hero.z, yaw: hero.yaw };
@@ -264,6 +298,7 @@ export function createBackHalf(ctx) {
     story.stage = 'tajInterior';
     T.hintT = 0; T.callT = 0.8; T.explored = false; T.outT = 0;
     startWater();
+    updateTajObjective(true);
   }
   function stepShowerHint(dt) {   // Dec 19 (Lenny): hint to head upstairs, once, after exploring Coos Canyon
     T.hintT = (T.hintT || 0) + dt;
@@ -282,8 +317,12 @@ export function createBackHalf(ctx) {
     T.state = 'outside'; if (tajBoxes && ctx.world) { ctx.world.boxes = tajBoxes; tajBoxes = null; }
     const fd = ctx.tajMarker('front_door_interact') || ctx.tajMarker('chase_end_stairs_bottom');
     if (fd) { hero.place(fd.x, fd.z, (fd.yaw || 0) + Math.PI); ctx.setCamYaw(fd.yaw || 0); ctx.camReset(); }   // just outside the front door, so OPEN DOOR is in reach to go back in
+    if (T.portalCold) {
+      const n = tokenCount();
+      ctx.setObjective(n >= 5 ? 'Return to Uncle Paul inside the Taj Ma"Paul"' : 'Find all 5 tokens (' + n + '/5) from the houses on the road');
+    }
   }
-  function reenterTaj() { T.state = 'in'; T.hintT = 0; if (!T.callDone) T.callT = 0.8; startWater(); if (ctx.world && !tajBoxes) { tajBoxes = ctx.world.boxes; ctx.world.boxes = []; } const p = tW(...MK.entry); hero.place(p.x, p.z, Math.PI); ctx.setCamYaw(Math.PI); ctx.camReset(); }
+  function reenterTaj() { T.state = 'in'; T.hintT = 0; if (!T.callDone) T.callT = 0.8; startWater(); if (ctx.world && !tajBoxes) { tajBoxes = ctx.world.boxes; ctx.world.boxes = []; } const p = tW(...MK.entry); hero.place(p.x, p.z, Math.PI); ctx.setCamYaw(Math.PI); ctx.camReset(); updateTajObjective(true); }
   // floor height inside the Taj (local), including the loft and basement stairs
   // stairs run along x ~1.9: loft stairs z -5.0 (bottom, y 0) .. -0.6 (top, y 2.9); basement stairs z -0.55 (top, y 0) .. -5.1 (bottom, y -2.7)
   function tajFloor(lx, lz) {
@@ -364,7 +403,76 @@ export function createBackHalf(ctx) {
   // ---------- George at george_spawn: level2_george_nose_back v3 -> George (nose back) + 2 dogs boss fight (Dec 20) ----------
   // Mission 4: Shelly comes back from Alicia's camp with the peptides and reaches George, who now guards the Taj front door (GGC-81; george_spawn is only the cutscene's authored origin).
   const GS = { x: 147.02, y: -65.58, z: 2480.66 };
-  const GR = { george: null, dogs: [], started: false, done: false, fight: false, over: false, loading: false, nose: false, model: null };
+  const GEORGE_HP = 260, DOG_HP = 110, GEORGE_SHOT_AT = 0.70, GEORGE_AIM_DUR = 2.6, GEORGE_LOCK_AT = 1.8;
+  const GR = { george: null, dogs: [], started: false, done: false, fight: false, over: false, loading: false, nose: false, model: null,
+    dodgeInvuln: 0, dodgeCool: 0,
+    shot: { state: 'idle', t: 0, cool: 2.2, ax: 0, az: 1, locked: false, beam: null, ring: null, flashT: 0, fired: 0, dodged: 0, hits: 0 } };
+  const georgeBar = document.createElement('div'); georgeBar.id = 'georgeBar';
+  georgeBar.innerHTML = '<span>GEORGE <em id="georgeDogs"></em></span><div><i></i></div>';
+  document.body.appendChild(georgeBar);
+  const georgeWarn = document.createElement('div'); georgeWarn.id = 'georgeWarn';
+  document.body.appendChild(georgeWarn);
+  { const st = document.createElement('style'); st.textContent = [
+    '#georgeBar { position: fixed; left: 50%; transform: translateX(-50%); top: calc(max(10px, env(safe-area-inset-top)) + 196px); width: 186px; display: none; z-index: 6; text-align: center; pointer-events: none; }',
+    '#georgeBar.show { display: block; }',
+    '#georgeBar span { display: block; font: 900 12px Arial, sans-serif; letter-spacing: 1.8px; color: #fff; text-shadow: 0 1px 3px #000; margin-bottom: 2px; }',
+    '#georgeBar em { font-style: normal; font-size: 11px; letter-spacing: 1px; color: #ffd36a; }',
+    '#georgeBar div { height: 11px; border-radius: 6px; background: rgba(0,0,0,.55); border: 2px solid rgba(255,255,255,.8); overflow: hidden; position: relative; }',
+    '#georgeBar i { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; background: #d8402f; transition: width .12s; }',
+    '#georgeBar div::after { content: ""; position: absolute; left: 70%; top: 0; bottom: 0; width: 2px; background: rgba(255,230,120,.85); }',
+    '#georgeBar.aiming i { background: #ff9f1c; }',
+    '#georgeWarn { position: fixed; left: 50%; transform: translateX(-50%); top: calc(max(10px, env(safe-area-inset-top)) + 234px); padding: 6px 14px; border-radius: 10px; background: rgba(190,20,20,.88); border: 2px solid #ffd36a; color: #fff; font: 900 13px system-ui, sans-serif; letter-spacing: .8px; text-shadow: 0 1px 2px #000; display: none; z-index: 7; pointer-events: none; white-space: nowrap; }',
+    '#georgeWarn.show { display: block; }',
+    '#georgeWarn.locked { background: rgba(230,110,0,.95); border-color: #fff; }',
+  ].join('\n'); document.head.appendChild(st); }
+  function updateGeorgeHud() {
+    if (!GR.fight || !GR.george) { georgeBar.classList.remove('show', 'aiming'); georgeWarn.classList.remove('show', 'locked'); return; }
+    georgeBar.classList.add('show');
+    georgeBar.classList.toggle('aiming', GR.shot.state === 'aim');
+    const pct = Math.max(0, Math.min(100, (GR.george.hp / (GR.george.maxHp || GEORGE_HP)) * 100));
+    georgeBar.querySelector('i').style.width = pct.toFixed(1) + '%';
+    const dogsLeft = GR.dogs.filter((d) => d && d.hp > 0).length;
+    const dgEl = document.getElementById('georgeDogs');
+    if (dgEl) dgEl.textContent = dogsLeft > 0 ? ' + ' + dogsLeft + (dogsLeft === 1 ? ' DOG' : ' DOGS') : '';
+  }
+  function ensureShotFx() {
+    if (!GR.shot.beam) {
+      const geo = new THREE.BoxGeometry(0.14, 0.14, 1); geo.translate(0, 0, 0.5);
+      GR.shot.beam = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xff3b2f, transparent: true, opacity: 0.78, depthWrite: false }));
+      GR.shot.beam.visible = false; GR.shot.beam.renderOrder = 4; scene.add(GR.shot.beam);
+    }
+    if (!GR.shot.ring) {
+      const rgeo = new THREE.RingGeometry(0.85, 1.15, 28); rgeo.rotateX(-Math.PI / 2);
+      GR.shot.ring = new THREE.Mesh(rgeo, new THREE.MeshBasicMaterial({ color: 0xff3b2f, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false }));
+      GR.shot.ring.visible = false; GR.shot.ring.renderOrder = 4; scene.add(GR.shot.ring);
+    }
+  }
+  function clearShotFx() {
+    if (GR.shot.beam) GR.shot.beam.visible = false;
+    if (GR.shot.ring) GR.shot.ring.visible = false;
+    georgeWarn.classList.remove('show', 'locked');
+  }
+  function resetShotState() {
+    GR.shot.state = 'idle'; GR.shot.t = 0; GR.shot.cool = 2.2; GR.shot.locked = false; GR.shot.flashT = 0;
+    clearShotFx();
+  }
+  function georgeDodge(mv) {
+    if (!GR.fight || hero.dead || ctx.mode() !== 'foot' || GR.dodgeCool > 0) return false;
+    const m = mv || { x: 0, y: 0, len: 0 };
+    let dx, dz;
+    if (m.len > 0.15) {
+      const cy = ctx.camYaw(), fx = Math.sin(cy), fz = Math.cos(cy), rx = -Math.cos(cy), rz = Math.sin(cy);
+      dx = fx * m.y + rx * m.x; dz = fz * m.y + rz * m.x;
+    } else if (GR.shot.state === 'aim') {
+      dx = -GR.shot.az; dz = GR.shot.ax;   // perpendicular to George's shotgun line!
+    } else if (GR.george) {
+      const ax = hero.x - GR.george.x, az = hero.z - GR.george.z; dx = -az; dz = ax;
+    } else { dx = 1; dz = 0; }
+    const l = Math.hypot(dx, dz) || 1;
+    hero.kx += dx / l * 11.5; hero.kz += dz / l * 11.5;
+    GR.dodgeInvuln = 0.6; GR.dodgeCool = 0.75; sfx.whoosh();
+    return true;
+  }
   // GGC-81: George + his 2 dogs guard the Taj Ma"Paul" front door as soon as Shelly has Paul's key (story steps 16-17).
   // Taj marks (level2_part2_layout): front_door_interact [163.68, 2517.69], chase_end_stairs_bottom [162.3, 2514.43]; the front stairs run north (-Z) from the door.
   const TJ_DOOR = [163.68, 2517.69], TJ_FOOT = [162.3, 2514.43];
@@ -395,9 +503,9 @@ export function createBackHalf(ctx) {
     if (GR.george || GR.loading || story.georgeNoseBack) return; GR.loading = true;
     try {
       const [gg, d1, d2] = await Promise.all([loadM('george_web.glb'), loadM('george_dog_web.glb'), loadM('george_dog_b_web.glb')]);
-      GR.george = mkActor(gg, TG.x, TG.z, TG.yaw); GR.george.hp = 100; GR.george.kind = 'george'; GR.model = 'george_web.glb'; GR.george.rest = TG.yaw;
+      GR.george = mkActor(gg, TG.x, TG.z, TG.yaw); GR.george.hp = GEORGE_HP; GR.george.maxHp = GEORGE_HP; GR.george.kind = 'george'; GR.model = 'george_web.glb'; GR.george.rest = TG.yaw;
       GR.dogs = [mkActor(d1, TG_DOGS[0].x, TG_DOGS[0].z, TG_DOGS[0].yaw), mkActor(d2, TG_DOGS[1].x, TG_DOGS[1].z, TG_DOGS[1].yaw)]; GR.dogs.forEach((d, i) => { d.rest = TG_DOGS[i].yaw; });
-      GR.dogs.forEach((d, i) => { d.hp = 100; d.kind = 'dog'; d.i = i; });
+      GR.dogs.forEach((d, i) => { d.hp = DOG_HP; d.maxHp = DOG_HP; d.kind = 'dog'; d.i = i; });
     } catch (e) { console.warn('george spawn failed', e); }
     GR.loading = false;
   }
@@ -405,7 +513,7 @@ export function createBackHalf(ctx) {
     if (!GR.george || GR.nose) return;
     try {
       const g = await loadM('george_nose_web.glb'); const old = GR.george;
-      const n = mkActor(g, old.x, old.z, old.o.rotation.y); n.hp = old.hp; n.kind = 'george'; n.o.visible = GR.started && !GR.done ? false : old.o.visible;   // stay hidden if the swap lands mid-cutscene
+      const n = mkActor(g, old.x, old.z, old.o.rotation.y); n.hp = old.hp || GEORGE_HP; n.maxHp = old.maxHp || GEORGE_HP; n.kind = 'george'; n.o.visible = GR.started && !GR.done ? false : old.o.visible;   // stay hidden if the swap lands mid-cutscene
       scene.remove(old.o); GR.george = n; GR.nose = true; GR.model = 'george_nose_web.glb';
     } catch (e) { console.warn('george nose swap failed', e); }
   }
@@ -431,12 +539,14 @@ export function createBackHalf(ctx) {
     if (!GR.george) { await spawnGeorgeSpot(); }
     await swapGeorgeNose();   // also on skip
     story.georgeNoseBack = true;
-    if (GR.george) { GR.george.o.visible = true; GR.george.x = TG.x; GR.george.z = TG.z; GR.george.o.position.set(TG.x, groundAt(TG.x, TG.z), TG.z); GR.george.o.rotation.y = TG.yaw; }
+    if (GR.george) { GR.george.o.visible = true; GR.george.hp = GEORGE_HP; GR.george.maxHp = GEORGE_HP; GR.george.bite = 1.2; GR.george.x = TG.x; GR.george.z = TG.z; GR.george.o.position.set(TG.x, groundAt(TG.x, TG.z), TG.z); GR.george.o.rotation.y = TG.yaw; }
     const spots = [GX(147.437, 2481.76), GX(146.289, 2479.837)];
-    GR.dogs.forEach((d, i) => { d.o.visible = true; d.x = spots[i][0]; d.z = spots[i][1]; d.o.position.set(d.x, groundAt(d.x, d.z), d.z); });
-    GR.fight = true;
+    GR.dogs.forEach((d, i) => { d.o.visible = true; d.hp = DOG_HP; d.maxHp = DOG_HP; d.bite = 1.1; d.x = spots[i][0]; d.z = spots[i][1]; d.o.position.set(d.x, groundAt(d.x, d.z), d.z); });
+    GR.fight = true; GR.dodgeInvuln = 0; GR.dodgeCool = 0; resetShotState();
+    document.body.classList.add('fight', 'george');
+    updateGeorgeHud();
     story.checkpoint = 'george_boss_fight_start'; story.stage = 'georgeBossFight'; story.objectiveId = 'george_boss_fight';
-    ctx.setObjective(''); toast('GEORGE AND HIS DOGS!', 1800);
+    ctx.setObjective('Beat George and his dogs — dodge his shotgun!'); toast('GEORGE AND HIS DOGS!', 1800);
   }
 
   // camera sits inside tree crowns at george_spawn: shrink foliage instances near the camera while the boss fight runs, restore after
@@ -463,22 +573,111 @@ export function createBackHalf(ctx) {
     for (const a of [GR.george, ...GR.dogs]) if (a) a.mix.update(dt);
     stepGuard(dt);
     if (!GR.fight) return;
+    if (GR.dodgeInvuln > 0) GR.dodgeInvuln = Math.max(0, GR.dodgeInvuln - dt);
+    if (GR.dodgeCool > 0) GR.dodgeCool = Math.max(0, GR.dodgeCool - dt);
+    if (GR.shot.flashT > 0) { GR.shot.flashT = Math.max(0, GR.shot.flashT - dt); if (GR.shot.flashT <= 0 && GR.shot.state !== 'aim') clearShotFx(); }
     const foes = [GR.george, ...GR.dogs].filter((a) => a && a.hp > 0);
+    const g = GR.george;
+    // Slow, telegraphed instant-kill shotgun once George loses 30% HP (<= 70% HP)
+    if (g && g.hp > 0 && g.hp <= (g.maxHp || GEORGE_HP) * GEORGE_SHOT_AT && !hero.dead) {
+      const sh = GR.shot;
+      const gdx = hero.x - g.x, gdz = hero.z - g.z, gd = Math.hypot(gdx, gdz) || 1;
+      if (sh.state === 'idle') {
+        sh.cool -= dt;
+        if (sh.cool <= 0 && gd < 22) {
+          sh.state = 'aim'; sh.t = 0; sh.locked = false;
+          sh.ax = gdx / gd; sh.az = gdz / gd;
+          ensureShotFx();
+        }
+      } else if (sh.state === 'aim') {
+        sh.t += dt;
+        gAnim(g, 'fire_shotgun');
+        if (sh.t < GEORGE_LOCK_AT) {
+          // gently track Shelly during the early aim window
+          const tx = gdx / gd, tz = gdz / gd;
+          const k = Math.min(1, dt * 2.8);
+          sh.ax += (tx - sh.ax) * k; sh.az += (tz - sh.az) * k;
+          const al = Math.hypot(sh.ax, sh.az) || 1; sh.ax /= al; sh.az /= al;
+        } else {
+          sh.locked = true;
+        }
+        g.o.rotation.y = Math.atan2(sh.ax, sh.az);
+        g.o.position.set(g.x, groundAt(g.x, g.z), g.z);
+        const rem = Math.max(0, GEORGE_AIM_DUR - sh.t);
+        georgeWarn.textContent = sh.locked ? 'SHOTGUN LOCKED — DODGE NOW!' : ('GEORGE IS AIMING — DODGE! (' + rem.toFixed(1) + 's)');
+        georgeWarn.classList.add('show');
+        georgeWarn.classList.toggle('locked', sh.locked);
+        if (sh.beam) {
+          const gy = groundAt(g.x, g.z) + 1.15;
+          sh.beam.visible = true;
+          sh.beam.position.set(g.x + sh.ax * 0.6, gy, g.z + sh.az * 0.6);
+          sh.beam.rotation.set(0, Math.atan2(sh.ax, sh.az), 0);
+          sh.beam.scale.set(sh.locked ? 1.4 : 1.0, sh.locked ? 1.4 : 1.0, 20);
+          sh.beam.material.color.setHex(sh.locked ? 0xffe066 : 0xff3b2f);
+          sh.beam.material.opacity = sh.locked ? (0.75 + 0.25 * Math.sin(sh.t * 28)) : 0.65;
+        }
+        if (sh.ring) {
+          const rx = g.x + sh.ax * Math.min(18, gd), rz = g.z + sh.az * Math.min(18, gd);
+          sh.ring.visible = true;
+          sh.ring.position.set(rx, groundAt(rx, rz) + 0.12, rz);
+          sh.ring.material.color.setHex(sh.locked ? 0xffe066 : 0xff3b2f);
+          const sc = sh.locked ? 1.05 + 0.12 * Math.sin(sh.t * 24) : 1.0;
+          sh.ring.scale.setScalar(sc);
+        }
+        if (sh.t >= GEORGE_AIM_DUR) {
+          // FIRE!
+          sh.fired++;
+          sfx.crash(0.9); ctx.shake(0.55);
+          // check if Shelly is still in the line of fire
+          const proj = gdx * sh.ax + gdz * sh.az;
+          const perp = Math.abs(gdx * (-sh.az) + gdz * sh.ax);
+          const hit = proj > 0 && proj < 21 && perp < 1.15 && GR.dodgeInvuln <= 0 && !hero.dead;
+          if (sh.beam) { sh.beam.material.color.setHex(0xffffff); sh.beam.material.opacity = 1.0; sh.beam.scale.set(2.0, 2.0, 21); }
+          if (sh.ring) sh.ring.visible = false;
+          georgeWarn.classList.remove('show', 'locked');
+          sh.flashT = 0.22;
+          if (hit) {
+            sh.hits++;
+            sh.state = 'recover'; sh.t = 0;
+            hero.health = 0; ctx.killHero();
+          } else {
+            sh.dodged++;
+            toast('DODGED!', 1100);
+            sh.state = 'recover'; sh.t = 0;
+          }
+        }
+      } else if (sh.state === 'recover') {
+        sh.t += dt;
+        gAnim(g, 'idle');
+        g.o.position.set(g.x, groundAt(g.x, g.z), g.z);
+        if (sh.t >= 1.2) { sh.state = 'idle'; sh.t = 0; sh.cool = 3.8; }
+      }
+    } else if (GR.shot.state !== 'idle') {
+      resetShotState();
+    }
     for (const a of foes) {
+      if (a.kind === 'george' && (GR.shot.state === 'aim' || GR.shot.state === 'recover')) continue;
       const dx = hero.x - a.x, dz = hero.z - a.z, d = Math.hypot(dx, dz);
       a.o.rotation.y = Math.atan2(dx, dz);
-      const reach = a.kind === 'dog' ? 1.3 : 2.2, sp = a.kind === 'dog' ? 2.4 : 1.6;
+      const reach = a.kind === 'dog' ? 1.35 : 2.1, sp = a.kind === 'dog' ? 2.2 : 1.5;
       if (d > reach) { a.x += dx / d * sp * dt; a.z += dz / d * sp * dt; gAnim(a, 'run'); }
       else {
         gAnim(a, a.kind === 'dog' ? 'bark' : 'fire_shotgun');
         a.bite = (a.bite || 0) - dt;
-        if (a.bite <= 0) { a.bite = a.kind === 'dog' ? 1.6 : 2.2; if (!hero.dead) { hero.hurt(a.kind === 'dog' ? 6 : 10, a.x, a.z, 3); sfx.hurt(); if (hero.health <= 0) ctx.killHero(); } }
+        if (a.bite <= 0) {
+          a.bite = a.kind === 'dog' ? 1.9 : 2.4;
+          if (!hero.dead && GR.dodgeInvuln <= 0) { hero.hurt(a.kind === 'dog' ? 4 : 6, a.x, a.z, 2.6); sfx.hurt(); if (hero.health <= 0) ctx.killHero(); }
+        }
       }
       a.o.position.set(a.x, groundAt(a.x, a.z), a.z);
     }
+    updateGeorgeHud();
     if (!foes.length) {
       restoreFightFoliage();
+      resetShotState();
       GR.fight = false; GR.over = true; story.georgeBossDone = true;
+      document.body.classList.remove('fight', 'george');
+      updateGeorgeHud();
       toast('GEORGE AND HIS DOGS BEATEN', 1800);
       setTimeout(() => { for (const a of [GR.george, ...GR.dogs]) if (a) a.o.visible = false; ctx.georgeDogsDefeated(); }, 1200);   // the stairs-chase cutscene brings its own George
     }
@@ -515,7 +714,7 @@ export function createBackHalf(ctx) {
     if (hero.dead) { if (G.talking) endMeeting(); return; }
     if (G.talking) { if (ctx.cutscenePlaying()) endMeeting(); return; }
     if (ctx.mode() !== 'foot' || ctx.cutscenePlaying() || T.state === 'in' || B.state !== 'out') return;
-    G.cool = Math.max(0, G.cool - dt); if (gd > 10) G.armed = true;
+    G.cool = Math.max(0, G.cool - dt); if (gd > 5.5) G.armed = true;
     if (story.hasPeptides) { if (gd < 8) startGeorgeNoseBack(); return; }   // back with the peptides: nose back, then the fight
     // not yet: George keeps the door shut (no sneaking past to the stairs)
     // keep Shelly out of a corridor around the whole front stairs (foot -> door), not just the foot, so she cannot walk around George to the porch
@@ -523,7 +722,7 @@ export function createBackHalf(ctx) {
     const cx = TJ_FOOT[0] + ex * k, cz = TJ_FOOT[1] + ez * k, sx = hero.x - cx, sz = hero.z - cz, sd = Math.hypot(sx, sz);
     if (sd < TG_BLOCK) { const n = sd < 1e-3 ? [TJ_U[0], TJ_U[1]] : [sx / sd, sz / sd]; hero.x = cx + n[0] * TG_BLOCK; hero.z = cz + n[1] * TG_BLOCK; }
     if (!story.georgeMet) { if (gd < 6.5) startMeeting(); return; }
-    if (gd < 7 && G.armed && G.cool <= 0) { G.armed = false; G.cool = 20; say('george_m4_seek_hermit'); }
+    if (gd < 6.5 && G.armed && G.cool <= 0) { G.armed = false; G.cool = 6; say('george_m4_seek_hermit'); }
   }
   function georgeTarget() {   // quest marker / compass arrow
     if (!story.hasPaulKey || story.georgeBossDone || GR.fight) return null;
@@ -532,22 +731,32 @@ export function createBackHalf(ctx) {
   }
   function georgeRespawn() {   // lost to George: start the fight again at the door
     if (!GR.fight) return false;
-    for (const a of [GR.george, ...GR.dogs]) { a.hp = 100; a.o.rotation.z = 0; gAnim(a, 'idle'); }
+    GR.george.hp = GEORGE_HP; GR.george.maxHp = GEORGE_HP; GR.george.bite = 1.2; GR.george.o.rotation.z = 0; gAnim(GR.george, 'idle');
     GR.george.x = TG.x; GR.george.z = TG.z;
-    const spots = [GX(147.437, 2481.76), GX(146.289, 2479.837)]; GR.dogs.forEach((d, i) => { d.x = spots[i][0]; d.z = spots[i][1]; d.bite = 0; });
+    const spots = [GX(147.437, 2481.76), GX(146.289, 2479.837)];
+    GR.dogs.forEach((d, i) => { d.hp = DOG_HP; d.maxHp = DOG_HP; d.o.rotation.z = 0; gAnim(d, 'idle'); d.x = spots[i][0]; d.z = spots[i][1]; d.bite = 1.1; });
     for (const a of [GR.george, ...GR.dogs]) a.o.position.set(a.x, groundAt(a.x, a.z), a.z);
+    GR.dodgeInvuln = 0; GR.dodgeCool = 0; resetShotState();
+    document.body.classList.add('fight', 'george');
+    updateGeorgeHud();
     const [hx, hz] = GX(145.987, 2481.165); hero.place(hx, hz, 2.0251 + GX_TH); hero.groundY = groundAt(hx, hz); ctx.setCamYaw(2.0251 + GX_TH); ctx.camReset();
     return true;
   }
   function punchGeorgeBoss() {
     if (!GR.fight) return false;
     let hit = false;
+    const hasLeg = leg.held && !leg.broken;
     for (const a of [GR.george, ...GR.dogs]) {
       if (!a || a.hp <= 0) continue;
       const dx = a.x - hero.x, dz = a.z - hero.z, d = Math.hypot(dx, dz);
       const facing = (dx * Math.sin(hero.yaw) + dz * Math.cos(hero.yaw)) / (d || 1);
-      if (d < 2.6 && facing > 0.0) { a.hp -= a.kind === 'dog' ? 34 : 20; hit = true; sfx.hit(0.7); if (a.hp <= 0) a.o.rotation.z = Math.PI / 2; }
+      if (d < 2.7 && facing > 0.0) {
+        const dmg = a.kind === 'dog' ? (hasLeg ? 36 : 22) : (hasLeg ? 28 : 16);
+        a.hp = Math.max(0, a.hp - dmg); hit = true; sfx.hit(0.7);
+        if (a.hp <= 0) { a.o.rotation.z = Math.PI / 2; if (a.kind === 'george') resetShotState(); }
+      }
     }
+    if (hit) updateGeorgeHud();
     return hit;
   }
 
@@ -557,8 +766,9 @@ export function createBackHalf(ctx) {
     if (T.revealPlaying || !T.obj) return;
     T.revealPlaying = true; T.locked = true;
     if (!returning) { T.showered = true; hero.health = 100; toast('SHOWER: HEALTH FULL', 1600); }
-    const missing = !returning && tokenCount() < 5;
-    const id = returning ? 'level2_paul_reveal_tail' : missing ? 'level2_paul_reveal_missing' : 'level2_paul_reveal';
+    const hasAll = tokenCount() >= 5;
+    const missing = !hasAll;
+    const id = (returning && hasAll) ? 'level2_paul_reveal_tail' : missing ? 'level2_paul_reveal_missing' : 'level2_paul_reveal';
     const hide = [hero.group, T.paul, T.portalFx].filter(Boolean);
     const shown = hide.map((o) => [o, o.visible]);
     let healthSet = false;
@@ -572,7 +782,7 @@ export function createBackHalf(ctx) {
       clearInterval(watch);
       const ad = (r && r.adopted) || {};
       if (ad.atv) { T.keptAtv = ad.atv.object; const c = T.keptAtv.getObjectByName('paul_atv_col'); if (c) c.visible = false; }
-      const glowActive = !(missing || (!returning && tokenCount() < 5));
+      const glowActive = tokenCount() >= 5;
       if (ad.portal_glow) { if (glowActive) T.keptGlow = ad.portal_glow.object; else ad.portal_glow.object.removeFromParent(); }
       for (const [o, v] of shown) o.visible = v;
       T.revealPlaying = false;
@@ -580,19 +790,21 @@ export function createBackHalf(ctx) {
       T.fell = true;
       const p = tW(-0.95, 0, -9.15); hero.place(p.x, p.z, 3.534); hero.groundY = TAJ_OFF.y;
       ctx.setCamYaw(3.534); ctx.camReset();
-      if (T.paul) { T.paul.visible = true; T.paul.position.copy(tW(-2.0, 0, -11.2)); T.paul.rotation.y = 0; T.paulStage = 3; }
-      const door = T.obj.getObjectByName('basement_door_hinge');
-      const cold = missing || (!returning && tokenCount() < 5);
+      if (T.paul) { T.paul.visible = true; T.paul.position.copy(tW(-3.65, 0, -10.8)); T.paul.rotation.y = 0.55; T.paulStage = 3; }
+      const cold = tokenCount() < 5;
       if (cold) {
-        T.portalOpen = false; T.portalCold = true; if (T.portalFx) T.portalFx.visible = false;
+        T.portalOpen = false; T.portalCold = true;
+        if (T.portalFx) T.portalFx.visible = false;
+        if (T.keptGlow) { T.keptGlow.removeFromParent(); T.keptGlow = null; }
         story.objectiveId = 'find_missing_tokens'; story.missingTokensMarked = true;
-        toast('THE FIREPLACE STAYS COLD: FIND THE MISSING TOKENS', 2600);
+        toast('THE FIREPLACE STAYS COLD: FIND ALL 5 TOKENS (' + tokenCount() + '/5)', 2600);
       } else {
         T.portalOpen = true; T.portalCold = false; if (T.portalFx) T.portalFx.visible = true;
         story.objectiveId = 'fireplace_portal';
       }
       story.checkpoint = 'taj_paul_reveal';
       T.locked = false;
+      updateTajObjective(true);
     }, { anchor: { x: TAJ_OFF.x, y: TAJ_OFF.y, z: TAJ_OFF.z, yaw: 0 }, world: T.obj, hide, chain: false, startAt: returning ? 121.0704069999999 : 0, adopt: ['atv', 'portal_glow'] })
       .catch((e) => { console.warn('paul reveal cutscene failed', e); clearInterval(watch); for (const [o, v] of shown) o.visible = v; T.revealPlaying = false; T.locked = false; });
   }
@@ -639,7 +851,7 @@ export function createBackHalf(ctx) {
       () => voice('paul_m4_what_are_you_doing_here', 'Uncle Paul', 'Shelly. Why are you on my floor?') + 0.3,
       ...RECAP.flatMap((r) => [() => voice(r[0], 'Shelly', r[1]) + 0.2, () => voice(r[2], 'Uncle Paul', r[3]) + 0.2]),
       () => voice('paul_m4_advice_01', 'Uncle Paul', "Shelly. A man who lives in his father's house will always eat his father's egg rolls.") + 0.3,
-      () => { T.portalOpen = true; if (T.portalFx) T.portalFx.visible = true; story.objectiveId = 'fireplace_portal'; return voice('paul_m4_you_earned_it', 'Uncle Paul', 'You earned it.') + 0.3; },
+      () => { if (tokenCount() >= 5) { T.portalOpen = true; if (T.portalFx) T.portalFx.visible = true; story.objectiveId = 'fireplace_portal'; } else { T.portalOpen = false; T.portalCold = true; story.objectiveId = 'find_missing_tokens'; } updateTajObjective(true); return voice('paul_m4_you_earned_it', 'Uncle Paul', 'You earned it.') + 0.3; },
       () => { T.locked = false; return 0; },
     ]);
   }
@@ -651,6 +863,7 @@ export function createBackHalf(ctx) {
     '<div style="font:600 13px system-ui;opacity:.7">Level 3: It\'s My Day</div>';
   document.body.appendChild(doneEl);
   function completeLevel() {
+    if (tokenCount() < 5) { toast('THE PORTAL NEEDS ALL 5 TOKENS (' + tokenCount() + '/5)', 2200); return; }
     if (T.complete) return; T.complete = true; T.locked = true; story.stage = 'level2Complete'; doneEl.style.display = 'flex'; stopWater();
     // go on to the Final Level by itself after about 7 s (not in automated tests, and not with ?noauto)
     const qs = new URLSearchParams(location.search);
@@ -747,7 +960,29 @@ export function createBackHalf(ctx) {
     H.busy = voice(k, who, text);
     hermitBar.firstChild.style.width = Math.round((H.i + 1) / HERMIT_LINES.length * 100) + '%';
   }
-  function startHermit() { H.started = true; H.locked = true; H.i = -1; hermitBar.style.display = 'block'; hermitNext(); }
+  function startHermit() {
+    H.started = true; H.locked = true; H.i = -1; hermitBar.style.display = 'block';
+    if (ctx.hermitSpots) {
+      const hs = ctx.hermitSpots();
+      const yaw = Math.atan2(hs.alicia[0] - hs.talk[0], hs.alicia[2] - hs.talk[2]);
+      hero.place(hs.talk[0], hs.talk[2], yaw); hero.groundY = groundAt(hs.talk[0], hs.talk[2]);
+      ctx.setCamYaw(yaw); ctx.camReset();
+    }
+    hermitNext();
+  }
+  function hermitCam() {
+    if (!H.started || H.done || !ctx.hermitSpots) return null;
+    const hs = ctx.hermitSpots();
+    const ax = hs.alicia[0], az = hs.alicia[2], ay = groundAt(ax, az);
+    const sx = hero.x, sz = hero.z, sy = hero.groundY || groundAt(sx, sz);
+    // vector from Alicia to Shelly; stand behind-and-to-the-left of Shelly looking right at Alicia (so Alicia is prominently visible above the bottom subtitle!)
+    const vx = sx - ax, vz = sz - az, vl = Math.hypot(vx, vz) || 1;
+    const ux = vx / vl, uz = vz / vl, px = -uz, pz = ux;
+    const cx = sx + ux * 2.1 + px * 1.15, cz = sz + uz * 2.1 + pz * 1.15;
+    const cy = Math.max(sy, groundAt(cx, cz)) + 1.72;
+    const lx = ax * 0.78 + sx * 0.22, lz = az * 0.78 + sz * 0.22, ly = ay + 1.48;
+    return [cx, cy, cz, lx, ly, lz];
+  }
   const hermitNear = () => { const a = ctx.hermitAnchor(); return d2(a[0], a[2]) < 7; };
 
   // =====================================================================
@@ -761,11 +996,11 @@ export function createBackHalf(ctx) {
     if (T.state === 'in') {
       const [lx, lz] = tL(hero.x, hero.z); const gy = hero.groundY - TAJ_OFF.y;
       if (T.locked) return '';
-      if (T.portalOpen && Math.hypot(lx - MK.hearth[0], lz - MK.hearth[2]) < 2.2) return 'ENTER PORTAL';
-      if (T.portalCold && !T.portalOpen && tokenCount() >= 5 && T.paul && Math.hypot(hero.x - T.paul.position.x, hero.z - T.paul.position.z) < 2.6) return 'TALK TO PAUL';
+      if (T.portalOpen && tokenCount() >= 5 && Math.hypot(lx - MK.hearth[0], lz - MK.hearth[2]) < 2.2) return 'ENTER PORTAL';
+      if (T.portalCold && !T.portalOpen && tokenCount() >= 5 && T.paul && Math.hypot(hero.x - T.paul.position.x, hero.z - T.paul.position.z) < 3.0) return 'TALK TO PAUL';
       if (!T.showered && gy > 1.5 && Math.hypot(lx - MK.shower[0], lz - MK.shower[2]) < 2.0) return 'SHOWER';
       if (T.doorL && gy > -0.3 && gy < 1.5 && Math.hypot(lx - 2.5, lz + 12.3) < 2.6 && lz > -12.6) return T.doorsOpen ? 'CLOSE DOORS' : 'OPEN DOORS';
-      if (lz > -1.0 && Math.abs(lx) < 1.4) return 'EXIT';
+      if (lz > -2.5 && Math.abs(lx) < 1.6) return 'EXIT';
       return '';
     }
     if (B.state === 'out') {
@@ -866,6 +1101,10 @@ export function createBackHalf(ctx) {
       if (T.doorL) T.doorL.rotation.y = T.doorL0 + 100 * D * e;
       if (T.doorR) T.doorR.rotation.y = T.doorR0 - 100 * D * e;
     }
+    if (T.state === 'in') {
+      if (tokenCount() < 5) { T.portalOpen = false; if (T.portalFx) T.portalFx.visible = false; if (T.keptGlow) T.keptGlow.visible = false; }
+      updateTajObjective(false);
+    }
     if (T.portalFx && T.portalFx.visible) { T.portalFx.rotation.z += dt * 0.8; T.portalFx.material.opacity = 0.6 + 0.2 * Math.sin(ctx.simT() * 4); }
     // keep the player inside the rooms
     if (B.state === 'inside') { let [lx, lz] = bL(hero.x, hero.z); lx = Math.max(-3.25, Math.min(3.4, lx)); lz = Math.max(-2.65, Math.min(2.65, lz)); const w = bW(lx, 0, lz); hero.x = w.x; hero.z = w.z; }
@@ -927,11 +1166,11 @@ export function createBackHalf(ctx) {
     if (T.state === 'in') {
       const [hx, hz] = tL(hero.x, hero.z); const fl = T.floorL || 0;
       let cx = hx + back[0] * 3.6, cz = hz + back[1] * 3.6;
-      if (fl > -0.3 && fl < 1.5) {   // main floor: keep the camera inside the room, on the room side of Shelly
-        const dx = 0 - hx, dz = -6.2 - hz, d = Math.hypot(dx, dz);
-        if (d > 0.8) { cx = hx + dx / d * 3.4; cz = hz + dz / d * 3.4; }
-        cx = Math.max(-5.6, Math.min(5.6, cx)); cz = Math.max(-11.6, Math.min(-1.2, cz));
-        return [TAJ_OFF.x + cx, gy + 1.9, TAJ_OFF.z + cz, hero.x, gy + 1.2, hero.z];
+      if (fl > -0.3 && fl < 1.5) {   // main floor: over-the-shoulder behind Shelly looking into the great room
+        cx = hx + back[0] * 2.6; cz = hz + back[1] * 2.6;
+        cx = Math.max(-5.8, Math.min(5.8, cx)); cz = Math.max(-12.0, Math.min(-0.3, cz));
+        const fx = Math.sin(yaw), fz = Math.cos(yaw);
+        return [TAJ_OFF.x + cx, gy + 2.0, TAJ_OFF.z + cz, hero.x + fx * 1.8, gy + 1.35, hero.z + fz * 1.8];
       }
       if (fl > 1.5) { cx = Math.max(-1.8, Math.min(6.3, cx)); cz = Math.max(-4.7, Math.min(1.6, cz)); }
       else if (fl < -0.3) { cx = Math.max(-2.4, Math.min(6.4, cx)); cz = Math.max(-9.0, Math.min(0.0, cz)); }
@@ -971,9 +1210,9 @@ export function createBackHalf(ctx) {
     holdsLeg: () => leg.held,
     swingLeg, punchDogs,
     inDogFight: () => !!GR.fight,
-    punchGeorgeBoss, startGeorgeNoseBack,
+    punchGeorgeBoss, startGeorgeNoseBack, georgeDodge, hermitCam,
     georgeGuard: () => ({ talking: G.talking, i: G.i, cool: +G.cool.toFixed(1), armed: G.armed, tg: [+TG.x.toFixed(2), +TG.z.toFixed(2), +TG.yaw.toFixed(3)], dogs: TG_DOGS.map((d) => [+d.x.toFixed(2), +d.z.toFixed(2)]), mode: ctx.mode(), bstate: B.state, tstate: T.state, g: GR.george ? [GR.george.x, GR.george.z, GR.george.o.position.y] : null }),
-    georgeBoss: () => ({ started: GR.started, done: GR.done, fight: GR.fight, over: GR.over, model: GR.model, nose: GR.nose, george: GR.george ? [GR.george.hp, GR.george.o.visible] : null, dogs: GR.dogs.map((d) => [d.hp, d.o.visible]) }),
+    georgeBoss: () => ({ started: GR.started, done: GR.done, fight: GR.fight, over: GR.over, model: GR.model, nose: GR.nose, george: GR.george ? [GR.george.hp, GR.george.maxHp, GR.george.o.visible] : null, dogs: GR.dogs.map((d) => [d.hp, d.o.visible]), shot: { state: GR.shot.state, t: +GR.shot.t.toFixed(2), cool: +GR.shot.cool.toFixed(2), locked: GR.shot.locked, fired: GR.shot.fired, dodged: GR.shot.dodged, hits: GR.shot.hits } }),
     camHint: () => (T.state === 'in' ? 'taj' : B.state !== 'out' ? 'bill' : null),
     debug: {
       topic: () => ({ ...topic }), pick: (id) => pickTopic(id),

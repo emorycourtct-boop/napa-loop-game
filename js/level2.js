@@ -474,13 +474,38 @@ async function main() {
   const inWoods = (x, z) => x > woodsBox.a && x < woodsBox.b && z > woodsBox.c && z < woodsBox.d && pointInPolys(woodsOutline, x, z);
   const treeCircles = [];
   // yards: no trees inside or right around the houses, the Taj Ma"Paul" and Bill's cabin
-  const CLEAR = (W.boxes || []).map((b) => ({ x: b.x, z: b.z, r: Math.hypot(b.hx, b.hz) + (/^bill_/.test(b.house) ? 14 : 2.5) }));
+  const CLEAR = (W.boxes || []).map((b) => ({ x: b.x, z: b.z, r: Math.hypot(b.hx, b.hz) + (/^bill_/.test(b.house) ? 18 : /^taj_/.test(b.house) ? 16 : 3.5) }));
   // the school bus lane to Bill's cabin (layout bill_cabin.bus_path, world x/z): no trees where the bus drives in the crash cutscene
   const BUS_LANE = [[116.12, 2379.85], [125.06, 2390.11], [132.33, 2399.01], [133.28, 2412.98], [140.2, 2421.11], [142.19, 2423.37]];
+  // clear walkable forest trail connecting Bill's cabin and Taj Ma"Paul" (Shelly can take this trail or the road)
+  const BILL_TAJ_TRAIL = [[135, 2425], [141, 2446], [148, 2468], [154, 2490], [161, 2512]];
   const segD2 = (x, z, a, b) => { const vx = b[0] - a[0], vz = b[1] - a[1], u = Math.max(0, Math.min(1, ((x - a[0]) * vx + (z - a[1]) * vz) / (vx * vx + vz * vz))); const dx = x - a[0] - u * vx, dz = z - a[1] - u * vz; return dx * dx + dz * dz; };
   const inBusLane = (x, z) => x > 100 && x < 160 && z > 2365 && z < 2440 && BUS_LANE.some((p, i) => i > 0 && segD2(x, z, BUS_LANE[i - 1], p) < 5.5 * 5.5);
-  CLEAR.push({ x: 49.64, z: 2418.04, r: 9.05 });   // Hermit Camp v3: clear the procedural trees within ~9 m of its anchor (placement.json vegetation_overlap_note)
-  const inClearing = (x, z) => inBusLane(x, z) || CLEAR.some((c) => (x - c.x) * (x - c.x) + (z - c.z) * (z - c.z) < c.r * c.r);
+  const inBillTajTrail = (x, z) => x > 120 && x < 178 && z > 2415 && z < 2526 && BILL_TAJ_TRAIL.some((p, i) => i > 0 && segD2(x, z, BILL_TAJ_TRAIL[i - 1], p) < 6.5 * 6.5);
+  CLEAR.push({ x: 49.64, z: 2418.04, r: 10.5 });   // Hermit Camp v3: clear procedural trees around the camp
+  CLEAR.push({ x: 161.6, z: 2512.8, r: 17.5 });    // Taj Ma"Paul" front yard & George's guard/boss-fight spot: keep camera clear of pine branches
+  CLEAR.push({ x: 130.82, z: 2415.12, r: 18.0 });  // Bill's cabin yard: extra breathing room for the camera
+  const inClearing = (x, z) => inBusLane(x, z) || inBillTajTrail(x, z) || CLEAR.some((c) => (x - c.x) * (x - c.x) + (z - c.z) * (z - c.z) < c.r * c.r);
+  // subtle dirt trail ribbon on the terrain between Bill's cabin and Taj Ma"Paul"
+  {
+    const pts = [];
+    for (let i = 0; i < BILL_TAJ_TRAIL.length - 1; i++) {
+      const a = BILL_TAJ_TRAIL[i], b = BILL_TAJ_TRAIL[i + 1], steps = 10;
+      for (let s = 0; s < steps; s++) { const u = s / steps; pts.push([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]); }
+    }
+    pts.push(BILL_TAJ_TRAIL[BILL_TAJ_TRAIL.length - 1]);
+    const pos = [], idx = [], hw = 1.9;
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i], p0 = pts[Math.max(0, i - 1)], p1 = pts[Math.min(pts.length - 1, i + 1)];
+      const dx = p1[0] - p0[0], dz = p1[1] - p0[1], l = Math.hypot(dx, dz) || 1, nx = -dz / l, nz = dx / l;
+      const lx = p[0] + nx * hw, lz = p[1] + nz * hw, rx = p[0] - nx * hw, rz = p[1] - nz * hw;
+      pos.push(lx, groundAt(lx, lz) + 0.08, lz, rx, groundAt(rx, rz) + 0.08, rz);
+      if (i > 0) { const v = i * 2; idx.push(v - 2, v - 1, v, v - 1, v + 1, v); }
+    }
+    const tg = new THREE.BufferGeometry(); tg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); tg.setIndex(idx); tg.computeVertexNormals();
+    const tm = new THREE.Mesh(tg, new THREE.MeshLambertMaterial({ color: 0x7c6346, polygonOffset: true, polygonOffsetFactor: -1 }));
+    tm.receiveShadow = true; scene.add(tm);
+  }
   function rebuildTrees(px, pz) {
     const near = [];
     for (const t of W.tiles) {
@@ -498,6 +523,8 @@ async function main() {
     for (const [dd, i, d] of near) {
       const ti = d[i] | 0, x = d[i + 1], z = d[i + 2];
       if (counts[ti] >= TREE_CAP || inWoods(x, z) || inClearing(x, z)) continue;
+      const th = (((Math.round(x * 7) * 73856093) ^ (Math.round(z * 7) * 19349663)) >>> 0) % 100;
+      if (x > 30 && x < 230 && z > 2380 && z < 2560 && th < 38) continue;   // spread pine trees out around Bill's, hermit camp & Taj
       const s = d[i + 4];
       _p.set(x, groundAt(x, z) - 0.1, z); _q.setFromAxisAngle(_Y, d[i + 3]); _s.setScalar(s);
       const base = new THREE.Matrix4().compose(_p, _q, _s);
@@ -562,7 +589,21 @@ async function main() {
   // ---------- Hermit Camp v3 (Alicia's glamping camp, west in the woods) ----------
   // placement.json: model origin = anchor [49.64, -66.38, 2418.04] (tent centre, y=0 = anchor height), rotY 1.2216.
   // fire_light empty (local 4.0, 1.465, 6.0) = world [56.646, -64.915, 2416.334]: warm flickering campfire light, only on when near.
-  const HERMIT = { anchor: [49.64, -66.38, 2418.04], rotY: 1.2216, state: null, obj: null };
+  const HERMIT = { anchor: [49.64, -66.38, 2418.04], rotY: 1.2216, state: null, obj: null, spots: null };
+  function hermitSpots() {
+    if (HERMIT.spots) return HERMIT.spots;
+    const localToWorld = (lx, ly, lz) => {
+      const c = Math.cos(HERMIT.rotY), s = Math.sin(HERMIT.rotY);
+      return [HERMIT.anchor[0] + lx * c + lz * s, HERMIT.anchor[1] + ly, HERMIT.anchor[2] - lx * s + lz * c];
+    };
+    if (HERMIT.obj) {
+      HERMIT.obj.updateMatrixWorld(true);
+      const getW = (name, fb) => { const o = HERMIT.obj.getObjectByName(name); if (o) { const v = o.getWorldPosition(new THREE.Vector3()); return [v.x, v.y, v.z]; } return localToWorld(...fb); };
+      HERMIT.spots = { alicia: getW('alicia_spot', [1.75, 0.34, 4.45]), talk: getW('alicia_talk_spot', [0.7, -0.07, 5.5]), cam: getW('cutscene_camera_hint', [-1.2, 0.38, 7.4]) };
+      return HERMIT.spots;
+    }
+    return { alicia: localToWorld(1.75, 0.34, 4.45), talk: localToWorld(0.7, -0.07, 5.5), cam: localToWorld(-1.2, 0.38, 7.4) };
+  }
   const hermitFire = new THREE.PointLight(0xff8a30, 0, 14, 1.6); hermitFire.position.set(56.646, -64.915, 2416.334); scene.add(hermitFire);
   let hermitT = 0;
   function streamHermit(x, z) {
@@ -852,6 +893,9 @@ async function main() {
   // ---------- minimap ----------
   const mm = $('minimap'), mctx = mm.getContext('2d');
   function drawMinimap() {
+    const hideMap = !!(back && back.inScene());
+    mm.style.display = hideMap ? 'none' : '';
+    if (hideMap) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1), w = Math.round(mm.clientWidth * dpr) || 1, h = Math.round(mm.clientHeight * dpr) || 1;
     if (mm.width !== w || mm.height !== h) { mm.width = w; mm.height = h; }
     const k = (w / 2) / 95;   // 95 m from the middle to the edge
@@ -1663,6 +1707,7 @@ async function main() {
   function applyChaseEnd() {
     if (story.chaseEndDone) return;
     story.chaseEndDone = true;
+    if (say.stop) say.stop();
     hero.place(CHASE_END_SHELLY.x, CHASE_END_SHELLY.z, CHASE_END_SHELLY.yaw); heroToGround(); camYaw = CHASE_END_SHELLY.yaw; camInit = false;
     fourHands.x = FH_WINDED.x; fourHands.z = FH_WINDED.z; fourHands.yaw = FH_WINDED.yaw; fourHands.tired = true;   // left behind, bent over and winded
     if (fhRun) fhRun.stop(); if (fhIdle) fhIdle.reset().play();
@@ -1672,6 +1717,7 @@ async function main() {
   function applySunrise(r) {
     if (story.sunriseDone) return;
     story.sunriseDone = true;
+    if (say.stop) say.stop();
     hero.place(SUNRISE_SHELLY.x, SUNRISE_SHELLY.z, SUNRISE_SHELLY.yaw); heroToGround(); camYaw = SUNRISE_SHELLY.yaw; camInit = false;
     setMorning(r && r.endLook);
     // Sunrise v4 (Dec 19): Shelly throws the flashlight away at the end (onEnd.flashlight held:false, thrown:true), also when skipped
@@ -1682,6 +1728,7 @@ async function main() {
   function startChaseEnd() {
     if (story.chaseEndStarted) return;
     story.chaseEndStarted = true;
+    if (say.stop) say.stop();
     chase.active = false; chase.ended = true; story.stage = 'chaseEnd';
     document.body.classList.add('ghchase');   // Dec 20: controls stay hidden through out-of-breath + sunrise; normal control only after the sun comes up
     story.part2 = true; streamHouses(hero.x, hero.z); streamCars(hero.x, hero.z);   // Part 2 houses/cars load while the two scenes play
@@ -1813,8 +1860,8 @@ async function main() {
     '#bossBar.hurt i { background: #fff; }',
     '#btnDodge { display: none; width: 21vmin; height: 21vmin; max-width: 110px; max-height: 110px; min-width: 72px; min-height: 72px; border-radius: 50%; background: rgba(40,120,220,.6); border: 3px solid rgba(255,255,255,.75); color: #fff; font-weight: 900; font-size: 15px; margin-bottom: 4px; touch-action: none; }',
     '#btnDodge:active { background: rgba(80,160,255,.85); transform: scale(.94); }',
-    'body.level2.foot.fight.elmo #btnDodge { display: block; }',
-    'body.level2.foot.fight.elmo #btnSprint { display: none; }',
+    'body.level2.foot.fight.elmo #btnDodge, body.level2.foot.george #btnDodge { display: block; }',
+    'body.level2.foot.fight.elmo #btnSprint, body.level2.foot.george #btnSprint { display: none; }',
     'body.level2.foot.fight #btnAction.show.bossAct { display: block !important; }',
   ].join('\n'); document.head.appendChild(st); }
 
@@ -1927,6 +1974,7 @@ async function main() {
     return true;
   }
   function bossDodge() {
+    if (back && back.inDogFight && back.inDogFight()) { if (back.georgeDodge) back.georgeDodge(input.move); return; }
     if (!boss.active || boss.asleep || hero.dead || mode !== 'foot' || boss.dodgeCool > 0) return;
     const mv = input.move || { x: 0, y: 0, len: 0 };
     let dx, dz;
@@ -2188,6 +2236,7 @@ async function main() {
     onToken(id) {                                                       // the counter appears only after the first token
       story.tokens[id] = true; const n = Object.keys(story.tokens).length;
       tokenHud.textContent = 'TOKENS ' + n + '/5'; tokenHud.classList.add('show');
+      if (story.missingTokensMarked) setObjective(n >= 5 ? 'Return to Uncle Paul inside the Taj Ma"Paul"' : 'Find all 5 tokens (' + n + '/5) from the houses on the road');
     },
   });
 
@@ -2200,10 +2249,10 @@ async function main() {
     mode: () => mode,
     allowed: () => !!story.part2,
     busy: () => cutscenePlaying() || deadT >= 0 || !!cur || (boss.active && !boss.asleep),
-    onToken(id) { story.tokens[id] = true; const n = Object.keys(story.tokens).length; tokenHud.textContent = 'TOKENS ' + n + '/5'; tokenHud.classList.add('show'); },
+    onToken(id) { story.tokens[id] = true; const n = Object.keys(story.tokens).length; tokenHud.textContent = 'TOKENS ' + n + '/5'; tokenHud.classList.add('show'); if (story.missingTokensMarked) setObjective(n >= 5 ? 'Return to Uncle Paul inside the Taj Ma"Paul"' : 'Find all 5 tokens (' + n + '/5) from the houses on the road'); },
   });
 
-  const roadToken = (id) => { story.tokens[id] = true; const n = Object.keys(story.tokens).length; tokenHud.textContent = 'TOKENS ' + n + '/5'; tokenHud.classList.add('show'); };
+  const roadToken = (id) => { story.tokens[id] = true; const n = Object.keys(story.tokens).length; tokenHud.textContent = 'TOKENS ' + n + '/5'; tokenHud.classList.add('show'); if (story.missingTokensMarked) setObjective(n >= 5 ? 'Return to Uncle Paul inside the Taj Ma"Paul"' : 'Find all 5 tokens (' + n + '/5) from the houses on the road'); };
   // ---------- road house 3: Chuck, "Shopping List" (js/chuck.js) ----------
   const chuck = createChuck({
     scene, loader, BASE, hero, say, sfx, shake, groundAt, camera, canvas,
@@ -2410,7 +2459,7 @@ async function main() {
     mode: () => mode, simT: () => simT, cutscenePlaying, fourHands: () => fourHands, alicia: () => alicia, boss: () => boss,
     busResult: () => bus.result, billDoor: () => BILL_DOOR,
     meanwhileHide: () => [hero.group, fourHands.group, alicia.group, ...keptCrashCopies(), ...billObjs(), boss.postElmo && boss.postElmo.object].filter(Boolean),
-    hideGameElmo: () => { for (const o of [boss.postElmo && boss.postElmo.object, boss.human, boss.meat]) if (o) o.visible = false; }, tajMarker: (n) => tajMarker(n, null), hermitAnchor: () => HERMIT.anchor,
+    hideGameElmo: () => { for (const o of [boss.postElmo && boss.postElmo.object, boss.human, boss.meat]) if (o) o.visible = false; }, tajMarker: (n) => tajMarker(n, null), hermitAnchor: () => HERMIT.anchor, hermitSpots,
     hasLine: (k) => !!LINES[k], hitEnemy, killHero, shake: (v) => shake.add(v), camYaw: () => camYaw,
     setCamYaw: (y) => { camYaw = y; }, camReset: () => { camInit = false; }, setObjective: (t) => setObjective(t),
     startPeptidesTalk: () => { story.stage = 'talking'; story.talkStep = 0; story.talkT = 0; say(TALK[0]); if (railsOn) setObjective(OBJ_M2); },
@@ -2488,7 +2537,18 @@ async function main() {
     dom.step(dt);
     stepHermit(dt);
     stepPostElmo(dt);
-    if (alicia.mixer) { alicia.mixer.update(dt); alicia.group.position.set(alicia.x, groundAt(alicia.x, alicia.z), alicia.z); alicia.group.rotation.y = alicia.yaw; if (story.sunriseDone) alicia.group.visible = false; }   // Dec 20: Alicia leaves once the sun is up
+    if (alicia.mixer) {
+      alicia.mixer.update(dt);
+      if (story.sunriseDone) {
+        const hs = hermitSpots();
+        alicia.x = hs.alicia[0]; alicia.z = hs.alicia[2];
+        const ay = Math.hypot(hero.x - alicia.x, hero.z - alicia.z) < 16 ? Math.atan2(hero.x - alicia.x, hero.z - alicia.z) : Math.atan2(hs.talk[0] - alicia.x, hs.talk[2] - alicia.z);
+        alicia.yaw = ay;
+        alicia.group.visible = !cutscenePlaying();
+      }
+      alicia.group.position.set(alicia.x, groundAt(alicia.x, alicia.z), alicia.z);
+      alicia.group.rotation.y = alicia.yaw;
+    }
     // flashlight beam
     if (story.hasLight && story.lightOn !== false && mode === 'foot' && !mary.locked() && !chuck.locked() && !mort.locked() && !dom.locked()) {
       heldLight.intensity = 60;
@@ -2663,7 +2723,7 @@ async function main() {
     stepSpotCam(dt);
     if (chaseCutCam) { const c = chaseCutCam; camera.position.set(c[0], c[1], c[2]); camera.lookAt(c[3], c[4], c[5]); return; }
     if (camOverride) { camera.position.set(camOverride[0], camOverride[1], camOverride[2]); camera.lookAt(camOverride[3], camOverride[4], camOverride[5]); return; }
-    const mc = mode === 'foot' && (mary.camShot() || jim.camShot() || chuck.camShot() || mort.camShot() || dom.camShot());   // Mary's takeout window: look in over Shelly's shoulder
+    const mc = mode === 'foot' && ((back && back.hermitCam && back.hermitCam()) || mary.camShot() || jim.camShot() || chuck.camShot() || mort.camShot() || dom.camShot());
     if (mc) { const k = Math.min(1, dt * 4); camera.position.lerp(_mcp.set(mc[0], mc[1], mc[2]), k); _mcl.lerp(_mct.set(mc[3], mc[4], mc[5]), camInit ? k : 1); camera.lookAt(_mcl); camInit = true; return; }
     const bk = back && back.inScene() && mode === 'foot' ? back.cam() : null;
     if (bk) { const k = camInit ? 1 - Math.exp(-10 * dt) : 1; camPos.set(camPos.x + (bk[0] - camPos.x) * k, camPos.y + (bk[1] - camPos.y) * k, camPos.z + (bk[2] - camPos.z) * k); camLook.set(camLook.x + (bk[3] - camLook.x) * k, camLook.y + (bk[4] - camLook.y) * k, camLook.z + (bk[5] - camLook.z) * k); camInit = true; shake.offset(shakeOff); camera.position.copy(camPos).add(shakeOff); camera.lookAt(camLook); return; }
@@ -2729,6 +2789,7 @@ async function main() {
   const speedEl = $('speedNum'), healthEl = $('healthFill'), pHealthEl = $('pHealthFill'), actionEl = $('btnAction');
   let shownAction = '';
   function hud() {
+    mm.style.display = (back && back.inScene()) ? 'none' : '';
     const bossAct = !cur && deadT < 0 && boss.active && (boss.canGrab || boss.canTakeKey);
     actionEl.classList.toggle('bossAct', bossAct);
     const want = deadT >= 0 || !started ? '' : cur ? 'EXIT CAR' : bossAct ? (boss.canGrab ? 'GRAB ICE CREAM' : 'TAKE KEY') : (!cur && (mary.actionLabel() || jim.actionLabel() || dom.actionLabel() || chuck.actionLabel() || mort.actionLabel() || l2SalvageLabel() || (back && back.actionLabel()))) ? (mary.actionLabel() || jim.actionLabel() || dom.actionLabel() || chuck.actionLabel() || mort.actionLabel() || l2SalvageLabel() || (back && back.actionLabel())) : (!cur && !interiorOn && cabinDoorNear) ? 'OPEN DOOR' : (interiorOn && nearSpot && !nearSpot.opened) ? 'OPEN' : (!hero.swimming && nearestCar()) ? 'ENTER CAR' : '';
