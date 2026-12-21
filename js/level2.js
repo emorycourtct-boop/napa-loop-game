@@ -1108,15 +1108,15 @@ async function main() {
     g.position.set(e.x + 0.6, groundAt(e.x + 0.6, e.z) + 0.1, e.z + 0.3); g.rotation.y = Math.random() * 3;
     scene.add(g); parts.push({ g, x: g.position.x, z: g.position.z, taken: false });
   }
-  function nearPart() { if (heldPart || mode !== 'foot') return null; let best = null, bd = 2.0; for (const p of parts) { if (p.taken) continue; const d = Math.hypot(hero.x - p.x, hero.z - p.z); if (d < bd) { bd = d; best = p; } } return best; }
+  function nearPart() { if (heldPart || mode !== 'foot' || (back && back.holdsLeg())) return null; let best = null, bd = 2.0; for (const p of parts) { if (p.taken) continue; const d = Math.hypot(hero.x - p.x, hero.z - p.z); if (d < bd) { bd = d; best = p; } } return best; }
   function l2SalvageLabel() { return nearPart() ? 'TAKE ARM' : ''; }
   function l2SalvageAction() {
     const p = nearPart(); if (!p) return false;
-    p.taken = true; heldPart = { g: p.g, uses: 4 };
+    p.taken = true; heldPart = { g: p.g, uses: 2, breakT: 0 };   // GGC-70: the arm breaks after 2 attacks
     const handR = hero.group.getObjectByName('hand_r');
     if (handR) { handR.add(p.g); p.g.position.set(0, 0.05, 0.05); p.g.rotation.set(Math.PI / 2, 0, 0); p.g.scale.setScalar(1 / Math.max(0.001, handR.getWorldScale(new THREE.Vector3()).x)); }
     else { hero.group.add(p.g); p.g.position.set(0.35, 1.0, 0.3); }
-    say('shelly_cp_backpack'); toast('ARM COLLECTED!  ATTACK swings or throws it', 2200);
+    say('shelly_cp_backpack'); toast('ARM COLLECTED!  ATTACK swings it (breaks after 2 hits)', 2200);
     return true;
   }
   function swingPart() {   // returns true if the part was used (so the plain punch is skipped)
@@ -1128,11 +1128,19 @@ async function main() {
       const facing = (dx * Math.sin(hero.yaw) + dz * Math.cos(hero.yaw)) / (d || 1);
       if (d < 2.8 && facing > 0.1) { hitEnemy(t.e, dx / (d || 1), dz / (d || 1)); hitAny = true; }
     }
-    heldPart.uses--;
-    if (!hitAny) { heldPart.uses--; say('shelly_cp_smell_this'); }   // thrown
-    if (heldPart.uses <= 0) { heldPart.g.removeFromParent(); heldPart = null; toast('THE ARM BROKE', 1200); }
+    if (heldPart.breakT > 0 || heldPart.uses <= 0) return true;   // already on its last swing
+    heldPart.uses--;   // GGC-70: every attack (hit or miss) costs one use; the 2nd attack breaks it
+    if (!hitAny) say('shelly_cp_smell_this');
+    if (hitAny) sfx.hit(0.8);
+    if (heldPart.uses <= 0) heldPart.breakT = 0.32;   // breaks right after the 2nd swing finishes
     return true;
   }
+  function breakPart() {   // remove the arm from Shelly's hand and go back to fists
+    if (!heldPart) return;
+    heldPart.g.removeFromParent(); heldPart.g.visible = false; heldPart = null;
+    toast('THE ARM BROKE', 1400); sfx.crash(0.4);
+  }
+  function stepPart(dt) { if (heldPart && heldPart.breakT > 0) { heldPart.breakT -= dt; if (heldPart.breakT <= 0) breakPart(); } }
   // cars hitting enemies: heavy damage
   function carHitsEnemies(v) {
     const c = v.car; if (Math.abs(c.speed) < 3) return;
@@ -1389,10 +1397,14 @@ async function main() {
       spots.push(sp);
     }
   }
+  // GGC-70 (Lenny's phone playtest): the pillows used to hand over the flashlight only in the 'arguing' stage. Shelly can walk in as soon
+  // as the sunset scene ends ('talk') or while the peptides talk is running ('talking'); then the pillows opened, said "The tactical
+  // flashlight." and gave nothing, and since the spot stays open it could never be taken again, so the chase never started.
+  const flashlightTakeable = () => !story.hasLight && (story.stage === 'talk' || story.stage === 'talking' || story.stage === 'arguing');
   function openSpot(sp) {
     sp.opened = true;
     note(sp.label);
-    if (sp.flashlight && !story.hasLight && story.stage === 'arguing') takeFlashlight();
+    if (sp.flashlight && flashlightTakeable()) takeFlashlight();
     sfx.ting ? sfx.ting(700, 0.2) : sfx.hit(0.2);
   }
   function stepSpots(dt) {
@@ -1409,6 +1421,7 @@ async function main() {
         for (const m of pillows) { m.rotation.z = -0.9 * k; m.position.y = 0.95 + 0.62 + 0.18 * k; }
       }
       if (sp.reveal) for (const m of sp.reveal) m.visible = !!sp.opened;
+      if (sp.flashlight && sp.opened && flashlightTakeable()) takeFlashlight();   // safety net: an opened pillow spot always hands over the light
       const [wx, wz] = fromLocal(sp.local[0], sp.local[1]);
       const d = Math.hypot(hero.x - wx, hero.z - wz);
       if (d < 1.5 && !sp.opened && d < bd) { bd = d; nearSpot = sp; }   // nearest spot that is still closed
@@ -1495,7 +1508,10 @@ async function main() {
         _cwv.copy(a).add(b).add(c).multiplyScalar(1 / 3);
         const [lx, lz] = toL(_cwv);
         const wy = _cwv.y - interior.position.y;
-        const south = lz < -2.25 && wy > 1.0, west = lx < -4.0 && wy > 1.0;
+        // GGC-70: a tall wall quad is two big triangles whose centres can sit under 1 m; fade by "is it a wall face" so no opaque half-wall is left in front of the closer camera
+        _cwn.subVectors(b, a).cross(c.clone().sub(a)).normalize();
+        const wallFace = Math.abs(_cwn.y) < 0.6;
+        const south = lz < -1.55 && (wy > 1.0 || wallFace), west = lx < -3.8 && (wy > 1.0 || wallFace);
         (south || west ? wall : rest).push(...ids);
       }
       if (!wall.length) return;
@@ -1538,11 +1554,18 @@ async function main() {
     }
     if (flashProp) flashProp.visible = false;
     stepSpots(dt);
+    // GGC-70: never stall in the cabin with the light in hand: after a few seconds Four Hands bursts in and Shelly is pushed out the door
+    if (story.stage === 'hasLight' && interiorOn && !cutscenePlaying()) {
+      story.lightInT = (story.lightInT || 0) + dt;
+      if (story.lightInT > 3.5 && !story.lightWarned) { story.lightWarned = true; note('FOUR HANDS IS COMING!  RUN OUT THE DOOR!'); }
+      if (story.lightInT > 8) { setInterior(false); hero.x = CABIN_DOOR[0]; hero.z = CABIN_DOOR[1] - 1.2; heroToGround(); }
+    }
   }
   function takeFlashlight() {
     story.hasLight = true; if (flashProp) flashProp.visible = false;
     if (heldModel) heldModel.visible = true;
-    story.stage = 'hasLight';
+    story.stage = 'hasLight'; story.lightInT = 0;   // the talk / argument loops stop with the stage change
+    setObjective('Get out of the cabin! Four Hands is coming');
     sfx.ting ? sfx.ting(900, 0.3) : sfx.hit(0.3);
   }
 
@@ -1551,7 +1574,7 @@ async function main() {
   const FH_RUN = 5.3;
   let fhRun = null, fhIdle = null;
   function startChase() {
-    chase.active = true; story.stage = 'chase';
+    chase.active = true; story.stage = 'chase'; setObjective(OBJ_TAJ);
     standFourHands();
     chase.lastX = hero.x; chase.lastZ = hero.z; chase.walked = 0;
     story.chaseLineT = 0.2; story.chaseLineI = 0; story.shitBagSaid = false;
@@ -2383,7 +2406,9 @@ async function main() {
   back = createBackHalf({
     scene, world, loader: gltfLoader(), BASE, hero, say, sfx, toast, story, groundAt, camera, enemies, moose,
     mode: () => mode, simT: () => simT, cutscenePlaying, fourHands: () => fourHands, alicia: () => alicia, boss: () => boss,
-    busResult: () => bus.result, billDoor: () => BILL_DOOR, tajMarker: (n) => tajMarker(n, null), hermitAnchor: () => HERMIT.anchor,
+    busResult: () => bus.result, billDoor: () => BILL_DOOR,
+    meanwhileHide: () => [hero.group, fourHands.group, alicia.group, ...keptCrashCopies(), ...billObjs(), boss.postElmo && boss.postElmo.object].filter(Boolean),
+    hideGameElmo: () => { for (const o of [boss.postElmo && boss.postElmo.object, boss.human, boss.meat]) if (o) o.visible = false; }, tajMarker: (n) => tajMarker(n, null), hermitAnchor: () => HERMIT.anchor,
     hasLine: (k) => !!LINES[k], hitEnemy, killHero, shake: (v) => shake.add(v), camYaw: () => camYaw,
     setCamYaw: (y) => { camYaw = y; }, camReset: () => { camInit = false; },
     startPeptidesTalk: () => { story.stage = 'talking'; story.talkStep = 0; story.talkT = 0; say(TALK[0]); if (railsOn) setObjective(OBJ_M2); },
@@ -2448,6 +2473,7 @@ async function main() {
     // sunset trigger: moose beaten, Shelly close to the cabin
     if (story.stage === 'toCabin' && !story.sunsetStarted && Math.hypot(hero.x - SUNSET_TRIGGER.x, hero.z - SUNSET_TRIGGER.z) < SUNSET_TRIGGER.reach) startSunset();
     stepTalk(dt);
+    stepPart(dt);
     stepCabin(dt);
     stepChase(dt);
     stepPart2(dt);
@@ -2628,6 +2654,7 @@ async function main() {
     spotCamK += (want - spotCamK) * (1 - Math.exp(-(want ? 3.5 : 2.2) * dt));
     if (!interiorOn) spotCamK = 0;
   }
+  const CAB_CAM = { off: [-1.5, -1.9], h: 5.4, follow: 0.8 };   // inside Four Hands' cabin: camera offset from the look point (cabin-local x, z), height above the floor
   const _sv = new THREE.Vector3(), _sl = new THREE.Vector3();
   const _mcp = new THREE.Vector3(), _mcl = new THREE.Vector3(), _mct = new THREE.Vector3();
   function updateCamera(dt) {
@@ -2657,9 +2684,14 @@ async function main() {
       // Dec 20 (Lenny's phone playtest): fixed overhead room view. The camera sits high above the south-west corner outside the
       // room and looks down into it, so the whole cabin, every spot and Shelly are on screen at once and nothing is clamped
       // against a wall. The two walls between the camera and the room fade out while inside (see stepCabinWalls).
-      const [fcx, fcz] = fromLocal(-6.6, -7.4);
-      cx = fcx; cz = fcz; cy = interior.position.y + INTERIOR_FLOOR_Y + 7.2;
-      const [flx, flz] = fromLocal(-0.1, -0.45); lx = flx; lz = flz; ly = interior.position.y + INTERIOR_FLOOR_Y + 0.6;
+      // GGC-70 (Lenny's phone playtest: Four Hands' cabin camera too far back): same south-west overhead angle, but pulled in to about half
+      // the distance and following Shelly, so he and the room read clearly on a phone. Look-at leans mostly on Shelly, a little on the room centre.
+      const [hlx, hlz] = toLocal(hero.x, hero.z);
+      const clx0 = Math.max(-3.6, Math.min(3.6, hlx)) * CAB_CAM.follow + -0.1 * (1 - CAB_CAM.follow), clz0 = Math.max(-1.8, Math.min(1.2, hlz)) * CAB_CAM.follow + -0.45 * (1 - CAB_CAM.follow);
+      const bl = Math.max(0, Math.min(1, (hlx - 1.2) / 1.2));   // in the bedroom the partition wall (local x 2.1) would block a south-west view: slide the camera over the room
+      const [fcx, fcz] = fromLocal(clx0 + CAB_CAM.off[0] * (1 - bl) + -0.4 * bl, clz0 + CAB_CAM.off[1]);
+      cx = fcx; cz = fcz; cy = interior.position.y + INTERIOR_FLOOR_Y + CAB_CAM.h;
+      const [flx, flz] = fromLocal(clx0, clz0); lx = flx; lz = flz; ly = interior.position.y + INTERIOR_FLOOR_Y + 0.6;
     }
     if (false && inCabin) {
       // Inside the cabin (Lenny's phone test: camera too tight). The room is only about 3.4 m deep, so instead of letting the
@@ -2749,6 +2781,7 @@ async function main() {
       canGrab: boss.canGrab, canTakeKey: boss.canTakeKey, meatLoaded: !!boss.meat, meatVisible: !!(boss.meat && boss.meat.visible), humanVisible: !!(boss.human && boss.human.visible), bottles: boss.bottles.length,
       x: +boss.x.toFixed(2), z: +boss.z.toFixed(2), yaw: +boss.yaw.toFixed(3), ground: +groundAt(boss.x, boss.z).toFixed(2), fridge: boss.fridge && { x: +boss.fridge.x.toFixed(2), y: +boss.fridge.y.toFixed(2), z: +boss.fridge.z.toFixed(2) },
       music: boss.music ? { paused: boss.music.paused, loop: boss.music.loop } : null, objective: ($('objective') || {}).textContent, stage: story.stage, objectiveId: story.objectiveId, heroHP: hero.health, dead: hero.dead }),
+    partDbg: { drop: (x, z) => dropBodyPart({ x, z }), held: () => (heldPart ? { uses: heldPart.uses, breakT: +heldPart.breakT.toFixed(2), inHand: !!heldPart.g.parent } : null), label: () => l2SalvageLabel() },
     elmoDbg: { punch: () => heroPunch(), action: () => action(), dodge: () => bossDodge(), setHP: (v) => { boss.hp = v; }, cool: (v) => { boss.cool = v; }, respawn: () => { killHero(); }, invuln: (v) => { boss.invuln = v; } },
     busCrash: () => ({ stage: story.stage, started: !!story.busCrashStarted, done: !!story.busCrashDone, skipped: bus.result ? !!bus.result.skipped : null, endState: bus.result ? !!bus.result.endState : null, action: bus.result && bus.result.action, player: bus.result && bus.result.player, npcs: bus.result && bus.result.npcs, busPos: bus.result && bus.result.bus, adopted: bus.result && bus.result.adopted ? Object.keys(bus.result.adopted) : null, elmo: bus.elmo && { x: +bus.elmo.object.position.x.toFixed(2), y: +bus.elmo.object.position.y.toFixed(2), z: +bus.elmo.object.position.z.toFixed(2), vis: bus.elmo.object.visible, ground: +groundAt(bus.elmo.object.position.x, bus.elmo.object.position.z).toFixed(2) }, billVisible: billObjs().map((o) => o.visible), smoke: cutsceneSmoke(), boxes: world.boxes.filter((b) => /^bill_|^bus$/.test(b.house || '')).map((b) => b.house) }), startBusCrash, cs: { state: cutsceneState, skip: skipCutscene, freeze: freezeCutscene, play: (id, opts) => playCutscene(id, () => {}, opts || { anchor: { x: 0, y: 0, z: 0, yaw: 0 } }), georgeDogsDefeated: () => startTajStairsChase() }, georgeDogsDefeated: () => startTajStairsChase(), tajChase: () => ({ started: tajChase.started, done: tajChase.done, skipped: tajChase.result ? !!tajChase.result.skipped : null, adopted: tajChase.result && tajChase.result.adopted ? Object.keys(tajChase.result.adopted) : null, inside: !!tajChase.inside, tod: story.timeOfDay, checkpoint: story.checkpoint || null, stage: story.stage, hero: [+hero.x.toFixed(3), +hero.group.position.y.toFixed(3), +hero.z.toFixed(3), +hero.yaw.toFixed(3)], george: tajChase.george ? { vis: tajChase.george.visible, p: tajChase.george.position.toArray().map((v) => +v.toFixed(3)), meshes: (() => { let c = 0; tajChase.george.traverse((o) => { if (o.isSkinnedMesh) c++; }); return c; })(), noseShown: (() => { const n = tajChase.george.getObjectByName('george_nose_attached'); return n ? n.visible : null; })() } : null, cam: camera.position.toArray().map((v) => +v.toFixed(2)), voidVis: TAJ && TAJ.obj && TAJ.obj.getObjectByName('interior_void') ? TAJ.obj.getObjectByName('interior_void').visible : null, tajVis: TAJ && TAJ.obj ? TAJ.obj.visible : null, fade: (() => { const f = document.getElementById('l2Fade'); return f ? getComputedStyle(f).opacity : null; })(), heroVis: hero.group.visible, tajLoaded: TAJ ? TAJ.state : null, markers: { fd: tajMarker('front_door_interact', null), entry: tajMarker('interior_entry', null), npc: tajMarker('george_npc_spot', null) } }), busGroundY,
     roadEnemies: () => roadEnemies.map((e) => ({ id: e.id, x: +e.x.toFixed(2), z: +e.z.toFixed(2), home: e.home, y: e.group ? +e.group.position.y.toFixed(2) : null, ground: +groundAt(e.x, e.z).toFixed(2), vis: !!(e.group && e.group.visible), loaded: !!e.group, state: e.state, hp: e.hp, homeD: +Math.hypot(e.home[0] - e.x, e.home[1] - e.z).toFixed(2) })), roadBusy,

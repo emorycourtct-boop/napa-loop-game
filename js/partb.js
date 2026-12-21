@@ -771,7 +771,7 @@ export function installPartB(A) {
     if (suctionT > 0) { suctionT -= dt; if (suctionT <= 0 && defeatT <= 0) for (const m of suction) m.visible = false; }
     if (stunT > 0) stunT -= dt;
     lineT -= dt;
-    if (lineT <= 0 && defeatT <= 0) { lineI = lineI % 8 + 1; say('christine_m2_boss_0' + lineI); lineT = 11; }
+    if (lineT <= 0 && defeatT <= 0) { lineI = lineI % 9 + 1; say('christine_m2_boss_0' + lineI); lineT = 11; }
 
     // defeat sequence: drain_defeat clip, origin on the suck_point
     if (defeatT > 0) {

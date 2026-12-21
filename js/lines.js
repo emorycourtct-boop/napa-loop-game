@@ -181,6 +181,7 @@ export const LINES = {
   christine_m2_boss_06: { speaker: 'CHRISTINE', text: "Gavin's going to turn out just like you. I've started praying against it.", file: 'audio/voice/level-1/christine_m2_boss_06.mp3', audio: 'auto' },
   christine_m2_boss_07: { speaker: 'CHRISTINE', text: "Swim faster, Michael. Oh, you can't. You never could.", file: 'audio/voice/level-1/christine_m2_boss_07.mp3', audio: 'auto' },
   christine_m2_boss_08: { speaker: 'CHRISTINE', text: 'Come give Mommy a hug.', file: 'audio/voice/level-1/christine_m2_boss_08.mp3', audio: 'auto' },
+  christine_m2_boss_09: { speaker: 'CHRISTINE', text: 'Why do you always leave the room when your friends call you?', file: 'audio/voice/level-1/christine_m2_boss_09.mp3', audio: 'auto' },
   christine_m2_defeat: { speaker: 'CHRISTINE', text: 'WHO SHIT IN MY PANTS!?', file: 'audio/voice/level-1/christine_m2_defeat.mp3', audio: false },
   // Level 1 clubhouse enemies (FINAL, approved by Lenny Dec 16, 2026)
   enemy_m2_walt_01: { speaker: 'WALT', text: "I fought in a war! I don't remember which one!", file: 'audio/voice/level-1/enemy_m2_walt_01.mp3', audio: 'auto' },

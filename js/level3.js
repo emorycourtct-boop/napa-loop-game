@@ -191,6 +191,59 @@ async function main() {
   const placedCount = () => TOKENS.filter((t) => t.done).length;
   const log = [];
 
+
+  // ---------- Final Level background music (Lenny's final_level_bgm.mp3) ----------
+  // Quiet bed under the whole Final Level: no loop, ends when the track ends or the moment the End Credits start (whichever is first).
+  // preload 'none' + created only when the level starts, so it never adds to the page's first load. Locked off for good once the credits begin.
+  const BGM_VOL = 0.19, BGM_DUCK = 0.10;
+  const bgm = { el: null, wanted: false, locked: false, ended: false, armed: false, ducked: false, volTimer: 0 };
+  const bgmGesture = () => { if (bgm.wanted && !bgm.locked && !bgm.ended) bgmPlay(); };
+  const BGM_EVS = ['pointerdown', 'touchstart', 'touchend', 'keydown'];
+  function bgmArm() { if (bgm.armed) return; bgm.armed = true; for (const ev of BGM_EVS) window.addEventListener(ev, bgmGesture, { passive: true, capture: true }); }
+  function bgmDisarm() { if (!bgm.armed) return; bgm.armed = false; for (const ev of BGM_EVS) window.removeEventListener(ev, bgmGesture, { capture: true }); }
+  function bgmSpeaking() {
+    if (voiceAudio && !voiceAudio.paused && !voiceAudio.ended) return true;
+    const cs = $('csSub'); if (cs && cs.textContent.trim() && cs.offsetParent !== null && getComputedStyle(cs).visibility !== 'hidden' && +getComputedStyle(cs).opacity > 0.05) return true;
+    return false;
+  }
+  function bgmTargetVol() { return bgmSpeaking() ? BGM_DUCK : BGM_VOL; }
+  function bgmTickVol() {   // gentle glide between full bed volume and the ducked level while someone is talking
+    const a = bgm.el; if (!a) return; const t = bgmTargetVol();
+    if (Math.abs(a.volume - t) < 0.006) { a.volume = t; return; }
+    a.volume = Math.max(0, Math.min(1, a.volume + (t > a.volume ? 0.012 : -0.018)));
+  }
+  function bgmPlay() {
+    if (!bgm.wanted || bgm.locked || bgm.ended || stage === 'credits' || !sfx.on) return;
+    const a = bgm.el; if (!a) return;
+    a.muted = false;
+    let pr; try { pr = a.play(); } catch (e) { pr = null; }
+    if (pr && pr.then) pr.then(() => { bgmDisarm(); }).catch(() => { if (bgm.wanted && !bgm.locked && !bgm.ended && stage !== 'credits') bgmArm(); });   // autoplay blocked: start on the next tap
+  }
+  function bgmStart() {
+    if (bgm.locked || bgm.ended || stage === 'credits') return;
+    if (!bgm.el) {
+      const a = new Audio(); a.preload = 'none'; a.loop = false; a.src = 'audio/music/final_level_bgm.mp3'; a.volume = BGM_VOL;
+      a.addEventListener('ended', () => { bgm.ended = true; bgmDisarm(); });
+      bgm.el = a; bgm.volTimer = setInterval(bgmTickVol, 50);
+    }
+    bgm.wanted = true;
+    bgmPlay();
+  }
+  function bgmSetMuted(m) {
+    if (bgm.locked || !bgm.el) return;
+    if (m) { try { bgm.el.muted = true; bgm.el.pause(); } catch (e) {} bgmDisarm(); }
+    else if (!bgm.ended && stage !== 'credits') { bgm.el.muted = false; bgmPlay(); }
+  }
+  function bgmStop(lock) {   // pause + rewind + drop the retry listeners; lock = never start again (credits / exit)
+    if (lock) bgm.locked = true;
+    bgm.wanted = false; bgmDisarm();
+    clearInterval(bgm.volTimer); bgm.volTimer = 0;
+    if (bgm.el) { try { bgm.el.pause(); bgm.el.currentTime = 0; } catch (e) {} }
+  }
+  const bgmVis = () => { if (document.hidden) { if (bgm.el && !bgm.el.paused) bgm.el.pause(); } else if (bgm.wanted && !bgm.locked) bgmPlay(); };
+  document.addEventListener('visibilitychange', bgmVis);
+  addEventListener('pagehide', () => bgmStop(true));
+
   // ---------- words ----------
   let voiceAudio = null;
   async function speak(key) {
@@ -368,7 +421,7 @@ async function main() {
     });
   }
   async function endGame() {
-    stage = 'credits'; document.body.classList.remove('cine'); cine = null; setObjective('');
+    stage = 'credits'; bgmStop(true); document.body.classList.remove('cine'); cine = null; setObjective('');   // Final Level music stops (and is locked off) before the credits music is created
     for (const id of ['l3Tokens', 'l3Arrow']) $(id).classList.remove('on');
     $('subtitle').classList.remove('show');
     const sp = Number(params.get('creditsSpeed')) || 1;
@@ -380,7 +433,7 @@ async function main() {
   }
 
   // sound button (top right): one switch for voices, effects and the credits music
-  function setSound(on) { sfx.on = !!on; const b = $('btnSound'); if (b) b.innerHTML = sfx.on ? '&#128266;' : '&#128263;'; if (!sfx.on && voiceAudio) { try { voiceAudio.pause(); } catch (e) {} } if (creditsRef) creditsRef.setMuted(!sfx.on); }
+  function setSound(on) { sfx.on = !!on; const b = $('btnSound'); if (b) b.innerHTML = sfx.on ? '&#128266;' : '&#128263;'; if (!sfx.on && voiceAudio) { try { voiceAudio.pause(); } catch (e) {} } if (creditsRef) creditsRef.setMuted(!sfx.on); bgmSetMuted(!sfx.on); }
   { const b = $('btnSound'); if (b) b.addEventListener('click', () => { setSound(!sfx.on); if (sfx.on) sfx.unlock(); }); }
 
   // ---------- frame loop ----------
@@ -459,7 +512,7 @@ async function main() {
   // ---------- test hook ----------
   const game = {
     level: 'level-3', scene, camera, renderer, hero, THREE,
-    state: () => ({ stage, locked, started, tokens: placedCount(), done: TOKENS.map((t) => t.done), pos: [+P.x.toFixed(2), +P.y.toFixed(2), +P.z.toFixed(2)], yaw: +hero.yaw.toFixed(2), camYaw: +camYaw.toFixed(2), action: (currentAction() || {}).label || null, subtitle: $('subtitle').dataset.key || '', lines: log.slice(), finale: finaleKind, objective: $('objective').textContent, arrow: arrow.classList.contains('on') ? arrow.lastElementChild.textContent : null, door: doorPivot ? +doorPivot.rotation.y.toFixed(2) : null, gavin: [+gavin.root.position.x.toFixed(2), +gavin.root.position.z.toFixed(2), gavin.root.visible], destiny: [+destiny.root.position.x.toFixed(2), +destiny.root.position.z.toFixed(2), destiny.root.visible], credits: creditsRef ? creditsRef.state() : null }),
+    state: () => ({ stage, locked, started, tokens: placedCount(), done: TOKENS.map((t) => t.done), pos: [+P.x.toFixed(2), +P.y.toFixed(2), +P.z.toFixed(2)], yaw: +hero.yaw.toFixed(2), camYaw: +camYaw.toFixed(2), action: (currentAction() || {}).label || null, subtitle: $('subtitle').dataset.key || '', lines: log.slice(), finale: finaleKind, objective: $('objective').textContent, arrow: arrow.classList.contains('on') ? arrow.lastElementChild.textContent : null, door: doorPivot ? +doorPivot.rotation.y.toFixed(2) : null, gavin: [+gavin.root.position.x.toFixed(2), +gavin.root.position.z.toFixed(2), gavin.root.visible], destiny: [+destiny.root.position.x.toFixed(2), +destiny.root.position.z.toFixed(2), destiny.root.visible], credits: creditsRef ? creditsRef.state() : null, bgm: bgm.el ? { src: bgm.el.src.split('/').slice(-2).join('/'), paused: bgm.el.paused, currentTime: +bgm.el.currentTime.toFixed(2), loop: bgm.el.loop, muted: bgm.el.muted, volume: +bgm.el.volume.toFixed(3), ended: bgm.el.ended, locked: bgm.locked, pendingGesture: bgm.armed, preload: bgm.el.preload } : { created: false, locked: bgm.locked } }),
     force(x, y, run = false) { forced = (x === null || x === undefined) ? null : { x, y, len: Math.min(1, Math.hypot(x, y)) }; sprint.on = !!run; },
     debugCam: null,
     setCamYaw(y) { camYaw = y; }, teleport(x, y, z, yaw = hero.yaw) { placeHero(x, y, z, yaw); },
@@ -475,6 +528,7 @@ async function main() {
     camYaw = SPAWN.yaw; hero.yaw = SPAWN.yaw; camera.userData.d = camDist;
     const st = params.get('stage');
     if (params.get('credits') === '1') { stage = 'credits'; await endGame(); return; }
+    bgmStart();   // inside the PLAY tap, so phones allow it; otherwise it starts on the next touch
     if (st === 'tokens') { stage = 'tokens'; locked = false; $('l3Tokens').classList.add('on'); updateTokenHud(); setObjective(nextObjectiveText()); return; }
     if (st === 'finale') { for (const t of TOKENS) { t.done = true; t.model.visible = true; const mk = markers[t.index]; mk.g.visible = false; mk.fade = 9; } stage = 'finale'; locked = false; $('l3Tokens').classList.add('on'); updateTokenHud(); setObjective('All 5 tokens are placed. Go talk to Gavin on the couch.'); return; }
     runIntro();

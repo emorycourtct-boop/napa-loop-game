@@ -12,7 +12,7 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { gltfLoader, keepLod0 } from './gltf.js';
 
 const JSON_DIR = 'data/cutscenes/';
-export const CUTSCENE_IDS = ['level1_opening', 'level1_egg_roll', 'level1_christine_defeat', 'level2_moose_intro', 'level2_four_hands_sunset', 'level2_four_hands_out_of_breath', 'level2_sunrise', 'level2_bus_crash', 'level2_post_elmo', 'level2_elmo_beef_transform', 'level2_taj_stairs_chase', 'level2_four_hands_chase_caught', 'level2_paul_reveal', 'level2_paul_reveal_missing', 'level2_paul_reveal_tail', 'level2_chase_beat_1', 'level2_chase_beat_2', 'level2_chase_beat_3', 'level2_chase_beat_4', 'level2_george_nose_back', 'final_level_ending'];
+export const CUTSCENE_IDS = ['level1_opening', 'level1_egg_roll', 'level1_christine_defeat', 'level2_moose_intro', 'level2_four_hands_sunset', 'level2_four_hands_out_of_breath', 'level2_sunrise', 'level2_bus_crash', 'level2_post_elmo', 'level2_elmo_beef_transform', 'level2_taj_stairs_chase', 'level2_four_hands_chase_caught', 'level2_paul_reveal', 'level2_paul_reveal_missing', 'level2_paul_reveal_tail', 'level2_chase_beat_1', 'level2_chase_beat_2', 'level2_chase_beat_3', 'level2_chase_beat_4', 'level2_george_nose_back', 'level2_meanwhile_bills_loft', 'final_level_ending'];
 // The json files name models by their web path (web/models/...). Remaps for files the game ships under another name:
 // the Level 2 south woods ship as models/l2/woods_south.glb (0.66 MB slim copy of uncle_four_hands_woods_south_web.glb, same frame).
 const REMAP = { 'models/l2/uncle_four_hands_woods_south_web.glb': 'models/l2/woods_south.glb' };
@@ -303,9 +303,18 @@ class Run {
       const node = m.getObjectByName(h.node); if (node) rec.hideNodes.push({ node, from: h.from ?? -1e9, to: h.to ?? 1e9 });
     }
     body.add(m); rec.model = m;
+    // a vehicle prop with a seatNode (bus crash: the bus's seat_driver) remembers that seat's position in its own holder space, for riders that name it as parent
+    if (a.seatNode && a.type === 'car') {
+      const seat = m.getObjectByName(a.seatNode);
+      if (seat) { m.updateMatrixWorld(true); holder.updateMatrixWorld(true); rec.seatLocal = holder.worldToLocal(seat.getWorldPosition(new THREE.Vector3())); }
+      else if (a.seatLocalFallback) rec.seatLocal = new THREE.Vector3().fromArray(a.seatLocalFallback);
+    }
     if (a.parent) {
       const p = this.actors.get(a.parent);
       if (p && p.gameCar) { p.seatBody.add(m); m.position.copy(p.seatLocal).add(_v1.fromArray(a.seatOffset || [0, 0, 0])); rec.inCar = p; }
+      else if (p && p.seatLocal && p.body) {   // rider of a cutscene vehicle: sits in the vehicle's body so it follows every move and tilt of the vehicle
+        p.body.add(m); m.position.copy(p.seatLocal).add(_v1.fromArray(a.seatOffset || [0, 0, 0])); m.rotation.y = a.modelYaw || 0; rec.inCar = p;
+      }
     }
     set.anchor.add(holder);
     this.actors.set(a.id, rec);
@@ -549,7 +558,19 @@ class Run {
       if (space === 'car') m.copy(rec.bodyMatrix());
       else { const pp = this.poseAt(rec, t); m.compose(new THREE.Vector3().fromArray(pp.pos), new THREE.Quaternion().setFromAxisAngle(_Y, pp.yaw), new THREE.Vector3(1, 1, 1)).premultiply(rec.set.anchor.matrixWorld); }
       pos.applyMatrix4(m); tgt.applyMatrix4(m);
-    } else { pos.applyMatrix4(set.anchor.matrixWorld); tgt.applyMatrix4(set.anchor.matrixWorld); }
+    } else {
+      // cam.followActor (bus crash close-up): the keys were framed on the vehicle's authored pose; carry them to where the game really puts it (ground height, slope tilt)
+      const fr = cam.followActor && this.actors.get(cam.followActor);
+      if (fr && fr.holder && !fr.inCar) {
+        const fp = this.poseAt(fr, t); fr.holder.updateMatrixWorld(true);
+        const authored = new THREE.Matrix4().compose(_v3.fromArray(fp.pos), fp.quat ? _q1.fromArray(fp.quat) : _q1.setFromAxisAngle(_Y, fp.yaw), new THREE.Vector3(1, 1, 1))
+          .multiply(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(fp.rot[0], 0, fp.rot[2])));
+        const actual = new THREE.Matrix4().copy(set.anchor.matrixWorld).invert().multiply(fr.body.matrixWorld);
+        const carry = actual.multiply(authored.invert());
+        pos.applyMatrix4(carry); tgt.applyMatrix4(carry);
+      }
+      pos.applyMatrix4(set.anchor.matrixWorld); tgt.applyMatrix4(set.anchor.matrixWorld);
+    }
     const hh = cam.handheld || 0;
     if (hh) { pos.x += Math.sin(t * 2.3) * hh; pos.y += Math.sin(t * 3.1 + 1) * hh * 0.7; tgt.x += Math.sin(t * 1.7 + 2) * hh * 2; tgt.y += Math.sin(t * 2.1) * hh; }
     for (const e of cs.events || []) {
@@ -834,7 +855,7 @@ class Run {
     const cs = this.cs, o = { sub: null, title: null, credits: [], fade: 0, flash: 0 };
     if (cs.subtitles && cs.subtitles.enabled !== false) for (const d of cs.dialogue || []) { const s = d.subtitle || {}; if (t >= d.t + (s.showFrom || 0) && t < d.t + (s.showTo ?? d.duration)) o.sub = { speaker: d.speaker, text: s.text || '' }; }
     for (const e of cs.events || []) {
-      if (e.type === 'title') { const a = t - e.t; if (a >= 0 && a <= e.fadeIn + e.hold + e.fadeOut) o.title = { text: e.text, alpha: a < e.fadeIn ? a / e.fadeIn : a < e.fadeIn + e.hold ? 1 : 1 - (a - e.fadeIn - e.hold) / e.fadeOut }; }
+      if (e.type === 'title') { const a = t - e.t; if (a >= 0 && a <= e.fadeIn + e.hold + e.fadeOut) o.title = { text: e.text, above: !!e.aboveFade, color: (e.aboveFade && e.style && e.style.color) || '', alpha: a < e.fadeIn ? a / e.fadeIn : a < e.fadeIn + e.hold ? 1 : 1 - (a - e.fadeIn - e.hold) / e.fadeOut }; }
       if (e.type === 'flash') { const a = t - e.t; if (a >= 0) { const at = e.attack || 0.3, h = e.hold || 0, r = e.release || 0.5; o.flash = a < at ? a / at : a < at + h ? 1 : Math.max(0, 1 - (a - at - h) / r); } }
     }
     if (cs.credits && cs.credits.cards && !this.creditsCleared) for (const c of cs.credits.cards) {
@@ -852,7 +873,7 @@ class Run {
       U.lastSub = subKey; U.sub.style.display = o.sub ? 'block' : 'none';
       if (o.sub) { U.sub.textContent = ''; U.sub.style.fontSize = ''; U.sub.style.maxWidth = ''; if (this.cs.subtitles.showSpeakerName !== false) { const sm = document.createElement('small'); sm.textContent = o.sub.speaker; U.sub.appendChild(sm); } U.sub.appendChild(document.createTextNode(o.sub.text)); this.fitCreditWidth(U.sub, window.innerWidth); U.subFitW = window.innerWidth; }
     } else if (o.sub && U.subFitW !== window.innerWidth) { U.sub.style.fontSize = ''; U.sub.style.maxWidth = ''; this.fitCreditWidth(U.sub, window.innerWidth); U.subFitW = window.innerWidth; }
-    U.title.style.opacity = o.title ? o.title.alpha : 0; if (o.title && (U.title.textContent !== o.title.text || U.titleFitW !== window.innerWidth)) { U.title.textContent = o.title.text; U.title.style.fontSize = ''; U.titleFitW = window.innerWidth; if (o.title.text) this.fitCreditWidth(U.title, window.innerWidth); }
+    U.title.style.opacity = o.title ? o.title.alpha : 0; U.title.style.zIndex = o.title && o.title.above ? '5' : ''; U.title.style.color = o.title && o.title.color ? o.title.color : ''; /* GGC-74: aboveFade titles draw over the black fade layer */ if (o.title && (U.title.textContent !== o.title.text || U.titleFitW !== window.innerWidth)) { U.title.textContent = o.title.text; U.title.style.fontSize = ''; U.titleFitW = window.innerWidth; if (o.title.text) this.fitCreditWidth(U.title, window.innerWidth); }
     if (!this.skipping) U.fade.style.opacity = o.fade;
     U.flash.style.opacity = o.flash;
     // credits: px values are for an 854x480 frame; positions follow the screen height, sizes are capped so text fits a portrait phone

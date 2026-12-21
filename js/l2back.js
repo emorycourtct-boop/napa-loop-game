@@ -181,6 +181,7 @@ export function createBackHalf(ctx) {
       let m = adoptedInterior();
       if (!m) { const g = await load('bill_cabin_interior_web.glb'); m = g.scene; scene.add(placeAt(m, BILL_POS, BILL_ROT)); }
       B.interior = m; m.visible = true;
+      applyLoftEndState(m);
       for (const n of ['dishes_01_broken', 'kitchen_table_broken', 'lamp_01_broken', 'tv_broken']) { const o = m.getObjectByName(n); if (o) o.visible = false; }
       const col = m.getObjectByName('bill_cabin_interior_col'); if (col) col.visible = false;
       B.state = 'inside'; B.loft = false; boxesOff(); setBillCols('ground');
@@ -639,6 +640,62 @@ export function createBackHalf(ctx) {
     ['shelly_m4_no_nose_pitch', 'Shelly', 'I know a guy back there with two dogs and no nose. You fix that nose, Brandon has to admit you were right. On camera.'],
     ['alicia_m4_on_camera', 'Alicia', "...On camera? Take the bottle. Don't touch the dropper, you'll contaminate it. And tag me."],
   ];
+  // ---------- story step 19a: level2_meanwhile_bills_loft (cutaway to Bill's loft, GGC-74) ----------
+  // Plays once, right after Alicia's camp scene and before Shelly goes back to George. Shelly is not in it. The game's own cabin, shed, bus, interior
+  // copy, outdoor Elmo and Four Hands are hidden while it plays (the cutscene brings its own, in the post-bus smashed state).
+  // End (or skip): Shelly is back with the peptides (story step 20, nothing else changes), loft_bed_01 stays at the far wall of Bill's loft
+  // (cabin-local centre -2.54, 3.02, 0.33) with Elmo lying in it and Four Hands asleep on loft_bed_02; the outdoor Elmo is gone.
+  const M = { started: false, done: false, wait: -1, result: null, actors: [], bedShift: 0, bedMoved: false };
+  const LOFT_BED_X = -2.54;
+  function startMeanwhile() {
+    if (M.started || story.meanwhileDone) { H.locked = false; return; }
+    M.started = true; M.wait = -1;
+    const hide = ctx.meanwhileHide ? ctx.meanwhileHide() : [hero.group];
+    playCutscene('level2_meanwhile_bills_loft', onMeanwhileEnd, { anchor: { x: 0, y: 0, z: 0, yaw: 0 }, hide, chain: false, adopt: ['elmo', 'four_hands'] })
+      .catch((e) => { console.warn('meanwhile cutscene failed', e); onMeanwhileEnd(null); });
+  }
+  function onMeanwhileEnd(r) {
+    if (M.done) return; M.done = true; M.result = r; story.meanwhileDone = true;
+    story.storyStep = 20;   // back to Shelly (returning to George); inventory and objective are untouched
+    H.locked = false;
+    const ad = (r && r.adopted) || {};
+    M.actors = ['elmo', 'four_hands'].map((id) => ad[id] && ad[id].object).filter(Boolean);
+    // the cutscene lets go of the skeletons when it ends: hold the last frame of each 'perf' clip (lying in bed / asleep) with a frozen mixer, like the bus crash Elmo
+    M.mixers = [];
+    for (const [id, file] of [['elmo', 'elmo_meanwhile_perf.glb'], ['four_hands', 'four_hands_meanwhile_perf.glb']]) {
+      const rec = ad[id]; if (!rec || !rec.model) continue;
+      load(file).then((g) => {
+        const clip = g.animations.find((c) => c.name === 'perf') || g.animations[0]; if (!clip) return;
+        const mix = new THREE.AnimationMixer(rec.model); const act = mix.clipAction(clip); act.setLoop(THREE.LoopOnce, 1); act.clampWhenFinished = true; act.play();
+        mix.setTime(clip.duration); rec.model.updateMatrixWorld(true); M.mixers.push(mix);
+      }).catch((e) => console.warn('meanwhile pose', id, e));
+    }
+    if (M.actors.length) {
+      if (ctx.hideGameElmo) ctx.hideGameElmo();   // Elmo sleeps in his loft bed now, not outside
+      for (const o of M.actors) o.visible = true;
+      applyLoftEndState(B.interior || adoptedInterior());
+    }
+  }
+  // loft_bed_01 slid to the far wall (centre x -2.54 in cabin-local space), Elmo and Four Hands parented to the interior so they show and hide with it
+  function applyLoftEndState(m) {
+    if (!m || !story.meanwhileDone || !M.actors.length) return;
+    if (!M.bedMoved) {
+      const bed = m.getObjectByName('loft_bed_01');
+      if (bed && bed.parent) {
+        m.updateMatrixWorld(true);
+        const c = new THREE.Box3().setFromObject(bed).getCenter(new THREE.Vector3());
+        const lc = m.worldToLocal(c.clone()); const dx = LOFT_BED_X - lc.x;
+        if (Math.abs(dx) < 1.5) {
+          const w0 = m.localToWorld(lc.clone()), w1 = m.localToWorld(lc.clone().setX(LOFT_BED_X));
+          bed.parent.updateMatrixWorld(true);
+          bed.position.add(bed.parent.worldToLocal(w1).sub(bed.parent.worldToLocal(w0)));
+          M.bedShift = dx; M.bedMoved = true;
+          const b0 = BILL_COL_LOFT[0]; BILL_COL_LOFT[0] = [b0[0] + dx, b0[1] + dx, b0[2], b0[3]]; billColsFor = null;   // the collision box follows the bed
+        } else console.warn('loft_bed_01 not moved: unexpected offset', dx);
+      }
+    }
+    for (const o of M.actors) if (o.parent !== m) m.attach(o);
+  }
   const hermitBar = document.createElement('div'); hermitBar.id = 'hermitProgress';
   hermitBar.style.cssText = 'position:fixed;left:10%;right:10%;top:12%;height:10px;border-radius:6px;background:rgba(0,0,0,.5);z-index:17;display:none';
   hermitBar.innerHTML = '<div style="height:100%;width:0;border-radius:6px;background:#f2c14e"></div>';
@@ -647,7 +704,9 @@ export function createBackHalf(ctx) {
   function hermitNext() {
     H.i++;
     if (H.i >= HERMIT_LINES.length) {
-      H.done = true; H.started = false; hermitBar.style.display = 'none'; story.hasPeptides = true; say('shelly_cp_backpack'); toast('PEPTIDES!', 2200); H.locked = false; return;
+      H.done = true; H.started = false; hermitBar.style.display = 'none'; story.hasPeptides = true; say('shelly_cp_backpack'); toast('PEPTIDES!', 2200);
+      if (story.meanwhileDone || M.started) H.locked = false; else { H.locked = true; M.wait = 2.0; }   // story step 19a: the Bill's loft cutaway plays next (after Shelly's pickup line), then back to Shelly
+      return;
     }
     const [k, who, text] = HERMIT_LINES[H.i];
     H.busy = voice(k, who, text);
@@ -759,6 +818,7 @@ export function createBackHalf(ctx) {
     }).catch((e) => { console.warn('ed truck failed', e); ED.loading = false; });
   }
   function step(dt) {
+    if (M.wait >= 0 && !M.started) { M.wait -= dt; if (M.wait < 0) { if (ctx.cutscenePlaying()) M.wait = 0.5; else startMeanwhile(); } }
     stepTopic(); stepBeats(dt); stepDogs(dt); stepShowerHint(dt); stepGeorgeSpot(dt); stepBillWalkIn(); stepEdTruck();
     const md = ctx.mooseDead(); if (md && !lastMooseDead) { lastMooseDead = true; dropMooseLeg(); } if (md) lastMooseDead = true;
     if (leg.breakT > 0) { leg.breakT -= dt; if (leg.breakT <= 0 && !leg.broken) breakLeg(); }
@@ -885,6 +945,19 @@ export function createBackHalf(ctx) {
       bill: () => ({ state: B.state, climbing: climb.on, heroL: bL(hero.x, hero.z).map((v) => +v.toFixed(2)), gy: +hero.groundY.toFixed(2), baseY: +bt()[1].toFixed(2), cols: billCols ? billCols.length : 0, label: actionLabel(), hatchOpen: B.hatchOpen, keyTaken: B.keyTaken, fight: B.fight, dogs: dogs.map((d) => [d.state, d.hp]), interior: !!B.interior, basement: !!B.basement, openable: billOpenable() }),
       taj: () => ({ water: W.on, explored: !!T.explored, coosSaid: !!T.coosSaid, callDone: !!T.callDone, hintDone: !!T.hintDone, local: tL(hero.x, hero.z).map((v) => +v.toFixed(2)), gy: +(hero.groundY - TAJ_OFF.y).toFixed(2), label: actionLabel(), locked: !!T.locked, state: T.state, loaded: !!T.obj, showered: T.showered, fell: T.fell, paulStage: T.paulStage, portalOpen: T.portalOpen, complete: T.complete, doorsOpen: !!T.doorsOpen, doorK: +(T.doorK || 0).toFixed(2), doorDeg: [T.doorL ? +((T.doorL.rotation.y - T.doorL0) * 180 / Math.PI).toFixed(1) : null, T.doorR ? +((T.doorR.rotation.y - T.doorR0) * 180 / Math.PI).toFixed(1) : null], doorCols: T.obj ? ['canyon_door_left_col', 'canyon_door_right_col'].map((n) => { const o = T.obj.getObjectByName(n); return o ? o.visible : 'missing'; }) : null, beats: beatQ.length, heroL: tL(hero.x, hero.z).map((v) => +v.toFixed(2)), floor: +(hero.groundY - TAJ_OFF.y).toFixed(2) }),
       hermit: () => ({ started: H.started, done: H.done, i: H.i, ready: hermitReady() }),
+      meanwhile: () => ({ started: M.started, done: M.done, wait: M.wait, skipped: M.result ? !!M.result.skipped : null, endState: M.result ? !!M.result.endState : null, bedMoved: M.bedMoved, bedShift: +M.bedShift.toFixed(3), actors: M.actors.length, actorParents: M.actors.map((o) => o.parent && o.parent.name), meanwhileDone: !!story.meanwhileDone, storyStep: story.storyStep || null, hermitLocked: !!H.locked }),
+      startMeanwhile: () => startMeanwhile(),
+      meanwhileActors: () => {
+        const m = B.interior || adoptedInterior(); if (m) m.updateMatrixWorld(true);
+        return M.actors.map((o) => {
+          o.updateMatrixWorld(true);
+          let vis = true; for (let q = o; q; q = q.parent) if (!q.visible) { vis = false; break; }
+          const box = new THREE.Box3().setFromObject(o); const sz = box.getSize(new THREE.Vector3());
+          const mn = m ? m.worldToLocal(box.min.clone()) : null, mx = m ? m.worldToLocal(box.max.clone()) : null;
+          let meshes = 0, hidden = 0, skinned = 0; o.traverse((c) => { if (c.isMesh) { meshes++; if (!c.visible) hidden++; if (c.isSkinnedMesh) skinned++; } });
+          return { name: o.name, parent: o.parent && o.parent.name, visible: o.visible, visInHierarchy: vis, world: o.getWorldPosition(new THREE.Vector3()).toArray().map((v) => +v.toFixed(2)), size: sz.toArray().map((v) => +v.toFixed(2)), localMin: mn && mn.toArray().map((v) => +v.toFixed(2)), localMax: mx && mx.toArray().map((v) => +v.toFixed(2)), meshes, hidden, skinned, scale: o.scale.toArray().map((v) => +v.toFixed(2)) };
+        });
+      },
       dogPos: () => dogs.map((d) => [+d.x.toFixed(2), +d.z.toFixed(2)]),
       bW: (lx, lz) => { const p = bW(lx, 0, lz); return [p.x, p.z]; }, tW: (lx, lz) => [TAJ_OFF.x + lx, TAJ_OFF.z + lz],
       spots: { BILL_ENTRY, HATCH, BASE_ENTRY, KEY_SPOT, MK },

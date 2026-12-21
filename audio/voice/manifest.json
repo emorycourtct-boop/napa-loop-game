@@ -43,6 +43,7 @@
   "audio/voice/level-1/frank_m2_fill_the_tank.mp3",
   "audio/voice/level-1/gavin_m2_react_02.mp3",
   "audio/voice/level-1/frank_m2_crack_eggs.mp3",
+  "audio/voice/level-1/christine_m2_too_busy.mp3",
   "audio/voice/level-1/frank_m2_cost_nothing.mp3",
   "audio/voice/level-1/shelly_m2_its_costco.mp3",
   "audio/voice/level-1/frank_m2_bought_costco.mp3",
@@ -177,6 +178,7 @@
   "audio/voice/level-1/christine_m2_boss_06.mp3",
   "audio/voice/level-1/christine_m2_boss_07.mp3",
   "audio/voice/level-1/christine_m2_boss_08.mp3",
+  "audio/voice/level-1/christine_m2_boss_09.mp3",
   "audio/voice/level-1/gavin_m2_close_door.mp3",
   "audio/voice/level-1/christine_m2_bicep_jiggles.mp3",
   "audio/voice/shelly/shelly_cp_369.mp3",
@@ -262,5 +264,9 @@
   "audio/voice/level-2/george_m4_aliens_02.mp3",
   "audio/voice/level-2/george_m4_libtard.mp3",
   "audio/voice/level-2/shelly_m4_its_locked.mp3",
-  "audio/voice/level-2/shelly_m4_mary_hint.mp3"
+  "audio/voice/level-2/shelly_m4_mary_hint.mp3",
+  "audio/voice/level-2/fourhands_meanwhile_cdl.mp3",
+  "audio/voice/level-2/elmo_meanwhile_again.mp3",
+  "audio/voice/level-2/fourhands_meanwhile_beat.mp3",
+  "audio/voice/level-2/elmo_meanwhile_mumble.mp3"
 ]

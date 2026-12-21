@@ -21,7 +21,7 @@
  "letterbox": true,
  "aspect": "16:9 frame, key action kept inside a centered 9:16 safe area",
  "world": {
-  "model": "web/models/l2p2/tile_0_8_web.glb",
+  "model": "web/models/l2/tile_0_8_web.glb",
   "gameLoaded": true,
   "exists": false,
   "fullPath": "assets/level-2-part-2/environment/terrain/tile_0_8/tile_0_8_web.glb",
@@ -148,7 +148,7 @@
    "type": "prop",
    "model": {
     "path": "web/models/l2/bill_cabin_web.glb",
-    "exists": true,
+    "exists": false,
     "fullPath": "assets/level-2-part-2/buildings/bill_cabin/bill_cabin_web.glb",
     "previewFallback": "assets/level-2-part-2/buildings/bill_cabin/bill_cabin_web.glb"
    },
@@ -179,7 +179,7 @@
    "type": "prop",
    "model": {
     "path": "web/models/l2/bill_cabin_interior_web.glb",
-    "exists": true,
+    "exists": false,
     "fullPath": "assets/level-2-part-2/buildings/bill_cabin/bill_cabin_interior_web.glb",
     "previewFallback": "assets/level-2-part-2/buildings/bill_cabin/bill_cabin_interior_web.glb"
    },
@@ -207,7 +207,7 @@
    "type": "prop",
    "model": {
     "path": "web/models/l2/bill_shed_web.glb",
-    "exists": true,
+    "exists": false,
     "fullPath": "assets/level-2-part-2/buildings/bill_shed/bill_shed_web.glb",
     "previewFallback": "assets/level-2-part-2/buildings/bill_shed/bill_shed_web.glb"
    },
@@ -235,7 +235,7 @@
    "type": "car",
    "model": {
     "path": "web/models/l2/school_bus_web.glb",
-    "exists": true,
+    "exists": false,
     "fullPath": "assets/level-2-part-2/cars/school_bus/school_bus_web.glb",
     "previewFallback": "assets/level-2-part-2/cars/school_bus/school_bus_web.glb"
    },
@@ -2114,14 +2114,20 @@
      }
     ]
    },
-   "note": "Elmo's bus. Spawns at bus_crash_start, 11 m/s down the lane, glancing hit on the sliding-door wall at 8.0 s (curb-side front corner into the door section only), bounces off, scrapes south, through the shed at 9.4 s, crunches to a stop at bus_stop_center (yaw 0.2515) at 11.0 s. rot = [pitch, 0, roll] from the terrain under the wheels plus impact jolts."
+   "note": "Elmo's bus. Spawns at bus_crash_start, 11 m/s down the lane, glancing hit on the sliding-door wall at 8.0 s (curb-side front corner into the door section only), bounces off, scrapes south, through the shed at 9.4 s, crunches to a stop at bus_stop_center (yaw 0.2515) at 11.0 s. rot = [pitch, 0, roll] from the terrain under the wheels plus impact jolts.",
+   "seatNode": "seat_driver",
+   "seatLocalFallback": [
+    0.62,
+    1.45,
+    1.95
+   ]
   },
   {
    "id": "shelly",
    "type": "character",
    "model": {
     "path": "web/models/l2/shelly_bus_crash_perf.glb",
-    "exists": true,
+    "exists": false,
     "fullPath": "cutscenes/level-2/bus-crash/shelly_perf.glb",
     "previewFallback": "cutscenes/level-2/bus-crash/shelly_perf.glb",
     "note": "Shelly, red Costco polo (from assets/characters/shelly/shelly_web.glb, not modified). One baked clip 'perf' 0-20 s: walks up the 4 steps, hand on the sliding door, eased head and torso turn toward the bus, turns and dives off the steps, belly slide, covers his head, peeks, gets up (all fours, one knee, stand) turning toward Elmo, heavy breathing."
@@ -2724,14 +2730,41 @@
    }
   },
   {
+   "id": "elmo_driver",
+   "type": "character",
+   "model": {
+    "path": "web/models/l2/elmo_bus_crash_perf.glb",
+    "exists": false,
+    "fullPath": "cutscenes/level-2/bus-crash/elmo_perf.glb",
+    "previewFallback": "cutscenes/level-2/bus-crash/elmo_perf.glb",
+    "note": "Same file as actor elmo (elmo_perf.glb), clip 'drive'. Elmo sits at the bus driver seat (bus node seat_driver) with both hands on the steering wheel. Only shown in shot s3b_elmo_driver_closeup (5.9-6.9 s)."
+   },
+   "animation": [
+    {
+     "t": 0,
+     "clip": "drive",
+     "loop": true
+    }
+   ],
+   "parent": "bus",
+   "seat": "seat_driver",
+   "seatOffset": [
+    0,
+    -0.43,
+    0.0
+   ],
+   "modelYaw": 0,
+   "scale": 1
+  },
+  {
    "id": "elmo",
    "type": "character",
    "model": {
     "path": "web/models/l2/elmo_bus_crash_perf.glb",
-    "exists": true,
+    "exists": false,
     "fullPath": "cutscenes/level-2/bus-crash/elmo_perf.glb",
     "previewFallback": "cutscenes/level-2/bus-crash/elmo_perf.glb",
-    "note": "Elmo (from assets/characters/elmo/elmo_web.glb, not modified). One baked clip 'perf': drunk at the rear emergency door, wags a finger, drops out, staggers, points at Shelly."
+    "note": "Elmo v3 (photo-projected face, from assets/characters/elmo/elmo_web.glb, not modified; rebaked Dec 20). Two baked clips in ONE file: 'perf' 0-20 s (drunk at the rear emergency door, wags a finger, drops out, staggers, points at Shelly) and 'drive' (1 s loop, seated at the wheel, both hands on the steering wheel; used by actor elmo_driver)."
    },
    "animation": [
     {
@@ -3219,9 +3252,14 @@
    "visible": [
     [
      0,
+     5.9
+    ],
+    [
+     6.9,
      11.0
     ]
-   ]
+   ],
+   "note": "v3: hidden only for the 1 s Elmo driver close-up (5.9-6.9 s) so glass glare/frame never covers his face"
   },
   {
    "actor": "bus",
@@ -3502,8 +3540,8 @@
   {
    "id": "s3_pov_bus",
    "start": 5.4,
-   "duration": 1.5,
-   "desc": "Shelly's POV: the yellow bus barreling down the drive at him, headlights on",
+   "duration": 0.5,
+   "desc": "Shelly's POV: the yellow bus appears down the drive, headlights on (first 0.5 s; v3 cuts to Elmo at the wheel)",
    "camera": {
     "space": "anchor",
     "handheld": 0.012,
@@ -3524,18 +3562,18 @@
       "ease": "easeInOutSine"
      },
      {
-      "t": 1.5,
+      "t": 0.5,
       "pos": [
-       -23.33,
-       3.18,
-       -35.52
+       -23.343,
+       3.193,
+       -35.507
       ],
       "target": [
-       -16.09,
-       1.91,
-       -46.84
+       -19.403,
+       1.923,
+       -57.213
       ],
-      "fov": 44
+      "fov": 45.33
      }
     ]
    },
@@ -3544,6 +3582,320 @@
     "cabin_interior",
     "shed",
     "bus"
+   ]
+  },
+  {
+   "id": "s3b_elmo_driver_closeup",
+   "start": 5.9,
+   "duration": 1.0,
+   "desc": "v3 cutaway, ~1 s: close-up of Elmo's face at the wheel of the speeding bus (windshield, pillar and roof out of the way, face lit by the morning sun) so the player gets a clear look at his new likeness before the crash",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.003,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -18.69,
+       2.772,
+       -59.538
+      ],
+      "target": [
+       -19.275,
+       2.667,
+       -60.753
+      ],
+      "fov": 32
+     },
+     {
+      "t": 0.05,
+      "pos": [
+       -18.452,
+       2.762,
+       -59.045
+      ],
+      "target": [
+       -19.037,
+       2.657,
+       -60.257
+      ],
+      "fov": 31.99
+     },
+     {
+      "t": 0.1,
+      "pos": [
+       -18.218,
+       2.751,
+       -58.552
+      ],
+      "target": [
+       -18.799,
+       2.648,
+       -59.76
+      ],
+      "fov": 31.94
+     },
+     {
+      "t": 0.15,
+      "pos": [
+       -17.995,
+       2.744,
+       -58.053
+      ],
+      "target": [
+       -18.571,
+       2.643,
+       -59.255
+      ],
+      "fov": 31.88
+     },
+     {
+      "t": 0.2,
+      "pos": [
+       -17.778,
+       2.738,
+       -57.547
+      ],
+      "target": [
+       -18.346,
+       2.644,
+       -58.741
+      ],
+      "fov": 31.79
+     },
+     {
+      "t": 0.25,
+      "pos": [
+       -17.565,
+       2.741,
+       -57.042
+      ],
+      "target": [
+       -18.124,
+       2.653,
+       -58.227
+      ],
+      "fov": 31.69
+     },
+     {
+      "t": 0.3,
+      "pos": [
+       -17.351,
+       2.751,
+       -56.541
+      ],
+      "target": [
+       -17.898,
+       2.668,
+       -57.715
+      ],
+      "fov": 31.57
+     },
+     {
+      "t": 0.35,
+      "pos": [
+       -17.142,
+       2.763,
+       -56.04
+      ],
+      "target": [
+       -17.676,
+       2.684,
+       -57.202
+      ],
+      "fov": 31.44
+     },
+     {
+      "t": 0.4,
+      "pos": [
+       -16.943,
+       2.771,
+       -55.534
+      ],
+      "target": [
+       -17.462,
+       2.698,
+       -56.684
+      ],
+      "fov": 31.3
+     },
+     {
+      "t": 0.45,
+      "pos": [
+       -16.755,
+       2.778,
+       -55.02
+      ],
+      "target": [
+       -17.257,
+       2.711,
+       -56.158
+      ],
+      "fov": 31.15
+     },
+     {
+      "t": 0.5,
+      "pos": [
+       -16.568,
+       2.772,
+       -54.508
+      ],
+      "target": [
+       -17.052,
+       2.71,
+       -55.633
+      ],
+      "fov": 31
+     },
+     {
+      "t": 0.55,
+      "pos": [
+       -16.401,
+       2.769,
+       -53.99
+      ],
+      "target": [
+       -16.865,
+       2.71,
+       -55.104
+      ],
+      "fov": 30.85
+     },
+     {
+      "t": 0.6,
+      "pos": [
+       -16.231,
+       2.759,
+       -53.477
+      ],
+      "target": [
+       -16.673,
+       2.701,
+       -54.58
+      ],
+      "fov": 30.7
+     },
+     {
+      "t": 0.65,
+      "pos": [
+       -16.074,
+       2.749,
+       -52.957
+      ],
+      "target": [
+       -16.493,
+       2.692,
+       -54.05
+      ],
+      "fov": 30.56
+     },
+     {
+      "t": 0.7,
+      "pos": [
+       -15.931,
+       2.738,
+       -52.429
+      ],
+      "target": [
+       -16.326,
+       2.682,
+       -53.513
+      ],
+      "fov": 30.43
+     },
+     {
+      "t": 0.75,
+      "pos": [
+       -15.811,
+       2.726,
+       -51.889
+      ],
+      "target": [
+       -16.178,
+       2.671,
+       -52.968
+      ],
+      "fov": 30.31
+     },
+     {
+      "t": 0.8,
+      "pos": [
+       -15.715,
+       2.718,
+       -51.338
+      ],
+      "target": [
+       -16.05,
+       2.664,
+       -52.413
+      ],
+      "fov": 30.21
+     },
+     {
+      "t": 0.85,
+      "pos": [
+       -15.654,
+       2.711,
+       -50.77
+      ],
+      "target": [
+       -15.954,
+       2.66,
+       -51.845
+      ],
+      "fov": 30.12
+     },
+     {
+      "t": 0.9,
+      "pos": [
+       -15.623,
+       2.707,
+       -50.189
+      ],
+      "target": [
+       -15.88,
+       2.659,
+       -51.266
+      ],
+      "fov": 30.06
+     },
+     {
+      "t": 0.95,
+      "pos": [
+       -15.63,
+       2.703,
+       -49.595
+      ],
+      "target": [
+       -15.837,
+       2.657,
+       -50.678
+      ],
+      "fov": 30.01
+     },
+     {
+      "t": 1,
+      "pos": [
+       -15.705,
+       2.696,
+       -48.982
+      ],
+      "target": [
+       -15.846,
+       2.653,
+       -50.074
+      ],
+      "fov": 30
+     }
+    ],
+    "followActor": "bus"
+   },
+   "show": [
+    "bus",
+    "elmo_driver",
+    "shed",
+    "cabin",
+    "cabin_interior"
    ]
   },
   {
@@ -3786,7 +4138,15 @@
       "fov": 34
      }
     ]
-   }
+   },
+   "show": [
+    "cabin",
+    "cabin_interior",
+    "shed",
+    "bus",
+    "shelly",
+    "elmo"
+   ]
   }
  ],
  "dialogue": [
