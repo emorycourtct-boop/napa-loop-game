@@ -219,8 +219,8 @@ export const LINES = {
   gavin_end_02: { speaker: 'GAVIN', text: 'We got a new house?', file: 'audio/voice/final-level/gavin_end_02.mp3', audio: 'auto' },
   gavin_end_03: { speaker: 'GAVIN', text: "Oh sweet! Hey MA! You've got to get out here and see the new house!", file: 'audio/voice/final-level/gavin_end_03.mp3', audio: 'auto' },
   shelly_end_destiny_fine: { speaker: 'SHELLY', text: 'Three six nine, DAAAMN you fine!', file: 'audio/voice/final-level/shelly_end_destiny_fine.mp3', audio: 'auto' },
-  destiny_end_01: { speaker: 'DESTINY', text: 'Thanks sweetheart. Keep watching your TikTok. Destiny needs to drain your daddy.', file: 'audio/voice/final-level/destiny_end_01.mp3', audio: 'auto' },
-  destiny_end_02: { speaker: 'DESTINY', text: 'Anyway, quantum entanglement is when two particles become linked so that measuring one instantly determines the state of the other, no matter how far apart they are. Even across the universe, they behave as a single system.', file: 'audio/voice/final-level/destiny_end_02.mp3', audio: 'auto' },
+  destiny_end_01: { speaker: 'CHASTITY', text: 'Thanks sweetheart. Keep watching your TikTok. Chastity needs to drain your daddy.', file: 'audio/voice/final-level/destiny_end_01.mp3', audio: 'auto' },
+  destiny_end_02: { speaker: 'CHASTITY', text: 'Anyway, quantum entanglement is when two particles become linked so that measuring one instantly determines the state of the other, no matter how far apart they are. Even across the universe, they behave as a single system.', file: 'audio/voice/final-level/destiny_end_02.mp3', audio: 'auto' },
   shelly_end_02: { speaker: 'SHELLY', text: "I'm going to quantum entangle that pussy.", file: 'audio/voice/final-level/shelly_end_02.mp3', audio: 'auto' },
   shelly_cp_close_door: { speaker: 'SHELLY', text: "Close the fuckin' door!", file: 'audio/voice/shelly/shelly_cp_close_door.mp3', audio: 'auto' },
 };

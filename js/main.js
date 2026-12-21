@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { CONFIG } from './config.js';
+import { wastedLineShow, wastedLineHide, deathVoice } from './death.js';
 import { Input, NO_INPUT } from './input.js';
 import { Character } from './character.js';
 import { loadWorld } from './world.js';
@@ -348,7 +349,7 @@ async function main() {
     dead = true; deadT = 0; hero.dead = true; hero.health = 0;
     if (mode === 'car' && cur) { hero.place(cur.car.x + cur.car.ax * 2, cur.car.z + cur.car.az * 2, cur.car.yaw); mode = 'foot'; setMode('foot'); }
     hero.group.visible = true;
-    setTimeout(() => { if (dead) { document.body.classList.add('dead'); $('wasted').classList.add('show'); } }, 1300);
+    setTimeout(() => { if (dead) { document.body.classList.add('dead'); $('wasted').classList.add('show'); wastedLineShow(); } }, 1300);
     game.deaths++;
   }
 
@@ -527,7 +528,7 @@ async function main() {
     cages.reset(); marks.reset(); debris.clear(); particles.clear(); props.reset(); crowd.reset();
     hero.hold(null, null); hero.weaponId = null; pickups.spawn(spots.pickups);
     hero.health = CONFIG.PLAYER_HEALTH; hero.dead = false; dead = false;
-    document.body.classList.remove('dead'); $('wasted').classList.remove('show');
+    document.body.classList.remove('dead'); $('wasted').classList.remove('show'); wastedLineHide();
     cur = mine; lastCar = mine; camYaw = s.heading; stats.respawns++;
     snapCamera = true;
     if (CONFIG.START_ON_FOOT) { exitCar(); snapCamera = true; } else enterCar(mine);
@@ -543,7 +544,7 @@ async function main() {
   // ---------- camera ----------
   let camYaw = 0, snapCamera = true, camFov = 62, lookHold = 0;
   const camPos = new THREE.Vector3(), lookAt = new THREE.Vector3(), sh = new THREE.Vector3();
-  const game = { THREE, renderer, scene, camera, hero, pallets, world, input, stats, cages, marks, debris, vehicles, mine, crowd, props, pickups, explosions,
+  const game = { THREE, renderer, scene, camera, hero, pallets, sfx, world, input, stats, cages, marks, debris, vehicles, mine, crowd, props, pickups, explosions,
     flock, minimap, scubaSpots, parts: 0, ripples, setCamYaw: (v) => { camYaw = v; snapCamera = true; }, freeCam: null, config: CONFIG, paused: false, mode, action, reset, pickOrDrop, deaths: 0, explosions: 0, hits: 0,
     get cur() { return cur; }, get dead() { return dead; }, get car() { return (cur || lastCar).car; }, get damage() { return (cur || lastCar).damage; } };
   game.explosionsFx = explosions; game.explosions = 0;
@@ -650,7 +651,7 @@ async function main() {
       for (const v of vehicles) if (v.update(dt)) explode(v);
       debris.update(dt); particles.update(dt); explosions.update(dt); pickups.update(dt, hero.x, hero.z);
       shake.update(dt);
-      if (dead) { deadT += dt; if (deadT > 5) reset(); }
+      if (dead) { deadT += dt; if (deadT > 5 && (deadT > 16 || !deathVoice.busy())) reset(); }   // hold Wasted until the death line finishes
     }
     for (const v of vehicles) v.car.syncMesh();
     updateCamera(dt);

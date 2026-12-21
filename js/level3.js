@@ -113,7 +113,7 @@ async function main() {
     track(glb('larino_interior_web.glb'), 'Furnishing the living room'),
     track(glb('larino_exterior_web.glb'), 'Landscaping'),
     track(glb('gavin_web.glb'), 'Waking Gavin up'),
-    track(glb('destiny_web.glb'), 'Getting Destiny dressed'),
+    track(glb('destiny_web.glb'), 'Getting Chastity dressed'),
     track(glb('models/l1/gavin_phone_web.glb'), 'Charging his phone'),
     track(glb('token_spot_marker_web.glb'), 'Marking the spots'),
     track(glb('lanai_grill_web.glb'), 'Lighting the grill'),

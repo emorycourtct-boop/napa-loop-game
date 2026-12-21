@@ -2,7 +2,7 @@
 //   const life = createLife({ onRespawn(checkpoint) {...} });
 //   life.setCheckpoint({ id, ...anything });  life.die('tentacle');  life.easy
 // Death lines are keyed by the voice-file names in audio/voice/death/ (story/voice-lines.md).
-// Subtitles only for now (voices are on hold). One random line, never the same twice in a row.
+// Dec 20: each line now also plays its MP3 from audio/voice/death/ (lazy-loaded on death). One random line, never the same twice in a row.
 
 export const DEATH_LINES = {
   death_christine_01: { speaker: 'CHRISTINE', text: 'Dead again. Like his career.' },
@@ -18,6 +18,81 @@ export const DEATH_LINES = {
   death_frank_05: { speaker: 'FRANK', text: "'You will drive old people from hotels.' ...Already do, pal." },
   death_frank_06: { speaker: 'FRANK', text: 'Getting hungry!' },
 };
+
+// ---------- Wasted-screen voice playback (shared by death.js, Level 2 and the sandbox) ----------
+// Mute state: every level keeps it on its Sfx instance (game.sfx.on); fall back to the sound button icon.
+export function soundOn() {
+  const g = window.__game;
+  if (g && g.sfx && typeof g.sfx.on === 'boolean') return g.sfx.on;
+  const b = document.getElementById('btnSound');
+  if (!b) return true;
+  const t = (b.innerHTML || '') + (b.textContent || '');
+  return !(t.indexOf('128263') >= 0 || t.indexOf('\uD83D\uDD07') >= 0);
+}
+let dv = { audio: null, key: null, timer: 0, mutedByUs: false };
+export const deathVoice = {
+  get audio() { return dv.audio; },
+  get key() { return dv.key; },
+  play(key) {
+    deathVoice.stop();
+    if (!DEATH_LINES[key]) return null;
+    let a;
+    try { a = new Audio('audio/voice/death/' + key + '.mp3'); } catch (_) { return null; }   // lazy: fetched only now
+    a.preload = 'auto'; a.volume = 1;
+    dv.audio = a; dv.key = key; dv.mutedByUs = false;
+    if (!soundOn()) { a.muted = true; dv.mutedByUs = true; }
+    else { const p = a.play(); if (p && p.catch) p.catch(() => {}); }
+    // follow the mute toggle while the line plays: mute -> pause, unmute -> resume
+    dv.timer = setInterval(() => {
+      if (dv.audio !== a) return;
+      if (!soundOn()) { if (!a.paused) { try { a.pause(); } catch (_) {} } a.muted = true; dv.mutedByUs = true; }
+      else if (dv.mutedByUs) { dv.mutedByUs = false; a.muted = false; if (!a.ended) { const p = a.play(); if (p && p.catch) p.catch(() => {}); } }
+    }, 150);
+    if (typeof window !== 'undefined') window.__deathVoice = deathVoice;
+    return a;
+  },
+  stop() {
+    clearInterval(dv.timer); dv.timer = 0;
+    const a = dv.audio; dv.audio = null; dv.key = null; dv.mutedByUs = false;
+    if (a) { try { a.pause(); a.currentTime = 0; } catch (_) {} }
+  },
+  // true while the line is still loading or playing (used to hold auto-respawn Wasted screens)
+  busy() {
+    const a = dv.audio;
+    if (!a || a.ended || a.error) return false;
+    if (!soundOn()) return false;
+    return true;
+  },
+};
+let lastWastedKey = null;
+export function pickDeathKey() {
+  const keys = Object.keys(DEATH_LINES).filter((k) => k !== lastWastedKey);
+  const k = keys[Math.floor(Math.random() * keys.length)]; lastWastedKey = k; return k;
+}
+// For the plain #wasted overlay (Level 2 + sandbox), which is not built by createLife:
+// shows the random Frank/Christine subtitle under WASTED and plays the matching voice.
+export function wastedLineShow() {
+  const w = document.getElementById('wasted');
+  const key = pickDeathKey(), L = DEATH_LINES[key];
+  if (w) {
+    let sub = w.querySelector('.deathSub');
+    if (!sub) {
+      sub = document.createElement('div');
+      sub.className = 'deathSub';
+      sub.style.cssText = 'position:absolute;left:5%;right:5%;bottom:16%;text-align:center;color:#fff;font:700 18px/1.35 system-ui,-apple-system,sans-serif;letter-spacing:0;text-shadow:0 2px 0 #000,0 0 8px #000;';
+      w.appendChild(sub);
+    }
+    sub.innerHTML = '<b>' + L.speaker + ':</b> ' + L.text;
+    w.dataset.key = key;
+  }
+  deathVoice.play(key);
+  return key;
+}
+export function wastedLineHide() {
+  deathVoice.stop();
+  const w = document.getElementById('wasted');
+  if (w) { const sub = w.querySelector('.deathSub'); if (sub) sub.innerHTML = ''; }
+}
 
 const CSS = [
   '#deathScreen { position: fixed; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center; background: rgba(20,0,0,.72); touch-action: manipulation; }',
@@ -70,6 +145,7 @@ export function createLife({ onRespawn, storageKey = 'gta_easy_mode' } = {}) {
       el.querySelector('.line').textContent = key + (cause ? '  (' + cause + ')' : '');
       el.dataset.key = key;
       el.classList.add('show');
+      deathVoice.play(key);
       const b = el.querySelector('#btnRespawn'), w = el.querySelector('.wait');
       b.style.display = 'none'; w.style.display = 'block';
       life.canRespawn = false;
@@ -79,6 +155,7 @@ export function createLife({ onRespawn, storageKey = 'gta_easy_mode' } = {}) {
     respawn() {
       if (!life.dead || !life.canRespawn) return false;
       life.dead = false; el.classList.remove('show');
+      deathVoice.stop();
       if (onRespawn) onRespawn(life.checkpoint);
       return true;
     },

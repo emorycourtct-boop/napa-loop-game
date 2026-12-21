@@ -696,7 +696,7 @@ async function main() {
   // ---------- Part B ----------
   partB = installPartB({
     THREE, scene, camera, renderer, world, hero, car, tesla, input, game, say, toast, objective, trigger, shake,
-    getCamYaw: () => camYaw, getMode: () => mode,
+    getCamYaw: () => camYaw, setCamYaw: (y) => { camYaw = y; snapCamera = true; }, getMode: () => mode,
     forceFoot: () => { if (sOf(car.x, car.z) < DIE_S - 5) { placeCar(DIE_S, 0, 0); car.vx = car.vz = 0; } phase = 'foot'; car.engineOff = true; const x = car.x + car.ax * (car.hx + 0.7), z = car.z + car.az * (car.hx + 0.7); hero.place(x, z, car.yaw + Math.PI / 2); setMode('foot'); camYaw = car.yaw; snapCamera = true; },
   });
   game.partBApi = partB;

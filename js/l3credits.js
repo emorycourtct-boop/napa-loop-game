@@ -85,7 +85,7 @@ const CSS = [
 const BLOCKS = [
   ['h1', "IT'S MY DAY"], ['p.soft', 'Chapter 4'], ['p.soft', 'THE END'],
   ['h2', 'CREATED BY'], ['p.big', 'The Consequence'],
-  ['h2', 'STARRING'], ['p', 'Shelly'], ['p', 'Gavin'], ['p', 'Destiny'], ['p', 'Frank'], ['p', 'Christine'], ['p', 'Four Hands'], ['p', 'Uncle Paul'],
+  ['h2', 'STARRING'], ['p', 'Shelly'], ['p', 'Gavin'], ['p', 'Chastity'], ['p', 'Frank'], ['p', 'Christine'], ['p', 'Four Hands'], ['p', 'Uncle Paul'],
   ['h2', 'THE MAINE TOKENS'], ['p', "Chuck's \"TUMBLEDOWN\" VHS tape"], ['p', "Mary's order pad"], ['p', "Jim's brass hose nozzle"], ['p', "Mort's bon bon"], ['p', "Dom's lucky bingo dauber"],
   ['h2', 'CHAPTERS'], ['p', "If You're Comfortable, You're Worthless"], ['p', 'Not On My Watch'], ['p', 'Good Shit'], ['p', "It's My Day"],
   ['h2', 'BUILT WITH'], ['p', 'Three.js'],

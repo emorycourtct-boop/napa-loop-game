@@ -4,7 +4,7 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { makeBox } from './collision.js';
 
 // Level 2 back half + Dec 19 extras (missions.md Mission 2 step 4, Mission 3 steps 2, 14-27; level2_part2_layout.json).
-// Lazy-loads Bill's basement, the Taj Ma"Paul" interior, George + his dogs, the Supercharger and the moose leg only when needed,
+// Lazy-loads Bill's basement, the Taj Ma"Paul" interior, the Supercharger and the moose leg only when needed,
 // so the initial Level 2 download stays the same.
 export function createBackHalf(ctx) {
   const { scene, loader, BASE, hero, say, sfx, toast, story, groundAt } = ctx;
@@ -112,14 +112,13 @@ export function createBackHalf(ctx) {
       const dx = e.x - hero.x, dz = e.z - hero.z, d = Math.hypot(dx, dz);
       if (d < 3.0) { ctx.hitEnemy(e, dx / (d || 1), dz / (d || 1)); hit = true; }
     }
-    for (const dg of dogs) if (dg.state !== 'dead' && Math.hypot(dg.x - hero.x, dg.z - hero.z) < 3.0) { hitDog(dg, 50); hit = true; }
     if (hit) sfx.hit(0.8);
   }
 
   // =====================================================================
-  // Bill's cabin interior + basement + George and his dogs (Mission 3 step 14)
+  // Bill's cabin interior + basement (Mission 3 step 14: only the Supercharger and Paul's key; George + dogs are outside, see GR)
   // =====================================================================
-  const B = { state: 'out', interior: null, basement: null, loading: false, hatchOpen: false, keyTaken: false, george: null, fight: 'none', outside: null };
+  const B = { state: 'out', interior: null, basement: null, loading: false, hatchOpen: false, keyTaken: false, outside: null };
   const bc = Math.cos(BILL_ROT), bs = Math.sin(BILL_ROT);
   let bOff = null;   // [x, y, z, rot] of Bill's interior (from the adopted cutscene interior if present)
   function bt() {
@@ -200,24 +199,15 @@ export function createBackHalf(ctx) {
     if (B.loading) return; B.loading = true;
     try {
       if (!B.basement) {
-        const [g, sc, key, gg, d1, d2g] = await Promise.all([load('bill_cabin_basement_web.glb'), load('supercharger_web.glb'), load('house_key_web.glb'), load('george_lod1_web.glb'), load('george_dog_lod1_web.glb'), load('george_dog_b_lod1_web.glb')]);
+        const [g, sc, key] = await Promise.all([load('bill_cabin_basement_web.glb'), load('supercharger_web.glb'), load('house_key_web.glb')]);
         const m = g.scene; const t0 = bt(); scene.add(placeAt(m, [t0[0], t0[1], t0[2]], t0[3])); B.basement = m;
         const col = m.getObjectByName('bill_cabin_basement_col'); if (col) col.visible = false;
         for (const n of ['jar_shelf_01_broken']) { const o = m.getObjectByName(n); if (o) o.visible = false; }
         const s = sc.scene; const sp = bW(...SC_SPOT); s.position.copy(sp); s.rotation.y = bt()[3]; scene.add(s); B.sc = s;
         const k = key.scene; k.position.copy(bW(...KEY_SPOT)); k.rotation.y = bt()[3]; k.scale.setScalar(1.6); scene.add(k); B.key = k;
-        // George on a leash with his 2 dogs, by the Supercharger
-        const gp = bW(-0.2, -2.5, 0.9); const G = gg.scene; G.position.copy(gp); G.rotation.y = bt()[3] + Math.PI; scene.add(G); B.george = G;
-        B.georgeMix = new THREE.AnimationMixer(G); const gi = gg.animations.find((a) => a.name === 'idle'); if (gi) B.georgeMix.clipAction(gi).play();
-        [[d1, -2.1, 0.6], [d2g, -1.9, -1.2]].forEach(([dg, lx, lz], i) => {
-          const o = dg.scene; const p = bW(lx, -2.5, lz); o.position.copy(p); scene.add(o);
-          const mix = new THREE.AnimationMixer(o); const acts = {}; for (const c of dg.animations) acts[c.name] = mix.clipAction(c); if (acts.idle) acts.idle.play();
-          dogs.push({ o, mix, acts, cur: 'idle', x: p.x, z: p.z, hp: 100, state: 'leashed', i });
-        });
-        const leash = new THREE.Line(new THREE.BufferGeometry().setFromPoints([gp.clone().add(new THREE.Vector3(0, 0.9, 0)), dogs[0].o.position.clone().add(new THREE.Vector3(0, 0.5, 0))]), new THREE.LineBasicMaterial({ color: 0x3a2a1a }));
-        scene.add(leash); B.leash = leash;
+        // GGC-79: no George / leash / dogs down here. They only appear outside at george_spawn (GR).
       }
-      B.basement.visible = true; if (B.sc) B.sc.visible = true; if (B.key) B.key.visible = !B.keyTaken; if (B.george) B.george.visible = true; for (const dg of dogs) dg.o.visible = dg.state !== 'gone';
+      B.basement.visible = true; if (B.sc) B.sc.visible = true; if (B.key) B.key.visible = !B.keyTaken;
       if (B.interior) B.interior.visible = false;
       B.state = 'basement'; setBillCols(null);
       const p = bW(...BASE_ENTRY); hero.place(p.x, p.z, bt()[3] + Math.PI); ctx.setCamYaw(bt()[3]); ctx.camReset();
@@ -225,10 +215,9 @@ export function createBackHalf(ctx) {
     B.loading = false;
   }
   function leaveBasement() {
-    B.state = 'inside'; setBillCols('ground'); if (B.basement) B.basement.visible = false; if (B.sc) B.sc.visible = false; if (B.key) B.key.visible = false; if (B.george) B.george.visible = false; if (B.leash) B.leash.visible = false; for (const dg of dogs) dg.o.visible = false;
+    B.state = 'inside'; setBillCols('ground'); if (B.basement) B.basement.visible = false; if (B.sc) B.sc.visible = false; if (B.key) B.key.visible = false;
     if (B.interior) B.interior.visible = true;
     const p = bW(HATCH[0], 0.6, HATCH[1] - 1.0); hero.place(p.x, p.z, bt()[3]); ctx.setCamYaw(bt()[3] + Math.PI); ctx.camReset();
-    if (B.fight === 'done' && !B.chaseStarted) { B.chaseStarted = true; setTimeout(() => ctx.georgeDogsDefeated(), 600); }
   }
   function openHatch() {
     B.hatchOpen = true;
@@ -236,39 +225,10 @@ export function createBackHalf(ctx) {
     const pl = B.interior && B.interior.getObjectByName('basement_hatch_padlock'); if (pl) pl.visible = false;
     sfx.crash(0.2);
   }
-  function takePaulKey() { B.keyTaken = true; if (B.key) B.key.visible = false; story.hasPaulKey = true; say('shelly_cp_backpack'); toast("PAUL'S FRONT DOOR KEY!", 2400); startDogFight(); }
-  const dogs = [];
-  function startDogFight() { if (B.fight !== 'none') return; B.fight = 'fight'; if (B.leash) B.leash.visible = false; for (const dg of dogs) { dg.state = 'chase'; dogAnim(dg, 'run'); } toast('GEORGE\'S DOGS!', 1600); }
-  function dogAnim(dg, n) { if (dg.cur === n || !dg.acts[n]) return; const a = dg.acts[n]; a.reset().play(); if (dg.acts[dg.cur]) a.crossFadeFrom(dg.acts[dg.cur], 0.2, false); dg.cur = n; }
-  function hitDog(dg, dmg) {
-    if (dg.state === 'dead') return;
-    dg.hp -= dmg; dg.hurt = 0.2; sfx.hit(0.7);
-    if (dg.hp <= 0) { dg.state = 'dead'; dg.deadT = 0; }
-    if (dogs.every((d) => d.state === 'dead') && B.fight === 'fight') { B.fight = 'done'; toast('BOTH DOGS BEATEN', 1800); }
-  }
-  function stepDogs(dt) {
-    for (const dg of dogs) {
-      dg.mix.update(dt);
-      if (dg.state === 'dead') { dg.deadT += dt; dg.o.rotation.z = Math.min(1, dg.deadT / 0.5) * Math.PI / 2; continue; }
-      if (dg.state !== 'chase' || B.state !== 'basement') continue;
-      const dx = hero.x - dg.x, dz = hero.z - dg.z, d = Math.hypot(dx, dz);
-      dg.o.rotation.y = Math.atan2(dx, dz);
-      if (d > 1.3) { dg.x += dx / d * 2.2 * dt; dg.z += dz / d * 2.2 * dt; dogAnim(dg, 'run'); }
-      else { dogAnim(dg, 'bark'); dg.bite = (dg.bite || 0) - dt; if (dg.bite <= 0) { dg.bite = 1.6; if (!hero.dead) { hero.hurt(6, dg.x, dg.z, 3); sfx.hurt(); if (hero.health <= 0) ctx.killHero(); } } }
-      dg.o.position.set(dg.x, bt()[1] - 2.5, dg.z);
-    }
-    if (B.georgeMix && B.state === 'basement') B.georgeMix.update(dt);
-  }
+  function takePaulKey() { B.keyTaken = true; if (B.key) B.key.visible = false; story.hasPaulKey = true; say('shelly_cp_backpack'); toast("PAUL'S FRONT DOOR KEY!", 2400); }
   function punchDogs() {
     if (GR.fight) { punchGeorgeBoss(); return; }
-    let hit = false;
-    for (const dg of dogs) {
-      if (dg.state === 'dead' || dg.state === 'leashed') continue;
-      const dx = dg.x - hero.x, dz = dg.z - hero.z, d = Math.hypot(dx, dz);
-      const facing = (dx * Math.sin(hero.yaw) + dz * Math.cos(hero.yaw)) / (d || 1);
-      if (d < 2.2 && facing > 0.0) { hitDog(dg, 34); hit = true; }
-    }
-    return hit;
+    return false;   // GGC-79: the basement dog fight is gone; only the outdoor GR fight uses punches
   }
 
   // =====================================================================
@@ -755,7 +715,7 @@ export function createBackHalf(ctx) {
     if (B.state === 'basement') {
       const [lx, lz] = bL(hero.x, hero.z);
       if (!B.keyTaken && Math.hypot(lx - KEY_SPOT[0], lz - KEY_SPOT[2]) < 2.0) return "TAKE PAUL'S KEY";
-      if (Math.hypot(lx - BASE_ENTRY[0], lz - BASE_ENTRY[2]) < 1.6 && B.fight !== 'fight') return 'CLIMB UP';
+      if (Math.hypot(lx - BASE_ENTRY[0], lz - BASE_ENTRY[2]) < 1.6) return 'CLIMB UP';
       return '';
     }
     return '';
@@ -819,7 +779,7 @@ export function createBackHalf(ctx) {
   }
   function step(dt) {
     if (M.wait >= 0 && !M.started) { M.wait -= dt; if (M.wait < 0) { if (ctx.cutscenePlaying()) M.wait = 0.5; else startMeanwhile(); } }
-    stepTopic(); stepBeats(dt); stepDogs(dt); stepShowerHint(dt); stepGeorgeSpot(dt); stepBillWalkIn(); stepEdTruck();
+    stepTopic(); stepBeats(dt); stepShowerHint(dt); stepGeorgeSpot(dt); stepBillWalkIn(); stepEdTruck();
     const md = ctx.mooseDead(); if (md && !lastMooseDead) { lastMooseDead = true; dropMooseLeg(); } if (md) lastMooseDead = true;
     if (leg.breakT > 0) { leg.breakT -= dt; if (leg.breakT <= 0 && !leg.broken) breakLeg(); }
     if (leg.swingT > 0 && leg.obj) { leg.swingT -= dt; leg.obj.rotation.x = (leg.restX || 0) + Math.sin(Math.max(0, leg.swingT) / 0.3 * Math.PI) * 1.2; }
@@ -933,7 +893,7 @@ export function createBackHalf(ctx) {
     locked: () => !!(T.locked || H.locked || B.loading || climb.on),
     holdsLeg: () => leg.held,
     swingLeg, punchDogs,
-    inDogFight: () => (B.state === 'basement' && B.fight === 'fight') || GR.fight,
+    inDogFight: () => !!GR.fight,
     punchGeorgeBoss, startGeorgeNoseBack,
     georgeBoss: () => ({ started: GR.started, done: GR.done, fight: GR.fight, over: GR.over, model: GR.model, nose: GR.nose, george: GR.george ? [GR.george.hp, GR.george.o.visible] : null, dogs: GR.dogs.map((d) => [d.hp, d.o.visible]) }),
     camHint: () => (T.state === 'in' ? 'taj' : B.state !== 'out' ? 'bill' : null),
@@ -942,7 +902,7 @@ export function createBackHalf(ctx) {
       leg: () => ({ dropped: leg.dropped, held: leg.held, uses: leg.uses, broken: leg.broken, pos: leg.obj ? leg.obj.position.toArray().map((v) => +v.toFixed(2)) : null }),
       ed: () => ({ loaded: !!ED.obj, pos: ED.obj ? ED.obj.position.toArray().map((v) => +v.toFixed(2)) : null, ground: +groundAt(ED.pos[0], ED.pos[1]).toFixed(2), box: !!ED.box }),
       billGap: () => billGapDone,
-      bill: () => ({ state: B.state, climbing: climb.on, heroL: bL(hero.x, hero.z).map((v) => +v.toFixed(2)), gy: +hero.groundY.toFixed(2), baseY: +bt()[1].toFixed(2), cols: billCols ? billCols.length : 0, label: actionLabel(), hatchOpen: B.hatchOpen, keyTaken: B.keyTaken, fight: B.fight, dogs: dogs.map((d) => [d.state, d.hp]), interior: !!B.interior, basement: !!B.basement, openable: billOpenable() }),
+      bill: () => ({ state: B.state, climbing: climb.on, heroL: bL(hero.x, hero.z).map((v) => +v.toFixed(2)), gy: +hero.groundY.toFixed(2), baseY: +bt()[1].toFixed(2), cols: billCols ? billCols.length : 0, label: actionLabel(), hatchOpen: B.hatchOpen, keyTaken: B.keyTaken, interior: !!B.interior, basement: !!B.basement, openable: billOpenable() }),
       taj: () => ({ water: W.on, explored: !!T.explored, coosSaid: !!T.coosSaid, callDone: !!T.callDone, hintDone: !!T.hintDone, local: tL(hero.x, hero.z).map((v) => +v.toFixed(2)), gy: +(hero.groundY - TAJ_OFF.y).toFixed(2), label: actionLabel(), locked: !!T.locked, state: T.state, loaded: !!T.obj, showered: T.showered, fell: T.fell, paulStage: T.paulStage, portalOpen: T.portalOpen, complete: T.complete, doorsOpen: !!T.doorsOpen, doorK: +(T.doorK || 0).toFixed(2), doorDeg: [T.doorL ? +((T.doorL.rotation.y - T.doorL0) * 180 / Math.PI).toFixed(1) : null, T.doorR ? +((T.doorR.rotation.y - T.doorR0) * 180 / Math.PI).toFixed(1) : null], doorCols: T.obj ? ['canyon_door_left_col', 'canyon_door_right_col'].map((n) => { const o = T.obj.getObjectByName(n); return o ? o.visible : 'missing'; }) : null, beats: beatQ.length, heroL: tL(hero.x, hero.z).map((v) => +v.toFixed(2)), floor: +(hero.groundY - TAJ_OFF.y).toFixed(2) }),
       hermit: () => ({ started: H.started, done: H.done, i: H.i, ready: hermitReady() }),
       meanwhile: () => ({ started: M.started, done: M.done, wait: M.wait, skipped: M.result ? !!M.result.skipped : null, endState: M.result ? !!M.result.endState : null, bedMoved: M.bedMoved, bedShift: +M.bedShift.toFixed(3), actors: M.actors.length, actorParents: M.actors.map((o) => o.parent && o.parent.name), meanwhileDone: !!story.meanwhileDone, storyStep: story.storyStep || null, hermitLocked: !!H.locked }),
@@ -958,7 +918,6 @@ export function createBackHalf(ctx) {
           return { name: o.name, parent: o.parent && o.parent.name, visible: o.visible, visInHierarchy: vis, world: o.getWorldPosition(new THREE.Vector3()).toArray().map((v) => +v.toFixed(2)), size: sz.toArray().map((v) => +v.toFixed(2)), localMin: mn && mn.toArray().map((v) => +v.toFixed(2)), localMax: mx && mx.toArray().map((v) => +v.toFixed(2)), meshes, hidden, skinned, scale: o.scale.toArray().map((v) => +v.toFixed(2)) };
         });
       },
-      dogPos: () => dogs.map((d) => [+d.x.toFixed(2), +d.z.toFixed(2)]),
       bW: (lx, lz) => { const p = bW(lx, 0, lz); return [p.x, p.z]; }, tW: (lx, lz) => [TAJ_OFF.x + lx, TAJ_OFF.z + lz],
       spots: { BILL_ENTRY, HATCH, BASE_ENTRY, KEY_SPOT, MK },
     },

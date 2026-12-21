@@ -13,6 +13,7 @@ import { Character, resolveCircle } from './character.js';
 import { Particles, Debris, setDebrisGround } from './effects.js';
 import { Sfx, Shake } from './fx.js';
 import { makeSay } from './lines.js';
+import { wastedLineShow, wastedLineHide, deathVoice } from './death.js';
 import { createMary } from './mary.js';
 import { createJim } from './jim.js';
 import { createChuck } from './chuck.js';
@@ -839,9 +840,9 @@ async function main() {
     // after the Taj stairs chase Shelly stands on the Taj main floor (interior_entry, 2.4 m up), not the terrain under the house
     if (tajChase.done && tajChase.floorLock !== false && tajChase.floorY != null && Math.hypot(hero.x - tajChase.floorAt.x, hero.z - tajChase.floorAt.z) < 9) { hero.groundY = tajChase.floorY; hero.group.position.y = tajChase.floorY; }
   }
-  function killHero() { if (deadT >= 0) return; hero.health = 0; hero.dead = true; deadT = 0; $('wasted').classList.add('show'); }
+  function killHero() { if (deadT >= 0) return; hero.health = 0; hero.dead = true; deadT = 0; $('wasted').classList.add('show'); wastedLineShow(); }   // Wasted: random Frank/Christine line, subtitle + voice
   function respawn() {
-    deadT = -1; hero.dead = false; hero.health = 100; $('wasted').classList.remove('show');
+    deadT = -1; hero.dead = false; hero.health = 100; $('wasted').classList.remove('show'); wastedLineHide();
     if (boss.active && bossRespawn()) return;   // lost to Elmo: retry the fight from its checkpoint
     hero.place(spawn[0], spawn[2], SPAWN_YAW); heroToGround(); camYaw = SPAWN_YAW;
     resetEnemies();
@@ -2547,7 +2548,7 @@ async function main() {
     const c = ctl();
     const look = forced ? (forced.look || 0) : input.takeLook();
     stepIntro(dt);
-    if (deadT >= 0) { deadT += dt; if (deadT > 2.6) respawn(); }
+    if (deadT >= 0) { deadT += dt; if (deadT > 2.6 && (deadT > 14 || !deathVoice.busy())) respawn(); }   // hold Wasted until the death line finishes (max 14 s)
     if (mode === 'foot') {
       camYaw -= look * 0.006;
       let mv = forced ? (forced.move || { x: 0, y: 0, len: 0 }) : input.move;
@@ -2749,7 +2750,7 @@ async function main() {
 
   // ---------- debug hooks (testing) ----------
   const game = {
-    level: 2, W, world, vehicles, hero, fourHands, moose, cabinRot: () => CABIN_ROT, mailboxes, hits, renderer, scene, camera,
+    level: 2, W, world, vehicles, hero, fourHands, moose, sfx, cabinRot: () => CABIN_ROT, mailboxes, hits, renderer, scene, camera,
     get mode() { return mode; }, get cur() { return cur ? cur.id : null; }, get fps() { return fps; },
     get started() { return started; },
     start: startGame,

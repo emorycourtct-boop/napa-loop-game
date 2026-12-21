@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { gltfLoader, keepLod0 } from './gltf.js';
 import { createLife } from './death.js';
+import { resolveCircle } from './character.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -231,22 +232,43 @@ export function installPartB(A) {
   async function goOutside(which = 'front') {
     if (!B.inInterior || B.leavingInterior) return;
     B.leavingInterior = true;
-    await fadeTo(1);
-    B.inInterior = false;
-    interior.visible = false;
-    for (const l of interiorLights) l.visible = false;
-    scene.fog = savedInteriorLook.fog; scene.background = savedInteriorLook.bg;
-    setSurfaceVisible(true);
-    let o = outsideSpot || { x: PLACES.parentsHouse.x + 9, z: PLACES.parentsHouse.z + 4, yaw: 0 };
-    if (which === 'back') { const d = deckSpot(); o = { x: d.x, z: d.z, yaw: Math.atan2(PLACES.parentsPool.x - d.x, PLACES.parentsPool.z - d.z) }; }   // straight out to the pool area behind the house
-    hero.place(o.x, o.z, o.yaw);
-    B.stage = 'pool';
-    objective(B.hasScuba ? "Jump into your parents' pool and dive down." : "Jump into your parents' pool.");
-    setMarker(PLACES.parentsPool, "Parents' pool");
-    exitHint.style.display = 'none'; showDoor(null, null);
-    document.body.classList.remove('interior');
-    B.leavingInterior = false;
-    await fadeTo(0);
+    try {
+      await fadeTo(1);
+      // pick the spot first, so a bad value can never leave the game half switched over
+      let o = outsideSpot || { x: PLACES.parentsHouse.x + 9, z: PLACES.parentsHouse.z + 4, yaw: 0 };
+      if (which === 'back') { try { o = backYardSpot(); } catch (e) { console.warn('back door spot failed, using front', e); } }
+      if (!Number.isFinite(o.x) || !Number.isFinite(o.z) || !Number.isFinite(o.yaw)) o = { x: PLACES.parentsHouse.x + 9, z: PLACES.parentsHouse.z + 4, yaw: 0 };
+      B.inInterior = false;
+      interior.visible = false;
+      for (const l of interiorLights) l.visible = false;
+      scene.fog = savedInteriorLook.fog; scene.background = savedInteriorLook.bg;
+      setSurfaceVisible(true);
+      hero.place(o.x, o.z, o.yaw);
+      resolveCircle(hero, world, []);   // never start inside a wall: nudge out of any collider
+      hero.sync();
+      if (which === 'back' && A.setCamYaw) A.setCamYaw(hero.yaw);   // camera behind Shelly, looking at the pool, so walking forward goes to the pool
+      B.stage = 'pool';
+      objective(B.hasScuba ? "Jump into your parents' pool and dive down." : "Jump into your parents' pool.");
+      setMarker(PLACES.parentsPool, "Parents' pool");
+      exitHint.style.display = 'none'; showDoor(null, null);
+      document.body.classList.remove('interior');
+    } catch (e) {
+      console.error('goOutside failed', e);
+    } finally {
+      B.leavingInterior = false;
+      await fadeTo(0);   // always lift the black screen, even if something above threw
+    }
+  }
+  // Back door: Shelly appears OUTSIDE the glass pool enclosure, just beyond its door gap, facing the pool.
+  // (The old spot was on the deck inside the enclosure, overlapping the house wall collider.)
+  function backYardSpot() {
+    const pc = PLACES.parentsPool;
+    let door = null;
+    for (const p of world.pools) { if (Math.hypot(p.x - pc.x, p.z - pc.z) > 3) continue; if (p.cage && p.cage.door) door = p.cage.door; }
+    if (!door) return { x: -11.7, z: -1.0, yaw: Math.atan2(pc.x + 11.7, pc.z + 1.0) };   // measured fallback (enclosure door is at -9.18, -1.65)
+    let dx = door.x - pc.x, dz = door.z - pc.z; const len = Math.hypot(dx, dz) || 1; dx /= len; dz /= len;
+    const x = door.x + dx * 2.6, z = door.z + dz * 2.6;
+    return { x, z, yaw: Math.atan2(pc.x - x, pc.z - z) };
   }
   const BACK_DOOR = { x: -1.24, z: -10.25 };   // just inside the great-room sliding door to the lanai/pool side (door_great_room_slider)
   function inWalk(x, z) { for (const [x0, x1, z0, z1] of WALK) if (x > x0 && x < x1 && z > z0 && z < z1) return true; return false; }
