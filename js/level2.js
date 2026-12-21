@@ -929,8 +929,28 @@ async function main() {
     }
     if (moose.group) { const [a, b] = P(moose.x, moose.z); g.fillStyle = '#c98cff'; g.beginPath(); g.arc(a, b, 3.2 * dpr, 0, Math.PI * 2); g.fill(); }
     for (const e of enemies) if (e.group && e.state !== 'dead' && (!e.road || roadEnemyShown())) { const [a, b] = P(e.x, e.z); g.fillStyle = '#ff4a3a'; g.beginPath(); g.arc(a, b, 2.8 * dpr, 0, Math.PI * 2); g.fill(); }
-    { const T = part2Target(); if (T) { let [a, b] = P(T.x, T.z); const r0 = w / 2 - 6 * dpr, dd = Math.hypot(a - w / 2, b - h / 2); if (dd > r0) { a = w / 2 + (a - w / 2) * r0 / dd; b = h / 2 + (b - h / 2) * r0 / dd; }
-      g.fillStyle = '#ffd23c'; g.strokeStyle = '#5a3d00'; g.lineWidth = 1.5 * dpr; g.beginPath(); g.arc(a, b, 5 * dpr, 0, Math.PI * 2); g.fill(); g.stroke(); } }
+    { const T = part2Target(); if (T) {   // quest waypoint: bold magenta ring when on the map, rim chevron when off it
+      let [a, b] = P(T.x, T.z); const r0 = w / 2 - 10 * dpr, dd = Math.hypot(a - w / 2, b - h / 2), pulse = 1 + 0.18 * Math.sin(performance.now() / 220);
+      if (dd > r0) {
+        const ang = Math.atan2(b - h / 2, a - w / 2); a = w / 2 + Math.cos(ang) * r0; b = h / 2 + Math.sin(ang) * r0;
+        g.save(); g.translate(a, b); g.rotate(ang);
+        g.fillStyle = '#ff2fd6'; g.strokeStyle = '#fff'; g.lineWidth = 1.6 * dpr; g.lineJoin = 'round';
+        g.beginPath(); g.moveTo(8 * dpr, 0); g.lineTo(-5 * dpr, -8 * dpr); g.lineTo(-1 * dpr, 0); g.lineTo(-5 * dpr, 8 * dpr); g.closePath(); g.fill(); g.stroke(); g.restore();
+      } else {
+        g.strokeStyle = '#ff2fd6'; g.lineWidth = 2.5 * dpr; g.beginPath(); g.arc(a, b, 11 * dpr * pulse, 0, Math.PI * 2); g.stroke();
+        g.fillStyle = '#ffd23c'; g.strokeStyle = '#5a3d00'; g.lineWidth = 1.5 * dpr; g.beginPath(); g.arc(a, b, 5 * dpr, 0, Math.PI * 2); g.fill(); g.stroke();
+      } } }
+    if (story.georgeMet) {   // Alicia's hermit hut: little cabin icon with a cyan ring, once George has pointed the way
+      const [a, b] = P(HERMIT.anchor[0], HERMIT.anchor[2]);
+      if (Math.hypot(a - w / 2, b - h / 2) < w / 2 - 12 * dpr) {
+        g.strokeStyle = '#38f0ff'; g.lineWidth = 2 * dpr; g.beginPath(); g.arc(a, b, 10 * dpr, 0, Math.PI * 2); g.stroke();
+        g.fillStyle = '#7a4a22'; g.strokeStyle = '#fff'; g.lineWidth = 1.2 * dpr; g.lineJoin = 'round';
+        g.beginPath(); g.rect(a - 4.5 * dpr, b - 1 * dpr, 9 * dpr, 6 * dpr); g.fill(); g.stroke();
+        g.fillStyle = '#d83a2a'; g.beginPath(); g.moveTo(a - 6.5 * dpr, b - 1 * dpr); g.lineTo(a, b - 7 * dpr); g.lineTo(a + 6.5 * dpr, b - 1 * dpr); g.closePath(); g.fill(); g.stroke();
+        g.font = 'bold ' + Math.round(7 * dpr) + 'px sans-serif'; g.textAlign = 'center'; g.lineWidth = 2 * dpr; g.strokeStyle = '#000'; g.fillStyle = '#fff';
+        g.strokeText('ALICIA', a, b + 15 * dpr); g.fillText('ALICIA', a, b + 15 * dpr);
+      }
+    }
     { const [a, b] = P(fourHands.x, fourHands.z); g.fillStyle = '#ffe14d'; g.beginPath(); g.arc(a, b, 3 * dpr, 0, Math.PI * 2); g.fill(); }
     g.restore();
     // player arrow (points where Shelly / the car faces)
@@ -1027,9 +1047,9 @@ async function main() {
   hudArrow.style.cssText = 'position:fixed; left:50%; top:27%; display:none; pointer-events:none; z-index:4; filter:drop-shadow(0 2px 3px rgba(0,0,0,.6));';
   document.body.appendChild(hudArrow);
   function updateArrow(dt) {
-    if (started && !railsOn && mode === 'foot') {
-      const T = part2Target();
-      if (T && !cutscenePlaying()) { hudArrow.style.display = 'block'; const rel = Math.atan2(T.x - hero.x, T.z - hero.z) - camYaw; hudArrow.style.transform = 'translate(-50%,-50%) rotate(' + (-rel) + 'rad)'; }
+    if (started && !railsOn) {   // on foot AND while driving
+      const T = part2Target(), ox = cur ? cur.car.x : hero.x, oz = cur ? cur.car.z : hero.z;
+      if (T && !cutscenePlaying() && !hero.dead) { hudArrow.style.display = 'block'; const rel = Math.atan2(T.x - ox, T.z - oz) - camYaw; hudArrow.style.transform = 'translate(-50%,-50%) rotate(' + (-rel) + 'rad)'; }
       else hudArrow.style.display = 'none';
       arrow.visible = false; return;
     }
@@ -1750,6 +1770,7 @@ async function main() {
     if (story.stage === 'toBill' && BILL_DOOR) return { ...BILL_DOOR, label: 'bill' };
     if (boss.active && boss.phase === 2 && !boss.asleep && !boss.held && boss.fridge && boss.state === 'fight') return { x: boss.fridge.x, z: boss.fridge.z, label: 'bill' };
     if (boss.asleep && !boss.keyTaken) return { x: boss.x, z: boss.z, label: 'bill' };
+    if (story.georgeMet && !story.hasPeptides && !story.georgeBossDone) { const a = HERMIT.anchor; return { x: a[0], z: a[2], label: 'hermit' }; }   // Alicia's hut, on foot or driving
     return (back && back.target && back.target()) || null;   // GGC-81: Paul's key -> George at the Taj door -> the hermit -> back to George
   }
   function stepPart2(dt) {

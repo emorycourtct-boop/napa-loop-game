@@ -690,7 +690,7 @@ export function createBackHalf(ctx) {
     if (say.stop) say.stop();
     story.georgeMet = true; story.stage = 'georgeMet'; story.objectiveId = 'find_the_hermit';
     ctx.setObjective(OBJ_HERMIT);
-    G.cool = 25; G.armed = false;
+    G.cool = 30; G.armed = false;
   }
   function meetingNext() {
     clearTimeout(G.timer); G.i++;
@@ -714,7 +714,7 @@ export function createBackHalf(ctx) {
     if (hero.dead) { if (G.talking) endMeeting(); return; }
     if (G.talking) { if (ctx.cutscenePlaying()) endMeeting(); return; }
     if (ctx.mode() !== 'foot' || ctx.cutscenePlaying() || T.state === 'in' || B.state !== 'out') return;
-    G.cool = Math.max(0, G.cool - dt); if (gd > 5.5) G.armed = true;
+    G.cool = Math.max(0, G.cool - dt); if (gd > 14) G.armed = true;   // re-arm only once Shelly has walked well away from the door
     if (story.hasPeptides) { if (gd < 8) startGeorgeNoseBack(); return; }   // back with the peptides: nose back, then the fight
     // not yet: George keeps the door shut (no sneaking past to the stairs)
     // keep Shelly out of a corridor around the whole front stairs (foot -> door), not just the foot, so she cannot walk around George to the porch
@@ -722,7 +722,7 @@ export function createBackHalf(ctx) {
     const cx = TJ_FOOT[0] + ex * k, cz = TJ_FOOT[1] + ez * k, sx = hero.x - cx, sz = hero.z - cz, sd = Math.hypot(sx, sz);
     if (sd < TG_BLOCK) { const n = sd < 1e-3 ? [TJ_U[0], TJ_U[1]] : [sx / sd, sz / sd]; hero.x = cx + n[0] * TG_BLOCK; hero.z = cz + n[1] * TG_BLOCK; }
     if (!story.georgeMet) { if (gd < 6.5) startMeeting(); return; }
-    if (gd < 6.5 && G.armed && G.cool <= 0) { G.armed = false; G.cool = 6; say('george_m4_seek_hermit'); }
+    if (gd < 5.0 && G.armed && G.cool <= 0) { G.armed = false; G.cool = 30; say('george_m4_seek_hermit'); }   // repeat the reminder only after walking far away and coming back up close
   }
   function georgeTarget() {   // quest marker / compass arrow
     if (!story.hasPaulKey || story.georgeBossDone || GR.fight) return null;
