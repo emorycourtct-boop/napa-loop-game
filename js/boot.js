@@ -1,3 +1,4 @@
+import './polish.js';   // polish pass: tone mapping, voice ducking, hit flash, interior fades
 // Picks what to run: Level 1 (default) or the free-roam sandbox (?mode=sandbox).
 const qs = new URLSearchParams(location.search);
 const lv = qs.get('level');

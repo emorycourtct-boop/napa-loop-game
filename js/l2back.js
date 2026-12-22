@@ -1094,7 +1094,7 @@ export function createBackHalf(ctx) {
   }
   function step(dt) {
     if (M.wait >= 0 && !M.started) { M.wait -= dt; if (M.wait < 0) { if (ctx.cutscenePlaying()) M.wait = 0.5; else startMeanwhile(); } }
-    stepTopic(); stepBeats(dt); stepShowerHint(dt); stepGeorgeSpot(dt); stepBillWalkIn(); stepEdTruck();
+    stepTopic(); stepBeats(dt); stepShowerHint(dt); stepGeorgeSpot(dt); stepBillWalkIn(); stepEdTruck(); stepFriendlyGeorge(dt);
     const md = ctx.mooseDead(); if (md && !lastMooseDead) { lastMooseDead = true; dropMooseLeg(); } if (md) lastMooseDead = true;
     if (leg.breakT > 0) { leg.breakT -= dt; if (leg.breakT <= 0 && !leg.broken) breakLeg(); }
     if (leg.swingT > 0 && leg.obj) { leg.swingT -= dt; leg.obj.rotation.x = (leg.restX || 0) + Math.sin(Math.max(0, leg.swingT) / 0.3 * Math.PI) * 1.2; }
@@ -1162,6 +1162,79 @@ export function createBackHalf(ctx) {
   }
   function onTajChaseEnd() { enterTaj(); }
 
+  // ---------- Polish pass: friendly post-fight George outside the Taj at george_npc_spot ----------
+  // After the boss fight the gameplay George (nose-back model) and his dogs are hidden. Once the stairs chase ends, George stands at
+  // george_npc_spot as a friendly NPC: back on his no-nose model (his nose came off on the stairs), grounded, facing the Taj entrance,
+  // never hostile, no boss bar / boss music.
+  const GF = { on: false, spot: null, loading: false, model: null };
+  function faceTajEntrance(spot) {
+    const fd = ctx.tajMarker && (ctx.tajMarker('front_door_interact') || ctx.tajMarker('chase_end_stairs_bottom'));
+    if (fd && Math.hypot(fd.x - spot.x, fd.z - spot.z) > 0.3) return Math.atan2(fd.x - spot.x, fd.z - spot.z);
+    return spot.yaw || 0;
+  }
+  function showFriendlyGeorge() {
+    const g = GR.george, spot = GF.spot; if (!g || !spot) return;
+    g.x = spot.x; g.z = spot.z; g.hp = g.maxHp || GEORGE_HP; g.o.rotation.set(0, faceTajEntrance(spot), 0);
+    g.o.position.set(spot.x, spot.y != null ? spot.y : groundAt(spot.x, spot.z), spot.z);
+    g.o.visible = T.state !== 'in';   // he waits outside; hidden while Shelly is inside the Taj interior
+    gAnim(g, 'idle');
+    for (const d of GR.dogs) if (d) d.o.visible = false;
+  }
+  async function placeFriendlyGeorge(spot) {
+    if (!spot) return false;
+    GF.spot = spot; GF.on = true;
+    story.georgeBossDone = true;
+    GR.fight = false; GR.over = true;
+    document.body.classList.remove('fight', 'george');
+    resetShotState(); updateGeorgeHud();
+    if (!GR.george) {
+      if (GF.loading) return true; GF.loading = true;
+      try { const gg = await loadM('george_web.glb'); GR.george = mkActor(gg, spot.x, spot.z, spot.yaw || 0); GR.george.kind = 'george'; GR.george.maxHp = GEORGE_HP; GR.model = 'george_web.glb'; GR.nose = false; }
+      catch (e) { console.warn('friendly george failed', e); }
+      GF.loading = false;
+    } else if (GR.nose && GR.model !== 'george_web.glb') {
+      try { const gg = await loadM('george_web.glb'); const old = GR.george; const n = mkActor(gg, old.x, old.z, old.o.rotation.y); n.kind = 'george'; n.maxHp = old.maxHp || GEORGE_HP; scene.remove(old.o); GR.george = n; GR.nose = false; GR.model = 'george_web.glb'; }
+      catch (e) { console.warn('friendly george model swap failed', e); if (GR.george) GR.george.o.traverse((o) => { if (/^george_nose/.test(o.name)) o.visible = false; }); }
+    }
+    if (GF.on) showFriendlyGeorge();
+    return true;
+  }
+  function stepFriendlyGeorge(dt) {
+    if (!GF.on) return;
+    if (!story.georgeBossDone) { GF.on = false; if (GR.george) GR.george.o.visible = false; return; }
+    const g = GR.george; if (!g || !GF.spot) return;
+    g.mix.update(dt);
+    const wantVisible = T.state !== 'in';
+    if (g.o.visible !== wantVisible) g.o.visible = wantVisible;
+    if (!wantVisible) return;
+    g.o.position.y = GF.spot.y != null ? GF.spot.y : groundAt(g.x, g.z);
+    const gd = Math.hypot(hero.x - g.x, hero.z - g.z);
+    turnTo(g.o, gd < 7 ? Math.atan2(hero.x - g.x, hero.z - g.z) : faceTajEntrance(GF.spot), dt);   // looks at Shelly up close, otherwise at the Taj door
+  }
+  // ---------- Polish pass: restore the Taj interior checkpoint saved after level2_taj_stairs_chase ----------
+  async function restoreTajCheckpoint() {
+    const cp = story.checkpoint;
+    if (cp === 'taj_interior_entry') {
+      story.georgeBossDone = true; story.tajChaseDone = true;
+      if (!GF.on) { const gs = ctx.tajMarker && ctx.tajMarker('george_npc_spot'); if (gs) placeFriendlyGeorge({ x: gs.x, y: gs.y, z: gs.z, yaw: gs.yaw }); }
+      if (ctx.stopMusic) ctx.stopMusic();
+      await enterTaj();   // loads Paul's interior on first use, places Shelly at interior_entry, music stays silent, objective = next Taj step
+      story.stage = 'tajInterior';
+      updateTajObjective(true);
+      return true;
+    }
+    if (cp === 'taj_paul_reveal') {
+      if (ctx.stopMusic) ctx.stopMusic();
+      if (T.state !== 'in') await enterTaj();
+      if (T.state === 'in' && T.showered) {
+        const p = tW(-0.95, 0, -9.15); hero.place(p.x, p.z, 3.534); hero.groundY = TAJ_OFF.y; ctx.setCamYaw(3.534); ctx.camReset();
+        updateTajObjective(true);
+      }
+      return true;
+    }
+    return false;
+  }
+
 
   // interior cameras: behind Shelly (opposite camYaw), clamped inside the room so walls never block the view
   function cam() {
@@ -1207,8 +1280,8 @@ export function createBackHalf(ctx) {
     return [w.x, cy, w.z, hero.x, gy + 1.1, hero.z];
   }
   return {
-    cam, topicDone: () => topic.done,
-    step, action, actionLabel, floorY, inScene, onTajChaseEnd,
+    cam, topicDone: () => topic.done, placeFriendlyGeorge, restoreTajCheckpoint, friendlyGeorge: () => ({ on: GF.on, spot: GF.spot, model: GR.model, g: GR.george ? { visible: GR.george.o.visible, pos: GR.george.o.position.toArray().map((v) => +v.toFixed(2)), yaw: +GR.george.o.rotation.y.toFixed(3), ground: +groundAt(GR.george.x, GR.george.z).toFixed(2) } : null, dogs: GR.dogs.map((d) => d.o.visible), fight: GR.fight }),
+    step, action, actionLabel, floorY, inScene, sceneState: () => B.state + '/' + T.state, onTajChaseEnd,
     locked: () => !!(T.locked || H.locked || G.talking || B.loading || climb.on),
     target: georgeTarget, georgeRespawn,
     holdsLeg: () => leg.held,

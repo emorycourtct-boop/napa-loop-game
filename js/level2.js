@@ -886,6 +886,7 @@ async function main() {
     deadT = -1; hero.dead = false; hero.health = 100; $('wasted').classList.remove('show'); wastedLineHide();
     if (boss.active && bossRespawn()) return;   // lost to Elmo: retry the fight from its checkpoint
     if (back && back.georgeRespawn && back.georgeRespawn()) { resetEnemies(); return; }   // lost to George: retry at the Taj door
+    if (back && back.restoreTajCheckpoint && /^taj_/.test(story.checkpoint || '')&& (back.inScene() || story.tajChaseDone)) { back.restoreTajCheckpoint(); resetEnemies(); return; }   // died inside the Taj after the stairs chase: back to the Taj interior checkpoint
     hero.place(spawn[0], spawn[2], SPAWN_YAW); heroToGround(); camYaw = SPAWN_YAW;
     resetEnemies();
   }
@@ -2375,19 +2376,27 @@ async function main() {
     const iv = TAJ && TAJ.obj && TAJ.obj.getObjectByName('interior_void'); if (iv) iv.visible = false;
     const pt = TAJ && TAJ.obj && TAJ.obj.getObjectByName('interior_portal_trigger'); if (pt) pt.visible = false;   // black trigger box around interior_entry
     if (ie) { tajChase.floorY = ie.y; tajChase.floorAt = { x: ie.x, z: ie.z }; }
-    if (back) {   // George is placed outside at george_npc_spot either way
-    // no-nose George: the cutscene's own George stays, moved to george_npc_spot, standing in his rest pose, friendly
-    const ad = r && r.adopted && r.adopted.george;
-    const gs = tajMarker('george_npc_spot', { x: 165.3, y: -70.12, z: 2510.98, yaw: 0 });
-    if (ad) {
-      ad.object.visible = true; ad.object.position.set(gs.x, gs.y, gs.z); ad.object.rotation.set(0, gs.yaw, 0);
-      if (ad.model) ad.model.traverse((o) => { if (o.isSkinnedMesh && o.skeleton) o.skeleton.pose(); if (o.name === 'george_nose_attached') o.visible = false; });
-      tajChase.george = ad.object;
     }
-    }
+    // Polish pass: George is placed outside at george_npc_spot either way (this used to sit in the unreachable else branch above,
+    // so the checkpoint stayed 'george_boss_fight_start' and friendly George never appeared).
+    placeFriendlyGeorge(r && r.adopted && r.adopted.george);
+    story.georgeBossDone = true;
     story.checkpoint = 'taj_interior_entry'; story.tajChaseDone = true;
     story.stage = 'tajInterior'; story.objectiveId = 'taj_interior';
   }
+  // Friendly no-nose George outside the Taj at george_npc_spot, once the boss fight and the stairs chase are done.
+  // Reuses the gameplay George actor when it exists (hidden since the fight ended), otherwise the cutscene's adopted George.
+  function placeFriendlyGeorge(adopted) {
+    const gs = tajMarker('george_npc_spot', { x: 165.3, y: -70.12, z: 2510.98, yaw: 0 });
+    const gy = groundAt(gs.x, gs.z);
+    const y = Math.abs(gy - gs.y) < 1.5 ? gy : gs.y;
+    tajChase.georgeSpot = { x: gs.x, y, z: gs.z, yaw: gs.yaw };
+    if (back && back.placeFriendlyGeorge && back.placeFriendlyGeorge(tajChase.georgeSpot)) { tajChase.george = 'gameplay'; if (adopted && adopted.object) adopted.object.visible = false; return; }
+    if (adopted && adopted.object) {
+      adopted.object.visible = true; adopted.object.position.set(gs.x, y, gs.z); adopted.object.rotation.set(0, gs.yaw, 0);
+      if (adopted.model) adopted.model.traverse((o) => { if (o.isSkinnedMesh && o.skeleton) o.skeleton.pose(); if (o.name === 'george_nose_attached') o.visible = false; });
+      tajChase.george = adopted.object;
+    }
   }
   // Dec 20 chase overhaul: cutaway beat staging. Lit medium shot of Shelly + Four Hands (+ tackle box on beat 3), fog pushed back.
   let chaseCutCam = null, chaseCutFH = null; const _cutRay = new THREE.Raycaster(), _cutO = new THREE.Vector3(), _cutD = new THREE.Vector3();
