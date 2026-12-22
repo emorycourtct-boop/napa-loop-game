@@ -929,6 +929,19 @@ async function main() {
     }
     if (moose.group) { const [a, b] = P(moose.x, moose.z); g.fillStyle = '#c98cff'; g.beginPath(); g.arc(a, b, 3.2 * dpr, 0, Math.PI * 2); g.fill(); }
     for (const e of enemies) if (e.group && e.state !== 'dead' && (!e.road || roadEnemyShown())) { const [a, b] = P(e.x, e.z); g.fillStyle = '#ff4a3a'; g.beginPath(); g.arc(a, b, 2.8 * dpr, 0, Math.PI * 2); g.fill(); }
+    if (story.missingTokensMarked || story.objectiveId === 'find_missing_tokens') {
+      const toks = story.tokens || {};
+      for (const th of TOKEN_HOUSES) {
+        if (toks[th.key]) continue;
+        const [a, b] = P(th.x, th.z);
+        if (Math.hypot(a - w / 2, b - h / 2) < w / 2 - 10 * dpr) {
+          g.strokeStyle = '#ffae00'; g.lineWidth = 2 * dpr; g.beginPath(); g.arc(a, b, 8.5 * dpr, 0, Math.PI * 2); g.stroke();
+          g.fillStyle = '#ffd84d'; g.strokeStyle = '#5a3d00'; g.lineWidth = 1.4 * dpr; g.beginPath(); g.arc(a, b, 4.5 * dpr, 0, Math.PI * 2); g.fill(); g.stroke();
+          g.font = 'bold ' + Math.round(6.5 * dpr) + 'px sans-serif'; g.textAlign = 'center'; g.lineWidth = 2 * dpr; g.strokeStyle = '#000'; g.fillStyle = '#ffe57a';
+          g.strokeText(th.name, a, b + 14 * dpr); g.fillText(th.name, a, b + 14 * dpr);
+        }
+      }
+    }
     { const T = part2Target(); if (T) {   // quest waypoint: bold magenta ring when on the map, rim chevron when off it
       let [a, b] = P(T.x, T.z); const r0 = w / 2 - 10 * dpr, dd = Math.hypot(a - w / 2, b - h / 2), pulse = 1 + 0.18 * Math.sin(performance.now() / 220);
       if (dd > r0) {
@@ -1765,7 +1778,26 @@ async function main() {
   const TAJ_DOOR = TAJ && TAJ.marks.front_door_interact ? { x: TAJ.marks.front_door_interact[0], z: TAJ.marks.front_door_interact[1] } : null;
   const TAJ_STAIRS = TAJ && TAJ.marks.chase_end_stairs_bottom ? { x: TAJ.marks.chase_end_stairs_bottom[0], z: TAJ.marks.chase_end_stairs_bottom[1] } : TAJ_DOOR;   // bottom of the north front stairs
   const BILL_DOOR = BILL && BILL.marks.shelly_door_approach_spot ? { x: BILL.marks.shelly_door_approach_spot[0], z: BILL.marks.shelly_door_approach_spot[1] } : null;
+  const TOKEN_HOUSES = [
+    { key: 'mary', id: 'h1_955_west_side_rd', name: 'MARY' },
+    { key: 'dom', id: 'h4_1090_west_side_rd', name: 'DOM' },
+    { key: 'chuck', id: 'h3_cape_herbert_ln', name: 'CHUCK' },
+    { key: 'mort', id: 'h2_west_side_rd_west', name: 'MORT' },
+    { key: 'jim', id: 'h5_1179_west_side_rd', name: 'JIM' },
+  ].map((t) => { const h = W.houses.find((x) => x.id === t.id); return h ? { ...t, x: h.position[0], z: h.position[2] } : null; }).filter(Boolean);
   function part2Target() {   // where the compass arrow and the map marker point
+    if (back && back.inScene && back.inScene()) return null;
+    if (story.missingTokensMarked || story.objectiveId === 'find_missing_tokens') {
+      const toks = story.tokens || {};
+      const rem = TOKEN_HOUSES.filter((h) => !toks[h.key]);
+      if (rem.length > 0) {
+        const ox = cur ? cur.car.x : hero.x, oz = cur ? cur.car.z : hero.z;
+        let best = rem[0], bd = Infinity;
+        for (const h of rem) { const d = Math.hypot(h.x - ox, h.z - oz); if (d < bd) { bd = d; best = h; } }
+        return { x: best.x, z: best.z, label: 'token:' + best.key, name: best.name };
+      }
+      if (TAJ_DOOR || TAJ_STAIRS) return { ...(TAJ_DOOR || TAJ_STAIRS), label: 'taj' };
+    }
     if (story.stage === 'free' && story.sunriseDone && TAJ_STAIRS) return { ...TAJ_STAIRS, label: 'taj' };
     if (story.stage === 'toBill' && BILL_DOOR) return { ...BILL_DOOR, label: 'bill' };
     if (boss.active && boss.phase === 2 && !boss.asleep && !boss.held && boss.fridge && boss.state === 'fight') return { x: boss.fridge.x, z: boss.fridge.z, label: 'bill' };
@@ -2297,6 +2329,7 @@ async function main() {
     house: W.houses.find((h) => h.id === 'h2_west_side_rd_west'),
     mode: () => mode, allowed: () => !!story.part2,
     busy: () => cutscenePlaying() || deadT >= 0 || !!cur || (boss.active && !boss.asleep),
+    inInterior: () => !!(back && back.inScene()),
     setCamYaw: (y) => { camYaw = y; }, onToken: roadToken,
   });
 
@@ -2476,6 +2509,7 @@ async function main() {
   });
 
   back = createBackHalf({
+    stopMusic: () => { if (boss.music) { boss.music.pause(); boss.music.currentTime = 0; } stopCutsceneMusicKept(); mort.stopMusic(); },
     scene, world, loader: gltfLoader(), BASE, hero, say, sfx, toast, story, groundAt, camera, enemies, moose,
     mode: () => mode, simT: () => simT, cutscenePlaying, fourHands: () => fourHands, alicia: () => alicia, boss: () => boss,
     busResult: () => bus.result, billDoor: () => BILL_DOOR,
@@ -2551,11 +2585,14 @@ async function main() {
     stepPart2(dt);
     if (back) { back.step(dt); document.body.classList.toggle('backfight', back.holdsLeg() || back.inDogFight()); }
     stepElmo(dt);
-    mary.step(dt);
-    jim.step(dt);
-    chuck.step(dt);
-    mort.step(dt);
-    dom.step(dt);
+    if (back && back.inScene()) { mort.stopMusic(); }
+    else {
+      mary.step(dt);
+      jim.step(dt);
+      chuck.step(dt);
+      mort.step(dt);
+      dom.step(dt);
+    }
     stepHermit(dt);
     stepPostElmo(dt);
     if (alicia.mixer) {

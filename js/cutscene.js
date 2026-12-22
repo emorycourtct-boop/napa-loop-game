@@ -248,7 +248,7 @@ class Run {
     this.buildFx();
     // voices
     this.voiceBufs = new Map();
-    await Promise.all((cs.dialogue || []).map(async (d) => { if (d.voice && d.voice.exists && d.voice.path) this.voiceBufs.set(d.id, await loadVoice(d.voice.path)); }));
+    await Promise.all((cs.dialogue || []).map(async (d, i) => { if (d.voice && d.voice.exists && d.voice.path) this.voiceBufs.set(i, await loadVoice(d.voice.path)); }));
     if (this.music && this.music.length) await this.loadMusic();
   }
 
@@ -917,12 +917,15 @@ class Run {
   // ---- voices (and optional sound cues with real files) at time t
   audioAt(t) {
     const c = audioCtx(); if (!c || this.muted) return;
+    if (c.state === 'suspended') { try { c.resume().catch(() => {}); } catch (e) {} }
     if (c.state !== 'running') return;
-    for (const d of this.cs.dialogue || []) {
-      if (this.started.has(d.id)) continue;
-      const buf = this.voiceBufs && this.voiceBufs.get(d.id);
+    const list = this.cs.dialogue || [];
+    for (let idx = 0; idx < list.length; idx++) {
+      const d = list[idx];
+      if (this.started.has(idx)) continue;
+      const buf = this.voiceBufs && this.voiceBufs.get(idx);
       if (!buf || t < d.t) continue;
-      this.started.add(d.id);
+      this.started.add(idx);
       const off = t - d.t; if (off > buf.duration - 0.05) continue;
       const src = c.createBufferSource(); src.buffer = buf; const g = c.createGain(); g.gain.value = 1; src.connect(g); g.connect(c.destination);
       src.start(0, off > 0.08 ? off : 0); this.voices.push(src);

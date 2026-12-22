@@ -24,7 +24,8 @@ export function createBackHalf(ctx) {
       if (!list.some((x) => String(typeof x === 'string' ? x : x && x.file).endsWith('/' + key + '.mp3'))) return;
       if (sfx && sfx.on === false) return;
       const hit = list.find((x) => String(typeof x === 'string' ? x : x && x.file).endsWith('/' + key + '.mp3')); const rel = typeof hit === 'string' ? hit : hit.file;
-      const a = new Audio(new URL('../' + String(rel).replace(/^web\//, ''), import.meta.url)); a.play().catch(() => {});
+      if (voice.el) { try { voice.el.pause(); voice.el.currentTime = 0; } catch (_) {} }
+      const a = new Audio(new URL('../' + String(rel).replace(/^web\//, ''), import.meta.url)); voice.el = a; a.play().catch(() => {});
     });
     return dur;
   }
@@ -240,6 +241,7 @@ export function createBackHalf(ctx) {
   const MK = { entry: [0, 0, -2.2], exit: [0, 0, -0.15], kitchen: [4.6, 0, -6], hearth: [-2.2, 0, -11], portal: [-2.2, 0.9, -12.35], canyon: [2.5, 0, -12.8],
     loftB: [1.9, 0, -5], loftT: [1.9, 2.9, -0.6], shower: [3.26, 3.04, -1.9], baseT: [1.9, 0, -0.55], baseB: [1.9, -2.7, -5.1], baseC: [2, -2.7, -6.5], emerge: [0.8, 0, -0.6], fall: [1.4, 0, -5.6] };
   async function enterTaj() {
+    if (ctx.stopMusic) ctx.stopMusic();
     if (T.loading || T.obj) { if (T.obj) placeTaj(); return; }
     T.loading = true;
     try {
@@ -292,6 +294,7 @@ export function createBackHalf(ctx) {
     if (force || txt !== lastTajObj) { lastTajObj = txt; ctx.setObjective(txt); }
   }
   function placeTaj() {
+    if (ctx.stopMusic) ctx.stopMusic();
     T.state = 'in'; T.outside = { x: hero.x, z: hero.z, yaw: hero.yaw };
     if (ctx.takeOffScuba) ctx.takeOffScuba();
     const p = tW(...MK.entry); hero.place(p.x, p.z, Math.PI); ctx.setCamYaw(Math.PI); ctx.camReset();   // interior_entry, facing -Z into the great room
@@ -322,7 +325,7 @@ export function createBackHalf(ctx) {
       ctx.setObjective(n >= 5 ? 'Return to Uncle Paul inside the Taj Ma"Paul"' : 'Find all 5 tokens (' + n + '/5) from the houses on the road');
     }
   }
-  function reenterTaj() { T.state = 'in'; T.hintT = 0; if (!T.callDone) T.callT = 0.8; startWater(); if (ctx.world && !tajBoxes) { tajBoxes = ctx.world.boxes; ctx.world.boxes = []; } const p = tW(...MK.entry); hero.place(p.x, p.z, Math.PI); ctx.setCamYaw(Math.PI); ctx.camReset(); updateTajObjective(true); }
+  function reenterTaj() { if (ctx.stopMusic) ctx.stopMusic(); T.state = 'in'; T.hintT = 0; if (!T.callDone) T.callT = 0.8; startWater(); if (ctx.world && !tajBoxes) { tajBoxes = ctx.world.boxes; ctx.world.boxes = []; } const p = tW(...MK.entry); hero.place(p.x, p.z, Math.PI); ctx.setCamYaw(Math.PI); ctx.camReset(); updateTajObjective(true); }
   // floor height inside the Taj (local), including the loft and basement stairs
   // stairs run along x ~1.9: loft stairs z -5.0 (bottom, y 0) .. -0.6 (top, y 2.9); basement stairs z -0.55 (top, y 0) .. -5.1 (bottom, y -2.7)
   function tajFloor(lx, lz) {
@@ -764,6 +767,7 @@ export function createBackHalf(ctx) {
   const tokenCount = () => Object.keys(story.tokens || {}).length;
   function paulReveal(returning) {
     if (T.revealPlaying || !T.obj) return;
+    if (ctx.stopMusic) ctx.stopMusic();
     T.revealPlaying = true; T.locked = true;
     if (!returning) { T.showered = true; hero.health = 100; toast('SHOWER: HEALTH FULL', 1600); }
     const hasAll = tokenCount() >= 5;

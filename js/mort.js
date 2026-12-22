@@ -68,7 +68,12 @@ export function createMort(ctx) {
   const SFX = 'audio/sfx/level-2/';
   function oneShot(f, v) { if (!sfx.on) return; const a = new Audio(SFX + f); a.volume = v; a.play().catch(() => {}); }
   let music = null, musicLoading = false;
+  function stopMusic() {
+    if (music && music.gain) { try { music.gain.gain.value = 0; } catch (_) {} }
+  }
   function stepMusic() {
+    const indoors = (ctx.inInterior && ctx.inInterior()) || Math.abs((hero.groundY ?? PY) - PY) > 30;
+    if (indoors) { stopMusic(); return; }
     const d = Math.hypot(hero.x - wx(...BOOMBOX), hero.z - wz(...BOOMBOX));
     const want = !sfx.on || !sfx.ctx ? 0 : Math.max(0, 1 - d / MUSIC_R) * (M.q.length || M.qT > 0 || M.seq ? 0.28 : 0.6);
     if (!music && want > 0 && !musicLoading) {
@@ -244,6 +249,7 @@ export function createMort(ctx) {
 
   const api = {
     step,
+    stopMusic,
     locked: () => M.locked,
     camShot: () => (M.locked && M.cam ? M.cam : null),
     actionLabel: () => (M.state === 'stopped' && dHero(...SHELLY) < 4 ? 'RETRY' : ''),
