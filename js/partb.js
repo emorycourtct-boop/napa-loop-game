@@ -484,7 +484,7 @@ export function installPartB(A) {
     B.stage = 'clubhouse';
     objective('');   // nothing points to the scuba gear at the start (Lenny)
     checkpoint('partb_start', { stage: 'clubhouse', x: hero.x, z: hero.z });
-    say('shelly_cp_comfortable');
+    // removed the second "If you're comfortable, you're worthless." on Tesla exit (Lenny, Dec 24); the intro cutscene still plays it
   }
 
   function giveScuba() {
