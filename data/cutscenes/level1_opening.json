@@ -872,7 +872,7 @@
    "id": "s1_sky_drift",
    "start": 10,
    "duration": 4,
-   "desc": "v5 shot 1, 10 s later: sky over the Estero road at dusk, camera drifts down toward the road, palms on both sides. (v5 title removed: TITLE TBD is now credits card 6.)",
+   "desc": "v5 shot 1, 10 s later: sky over the Estero road at dusk, camera drifts down toward the road, palms on both sides. (v5 title removed: the title card is now credits card 6.)",
    "camera": {
     "space": "anchor",
     "interp": "catmull",
@@ -1295,7 +1295,7 @@
     "fadeIn": 0.3,
     "fadeOut": 0.3,
     "layout": "big_center_sky",
-    "text": "TITLE TBD",
+    "text": "The Consequence",
     "layoutOverride": {
      "sizePx": 60,
      "letterSpacingPx": 8

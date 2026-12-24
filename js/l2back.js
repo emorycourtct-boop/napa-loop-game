@@ -1213,6 +1213,19 @@ export function createBackHalf(ctx) {
     g.o.position.y = GF.spot.y != null ? GF.spot.y : groundAt(g.x, g.z);
     const gd = Math.hypot(hero.x - g.x, hero.z - g.z);
     turnTo(g.o, gd < 7 ? Math.atan2(hero.x - g.x, hero.z - g.z) : faceTajEntrance(GF.spot), dt);   // looks at Shelly up close, otherwise at the Taj door
+    // Bonus: friendly post-fight George talks when Shelly walks up (george_m4_after_01, then _02, rotating).
+    // Cooldown ~20 s plus walk-away re-arm, so standing next to him never repeats.
+    GF.afterCool = Math.max(0, (GF.afterCool || 0) - dt);
+    if (GF.afterArmed === undefined) GF.afterArmed = true;
+    if (gd > 12) GF.afterArmed = true;
+    if (gd < 5 && GF.afterArmed && GF.afterCool <= 0 && ctx.mode() === 'foot' && !ctx.cutscenePlaying() && !hero.dead) {
+      const sub = document.getElementById('subtitle');
+      if (!(sub && sub.classList.contains('show') && sub.dataset.key && !/^george_m4_after/.test(sub.dataset.key))) {
+        GF.afterArmed = false; GF.afterCool = 20;
+        const key = (GF.afterI || 0) % 2 === 0 ? 'george_m4_after_01' : 'george_m4_after_02'; GF.afterI = (GF.afterI || 0) + 1;
+        say(key); (GF.afterLog = GF.afterLog || []).push(key);
+      }
+    }
   }
   // ---------- Polish pass: restore the Taj interior checkpoint saved after level2_taj_stairs_chase ----------
   async function restoreTajCheckpoint() {

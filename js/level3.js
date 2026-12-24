@@ -338,7 +338,7 @@ async function main() {
   }
   function nextObjectiveText() {
     const t = nextTarget(); const left = TOKENS.length - placedCount(); if (!t || !t.token) return '';
-    return 'Place the ' + t.token.short.toLowerCase() + ' at ' + t.token.where + ' (' + left + ' to go)';
+    return 'Place the ' + (t.token.id === 'vhs' ? 'VHS tape' : t.token.short.toLowerCase()) + ' at ' + t.token.where + ' (' + left + ' to go)';
   }
   function updateTokenHud() { $('l3Tokens').innerHTML = 'MAINE TOKENS <b>' + placedCount() + '/' + TOKENS.length + '</b>'; }
 

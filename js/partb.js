@@ -225,7 +225,7 @@ export function installPartB(A) {
     scene.fog = null; scene.background = new THREE.Color(0xcfd3d6);
     hero.place(IO.x + 3.3, IO.z - 10.95, Math.PI);   // standing_spot_shelly, facing the table
     exitArmed = false;
-    objective('See what Frank and Gavin are doing. Walk out the front door to go to the pool.');
+    objective(B.frankDone ? 'Walk out the front door to go to the pool.' : 'See what Frank and Gavin are doing.');   // no front-door nudge until the egg roll scene has finished
     setMarker(null);
     await fadeTo(0);
   }
@@ -512,7 +512,7 @@ export function installPartB(A) {
     await goInside();
     // Gavin's "Close the fucking door!" now plays inside Egg Roll v6 itself (0.7 s), so no separate call here (it doubled).
     const played = await trigger('level1_egg_roll', { house: '20104 Napa Loop', interior: 'models/l1/napa_loop_20104_interior_web.glb', note: 'Frank eats an egg roll; hook only' });
-    if (!played) { B.frankDone = true; say('frank_m2_getting_hungry'); setTimeout(() => say('shelly_m2_youre_eating'), 3200); }
+    if (!played) { B.frankDone = true; say('frank_m2_getting_hungry'); setTimeout(() => say('shelly_m2_youre_eating'), 3200); objective('Walk out the front door to go to the pool.'); }
   }
 
   function deckSpot() {
@@ -955,7 +955,7 @@ export function installPartB(A) {
       if (B.tableEgg) B.tableEgg.visible = true;   // Gavin took his phone with him; the egg roll plate stays
       hero.place(IO.x + p.x, IO.z + p.z, p.yaw); hero.group.visible = true;
       const o = p.objective || {}; B.objectiveId = o.id || 'go_to_pool';
-      objective(o.text || 'Go to the pool');
+      objective('Walk out the front door to go to the pool.');   // egg roll scene finished (or skipped)
       game.handoffs.end_cutscene({ camYaw: p.yaw });
     },
     christineBegin() {

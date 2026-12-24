@@ -1429,7 +1429,7 @@ async function main() {
   // node names are from the interior model; 'front_door' means the cabin's own front door (there is no closet in the model).
   const CABIN_SPOTS = [
     { id: 'closet',    kind: 'door',   node: 'front_door',          label: 'Six identical tactical vests on hangers, nothing else.' },
-    { id: 'kitchen',   kind: 'drawer', node: 'drawer_kitchen_01',   label: 'A can of baked beans and a framed "master degree" printed on regular printer paper.' },
+    { id: 'kitchen',   kind: 'drawer', node: 'drawer_kitchen_01',   label: 'A can of baked beans and a framed "masters degree" printed on regular printer paper.' },
     { id: 'bathroom',  kind: 'door',   node: 'door_bathroom',       swing: -Math.PI / 2, label: 'One scented candle and one rose on the sink.' },
     { id: 'nightstand',kind: 'drawer', node: 'drawer_nightstand_01', label: 'A backup flashlight. Shelly clicks it; dead batteries.' },
     { id: 'pillows',   kind: 'pillow', node: null, local: [3.95, -0.45], label: 'The tactical flashlight.', flashlight: true },
@@ -2585,8 +2585,36 @@ async function main() {
     if (postElmo.wait >= 0 && !postElmo.started) { postElmo.wait -= dt; if (postElmo.wait < 0 && !cutscenePlaying()) startPostElmo(); }
   }
 
+  // ---------- Bonus: revisiting Four Hands' cabin in free roam (story/voice-lines.md "Revisit lines") ----------
+  // After the chase/sunrise, Four Hands is back in his Adirondack chair outside the cabin (Alicia has moved to the hermit camp).
+  // Walking up to him plays the next revisit line (01..05, cycling) with its subtitle. Cooldown ~20 s, and the line only re-arms
+  // once Shelly has walked well away, so standing next to him never spams.
+  const REVISIT = { placed: false, i: 0, cool: 0, armed: true, log: [] };
+  async function placeRevisitFourHands() {
+    if (REVISIT.placed) return; REVISIT.placed = true;
+    fourHands.x = FH_SEAT.x; fourHands.z = FH_SEAT.z; fourHands.yaw = FH_SEAT.yaw; fourHands.tired = false;
+    if (fourHands.group) fourHands.group.rotation.set(0, fourHands.yaw, 0);
+    try { await seatFourHands(); } catch (e) { console.warn('revisit Four Hands seat failed', e); }
+  }
+  function stepRevisit(dt) {
+    if (!story.sunriseDone || !fourHands.group) return;
+    if (!REVISIT.placed) placeRevisitFourHands();
+    REVISIT.cool = Math.max(0, REVISIT.cool - dt);
+    const d = Math.hypot(hero.x - fourHands.x, hero.z - fourHands.z);
+    if (d > 13) REVISIT.armed = true;
+    if (interiorOn || mode !== 'foot' || cutscenePlaying() || hero.dead) return;
+    if (d < 5.5 && REVISIT.armed && REVISIT.cool <= 0) {
+      const sub = $('subtitle');
+      if (sub.classList.contains('show') && sub.dataset.key && !/^fourhands_m4_revisit/.test(sub.dataset.key)) return;   // let another line finish first
+      REVISIT.armed = false; REVISIT.cool = 20;
+      const key = 'fourhands_m4_revisit_0' + (REVISIT.i % 5 + 1); REVISIT.i++;
+      say(key); REVISIT.log.push(key);
+    }
+  }
+
   function stepStory(dt) {
     stepMoose(dt);
+    stepRevisit(dt);
     stepEnemies(dt);
     // sunset trigger: moose beaten, Shelly close to the cabin
     if (story.stage === 'toCabin' && !story.sunsetStarted && Math.hypot(hero.x - SUNSET_TRIGGER.x, hero.z - SUNSET_TRIGGER.z) < SUNSET_TRIGGER.reach) startSunset();
@@ -2748,7 +2776,7 @@ async function main() {
       const k = fourHands.hitT < 0.6 ? Math.sin(fourHands.hitT / 0.6 * Math.PI) : 0;
       const g = fourHands.group;
       g.position.set(fourHands.x, groundAt(fourHands.x, fourHands.z), fourHands.z);
-      if (story.sunriseDone) g.visible = false;   // Dec 20: Four Hands is gone once the chase/sunrise is over
+      if (story.sunriseDone) g.visible = REVISIT.placed && !cutscenePlaying();   // gone during the chase end/sunrise; back in his chair at the cabin afterwards (revisit lines)
       if (fourHands.seated) g.rotation.set(0, fourHands.yaw, 0);
       else g.rotation.set(fourHands.tired ? 0.6 : -0.35 * k, fourHands.yaw, 0.2 * k, 'YXZ');
     }

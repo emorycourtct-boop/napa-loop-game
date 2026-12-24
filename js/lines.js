@@ -18,15 +18,15 @@ export const LINES = {
   shelly_m3_need_flashlight: { speaker: "SHELLY", text: "If I'm making it to the Taj Ma'Paul, I need that flashlight. It's my day.", file: 'audio/voice/level-2/shelly_m3_need_flashlight.mp3', audio: 'auto' },
   shelly_m3_peptides: { speaker: "SHELLY", text: "Alicia. Wow. Those peptides are really doing wonders for you.", file: 'audio/voice/level-2/shelly_m3_peptides.mp3', audio: 'auto' },
   alicia_m3_thank_you: { speaker: "ALICIA", text: "Thank you, Shelly. Finally, someone notices.", file: 'audio/voice/level-2/alicia_m3_thank_you.mp3', audio: 'auto' },
-  fourhands_m3_peptides_explained: { speaker: "FOUR HANDS", text: "Peptides are short chains of amino acids. Your body makes 'em. There's peptides in a chicken breast. Master degree!", file: 'audio/voice/level-2/fourhands_m3_peptides_explained.mp3', audio: 'auto' },
+  fourhands_m3_peptides_explained: { speaker: "FOUR HANDS", text: "Peptides are short chains of amino acids. Your body makes 'em. There's peptides in a chicken breast. Masters degree!", file: 'audio/voice/level-2/fourhands_m3_peptides_explained.mp3', audio: 'auto' },
   alicia_m3_loses_it: { speaker: "ALICIA", text: "A CHICKEN BREAST?! Fourteen years, Brandon! Fourteen years and you compare my business to a CHICKEN BREAST?!", file: 'audio/voice/level-2/alicia_m3_loses_it.mp3', audio: 'auto' },
   fourhands_m3_dont_do_that: { speaker: "FOUR HANDS", text: "Don't do that. Don't do the thing.", file: 'audio/voice/level-2/fourhands_m3_dont_do_that.mp3', audio: 'auto' },
   fourhands_m3_argue_01: { speaker: "FOUR HANDS", text: "You're not gonna bang me for a chicken breast. I get it.", file: 'audio/voice/level-2/fourhands_m3_argue_01.mp3', audio: 'auto' },
   alicia_m3_argue_01: { speaker: "ALICIA", text: "I'm not gonna bang you for ANYTHING, Brandon.", file: 'audio/voice/level-2/alicia_m3_argue_01.mp3', audio: 'auto' },
   fourhands_m3_argue_02: { speaker: "FOUR HANDS", text: "Meet me in the bathroom. We'll talk about it like adults.", file: 'audio/voice/level-2/fourhands_m3_argue_02.mp3', audio: 'auto' },
   alicia_m3_argue_02: { speaker: "ALICIA", text: "I am not meeting you in the bathroom!", file: 'audio/voice/level-2/alicia_m3_argue_02.mp3', audio: 'auto' },
-  fourhands_m3_argue_03: { speaker: "FOUR HANDS", text: "Master degree, Alicia!", file: 'audio/voice/level-2/fourhands_m3_argue_03.mp3', audio: 'auto' },
-  alicia_m3_argue_03: { speaker: "ALICIA", text: "Your master degree came in the mail!", file: 'audio/voice/level-2/alicia_m3_argue_03.mp3', audio: 'auto' },
+  fourhands_m3_argue_03: { speaker: "FOUR HANDS", text: "Masters degree, Alicia!", file: 'audio/voice/level-2/fourhands_m3_argue_03.mp3', audio: 'auto' },
+  alicia_m3_argue_03: { speaker: "ALICIA", text: "Your masters degree came in the mail!", file: 'audio/voice/level-2/alicia_m3_argue_03.mp3', audio: 'auto' },
   fourhands_m4_chase_01: { speaker: "FOUR HANDS", text: "THAT'S MY FLASHLIGHT!", file: 'audio/voice/level-2/fourhands_m4_chase_01.mp3', audio: 'auto' },
   fourhands_m4_chase_02: { speaker: "FOUR HANDS", text: "Not on my watch! NOT ON MY WATCH!", file: 'audio/voice/level-2/fourhands_m4_chase_02.mp3', audio: 'auto' },
   fourhands_m4_chase_03: { speaker: "FOUR HANDS", text: "Shelly, you shit bag! Get back here, you shit bag!", file: 'audio/voice/level-2/fourhands_m4_chase_03.mp3', audio: 'auto' },
@@ -38,7 +38,15 @@ export const LINES = {
   fourhands_m4_chase_jigs: { speaker: 'FOUR HANDS', text: 'NOT MY JIGS! THOSE ARE MY GOOD JIGS!', file: 'audio/voice/level-2/fourhands_m4_chase_jigs.mp3', audio: 'auto' },
   fourhands_m4_chase_pretty: { speaker: 'FOUR HANDS', text: '...Am I pretty?', file: 'audio/voice/level-2/fourhands_m4_chase_pretty.mp3', audio: 'auto' },
   fourhands_m4_chase_caught: { speaker: 'FOUR HANDS', text: 'Cockzilla gotcha, shit bag!', file: 'audio/voice/level-2/fourhands_m4_chase_caught.mp3', audio: 'auto' },
-  fourhands_m4_out_of_breath: { speaker: "FOUR HANDS", text: "That's... my... flashlight... ...master degree.", file: 'audio/voice/level-2/fourhands_m4_out_of_breath.mp3', audio: 'auto' },
+  fourhands_m4_out_of_breath: { speaker: "FOUR HANDS", text: "That's... my... flashlight... ...masters degree.", file: 'audio/voice/level-2/fourhands_m4_out_of_breath.mp3', audio: 'auto' },
+  // Bonus recorded lines (GGC-97): Four Hands revisit at his cabin in free roam, and friendly George after the fight
+  fourhands_m4_revisit_01: { speaker: 'FOUR HANDS', text: 'She left. Took the peptides. Left the chair.', file: 'audio/voice/level-2/fourhands_m4_revisit_01.mp3', audio: 'auto' },
+  fourhands_m4_revisit_02: { speaker: 'FOUR HANDS', text: "You know you're the reason I can't get laid, right, Shelly? Deal Breaker.", file: 'audio/voice/level-2/fourhands_m4_revisit_02.mp3', audio: 'auto' },
+  fourhands_m4_revisit_03: { speaker: 'FOUR HANDS', text: "I'm not mad. I'm disappointed. Shit bag.", file: 'audio/voice/level-2/fourhands_m4_revisit_03.mp3', audio: 'auto' },
+  fourhands_m4_revisit_04: { speaker: 'FOUR HANDS', text: 'Meet me in the bathroom. ...Not like that. I just want my flashlight back.', file: 'audio/voice/level-2/fourhands_m4_revisit_04.mp3', audio: 'auto' },
+  fourhands_m4_revisit_05: { speaker: 'FOUR HANDS', text: "Masters degree. And I'm sitting out here in the dark.", file: 'audio/voice/level-2/fourhands_m4_revisit_05.mp3', audio: 'auto' },
+  george_m4_after_01: { speaker: 'GEORGE', text: 'Shotgun. Stairs. Again. ...Real wake-up call.', file: 'audio/voice/level-2/george_m4_after_01.mp3', audio: 'auto' },
+  george_m4_after_02: { speaker: 'GEORGE', text: "Don't tell the hermit.", file: 'audio/voice/level-2/george_m4_after_02.mp3', audio: 'auto' },
   shelly_m3_tree_exit: { speaker: 'SHELLY', text: "...Maine. Right where I left it.", file: 'audio/voice/level-2/shelly_m3_tree_exit.mp3', audio: 'auto' },
   shelly_m3_ditch_gear: { speaker: 'SHELLY', text: "I'm not walking through Maine in flippers.", file: 'audio/voice/level-2/shelly_m3_ditch_gear.mp3', audio: 'auto' },
   shelly_m4_one_moon: { speaker: 'SHELLY', text: "George, there's one moon. And nobody's coming off it to fuck you.", file: 'audio/voice/level-2/shelly_m4_one_moon.mp3', audio: 'auto' },
@@ -203,7 +211,6 @@ export const LINES = {
   gavin_m2_close_door: { speaker: 'GAVIN', text: 'Close the fucking door!', file: 'audio/voice/level-1/gavin_m2_close_door.mp3', audio: 'auto' },
   shelly_cp_369: { speaker: 'SHELLY', text: 'Three six nine.', file: 'audio/voice/shelly/shelly_cp_369.mp3', audio: 'auto' },
   shelly_cp_369_fine: { speaker: 'SHELLY', text: 'Three six nine, damn she fine.', file: 'audio/voice/shelly/shelly_cp_369_fine.mp3', audio: 'auto' },
-  shelly_end_destiny_fine: { speaker: 'SHELLY', text: 'Three six nine, DAAAMN you fine!', file: 'audio/voice/level-2/shelly_end_destiny_fine.mp3', audio: 'auto' },
   fourhands_m3_wrong_sunset: { speaker: 'FOUR HANDS', text: 'Yeah, real nice sunset. Shut up, Shelly.', file: 'audio/voice/level-2/fourhands_m3_wrong_sunset.mp3', audio: 'auto' },
   fourhands_m3_wrong_degree: { speaker: 'FOUR HANDS', text: 'Damn right. Masters degree!', file: 'audio/voice/level-2/fourhands_m3_wrong_degree.mp3', audio: 'auto' },
   alicia_m3_wrong_engaged: { speaker: 'ALICIA', text: "We're not doing that today, Shelly.", file: 'audio/voice/level-2/alicia_m3_wrong_engaged.mp3', audio: 'auto' },
@@ -268,6 +275,7 @@ export function makeSay(el, sfx) {
     } else if (L.audio && (!sfx || sfx.on)) { current = new Audio(L.file); current.play().catch(() => {}); }
     return dur;
   };
+  say.current = () => current;   // the Audio element of the line being spoken (null if subtitle-only), so callers can wait for it to finish
   say.stop = () => { clearTimeout(timer); el.classList.remove('show'); if (current) { try { current.pause(); } catch (_) {} current = null; } };
   return say;
 }

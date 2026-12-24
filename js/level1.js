@@ -509,7 +509,27 @@ async function main() {
     hero.place(x, z, car.yaw + Math.PI / 2); hero.health = 100;
     setMode('foot'); camYaw = car.yaw; snapCamera = true;
     introStop();   // music ends when Shelly gets out
-    setTimeout(() => say('shelly_m2_tesla_rage'), 250);   // Dec 19 (Lenny): "My Tesla's dead. Somebody's paying for this." (subtitle only if the MP3 isn't in web yet)
+    // Tesla death: "Super manifold my balls! Guess I'm walking home." first, then "My Tesla's dead. Somebody's paying for this.",
+    // chained so the second never starts while the first recording is still playing (muted / not decoded: falls back to the subtitle length).
+    setTimeout(() => {
+      const d1 = say('shelly_m1_walking_home') || 3.6;
+      const t0 = performance.now();
+      let seenAudio = false, done = false;
+      const second = () => { if (done) return; done = true; setTimeout(() => say('shelly_m2_tesla_rage'), 200); };
+      const watch = () => {
+        if (done) return;
+        const el = (performance.now() - t0) / 1000;
+        const a = say.current ? say.current() : null;
+        if (a && $('subtitle').dataset.key === 'shelly_m1_walking_home') {
+          seenAudio = true;
+          if (a.ended) { second(); return; }
+          if (el > 12) { second(); return; }
+        } else if (seenAudio) { second(); return; }   // the clip was stopped
+        else if (el >= d1 + 0.6) { second(); return; }   // no recording playing (muted or missing): use the subtitle length
+        setTimeout(watch, 100);
+      };
+      setTimeout(watch, 100);
+    }, 250);
     if (freeRoam) freeRoam.start();   // free roam starts once Shelly is out of the Tesla
     window.dispatchEvent(new CustomEvent('level1-partA-complete'));
     partB.begin();
