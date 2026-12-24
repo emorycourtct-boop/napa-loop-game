@@ -929,7 +929,7 @@
    "id": "s2_tracking_alongside",
    "start": 14.0,
    "duration": 4,
-   "desc": "Low tracking shot alongside the Tesla as it cruises. Pallets scattered on the road ahead. Shelly: shelly_cp_my_day.",
+   "desc": "Low tracking shot alongside the Tesla as it cruises. Pallets scattered on the road ahead. Shelly: shelly_cp_comfortable.",
    "camera": {
     "space": "car_yaw",
     "follow": "tesla",
@@ -1069,21 +1069,21 @@
  ],
  "dialogue": [
   {
-   "id": "shelly_cp_my_day",
+   "id": "shelly_cp_comfortable",
    "speaker": "SHELLY",
    "t": 14.6,
-   "duration": 2.2,
+   "duration": 2.6,
    "voice": {
-    "path": "audio/voice/shelly/shelly_cp_my_day.mp3",
+    "path": "audio/voice/shelly/shelly_cp_comfortable.mp3",
     "exists": true,
     "fallback": "subtitle_only",
     "note": "recorded; portrait fix Dec 16, 2026 set exists to true",
-    "seconds": 0.89
+    "seconds": 1.83
    },
    "subtitle": {
-    "text": "It's my day.",
+    "text": "If you're comfortable, you're worthless.",
     "showFrom": 0,
-    "showTo": 2.2
+    "showTo": 2.6
    }
   },
   {
@@ -1157,8 +1157,8 @@
  ],
  "voice": [
   {
-   "ref": "shelly_cp_my_day",
-   "file": "audio/voice/shelly/shelly_cp_my_day.mp3",
+   "ref": "shelly_cp_comfortable",
+   "file": "audio/voice/shelly/shelly_cp_comfortable.mp3",
    "exists": true
   },
   {
