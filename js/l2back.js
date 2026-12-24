@@ -206,6 +206,9 @@ export function createBackHalf(ctx) {
         for (const n of ['jar_shelf_01_broken']) { const o = m.getObjectByName(n); if (o) o.visible = false; }
         const s = sc.scene; const sp = bW(...SC_SPOT); s.position.copy(sp); s.rotation.y = bt()[3]; scene.add(s); B.sc = s;
         const k = key.scene; k.position.copy(bW(...KEY_SPOT)); k.rotation.y = bt()[3]; k.scale.setScalar(1.6); scene.add(k); B.key = k;
+        // Warm overhead interior PointLight parented to B.basement (toggles automatically with B.basement.visible)
+        const bl = new THREE.PointLight(0xffe8c2, 5.5, 11, 1.4);
+        bl.name = 'bill_basement_light'; bl.position.set(-0.4, -0.35, 0.0); m.add(bl);
         // GGC-79: no George / leash / dogs down here. They only appear outside at george_spawn (GR).
       }
       B.basement.visible = true; if (B.sc) B.sc.visible = true; if (B.key) B.key.visible = !B.keyTaken;
@@ -1262,26 +1265,28 @@ export function createBackHalf(ctx) {
       const w = bW(cx, 0, cz);
       return [w.x, bt()[1] + LOFT_Y + 1.35, w.z, hero.x, bt()[1] + LOFT_Y + 1.0, hero.z];
     }
-    if (B.state === 'basement') {   // fixed corner view: the cellar is only 3.2 x 3.6 m
-      const w = bW(-2.45, 0, 1.5);
-      const t = bW(0.0, 0, -0.6);
-      return [w.x, gy + 1.75, w.z, hero.x * 0.6 + t.x * 0.4, gy + 0.9, hero.z * 0.6 + t.z * 0.4];
+    if (B.state === 'basement') {
+      // Smooth-follow along the +Z wall cleanly below the cellar ceiling/hatch beam (y = gy + 1.48), aiming 88% at Shelly
+      const cx = Math.max(-2.0, Math.min(1.9, hx * 0.45 + 0.95));
+      const cz = 1.38;
+      const w = bW(cx, 0, cz);
+      const t = bW(0.15, 0, -0.8);
+      return [w.x, gy + 1.48, w.z, hero.x * 0.88 + t.x * 0.12, gy + 0.95, hero.z * 0.88 + t.z * 0.12];
     }
     const r = bt()[3]; const c = Math.cos(r), sn = Math.sin(r);
     let bx = c * back[0] - sn * back[1], bz = sn * back[0] + c * back[1];
-    const base = B.state === 'basement';
-    let cx = hx + bx * (base ? 2.2 : 3.0), cz = hz + bz * (base ? 2.2 : 3.0);
-    if (base) { cx = Math.max(-2.8, Math.min(0.5, cx)); cz = Math.max(-1.9, Math.min(1.8, cz)); }
-    else { cx = Math.max(-3.3, Math.min(3.45, cx)); cz = Math.max(-2.0, Math.min(2.7, cz)); if (Math.hypot(cx - hx, cz - hz) < 1.3) cz = Math.min(2.7, hz + 1.8); }
+    let cx = hx + bx * 3.0, cz = hz + bz * 3.0;
+    cx = Math.max(-3.3, Math.min(3.45, cx)); cz = Math.max(-2.0, Math.min(2.7, cz));
+    if (Math.hypot(cx - hx, cz - hz) < 1.3) cz = Math.min(2.7, hz + 1.8);
     const w = bW(cx, 0, cz);
     // interior v4: the loft floor (underside 2.94) hangs over the middle of the cabin, so keep the ground-floor camera below it
-    let cy = gy + (base ? 2.0 : 2.6);
-    if (!base && cz > -1.1 && cz < 1.1) cy = Math.min(cy, bt()[1] + 2.7);
+    let cy = gy + 2.6;
+    if (cz > -1.1 && cz < 1.1) cy = Math.min(cy, bt()[1] + 2.7);
     return [w.x, cy, w.z, hero.x, gy + 1.1, hero.z];
   }
   return {
     cam, topicDone: () => topic.done, placeFriendlyGeorge, restoreTajCheckpoint, friendlyGeorge: () => ({ on: GF.on, spot: GF.spot, model: GR.model, g: GR.george ? { visible: GR.george.o.visible, pos: GR.george.o.position.toArray().map((v) => +v.toFixed(2)), yaw: +GR.george.o.rotation.y.toFixed(3), ground: +groundAt(GR.george.x, GR.george.z).toFixed(2) } : null, dogs: GR.dogs.map((d) => d.o.visible), fight: GR.fight }),
-    step, action, actionLabel, floorY, inScene, sceneState: () => B.state + '/' + T.state, onTajChaseEnd,
+    step, action, actionLabel, floorY, inScene, isFixedCam: () => B.state === 'basement' || B.state === 'loft', sceneState: () => B.state + '/' + T.state, onTajChaseEnd,
     locked: () => !!(T.locked || H.locked || G.talking || B.loading || climb.on),
     target: georgeTarget, georgeRespawn,
     holdsLeg: () => leg.held,

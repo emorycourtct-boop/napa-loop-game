@@ -995,7 +995,7 @@ async function main() {
     for (let k = 1; k <= 8; k++) RAILS.chasePath.push([b[0] + (b[0] - a[0]) / l * 15 * k, b[1] + (b[1] - a[1]) / l * 15 * k]);
   }
   let railsOn = true;
-  const OBJ_M2 = "Break into Uncle Four Hands' tiny cabin and steal his tactical flashlight, so he can keep going through the dark woods to Uncle Paul's house, the Taj Ma\"Paul\".";   // story/missions.md, Mission 2 "Goal", copied exactly
+  const OBJ_M2 = "Break into Uncle Four Hands' tiny cabin and steal his tactical flashlight, so you can keep going through the dark woods to Uncle Paul's house, the Taj Ma\"Paul\".";   // story/missions.md, Mission 2 "Goal"
   function setObjective(text) { const el = $('objective'); if (!el) return; el.textContent = text || ''; el.classList.toggle('show', !!text); }
   function nearestOnPath(x, z) {
     let best = { d: Infinity };
@@ -1119,6 +1119,9 @@ async function main() {
     const fl = interior.getObjectByName('tactical_flashlight_in_drawer');
     if (fl) { flashProp = fl; fl.visible = false; }   // no longer the real flashlight (missions.md step 5: the real one is under the pillows)
     for (const nm of ['interior_collision', 'interior_ceiling']) { const o = interior.getObjectByName(nm); if (o) o.visible = false; }
+    // Patch bottom-left floor/foundation edge gap when south/west walls fade out
+    const fhSkirt = new THREE.Mesh(new THREE.BoxGeometry(8.5, 0.35, 3.85), new THREE.MeshStandardMaterial({ color: 0x3b2818, roughness: 0.92 }));
+    fhSkirt.name = 'fh_floor_skirt'; fhSkirt.position.set(0.05, INTERIOR_FLOOR_Y - 0.19, -0.05); interior.add(fhSkirt);
     setupSpots();
     loadCabinProps();
   }).catch((e) => console.warn('interior failed', e));
@@ -1576,7 +1579,7 @@ async function main() {
     const toL = (v) => { const dx = v.x - W.cabin.position[0], dz = v.z - W.cabin.position[2]; return [cc * dx - cs * dz, cs * dx + cc * dz]; };
     interior.updateMatrixWorld(true);
     interior.traverse((o) => {
-      if (!o.isMesh || !o.geometry || /ceiling|collision/i.test(o.name) || /^door_|^drawer_/.test(o.name)) return;
+      if (!o.isMesh || !o.geometry || /ceiling|collision|fh_floor_skirt/i.test(o.name) || /^door_|^drawer_/.test(o.name)) return;
       const g = o.geometry, pos = g.attributes.position, nrm = g.attributes.normal, idx = g.index;
       if (!pos || !nrm) return;
       const triCount = (idx ? idx.count : pos.count) / 3;
@@ -2678,7 +2681,8 @@ async function main() {
     stepIntro(dt);
     if (deadT >= 0) { deadT += dt; if (deadT > 2.6 && (deadT > 14 || !deathVoice.busy())) respawn(); }   // hold Wasted until the death line finishes (max 14 s)
     if (mode === 'foot') {
-      camYaw -= look * 0.006;
+      const fixedCam = interiorOn || (back && back.isFixedCam && back.isFixedCam());
+      if (!fixedCam) camYaw -= look * 0.006;
       let mv = forced ? (forced.move || { x: 0, y: 0, len: 0 }) : input.move;
       if (((ctl().attack && !attackWas) || attackLatch) && (story.fightOn || enemyEngaged || (boss.active && !boss.asleep) || (back && (back.holdsLeg() || back.inDogFight())))) heroPunch();
       attackLatch = false;
@@ -2692,7 +2696,7 @@ async function main() {
       if ((back && back.locked()) || mary.locked() || jim.locked() || chuck.locked() || mort.locked() || dom.locked()) mv = { x: 0, y: 0, len: 0 };
       else if (dom.slow()) mv = { x: mv.x * 0.6, y: mv.y * 0.6, len: mv.len * 0.6 };   // hauling the winch hook through the snow   // standing at Mary's window
       let moveYaw = moveYawChase != null ? moveYawChase : camYaw; moveYawChase = null;
-      if (interiorOn && camInit) {   // Dec 19: indoors the camera is clamped/raised, so steer relative to where the camera really looks
+      if ((interiorOn || (back && back.inScene())) && camInit) {   // indoors the camera is clamped/fixed, so steer relative to where the camera really looks
         const vx = camLook.x - camera.position.x, vz = camLook.z - camera.position.z;
         if (Math.hypot(vx, vz) > 0.3) moveYaw = Math.atan2(vx, vz);
       }

@@ -92,8 +92,21 @@ export class Minimap {
         ctx.restore();
         continue;
       }
-      const [sx, sy] = P(s.x, s.z); ctx.save(); ctx.translate(sx, sy); ctx.rotate(Math.PI / 4);
-      ctx.fillStyle = '#35e0ff'; ctx.strokeStyle = '#063a48'; ctx.lineWidth = 1.2 * this.dpr; ctx.fillRect(-3 * u, -3 * u, 6 * u, 6 * u); ctx.strokeRect(-3 * u, -3 * u, 6 * u, 6 * u); ctx.restore();
+      let [sx, sy] = P(s.x, s.z);
+      const lim = this.big ? half - 14 * u0(this) : half - 9 * this.dpr;
+      const ox = sx - half, oy = sy - half, od = Math.hypot(ox, oy);
+      ctx.save();
+      if (od > lim) {
+        sx = half + ox / od * lim; sy = half + oy / od * lim;
+        ctx.translate(sx, sy); ctx.rotate(Math.atan2(oy, ox));
+        const q = (this.big ? 7 : 5.5) * this.dpr;
+        ctx.beginPath(); ctx.moveTo(q, 0); ctx.lineTo(-q * 0.7, -q * 0.75); ctx.lineTo(-q * 0.3, 0); ctx.lineTo(-q * 0.7, q * 0.75); ctx.closePath();
+        ctx.fillStyle = '#35e0ff'; ctx.fill(); ctx.lineWidth = 1.4 * this.dpr; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+      } else {
+        ctx.translate(sx, sy); ctx.rotate(Math.PI / 4);
+        ctx.fillStyle = '#35e0ff'; ctx.strokeStyle = '#063a48'; ctx.lineWidth = 1.2 * this.dpr; ctx.fillRect(-3 * u, -3 * u, 6 * u, 6 * u); ctx.strokeRect(-3 * u, -3 * u, 6 * u, 6 * u);
+      }
+      ctx.restore();
     }
     for (const n of d.npcs) {
       if (n.body) {

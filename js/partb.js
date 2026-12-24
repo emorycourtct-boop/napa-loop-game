@@ -37,21 +37,22 @@ const CSS = [
   '#btnHit { display: none; }',
   '#markerArrow { position: fixed; left: 50%; top: 22%; transform: translateX(-50%); z-index: 9; display: none; pointer-events: none; text-align: center; color: #fff; font-weight: 900; text-shadow: 0 2px 4px #000; }',
   '#markerArrow .arr { font-size: 34px; color: #35e0ff; display: inline-block; }',
-  '#markerArrow .lbl { font-size: 13px; }',
+  '#markerArrow .lbl { font-size: 13px; white-space: nowrap; }',
   '#bossBar { position: fixed; left: 50%; top: calc(max(10px, env(safe-area-inset-top)) + 44px); transform: translateX(-50%); width: min(60vw, 360px); z-index: 9; display: none; color: #fff; font-weight: 800; font-size: 12px; text-align: center; text-shadow: 0 1px 3px #000; }',
   '#bossBar .hits { display: flex; gap: 6px; justify-content: center; margin-top: 3px; }',
   '#bossBar .hits i { width: 26px; height: 10px; border-radius: 5px; background: rgba(255,255,255,.25); border: 1px solid #fff; }',
   '#bossBar .hits i.on { background: #ff4a4a; }',
-  '#switchState { position: fixed; left: 50%; bottom: 22%; transform: translateX(-50%); z-index: 9; display: none; color: #fff; font-weight: 800; font-size: 14px; background: rgba(0,0,0,.45); padding: 4px 10px; border-radius: 10px; pointer-events: none; }',
+  '#switchState { position: fixed; left: 50%; bottom: calc(max(18px, env(safe-area-inset-bottom)) + 132px); transform: translateX(-50%); z-index: 9; display: none; color: #fff; font-weight: 800; font-size: 14px; background: rgba(0,0,0,.45); padding: 4px 10px; border-radius: 10px; pointer-events: none; white-space: nowrap; }',
   '#fadeBlack { position: fixed; inset: 0; z-index: 50; background: #000; opacity: 0; pointer-events: none; transition: opacity .45s; }',
-  '#btnDoor { position: fixed; left: 50%; bottom: calc(max(18px, env(safe-area-inset-bottom)) + 150px); transform: translateX(-50%); z-index: 13; display: none; min-width: 130px; height: 52px; padding: 0 18px; border-radius: 16px; border: 3px solid rgba(255,255,255,.85); background: rgba(40,120,200,.88); color: #fff; font: 900 17px system-ui,sans-serif; letter-spacing: .5px; }',
-  '#btnDoor.show { display: block; }',
+  '#btnDoor { position: fixed; left: 50%; bottom: calc(max(18px, env(safe-area-inset-bottom)) + 168px); transform: translateX(-50%); z-index: 13; display: none; align-items: center; justify-content: center; line-height: 1; white-space: nowrap; min-width: 130px; height: 52px; padding: 0 18px; border-radius: 16px; border: 3px solid rgba(255,255,255,.85); background: rgba(40,120,200,.88); color: #fff; font: 900 17px system-ui,sans-serif; letter-spacing: .5px; }',
+  '#btnDoor.show { display: inline-flex; }',
+  '#btnDoor.hint { background: rgba(20,24,32,.84); border-color: rgba(255,211,106,.9); color: #ffd36a; pointer-events: none; }',
   '#exitHint { position: fixed; left: 50%; bottom: 24%; transform: translateX(-50%); z-index: 9; display: none; color: #fff; font-weight: 800; font-size: 14px; background: rgba(0,0,0,.45); padding: 4px 10px; border-radius: 10px; pointer-events: none; }',
   '#diveBlur { position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0; background: rgba(20,80,140,.25); transition: opacity .4s; }',
   'body.gag #game { filter: blur(6px); }',
   '#hud { z-index: 6; }',   // Dec 19: keep subtitles/toasts above the no-gear water tint (diveBlur is z-index 1)
   '#subtitle { transform: none; left: 7vw; right: 7vw; margin-left: auto; margin-right: auto; width: auto; }',
-  'body.level1.foot #subtitle { bottom: calc(max(18px, env(safe-area-inset-bottom)) + min(26vmin, 150px) + 96px); }',   // Dec 19: keep subtitles off the STEAL CART / ENTER CAR button   // no half-pixel transform: sharp text on phones   // Dec 19: blur only the 3D view, so the subtitles stay sharp
+  'body.level1.foot #subtitle { bottom: calc(max(18px, env(safe-area-inset-bottom)) + 236px); }',   // keep subtitles cleanly above #btnDoor (bottom 168px + 52px height) and action buttons
   '#levelEnd { position: fixed; inset: 0; z-index: 55; display: none; align-items: center; justify-content: center; background: rgba(0,10,20,.78); }',
   '#levelEnd.show { display: flex; }',
   '#levelEnd .box { width: min(88vw, 460px); background: #14243a; border-radius: 16px; padding: 18px 20px; text-align: center; color: #fff; }',
@@ -64,7 +65,7 @@ export function installPartB(A) {
   if (!document.getElementById('partbCss')) { const st = document.createElement('style'); st.id = 'partbCss'; st.textContent = CSS; document.head.appendChild(st); }
   const mk = (id, html, parent = document.body) => { let e = $(id); if (!e) { e = document.createElement('div'); e.id = id; if (html) e.innerHTML = html; parent.appendChild(e); } return e; };
   const arrow = mk('markerArrow', '<div class="arr">&#10148;</div><div class="lbl"></div>');
-  const bossBar = mk('bossBar', 'CHRISTINE<div class="hits"><i></i><i></i><i></i></div>');
+  const bossBar = mk('bossBar', 'CHRISTINE<div class="hits"><i></i><i></i><i></i></div>', document.getElementById('hudLeft') || document.body);
   const switchState = mk('switchState');
   mk('diveBlur'); mk('fadeBlack'); const exitHint = mk('exitHint', 'Walk out the front door to go to the pool');
   const levelEnd = mk('levelEnd', '<div class="box"><h2>LEVEL 1 COMPLETE</h2><p>Shelly swims into the portal.</p><p>He comes out in the woods south of Four Hands\' cabin, at the portal tree.</p><button id="btnEndL2">Start Level 2</button><button id="btnEndReplay">Replay Level 1</button><a href="?mode=sandbox">Sandbox</a></div>');
@@ -337,8 +338,8 @@ export function installPartB(A) {
   doorBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); if (doorBtnFn) doorBtnFn(); });
   function showDoor(label, fn) {
     doorBtnFn = fn || null;
-    const key = fn ? label : '';
-    if (key !== doorBtnShown) { doorBtnShown = key; doorBtn.textContent = label || ''; doorBtn.classList.toggle('show', !!fn); }
+    const key = label || '';
+    if (key !== doorBtnShown) { doorBtnShown = key; doorBtn.textContent = key; doorBtn.classList.toggle('show', !!key); }
   }
   let frontArmed = true, backArmed = true, houseArmed = true, clubBtnArmed = true, clubOutBtnArmed = true;
 
@@ -373,13 +374,28 @@ export function installPartB(A) {
     if (x > 2.73 && z > -3.7 && z < -1.5) return false;                          // side bench
     return true;
   }
+  const CLUB_DOOR_R = 5.8;
   let clubArmed = false, clubBusy = false, clubSavedLook = null, clubOutArmed = false;
+  // Live player position: the stolen car's current spot while driving, otherwise Shelly himself.
+  // (freeRoam.inCar is only a true/false flag, so read freeRoam.playerPos(), which returns the car or Shelly.)
+  function playerXZ() {
+    const fr = game.freeRoam;
+    if (fr && fr.inCar) {
+      const p = typeof fr.playerPos === 'function' ? fr.playerPos() : (fr.cur && fr.cur.car);
+      if (p && Number.isFinite(p.x) && Number.isFinite(p.z)) return p;
+    }
+    return hero;
+  }
   function clubDoorCheck() {
     if (clubBusy || B.inClub || B.inInterior || B.inCavern) return;
-    const d = Math.hypot(hero.x - PLACES.clubDoor.x, hero.z - PLACES.clubDoor.z);
-    if (d > 4.5) clubArmed = true;
-    if (d < 3.4 && !(game.freeRoamDriving && game.freeRoamDriving())) showDoor('OPEN DOOR', () => enterClub());
-    else if (!B.inClub) showDoor(null, null);
+    const pp = playerXZ();
+    const px = pp.x, pz = pp.z;
+    const d = Math.hypot(px - PLACES.clubDoor.x, pz - PLACES.clubDoor.z);
+    if (d > CLUB_DOOR_R + 1.0) clubArmed = true;
+    if (d < CLUB_DOOR_R) {
+      if (game.freeRoamDriving && game.freeRoamDriving()) { showDoor('EXIT CAR TO ENTER', null); doorBtn.classList.add('hint'); }
+      else { doorBtn.classList.remove('hint'); showDoor('OPEN DOOR', () => enterClub()); }
+    } else if (!B.inClub) { doorBtn.classList.remove('hint'); showDoor(null, null); }
   }
   async function enterClub() {
     if (clubBusy || B.inClub) return;
@@ -557,7 +573,8 @@ export function installPartB(A) {
   function endGag() {
     clearBlur();
     const d = deckSpot(); hero.place(d.x, d.z, Math.atan2(PLACES.parentsPool.x - d.x, PLACES.parentsPool.z - d.z));
-    hero.depth = 0; hero.swimming = false;
+    resolveCircle(hero, world, []);
+    hero.depth = 0; hero.swimming = false; hero.sync && hero.sync();
     say('shelly_m2_nogear_tank');
     B.nogearSeen = true;
     if (!B.hasScuba) { setMarker(PLACES.clubDoor, 'Clubhouse: scuba gear'); objective('Get scuba gear at the clubhouse.'); }   // Lenny: clubhouse marker appears ONLY after the failed dive
@@ -727,14 +744,14 @@ export function installPartB(A) {
     }
     if (document.body.classList.contains('gag')) clearBlur();   // safety net: never leave the screen blurred
     // scuba pickup
-    if (!(game.freeRoamDriving && game.freeRoamDriving())) clubDoorCheck();
+    clubDoorCheck();
     // enter-house trigger (after the gear, or anyway once near the house)
     // (measured from the real front door, covers the porch, doorstep and front walk; works before and after the Frank scene)
     if (!(game.freeRoamDriving && game.freeRoamDriving())) {
       const dh = Math.hypot(hero.x - PLACES.parentsDoor.x, hero.z - PLACES.parentsDoor.z);
       const dc = Math.hypot(hero.x - PLACES.clubDoor.x, hero.z - PLACES.clubDoor.z);
-      if (dh < 7.5 && dc >= 3.4) showDoor('OPEN DOOR', () => enterHouse());
-      else if (dc >= 3.4) showDoor(null, null);
+      if (dh < 7.5 && dc >= CLUB_DOOR_R) { doorBtn.classList.remove('hint'); showDoor('OPEN DOOR', () => enterHouse()); }
+      else if (dc >= CLUB_DOOR_R) { doorBtn.classList.remove('hint'); showDoor(null, null); }
     }
     // parents' pool
     if (hero.swimming && isInParentsPool()) {
@@ -878,12 +895,15 @@ export function installPartB(A) {
   }
   // marker arrow on screen
   function updateArrow() {
-    if (!B.marker || B.inCavern || A.getMode() !== 'foot') { arrow.style.display = 'none'; return; }
-    const dx = B.marker.x - hero.x, dz = B.marker.z - hero.z, dist = Math.hypot(dx, dz);
+    const frDrive = !!(game.freeRoamDriving && game.freeRoamDriving());
+    if (!B.marker || B.inCavern || (A.getMode() !== 'foot' && !frDrive)) { arrow.style.display = 'none'; return; }
+    const pp = playerXZ();
+    const px = pp.x, pz = pp.z;
+    const dx = B.marker.x - px, dz = B.marker.z - pz, dist = Math.hypot(dx, dz);
     arrow.style.display = 'block';
     const cam = A.getCamYaw();
     const ang = Math.atan2(dx, dz) - cam;   // relative to camera forward
-    arrow.querySelector('.arr').style.transform = 'rotate(' + (-ang + Math.PI / 2) + 'rad)';
+    arrow.querySelector('.arr').style.transform = 'rotate(' + (-ang - Math.PI / 2) + 'rad)';
     arrow.querySelector('.lbl').textContent = B.marker.label + ' - ' + Math.round(dist) + ' m';
   }
 
@@ -891,7 +911,10 @@ export function installPartB(A) {
   function update(dt) {
     if (!B.active || life.dead || B.ended) { if (B.gagT <= 0 && document.body.classList.contains('gag')) clearBlur(); if (B.active) updateArrow(); return; }
     clock += dt;
-    if (A.getMode() !== 'foot') return;
+    if (A.getMode() !== 'foot') {
+      if (game.freeRoamDriving && game.freeRoamDriving()) { clubDoorCheck(); updateArrow(); }
+      return;
+    }
     if (B.inCavern) updateCavern(dt, clock); else if (B.inClub) updateClub(dt); else if (B.inInterior) updateInterior(dt); else if (B.loaded || true) updateSurface(dt);
     updateArrow();
   }

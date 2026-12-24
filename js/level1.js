@@ -592,6 +592,7 @@ async function main() {
     if (mode === 'car' && freeRoam && freeRoam.inCar) {
       carIn.gas = input.gas; carIn.brake = input.brake; carIn.steer = input.steer;
       freeRoam.cur.car.step(STEP, carIn, world);
+      partB.update(STEP);   // stolen-car driving: keep the clubhouse compass + "EXIT CAR TO ENTER" tracking the car
     } else if (mode === 'car') {
       carIn.gas = input.gas; carIn.brake = input.brake; carIn.steer = input.steer;
       if (phase === 'intro') { carIn.gas = false; carIn.brake = false; carIn.steer = 0; }

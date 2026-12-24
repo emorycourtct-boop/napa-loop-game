@@ -167,7 +167,7 @@ async function main() {
   });
 
   // ---------- camera blockers (walls, floors, ceilings) so the camera never ends up inside a wall ----------
-  const blockers = ['int_static_floors', 'int_static_ceilings'].map((n) => interior.scene.getObjectByName(n)).filter(Boolean);
+  const blockers = ['int_static_walls', 'int_static_floors', 'int_static_ceilings'].map((n) => interior.scene.getObjectByName(n)).filter(Boolean);
   const cineBlockers = ['int_static_walls', 'int_static_floors', 'int_static_ceilings'].map((n) => interior.scene.getObjectByName(n)).filter(Boolean);
   const ray = new THREE.Raycaster();
   const doorPivot = exterior.scene.getObjectByName('front_door_20552_pivot');
@@ -440,12 +440,20 @@ async function main() {
   const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(), dirv = new THREE.Vector3();
   // the camera stops short of walls, furniture, floors and ceilings (walls + furniture come from the baked walk grid, which is cheap on phones)
   const gridBlocked = (x, y, z) => { const k = walk.idx(x, z); if (k < 0) return false; const bin = Math.floor(y / walkMeta.bin); return bin >= 0 && bin < 32 && ((walk.wall[k] >>> bin) & 1) === 1; };
+  const sidev = new THREE.Vector3(), fromOff = new THREE.Vector3();
   function pullIn(from, to, useGrid = true, list = blockers) {
     dirv.subVectors(to, from); const len = dirv.length(); if (len < 1e-4) return len; dirv.divideScalar(len);
     let d = len;
-    ray.set(from, dirv); ray.far = len + 0.25; const hits = ray.intersectObjects(list, false);
-    if (hits.length) d = Math.max(0.35, hits[0].distance - 0.22);
-    if (useGrid) for (let s = 0.4; s < d; s += 0.08) if (gridBlocked(from.x + dirv.x * s, from.y + dirv.y * s, from.z + dirv.z * s)) { d = Math.max(0.3, s - 0.2); break; }
+    // Center + left/right near-plane shoulder rays so the camera never clips into a wall or corner
+    sidev.set(-dirv.z, 0, dirv.x);
+    const sl = sidev.length(); if (sl > 1e-4) sidev.divideScalar(sl);
+    for (const off of [0, -0.18, 0.18]) {
+      fromOff.copy(from).addScaledVector(sidev, off);
+      ray.set(fromOff, dirv); ray.far = d + 0.35;
+      const hits = ray.intersectObjects(list, false);
+      if (hits.length) d = Math.min(d, Math.max(0.35, hits[0].distance - 0.3));
+    }
+    if (useGrid) for (let s = 0.35; s < d; s += 0.06) if (gridBlocked(from.x + dirv.x * s, from.y + dirv.y * s, from.z + dirv.z * s)) { d = Math.max(0.3, s - 0.25); break; }
     return d;
   }
   let last = 0, hudT = 0;

@@ -147,8 +147,8 @@ body.level1 #phealth, body.level1 #footPad, body.level1 #hint { display: none; }
 body.level1.car #btnAction { display: none; }
 body.cutscene #hud > *:not(#subtitle), body.cutscene #controls, body.cutscene #joyZone, body.cutscene #minimap, body.cutscene #btnAction { visibility: hidden; }
 
-/* in the cavern the swimmer is in the middle of the screen, so put subtitles near the top */
-body.cavern #subtitle { bottom: auto; top: calc(max(8px, env(safe-area-inset-top)) + 96px); font-size: 16px; max-width: min(70vw, 520px); }
+/* in the cavern keep subtitles clear of top objective/bossBar and bottom swim/switch controls */
+body.cavern #subtitle { top: auto !important; bottom: calc(max(18px, env(safe-area-inset-bottom)) + 178px) !important; font-size: 16px; max-width: min(84vw, 520px); }
 
 /* objective button + panel (Level 1) */
 #objBtn { pointer-events: auto; position: fixed; left: max(10px, env(safe-area-inset-left)); top: calc(max(10px, env(safe-area-inset-top)) + 104px); z-index: 12; padding: 5px 9px; border-radius: 8px; border: 1px solid rgba(255,211,106,.8); background: rgba(0,0,0,.5); color: #ffd36a; font: 800 11px system-ui, sans-serif; letter-spacing: .5px; touch-action: manipulation; }
@@ -180,8 +180,8 @@ body.car #btnAction { top: calc(max(10px, env(safe-area-inset-top)) + 112px + ma
   #hudLeft {
     display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
     position: absolute; top: max(10px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left));
-    /* stay clear of the top-right minimap (min 84px, up to 132px) plus margins */
-    max-width: calc(100vw - max(12px, env(safe-area-inset-left)) - max(10px, env(safe-area-inset-right)) - max(84px, min(132px, 26vw)) - 12px);
+    /* stay clear of the top-right buttons (~202px) and minimap */
+    max-width: min(calc(100vw - 224px), calc(100vw - max(12px, env(safe-area-inset-left)) - max(10px, env(safe-area-inset-right)) - max(84px, min(132px, 26vw)) - 12px));
     pointer-events: none; z-index: 7;
   }
   #hudLeft > * { position: static !important; top: auto !important; left: auto !important; right: auto !important; transform: none !important; max-width: 100%; }
@@ -191,11 +191,15 @@ body.car #btnAction { top: calc(max(10px, env(safe-area-inset-top)) + 112px + ma
   #hudLeft > #objBtn { pointer-events: auto; }
 }
 
-/* Dec 20: narrow phones - keep the 4 top-right round buttons (reset, sound, fullscreen, NORMAL) fully on screen */
+/* Keep NORMAL / EASY difficulty toggle cleanly inside its pill border on all widths */
+#topButtons #btnEasy { width: auto; min-width: 62px; padding: 0 10px; border-radius: 24px; font-size: 11px; font-weight: 800; letter-spacing: .3px; white-space: nowrap; }
+/* Hide 0 km/h speedometer while walking on foot */
+body.foot:not(.car) #speed { display: none !important; }
+/* Dec 20: narrow phones - keep the 4 top-right buttons (reset, sound, fullscreen, NORMAL) fully on screen */
 @media (max-width: 420px) {
-  #topButtons { gap: 6px; right: max(6px, env(safe-area-inset-right)); }
-  #topButtons button.small { width: 42px; height: 42px; border-radius: 21px; font-size: 20px; padding: 0; }
-  #topButtons #btnEasy { font-size: 9.5px; letter-spacing: 0; }
+  #topButtons { gap: 5px; right: max(6px, env(safe-area-inset-right)); }
+  #topButtons button.small { width: 40px; height: 40px; border-radius: 20px; font-size: 19px; padding: 0; }
+  #topButtons #btnEasy { width: auto; min-width: 54px; height: 40px; padding: 0 8px; border-radius: 20px; font-size: 9.5px; letter-spacing: .2px; }
 }
 /* Dec 20: Final Level compass arrow stacks under the objective box on portrait phones */
 @media (orientation: portrait) {
@@ -203,7 +207,10 @@ body.car #btnAction { top: calc(max(10px, env(safe-area-inset-top)) + 112px + ma
   #hudLeft > #l3Arrow span { white-space: nowrap; left: 0; right: auto; transform: none; text-align: left; }
 }
 @media (orientation: portrait) {
-  #hudLeft > #l3Tokens { margin-left: 0; }
+  #hudLeft > #l3Tokens { margin-left: 0; width: max-content; max-width: none; padding: 5px 12px; letter-spacing: .4px; white-space: nowrap; }
+  /* Christine's boss bar joins the top-left stack, directly under the objective box */
+  #hudLeft > #bossBar { width: auto; max-width: 100%; text-align: left; margin: 2px 0 0 2px; }
+  #hudLeft > #bossBar .hits { justify-content: flex-start; }
 }
 
 /* ---- Polish pass (Dec 22, 2026): portrait HUD spacing, safe areas, toast pop ---- */
@@ -213,7 +220,7 @@ body.car #btnAction { top: calc(max(10px, env(safe-area-inset-top)) + 112px + ma
 @media (orientation: portrait) {
   /* subtitle sits above the on-foot action buttons (ATTACK / SPRINT / pick) and the joystick hint, never on top of them */
   body.foot #subtitle { bottom: calc(max(18px, env(safe-area-inset-bottom)) + 24vw + 92px); }
-  body.foot.level1:not(.freeroam) #subtitle { bottom: calc(max(14px, env(safe-area-inset-bottom)) + 120px); }
+  body.foot.level1 #subtitle { bottom: calc(max(18px, env(safe-area-inset-bottom)) + 236px); }
   body.car #subtitle { bottom: calc(max(18px, env(safe-area-inset-bottom)) + 26vw + 36px); }
   /* toasts sit in the upper-middle band, below the top-left HUD stack and the minimap */
   #toast { top: 31%; font-size: 30px; padding: 0 max(14px, env(safe-area-inset-left)); }
