@@ -20,7 +20,7 @@ import { Particles, Debris } from './effects.js';
 import { Minimap } from './minimap.js';
 import { makeBox } from './collision.js';
 import { gltfLoader, keepLod0 } from './gltf.js';
-import { LINES, makeSay, randomShellyQuip } from './lines.js';
+import { LINES, makeSay, randomShellyQuip, makeIdleChatter } from './lines.js';
 import { installPartB } from './partb.js';
 import { installFreeRoam } from './freeroam.js';
 import { buildHouseNumbers } from './housenumbers.js';
@@ -106,6 +106,7 @@ async function main() {
     window.addEventListener('keydown', (e) => { if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') on(true); });
     window.addEventListener('keyup', (e) => { if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') on(false); }); } }
   const say = makeSay($('subtitle'), sfx);
+  const idleChatter = makeIdleChatter((k) => say(k));
   let toastTimer = 0;
   const toast = (text, ms = 1300) => { $('toast').textContent = text; $('toast').classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('show'), ms); };
   let currentObjective = '';
@@ -317,7 +318,7 @@ async function main() {
   function setMode(m) {
     mode = m; input.mode = m;
     document.body.classList.toggle('foot', m === 'foot'); document.body.classList.toggle('car', m === 'car');
-    hero.group.visible = m === 'foot';
+    hero.group.visible = m === 'foot' || !!(freeRoam && freeRoam.inGolfCart);
     if (m === 'foot') input.clearDriving();
   }
   function placeCar(s, lat, speed, yaw = HEAD) {
@@ -341,7 +342,8 @@ async function main() {
     game.freeCam = { pos: v(fc.pos), target: v(fc.target), fov: fc.fov || 62 };
   }
   game.setFreeCam = (pos, target, fov) => setCam({ pos, target, fov });
-  game.debugSteps = (n) => { for (let i = 0; i < n; i++) step(); };   // test helper: advance the simulation
+  game.debugSteps = (n) => { for (let i = 0; i < n; i++) step(); };
+  game.idleChatter = () => idleChatter.state();   // test helper: advance the simulation
   game.debugJump = (s, speed = 15) => { if (mode === 'car') placeCar(s, 0, speed); };   // test helper: move the car along the road
   game.releaseFreeCam = () => { game.freeCam = null; snapCamera = true; camYaw = car.yaw; };
   const cutsceneCan = (id) => typeof game.cutscenePlayer === 'function' && (!game.cutscenePlayer.has || game.cutscenePlayer.has(id));
@@ -631,6 +633,12 @@ async function main() {
         document.body.classList.toggle('swim', hero.swimming);
       }
       partB.update(STEP);
+      const mv = input.move;
+      idleChatter.step(STEP, {
+        active: started && mode === 'foot' && !cutsceneActive && !hero.dead && !(game.life && game.life.dead) && !hero.swimming && !(partB && partB.blocked) && !(partB && partB.inCavern),
+        x: hero.x, z: hero.z, moving: mv.len > 0.08,
+        busy: say.busy() || cutscenePlaying(),
+      });
     }
     pallets.update(STEP, freeRoam && freeRoam.inCar ? freeRoam.cur.car : car);
     if (freeRoam) freeRoam.step(STEP);

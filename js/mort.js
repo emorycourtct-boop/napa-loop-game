@@ -67,25 +67,9 @@ export function createMort(ctx) {
   // ---------- sounds: the boombox loop (Web Audio, gapless), toilet flush, jet flyover ----------
   const SFX = 'audio/sfx/level-2/';
   function oneShot(f, v) { if (!sfx.on) return; const a = new Audio(SFX + f); a.volume = v; a.play().catch(() => {}); }
-  let music = null, musicLoading = false;
-  function stopMusic() {
-    if (music && music.gain) { try { music.gain.gain.value = 0; } catch (_) {} }
-  }
-  function stepMusic() {
-    const indoors = (ctx.inInterior && ctx.inInterior()) || Math.abs((hero.groundY ?? PY) - PY) > 30;
-    if (indoors) { stopMusic(); return; }
-    const d = Math.hypot(hero.x - wx(...BOOMBOX), hero.z - wz(...BOOMBOX));
-    const want = !sfx.on || !sfx.ctx ? 0 : Math.max(0, 1 - d / MUSIC_R) * (M.q.length || M.qT > 0 || M.seq ? 0.28 : 0.6);
-    if (!music && want > 0 && !musicLoading) {
-      musicLoading = true;
-      fetch(SFX + 'mort_latin_pop.mp3').then((r) => r.arrayBuffer()).then((b) => sfx.ctx.decodeAudioData(b)).then((buf) => {
-        const src = sfx.ctx.createBufferSource(), gain = sfx.ctx.createGain(); src.buffer = buf; src.loop = true;
-        src.loopStart = 1105 / 44100; src.loopEnd = src.loopStart + 10.4347;   // skip the MP3 gap
-        gain.gain.value = 0; src.connect(gain).connect(sfx.ctx.destination); src.start(0, src.loopStart); music = { src, gain };
-      }).catch(() => {});
-    }
-    if (music) music.gain.gain.value += (want - music.gain.gain.value) * 0.1;
-  }
+  // Music removed during Mort's mini game (Lenny phone playtest)
+  function stopMusic() {}
+  function stepMusic() {}
   function queue(key, after = 0.15) { if (M.q.length > 5) M.q.splice(0, 1); M.q.push([key, after]); }
   function stepQueue(dt) { M.qT -= dt; if (M.qT <= 0 && M.q.length) { const [k, a] = M.q.shift(); M.qT = say(k) + a; } }
   function runSeq(steps) { M.seq = steps; M.seqI = 0; M.seqT = 0; }
@@ -256,7 +240,7 @@ export function createMort(ctx) {
     action: () => { if (M.state === 'stopped' && dHero(...SHELLY) < 4) { retry(); return true; } return false; },
     debug: {
       state: () => ({ state: M.state, loaded: M.loaded, dodges: M.dodges, round: M.round, t: +M.t.toFixed(2), offered: M.offered || [], used: Object.keys(M.used), jets: M.jetsDone, tries: M.tries,
-        locked: M.locked, hasToken: M.hasToken, arm: +M.arm.toFixed(2), music: music ? +music.gain.gain.value.toFixed(2) : null, door: +M.doorA.toFixed(2), mort: M.pos.map((v) => +v.toFixed(2)), ui: ui.classList.contains('show') }),
+        locked: M.locked, hasToken: M.hasToken, arm: +M.arm.toFixed(2), music: null, door: +M.doorA.toFixed(2), mort: M.pos.map((v) => +v.toFixed(2)), ui: ui.classList.contains('show') }),
       dodge: (id) => dodge(id || (M.offered || [])[0]),
       handGap: () => { if (!M.bones.hand) return null; return +M.bones.hand.getWorldPosition(new THREE.Vector3()).distanceTo(shellyHand()).toFixed(2); },
       spots: { SHELLY, MORT_SPOT, BOOMBOX },

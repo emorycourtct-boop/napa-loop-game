@@ -137,7 +137,7 @@ export const CONFIG = {
   // ---- People, animals, monsters (kept low for phones) ----
   // ai: neighbor = walks around, runs away or fights back when hit; hunter = chases you when close
   NPC_TYPES: {
-    neighbor: { drop: { weapons: ['arm', 'leg'] }, build: 'person', ai: 'neighbor', health: 50, radius: 0.35, walk: 1.3, run: 5.2, reach: 1.2, damage: 7, attackEvery: 1.0, fightBack: 0.35, roam: 14, chase: 0, leash: 99 },
+    neighbor: { drop: { weapons: ['arm', 'leg'] }, build: 'person', ai: 'neighbor', health: 50, radius: 0.35, walk: 1.3, run: 5.2, reach: 1.2, damage: 7, attackEvery: 1.0, fightBack: 1, roam: 14, chase: 0, leash: 99 },
     dog:      { drop: { armor: 0x8b5a2b }, build: 'dog', ai: 'hunter', health: 35, radius: 0.35, walk: 1.6, run: 6.8, reach: 1.1, damage: 6, attackEvery: 0.8, roam: 8, chase: 16, leash: 40 },
     raccoon:  { drop: { armor: 0x7c7c80 }, build: 'raccoon', ai: 'neighbor', health: 14, radius: 0.28, walk: 1.0, run: 5.5, reach: 0.8, damage: 0, attackEvery: 9, fightBack: 0, roam: 6, chase: 0, leash: 99 },
     squirrel: { drop: { armor: 0xa8662c }, build: 'squirrel', ai: 'neighbor', health: 8, radius: 0.22, walk: 1.2, run: 6.5, reach: 0.6, damage: 0, attackEvery: 9, fightBack: 0, roam: 5, chase: 0, leash: 99 },

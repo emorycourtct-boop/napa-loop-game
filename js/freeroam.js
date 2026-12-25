@@ -486,7 +486,7 @@ export async function installFreeRoam(A) {
       const ce = CE();
       if (ce.gary.cartBlown) { exitCar(); }
       else ce.driveCart(dt, { gas: input.gas, brake: input.brake, steer: input.steer }, world);
-      if (F.cur && F.cur.golfCart) { hero.place(F.cur.g.x, F.cur.g.z, F.cur.g.yaw); hero.group.visible = false; }
+      if (F.cur && F.cur.golfCart) { hero.x = F.cur.g.x; hero.z = F.cur.g.z; hero.yaw = F.cur.g.yaw; hero.group.visible = true; }
     }
     // cars hit clubhouse enemies hard
     if (CE() && CE().carHit) for (const v of vehicles) if (v.car.speed >= 2.5) CE().carHit(v.car);
@@ -517,7 +517,7 @@ export async function installFreeRoam(A) {
       if (v.sunk) { const lim = c.waterLevel !== null && c.waterLevel > 0 ? -0.3 : -1.0; c.sinkY = Math.max(lim, (c.sinkY || 0) - 0.8 * dt); c.vx *= 0.97; c.vz *= 0.97; }
     }
     if (!inCar() && hero.swimming) { rippleT -= dt; if (rippleT <= 0) { rippleT = hero.speed > 0.6 ? 0.45 : 1.1; ripples.spawn(hero.x, hero.waterY, hero.z, 0.8); } }
-    if (inCar()) hero.place(F.cur.car.x, F.cur.car.z, F.cur.car.yaw);   // keep the mission's position checks with the car
+    if (inCar() && !F.cur.golfCart) hero.place(F.cur.car.x, F.cur.car.z, F.cur.car.yaw);   // keep the mission's position checks with the car
   }
   function update(dt) {
     if (!F.active) return;
@@ -568,7 +568,7 @@ export async function installFreeRoam(A) {
   return {
     start, step, update, action, afterRespawn, vehicles, parkedSpots,
     get active() { return F.active; },
-    get inCar() { return inCar(); },
+    get inCar() { return inCar(); }, get inGolfCart() { return !!(inCar() && F.cur && F.cur.golfCart); },
     get cur() { return F.cur; },
     get dead() { return F.dead; },
     playerPos,

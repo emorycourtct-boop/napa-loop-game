@@ -1,1470 +1,1470 @@
 {
-  "schema": "gta-cutscene/1",
-  "id": "level2_meanwhile_bills_loft",
-  "title": "Level 2: 'Meanwhile at Bill's Shit Hole...' cutaway. Elmo pets Remington Steele in the loft, Four Hands walks in and climbs to bed, Elmo drags his bed to the far wall",
+ "schema": "gta-cutscene/1",
+ "id": "level2_meanwhile_bills_loft",
+ "title": "Level 2: 'Meanwhile at Bill's Shit Hole...' cutaway. Elmo pets Remington Steele in the loft, Four Hands walks in and climbs to bed, Elmo drags his bed to the far wall",
+ "level": "level-2",
+ "mission": "Level 2, story step 19a (right after Alicia's glamping tent, before Shelly returns to George)",
+ "duration": 33.812,
+ "skippable": true,
+ "skip": {
+  "allowed": true,
+  "label": "SKIP",
+  "position": "top_right",
+  "fadeMs": 300,
+  "showAfterMs": 600
+ },
+ "subtitles": {
+  "enabled": true,
+  "position": "bottom_center",
+  "showSpeakerName": true
+ },
+ "letterbox": true,
+ "aspect": "16:9 frame. v4: cameras framed for a 9:16 phone (the game widens fov on portrait but only to ~45 deg across, so shots keep 2.5-4 m from the action instead of 1-1.5 m)",
+ "trigger": {
+  "type": "scripted",
+  "event": "meanwhile_bills_loft",
   "level": "level-2",
-  "mission": "Level 2, story step 19a (right after Alicia's glamping tent, before Shelly returns to George)",
-  "duration": 33.812,
-  "skippable": true,
-  "skip": {
-    "allowed": true,
-    "label": "SKIP",
-    "position": "top_right",
-    "fadeMs": 300,
-    "showAfterMs": 600
+  "when": "Story step 19a: right after Alicia's glamping tent cutscene/scene ends, before Shelly goes back to George (peptides return scene). Play once.",
+  "note": "World coordinates (Dec 16 compressed layout), same transform as the Bill's cabin cutscenes (cabin at 130.82,-63.32,2415.12 yaw -1.1664). A cutaway: Shelly is not in it. Hide the game's own Elmo, Four Hands and the interior copy of loft_bed_01 while it plays (the cutscene brings its own bed). The game's cabin should be the smashed/crashed state, same as after the bus crash."
+ },
+ "world": {
+  "model": "web/models/l2p2/tile_1_1_web.glb",
+  "gameLoaded": true,
+  "exists": false,
+  "fullPath": "assets/level-2-part-2/environment/terrain/tile_1_1/tile_1_1_web.glb",
+  "previewFallback": "assets/level-2-part-2/environment/terrain/tile_1_1/tile_1_1_web.glb",
+  "note": "Bill's clearing after the Dec 16 compression is in terrain tile_1_1 (x 0..400, z 2400..2800). The game streams it already.",
+  "previewExtras": [
+   {
+    "path": "assets/level-2-part-2/environment/terrain/tile_1_2/tile_1_2_web.glb"
+   },
+   {
+    "instances": {
+     "placement": "assets/level-2-part-2/environment/terrain/tile_1_1/tile_1_1_placement.json",
+     "types": {
+      "tree_spruce": "assets/level-2-part-2/environment/trees/tree_spruce/tree_spruce_web.glb",
+      "tree_fir": "assets/level-2-part-2/environment/trees/tree_fir/tree_fir_web.glb",
+      "tree_maple": "assets/level-2-part-2/environment/trees/tree_maple/tree_maple_web.glb",
+      "tree_birch": "assets/level-2-part-2/environment/trees/tree_birch/tree_birch_web.glb",
+      "sapling": "assets/level-2-part-2/environment/trees/sapling/sapling_web.glb",
+      "fern": "assets/level-2-part-2/environment/undergrowth/fern/fern_web.glb",
+      "shrub": "assets/level-2-part-2/environment/undergrowth/shrub/shrub_web.glb",
+      "stump": "assets/level-2-part-2/environment/undergrowth/stump/stump_web.glb",
+      "slash_pile": "assets/level-2-part-2/environment/undergrowth/slash_pile/slash_pile_web.glb",
+      "brush_pile": "assets/level-2-part-2/environment/undergrowth/slash_pile/slash_pile_web.glb"
+     },
+     "center": [
+      140,
+      2416
+     ],
+     "radius": 90
+    }
+   },
+   {
+    "instances": {
+     "placement": "assets/level-2-part-2/environment/terrain/tile_1_2/tile_1_2_placement.json",
+     "types": {
+      "tree_spruce": "assets/level-2-part-2/environment/trees/tree_spruce/tree_spruce_web.glb",
+      "tree_fir": "assets/level-2-part-2/environment/trees/tree_fir/tree_fir_web.glb",
+      "tree_maple": "assets/level-2-part-2/environment/trees/tree_maple/tree_maple_web.glb",
+      "tree_birch": "assets/level-2-part-2/environment/trees/tree_birch/tree_birch_web.glb",
+      "sapling": "assets/level-2-part-2/environment/trees/sapling/sapling_web.glb",
+      "fern": "assets/level-2-part-2/environment/undergrowth/fern/fern_web.glb",
+      "shrub": "assets/level-2-part-2/environment/undergrowth/shrub/shrub_web.glb",
+      "stump": "assets/level-2-part-2/environment/undergrowth/stump/stump_web.glb",
+      "slash_pile": "assets/level-2-part-2/environment/undergrowth/slash_pile/slash_pile_web.glb",
+      "brush_pile": "assets/level-2-part-2/environment/undergrowth/slash_pile/slash_pile_web.glb"
+     },
+     "center": [
+      140,
+      2416
+     ],
+     "radius": 90
+    }
+   }
+  ]
+ },
+ "anchor": {
+  "type": "world",
+  "note": "world coordinates in the Dec 16 compressed Level 2 part 2 frame (+X east, -Z north). No anchor transform needed."
+ },
+ "environment": {
+  "timeOfDay": "night",
+  "restoreOnEnd": true,
+  "skyGradient": [
+   [
+    0,
+    "#1c2438"
+   ],
+   [
+    0.42,
+    "#141a2c"
+   ],
+   [
+    0.5,
+    "#10162a"
+   ],
+   [
+    0.62,
+    "#0c1224"
+   ],
+   [
+    0.78,
+    "#080d1c"
+   ],
+   [
+    1,
+    "#050813"
+   ]
+  ],
+  "fog": {
+   "color": "#10162a",
+   "near": 40,
+   "far": 300
   },
-  "subtitles": {
-    "enabled": true,
-    "position": "bottom_center",
-    "showSpeakerName": true
+  "hemi": {
+   "sky": "#4a5a8a",
+   "ground": "#2a2430",
+   "intensity": 3
   },
-  "letterbox": true,
-  "aspect": "16:9 frame. v4: cameras framed for a 9:16 phone (the game widens fov on portrait but only to ~45 deg across, so shots keep 2.5-4 m from the action instead of 1-1.5 m)",
-  "trigger": {
-    "type": "scripted",
-    "event": "meanwhile_bills_loft",
-    "level": "level-2",
-    "when": "Story step 19a: right after Alicia's glamping tent cutscene/scene ends, before Shelly goes back to George (peptides return scene). Play once.",
-    "note": "World coordinates (Dec 16 compressed layout), same transform as the Bill's cabin cutscenes (cabin at 130.82,-63.32,2415.12 yaw -1.1664). A cutaway: Shelly is not in it. Hide the game's own Elmo, Four Hands and the interior copy of loft_bed_01 while it plays (the cutscene brings its own bed). The game's cabin should be the smashed/crashed state, same as after the bus crash."
+  "sun": {
+   "color": "#9fb4e8",
+   "glow": "#c8d4ff",
+   "intensity": 0.8,
+   "position": [
+    -40,
+    60,
+    30
+   ]
   },
-  "world": {
-    "model": "web/models/l2p2/tile_1_1_web.glb",
-    "gameLoaded": true,
-    "exists": false,
-    "fullPath": "assets/level-2-part-2/environment/terrain/tile_1_1/tile_1_1_web.glb",
-    "previewFallback": "assets/level-2-part-2/environment/terrain/tile_1_1/tile_1_1_web.glb",
-    "note": "Bill's clearing after the Dec 16 compression is in terrain tile_1_1 (x 0..400, z 2400..2800). The game streams it already.",
-    "previewExtras": [
-      {
-        "path": "assets/level-2-part-2/environment/terrain/tile_1_2/tile_1_2_web.glb"
-      },
-      {
-        "instances": {
-          "placement": "assets/level-2-part-2/environment/terrain/tile_1_1/tile_1_1_placement.json",
-          "types": {
-            "tree_spruce": "assets/level-2-part-2/environment/trees/tree_spruce/tree_spruce_web.glb",
-            "tree_fir": "assets/level-2-part-2/environment/trees/tree_fir/tree_fir_web.glb",
-            "tree_maple": "assets/level-2-part-2/environment/trees/tree_maple/tree_maple_web.glb",
-            "tree_birch": "assets/level-2-part-2/environment/trees/tree_birch/tree_birch_web.glb",
-            "sapling": "assets/level-2-part-2/environment/trees/sapling/sapling_web.glb",
-            "fern": "assets/level-2-part-2/environment/undergrowth/fern/fern_web.glb",
-            "shrub": "assets/level-2-part-2/environment/undergrowth/shrub/shrub_web.glb",
-            "stump": "assets/level-2-part-2/environment/undergrowth/stump/stump_web.glb",
-            "slash_pile": "assets/level-2-part-2/environment/undergrowth/slash_pile/slash_pile_web.glb",
-            "brush_pile": "assets/level-2-part-2/environment/undergrowth/slash_pile/slash_pile_web.glb"
-          },
-          "center": [
-            140,
-            2416
-          ],
-          "radius": 90
-        }
-      },
-      {
-        "instances": {
-          "placement": "assets/level-2-part-2/environment/terrain/tile_1_2/tile_1_2_placement.json",
-          "types": {
-            "tree_spruce": "assets/level-2-part-2/environment/trees/tree_spruce/tree_spruce_web.glb",
-            "tree_fir": "assets/level-2-part-2/environment/trees/tree_fir/tree_fir_web.glb",
-            "tree_maple": "assets/level-2-part-2/environment/trees/tree_maple/tree_maple_web.glb",
-            "tree_birch": "assets/level-2-part-2/environment/trees/tree_birch/tree_birch_web.glb",
-            "sapling": "assets/level-2-part-2/environment/trees/sapling/sapling_web.glb",
-            "fern": "assets/level-2-part-2/environment/undergrowth/fern/fern_web.glb",
-            "shrub": "assets/level-2-part-2/environment/undergrowth/shrub/shrub_web.glb",
-            "stump": "assets/level-2-part-2/environment/undergrowth/stump/stump_web.glb",
-            "slash_pile": "assets/level-2-part-2/environment/undergrowth/slash_pile/slash_pile_web.glb",
-            "brush_pile": "assets/level-2-part-2/environment/undergrowth/slash_pile/slash_pile_web.glb"
-          },
-          "center": [
-            140,
-            2416
-          ],
-          "radius": 90
-        }
-      }
+  "fill": {
+   "color": "#b0a090",
+   "intensity": 0.8,
+   "position": [
+    60,
+    20,
+    -30
+   ]
+  },
+  "note": "Night, warm lamp light inside the cabin. Lights and fog are part of this cutscene only; restore the game's own time of day at the end.",
+  "pointLights": [
+   {
+    "color": "#ffcf94",
+    "intensity": 30,
+    "distance": 9,
+    "decay": 1.2,
+    "position": [
+     130.5839,
+     -58.82,
+     2414.5684
     ]
-  },
-  "anchor": {
-    "type": "world",
-    "note": "world coordinates in the Dec 16 compressed Level 2 part 2 frame (+X east, -Z north). No anchor transform needed."
-  },
-  "environment": {
-    "timeOfDay": "night",
-    "restoreOnEnd": true,
-    "skyGradient": [
-      [
-        0,
-        "#1c2438"
-      ],
-      [
-        0.42,
-        "#141a2c"
-      ],
-      [
-        0.5,
-        "#10162a"
-      ],
-      [
-        0.62,
-        "#0c1224"
-      ],
-      [
-        0.78,
-        "#080d1c"
-      ],
-      [
-        1,
-        "#050813"
-      ]
-    ],
-    "fog": {
-      "color": "#10162a",
-      "near": 40,
-      "far": 300
-    },
-    "hemi": {
-      "sky": "#4a5a8a",
-      "ground": "#2a2430",
-      "intensity": 3.0
-    },
-    "sun": {
-      "color": "#9fb4e8",
-      "glow": "#c8d4ff",
-      "intensity": 0.8,
-      "position": [
-        -40,
-        60,
-        30
-      ]
-    },
-    "fill": {
-      "color": "#b0a090",
-      "intensity": 0.8,
-      "position": [
-        60,
-        20,
-        -30
-      ]
-    },
-    "note": "Night, warm lamp light inside the cabin. Lights and fog are part of this cutscene only; restore the game's own time of day at the end.",
-    "pointLights": [
-      {
-        "color": "#ffcf94",
-        "intensity": 30,
-        "distance": 9,
-        "decay": 1.2,
-        "position": [
-          130.5839,
-          -58.82,
-          2414.5684
-        ]
-      },
-      {
-        "color": "#ffcf94",
-        "intensity": 18,
-        "distance": 10,
-        "decay": 1.2,
-        "position": [
-          131.4764,
-          -60.92,
-          2415.3829
-        ]
-      },
-      {
-        "color": "#ffcf94",
-        "intensity": 18,
-        "distance": 6,
-        "decay": 1.2,
-        "position": [
-          131.4495,
-          -58.92,
-          2416.5909
-        ]
-      }
+   },
+   {
+    "color": "#ffcf94",
+    "intensity": 18,
+    "distance": 10,
+    "decay": 1.2,
+    "position": [
+     131.4764,
+     -60.92,
+     2415.3829
     ]
-  },
-  "actors": [
-    {
-      "id": "cabin",
-      "type": "prop",
-      "model": {
-        "path": "web/models/l2/bill_cabin_web.glb",
-        "exists": true
-      },
-      "lodFilter": true,
-      "track": {
-        "keys": [
-          {
-            "t": 0,
-            "pos": [
-              130.82,
-              -63.32,
-              2415.12
-            ],
-            "yaw": -1.1664
-          }
-        ]
-      },
-      "hideNodes": [
-        "_intact$",
-        "^bill_cabin_LOD1_door_section$"
-      ],
-      "note": "Bill's cabin as the bus crash left it (door section smashed, steps broken, grill and propane knocked, debris)."
-    },
-    {
-      "id": "cabin_interior",
-      "type": "prop",
-      "model": {
-        "path": "web/models/l2/bill_cabin_interior_web.glb",
-        "exists": true
-      },
-      "lodFilter": true,
-      "track": {
-        "keys": [
-          {
-            "t": 0,
-            "pos": [
-              130.82,
-              -63.32,
-              2415.12
-            ],
-            "yaw": -1.1664
-          }
-        ]
-      },
-      "hideNodes": [
-        "_broken$"
-      ],
-      "note": "Interior, same transform; visible through the smashed wall."
-    },
-    {
-      "id": "shed",
-      "type": "prop",
-      "model": {
-        "path": "web/models/l2/bill_shed_web.glb",
-        "exists": true
-      },
-      "lodFilter": true,
-      "track": {
-        "keys": [
-          {
-            "t": 0,
-            "pos": [
-              140.2,
-              -62.9,
-              2421.11
-            ],
-            "yaw": -1.1664
-          }
-        ]
-      },
-      "hideNodes": [
-        "^shed_intact$"
-      ],
-      "note": "Broken shed (shed_broken)."
-    },
-    {
-      "id": "bus",
-      "type": "car",
-      "model": {
-        "path": "web/models/l2/school_bus_web.glb",
-        "exists": true
-      },
-      "lod": "LOD0",
-      "wheelNodePattern": "^wheel_(FL|FR|RL|RR)$",
-      "wheelRadius": 0.52,
-      "hideNodes": [
-        "^bus_body_burnt$",
-        "^bus_body_LOD0$",
-        "^windshield_intact$",
-        "^school_bus_col$",
-        "_broken$"
-      ],
-      "track": {
-        "keys": [
-          {
-            "t": 0,
-            "pos": [
-              142.19,
-              -62.84,
-              2423.37
-            ],
-            "yaw": 0.7058,
-            "rot": [
-              -0.022,
-              0,
-              0
-            ]
-          }
-        ]
-      },
-      "note": "Crashed bus parked at bus_stop_center as the bus crash leaves it: bus_body_crashed_LOD0 + windshield_broken, rear emergency door open, light engine smoke."
-    },
-    {
-      "id": "loft_bed_01",
-      "type": "prop",
-      "model": {
-        "path": "web/models/l2/meanwhile_loft_bed_01.glb",
-        "exists": true,
-        "note": "Bill's loft_bed_01 (frame + mattress + pillow) lifted out of bill_cabin_interior_web.glb as its own prop, node origin at the bed centre, so the cutscene can slide it. The interior copy is hidden by nodeStates while this plays."
-      },
-      "track": {
-        "keys": [
-          {
-            "t": 0,
-            "pos": [
-              130.1625,
-              -60.3,
-              2414.4224
-            ],
-            "yaw": -1.1664,
-            "ease": "linear"
-          },
-          {
-            "t": 24.0,
-            "pos": [
-              130.1625,
-              -60.3,
-              2414.4224
-            ],
-            "yaw": -1.1664,
-            "ease": "linear"
-          },
-          {
-            "t": 24.2,
-            "pos": [
-              130.1432,
-              -60.3,
-              2414.3774
-            ],
-            "yaw": -1.1664,
-            "ease": "linear"
-          },
-          {
-            "t": 24.4,
-            "pos": [
-              130.1217,
-              -60.3,
-              2414.3271
-            ],
-            "yaw": -1.1664,
-            "ease": "linear"
-          },
-          {
-            "t": 24.6,
-            "pos": [
-              130.0981,
-              -60.3,
-              2414.2719
-            ],
-            "yaw": -1.1664,
-            "ease": "linear"
-          },
-          {
-            "t": 24.8,
-            "pos": [
-              130.0726,
-              -60.3,
-              2414.2123
-            ],
-            "yaw": -1.1664,
-            "ease": "linear"
-          },
-          {
-            "t": 25.0,
-            "pos": [
-              130.0455,
-              -60.3,
-              2414.149
-            ],
-            "yaw": -1.1664,
-            "ease": "linear"
-          },
-          {
-            "t": 25.2,
-            "pos": [
-              130.0169,
-              -60.3,
-              2414.0822
-            ],
-            "yaw": -1.1664,
-            "ease": "linear"
-          },
-          {
-            "t": 25.4,
-            "pos": [
-              129.9871,
-              -60.3,
-              2414.0127
-            ],
-            "yaw": -1.1664,
-            "ease": "linear"
-          },
-          {
-            "t": 25.6,
-            "pos": [
-              129.9564,
-              -60.3,
-              2413.9408
-            ],
-            "yaw": -1.1664,
-            "ease": "linear"
-          },
-          {
-            "t": 25.8,
-            "pos": [
-              129.9248,
-              -60.3,
-              2413.8671
-            ],
-            "yaw": -1.1664,
-            "ease": "linear"
-          },
-          {
-            "t": 26.0,
-            "pos": [
-              129.8927,
-              -60.3,
-              2413.792
-            ],
-            "yaw": -1.1664,
-            "ease": "linear"
-          },
-          {
-            "t": 26.2,
-            "pos": [
-              129.8602,
-              -60.3,
-              2413.7162
-            ],
-            "yaw": -1.1664,
-            "ease": "linear"
-          },
-          {
-            "t": 26.4,
-            "pos": [
-              129.8276,
-              -60.3,
-              2413.64
-            ],
-            "yaw": -1.1664,
-            "ease": "linear"
-          },
-          {
-            "t": 26.6,
-            "pos": [
-              129.7951,
-              -60.3,
-              2413.564
-            ],
-            "yaw": -1.1664,
-            "ease": "linear"
-          },
-          {
-            "t": 26.8,
-            "pos": [
-              129.7629,
-              -60.3,
-              2413.4887
-            ],
-            "yaw": -1.1664,
-            "ease": "linear"
-          },
-          {
-            "t": 27.0,
-            "pos": [
-              129.7312,
-              -60.3,
-              2413.4146
-            ],
-            "yaw": -1.1664,
-            "ease": "linear"
-          },
-          {
-            "t": 27.2,
-            "pos": [
-              129.7002,
-              -60.3,
-              2413.3423
-            ],
-            "yaw": -1.1664,
-            "ease": "linear"
-          },
-          {
-            "t": 27.4,
-            "pos": [
-              129.6702,
-              -60.3,
-              2413.2721
-            ],
-            "yaw": -1.1664,
-            "ease": "linear"
-          },
-          {
-            "t": 27.6,
-            "pos": [
-              129.6413,
-              -60.3,
-              2413.2046
-            ],
-            "yaw": -1.1664,
-            "ease": "linear"
-          },
-          {
-            "t": 27.8,
-            "pos": [
-              129.6138,
-              -60.3,
-              2413.1403
-            ],
-            "yaw": -1.1664,
-            "ease": "linear"
-          },
-          {
-            "t": 28.0,
-            "pos": [
-              129.5879,
-              -60.3,
-              2413.0798
-            ],
-            "yaw": -1.1664,
-            "ease": "linear"
-          },
-          {
-            "t": 28.2,
-            "pos": [
-              129.5637,
-              -60.3,
-              2413.0234
-            ],
-            "yaw": -1.1664,
-            "ease": "linear"
-          },
-          {
-            "t": 28.4,
-            "pos": [
-              129.5417,
-              -60.3,
-              2412.9718
-            ],
-            "yaw": -1.1664,
-            "ease": "linear"
-          },
-          {
-            "t": 28.6,
-            "pos": [
-              129.5218,
-              -60.3,
-              2412.9254
-            ],
-            "yaw": -1.1664,
-            "ease": "linear"
-          },
-          {
-            "t": 28.65,
-            "pos": [
-              129.5172,
-              -60.3,
-              2412.9147
-            ],
-            "yaw": -1.1664,
-            "ease": "linear"
-          }
-        ]
-      }
-    },
-    {
-      "id": "remington",
-      "type": "prop",
-      "model": {
-        "path": "web/models/l2/black_dildo_web.glb",
-        "exists": true
-      },
-      "alwaysVisible": true,
-      "track": {
-        "keys": [
-          {
-            "t": 0,
-            "pos": [
-              130.4624,
-              -59.78,
-              2413.3695
-            ],
-            "yaw": -1.1664
-          }
-        ]
-      },
-      "note": "Remington Steele standing on loft_nightstand_top (reused black_dildo_web.glb, not copied)."
-    },
-    {
-      "id": "elmo",
-      "type": "character",
-      "model": {
-        "path": "web/models/l2/elmo_meanwhile_perf.glb",
-        "exists": true,
-        "note": "Elmo, human bus-driver form (assets/characters/elmo/elmo_web.glb, not modified, same rig), re-slimmed with tools/webslim.sh. One baked clip 'perf' (0-33.81 s, 24 fps), poses are in CABIN-LOCAL space, so the actor sits at the cabin transform."
-      },
-      "animation": [
-        {
-          "t": 0,
-          "clip": "perf",
-          "loop": false
-        }
-      ],
-      "track": {
-        "keys": [
-          {
-            "t": 0,
-            "pos": [
-              130.82,
-              -63.32,
-              2415.12
-            ],
-            "yaw": -1.1664
-          }
-        ]
-      },
-      "alwaysVisible": true
-    },
-    {
-      "id": "four_hands",
-      "type": "character",
-      "model": {
-        "path": "web/models/l2/four_hands_meanwhile_perf.glb",
-        "exists": true,
-        "note": "Uncle Four Hands (assets/level-2/characters/four_hands/four_hands_web.glb, not modified), re-slimmed with tools/webslim.sh. One baked clip 'perf' (0-33.81 s, 24 fps): walks in through the bus hole, points at the shed, climbs the wooden ladder, sits and lies on loft_bed_02. Cabin-local space, actor at the cabin transform."
-      },
-      "animation": [
-        {
-          "t": 0,
-          "clip": "perf",
-          "loop": false
-        }
-      ],
-      "track": {
-        "keys": [
-          {
-            "t": 0,
-            "pos": [
-              130.82,
-              -63.32,
-              2415.12
-            ],
-            "yaw": -1.1664
-          }
-        ]
-      },
-      "alwaysVisible": true
-    }
-  ],
-  "nodeStates": [
-    {
-      "actor": "cabin",
-      "nodePattern": "^(grill_knocked|propane_tank_knocked|front_steps_broken|bill_cabin_door_section_smashed|bill_cabin_debris_\\d+)$",
-      "visible": [
-        [
-          0,
-          1000000000.0
-        ]
-      ]
-    },
-    {
-      "actor": "shed",
-      "node": "shed_broken",
-      "visible": [
-        [
-          0,
-          1000000000.0
-        ]
-      ]
-    },
-    {
-      "actor": "bus",
-      "node": "bus_body_crashed_LOD0",
-      "visible": [
-        [
-          0,
-          1000000000.0
-        ]
-      ]
-    },
-    {
-      "actor": "bus",
-      "node": "windshield_broken",
-      "visible": [
-        [
-          0,
-          1000000000.0
-        ]
-      ]
-    },
-    {
-      "actor": "cabin_interior",
-      "node": "loft_bed_01",
-      "visible": []
-    }
-  ],
-  "smoke": [],
-  "dialogue": [
-    {
-      "id": "fourhands_meanwhile_cdl",
-      "speaker": "UNCLE FOUR HANDS",
-      "t": 5.0,
-      "duration": 8.202,
-      "delivery": "walking in through the hole the bus made, points at the shed",
-      "voice": {
-        "path": "audio/voice/level-2/fourhands_meanwhile_cdl.mp3",
-        "exists": true,
-        "status": "recorded",
-        "seconds": 8.202
-      },
-      "subtitle": {
-        "text": "I'm no detective, but based on what's parked on top of your shed,",
-        "showFrom": 0,
-        "showTo": 4.3
-      }
-    },
-    {
-      "id": "fourhands_meanwhile_cdl_b",
-      "speaker": "UNCLE FOUR HANDS",
-      "t": 10.5,
-      "duration": 2.7,
-      "delivery": "second half of the same voice file (no separate audio)",
-      "voice": {
-        "path": null,
-        "exists": false,
-        "note": "same audio as fourhands_meanwhile_cdl, subtitle chunk only"
-      },
-      "subtitle": {
-        "text": "I'm going to guess you passed your CDL test.",
-        "showFrom": 0,
-        "showTo": 2.75
-      }
-    },
-    {
-      "id": "elmo_meanwhile_again",
-      "speaker": "ELMO",
-      "t": 13.65,
-      "duration": 1.933,
-      "delivery": "opens his eyes, under his breath, then pretends to sleep",
-      "voice": {
-        "path": "audio/voice/level-2/elmo_meanwhile_again.mp3",
-        "exists": true,
-        "status": "recorded",
-        "seconds": 1.933
-      },
-      "subtitle": {
-        "text": "Not this guy again.",
-        "showFrom": 0,
-        "showTo": 2.1
-      }
-    },
-    {
-      "id": "fourhands_meanwhile_beat",
-      "speaker": "UNCLE FOUR HANDS",
-      "t": 16.15,
-      "duration": 2.351,
-      "delivery": "heading for the loft ladder",
-      "voice": {
-        "path": "audio/voice/level-2/fourhands_meanwhile_beat.mp3",
-        "exists": true,
-        "status": "recorded",
-        "seconds": 2.351
-      },
-      "subtitle": {
-        "text": "Man, I am beat. Let's call it a night.",
-        "showFrom": 0,
-        "showTo": 2.5
-      }
-    },
-    {
-      "id": "elmo_meanwhile_mumble",
-      "speaker": "ELMO",
-      "t": 30.45,
-      "duration": 2.612,
-      "delivery": "back in bed against the far wall, grumpy tired mumbling",
-      "voice": {
-        "path": "audio/voice/level-2/elmo_meanwhile_mumble.mp3",
-        "exists": true,
-        "status": "recorded",
-        "seconds": 2.612
-      },
-      "subtitle": {
-        "text": "Ugh, god damn, just let me sleep.",
-        "showFrom": 0,
-        "showTo": 2.75
-      }
-    }
-  ],
-  "events": [
-    {
+   },
+   {
+    "color": "#ffcf94",
+    "intensity": 18,
+    "distance": 6,
+    "decay": 1.2,
+    "position": [
+     131.4495,
+     -58.92,
+     2416.5909
+    ]
+   }
+  ]
+ },
+ "actors": [
+  {
+   "id": "cabin",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l2/bill_cabin_web.glb",
+    "exists": true
+   },
+   "lodFilter": true,
+   "track": {
+    "keys": [
+     {
       "t": 0,
-      "type": "fade",
-      "from": 1,
-      "to": 1,
-      "duration": 0.01,
-      "note": "start on black for the title card"
-    },
-    {
-      "t": 0.0,
-      "type": "title",
-      "text": "Meanwhile at Bill's Shit Hole...",
-      "fadeIn": 0.35,
-      "hold": 1.2,
-      "fadeOut": 0.35,
-      "aboveFade": true,
-      "style": {
-        "color": "#ffe9a8",
-        "font": "bold",
-        "sizePx": 30,
-        "align": "center",
-        "safeArea": "centered 9:16"
-      },
-      "note": "2.0 s title on black, drawn ABOVE the black fade layer (the game's title layer is currently below it)."
-    },
-    {
-      "t": 1.6,
-      "type": "fade",
-      "from": 1,
-      "to": 0,
-      "duration": 0.7,
-      "note": "black melts into the loft while the title finishes fading"
-    },
-    {
-      "t": 32.912,
-      "type": "fade",
-      "from": 0,
-      "to": 1,
-      "duration": 0.9,
-      "note": "fade out after the mumble"
-    }
-  ],
-  "audio": [
-    {
-      "id": "bed_frame_scrape",
-      "kind": "sfx",
-      "file": "audio/sfx/bed_frame_scrape.mp3",
-      "exists": true,
-      "start": 24.0,
-      "volume": 1.0,
-      "note": "4.65 s long, loud; the bed slides from the first creak to the last scrape (bed track runs 24.00 to 28.65)"
-    }
-  ],
-  "voice": [
-    {
-      "ref": "fourhands_meanwhile_cdl",
-      "file": "audio/voice/level-2/fourhands_meanwhile_cdl.mp3",
-      "exists": true,
-      "status": "recorded"
-    },
-    {
-      "ref": "elmo_meanwhile_again",
-      "file": "audio/voice/level-2/elmo_meanwhile_again.mp3",
-      "exists": true,
-      "status": "recorded"
-    },
-    {
-      "ref": "fourhands_meanwhile_beat",
-      "file": "audio/voice/level-2/fourhands_meanwhile_beat.mp3",
-      "exists": true,
-      "status": "recorded"
-    },
-    {
-      "ref": "elmo_meanwhile_mumble",
-      "file": "audio/voice/level-2/elmo_meanwhile_mumble.mp3",
-      "exists": true,
-      "status": "recorded"
-    }
-  ],
-  "music": {
-    "note": "no music: night, room tone only (the game's ambient can continue)"
+      "pos": [
+       130.82,
+       -63.32,
+       2415.12
+      ],
+      "yaw": -1.1664
+     }
+    ]
+   },
+   "hideNodes": [
+    "_intact$",
+    "^bill_cabin_LOD1_door_section$"
+   ],
+   "note": "Bill's cabin as the bus crash left it (door section smashed, steps broken, grill and propane knocked, debris)."
   },
-  "shots": [
-    {
-      "id": "s1_loft_open",
-      "start": 0,
-      "duration": 4.9,
-      "desc": "loft, camera above the north rail: Remington Steele on the nightstand in the foreground, Elmo behind it petting it, face clear; title on black melts in",
-      "camera": {
-        "space": "anchor",
-        "handheld": 0.0015,
-        "keys": [
-          {
-            "t": 0,
-            "pos": [
-              132.3295,
-              -58.72,
-              2416.1055
-            ],
-            "target": [
-              130.3346,
-              -59.92,
-              2414.24
-            ],
-            "fov": 58,
-            "ease": "easeInOutSine"
-          },
-          {
-            "t": 4.9,
-            "pos": [
-              132.2312,
-              -58.72,
-              2415.8757
-            ],
-            "target": [
-              130.3346,
-              -59.92,
-              2414.24
-            ],
-            "fov": 56,
-            "ease": "easeInOutSine"
-          }
-        ]
-      },
-      "show": [
-        "cabin",
-        "cabin_interior",
-        "shed",
-        "bus",
-        "loft_bed_01",
-        "remington",
-        "elmo",
-        "four_hands"
+  {
+   "id": "cabin_interior",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l2/bill_cabin_interior_web.glb",
+    "exists": true
+   },
+   "lodFilter": true,
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       130.82,
+       -63.32,
+       2415.12
+      ],
+      "yaw": -1.1664
+     }
+    ]
+   },
+   "hideNodes": [
+    "_broken$"
+   ],
+   "note": "Interior, same transform; visible through the smashed wall."
+  },
+  {
+   "id": "shed",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l2/bill_shed_web.glb",
+    "exists": true
+   },
+   "lodFilter": true,
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       140.2,
+       -62.9,
+       2421.11
+      ],
+      "yaw": -1.1664
+     }
+    ]
+   },
+   "hideNodes": [
+    "^shed_intact$"
+   ],
+   "note": "Broken shed (shed_broken)."
+  },
+  {
+   "id": "bus",
+   "type": "car",
+   "model": {
+    "path": "web/models/l2/school_bus_web.glb",
+    "exists": true
+   },
+   "lod": "LOD0",
+   "wheelNodePattern": "^wheel_(FL|FR|RL|RR)$",
+   "wheelRadius": 0.52,
+   "hideNodes": [
+    "^bus_body_burnt$",
+    "^bus_body_LOD0$",
+    "^windshield_intact$",
+    "^school_bus_col$",
+    "_broken$"
+   ],
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       142.19,
+       -62.84,
+       2423.37
+      ],
+      "yaw": 0.7058,
+      "rot": [
+       -0.022,
+       0,
+       0
       ]
-    },
+     }
+    ]
+   },
+   "note": "Crashed bus parked at bus_stop_center as the bus crash leaves it: bus_body_crashed_LOD0 + windshield_broken, rear emergency door open, light engine smoke."
+  },
+  {
+   "id": "loft_bed_01",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l2/meanwhile_loft_bed_01.glb",
+    "exists": true,
+    "note": "Bill's loft_bed_01 (frame + mattress + pillow) lifted out of bill_cabin_interior_web.glb as its own prop, node origin at the bed centre, so the cutscene can slide it. The interior copy is hidden by nodeStates while this plays."
+   },
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       130.1625,
+       -60.3,
+       2414.4224
+      ],
+      "yaw": -1.1664,
+      "ease": "linear"
+     },
+     {
+      "t": 24,
+      "pos": [
+       130.1625,
+       -60.3,
+       2414.4224
+      ],
+      "yaw": -1.1664,
+      "ease": "linear"
+     },
+     {
+      "t": 24.2,
+      "pos": [
+       130.1432,
+       -60.3,
+       2414.3774
+      ],
+      "yaw": -1.1664,
+      "ease": "linear"
+     },
+     {
+      "t": 24.4,
+      "pos": [
+       130.1217,
+       -60.3,
+       2414.3271
+      ],
+      "yaw": -1.1664,
+      "ease": "linear"
+     },
+     {
+      "t": 24.6,
+      "pos": [
+       130.0981,
+       -60.3,
+       2414.2719
+      ],
+      "yaw": -1.1664,
+      "ease": "linear"
+     },
+     {
+      "t": 24.8,
+      "pos": [
+       130.0726,
+       -60.3,
+       2414.2123
+      ],
+      "yaw": -1.1664,
+      "ease": "linear"
+     },
+     {
+      "t": 25,
+      "pos": [
+       130.0455,
+       -60.3,
+       2414.149
+      ],
+      "yaw": -1.1664,
+      "ease": "linear"
+     },
+     {
+      "t": 25.2,
+      "pos": [
+       130.0169,
+       -60.3,
+       2414.0822
+      ],
+      "yaw": -1.1664,
+      "ease": "linear"
+     },
+     {
+      "t": 25.4,
+      "pos": [
+       129.9871,
+       -60.3,
+       2414.0127
+      ],
+      "yaw": -1.1664,
+      "ease": "linear"
+     },
+     {
+      "t": 25.6,
+      "pos": [
+       129.9564,
+       -60.3,
+       2413.9408
+      ],
+      "yaw": -1.1664,
+      "ease": "linear"
+     },
+     {
+      "t": 25.8,
+      "pos": [
+       129.9248,
+       -60.3,
+       2413.8671
+      ],
+      "yaw": -1.1664,
+      "ease": "linear"
+     },
+     {
+      "t": 26,
+      "pos": [
+       129.8927,
+       -60.3,
+       2413.792
+      ],
+      "yaw": -1.1664,
+      "ease": "linear"
+     },
+     {
+      "t": 26.2,
+      "pos": [
+       129.8602,
+       -60.3,
+       2413.7162
+      ],
+      "yaw": -1.1664,
+      "ease": "linear"
+     },
+     {
+      "t": 26.4,
+      "pos": [
+       129.8276,
+       -60.3,
+       2413.64
+      ],
+      "yaw": -1.1664,
+      "ease": "linear"
+     },
+     {
+      "t": 26.6,
+      "pos": [
+       129.7951,
+       -60.3,
+       2413.564
+      ],
+      "yaw": -1.1664,
+      "ease": "linear"
+     },
+     {
+      "t": 26.8,
+      "pos": [
+       129.7629,
+       -60.3,
+       2413.4887
+      ],
+      "yaw": -1.1664,
+      "ease": "linear"
+     },
+     {
+      "t": 27,
+      "pos": [
+       129.7312,
+       -60.3,
+       2413.4146
+      ],
+      "yaw": -1.1664,
+      "ease": "linear"
+     },
+     {
+      "t": 27.2,
+      "pos": [
+       129.7002,
+       -60.3,
+       2413.3423
+      ],
+      "yaw": -1.1664,
+      "ease": "linear"
+     },
+     {
+      "t": 27.4,
+      "pos": [
+       129.6702,
+       -60.3,
+       2413.2721
+      ],
+      "yaw": -1.1664,
+      "ease": "linear"
+     },
+     {
+      "t": 27.6,
+      "pos": [
+       129.6413,
+       -60.3,
+       2413.2046
+      ],
+      "yaw": -1.1664,
+      "ease": "linear"
+     },
+     {
+      "t": 27.8,
+      "pos": [
+       129.6138,
+       -60.3,
+       2413.1403
+      ],
+      "yaw": -1.1664,
+      "ease": "linear"
+     },
+     {
+      "t": 28,
+      "pos": [
+       129.5879,
+       -60.3,
+       2413.0798
+      ],
+      "yaw": -1.1664,
+      "ease": "linear"
+     },
+     {
+      "t": 28.2,
+      "pos": [
+       129.5637,
+       -60.3,
+       2413.0234
+      ],
+      "yaw": -1.1664,
+      "ease": "linear"
+     },
+     {
+      "t": 28.4,
+      "pos": [
+       129.5417,
+       -60.3,
+       2412.9718
+      ],
+      "yaw": -1.1664,
+      "ease": "linear"
+     },
+     {
+      "t": 28.6,
+      "pos": [
+       129.5218,
+       -60.3,
+       2412.9254
+      ],
+      "yaw": -1.1664,
+      "ease": "linear"
+     },
+     {
+      "t": 28.65,
+      "pos": [
+       129.5172,
+       -60.3,
+       2412.9147
+      ],
+      "yaw": -1.1664,
+      "ease": "linear"
+     }
+    ]
+   }
+  },
+  {
+   "id": "remington",
+   "type": "prop",
+   "model": {
+    "path": "web/models/l2/black_dildo_web.glb",
+    "exists": true
+   },
+   "alwaysVisible": true,
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       130.4624,
+       -59.78,
+       2413.3695
+      ],
+      "yaw": -1.1664
+     }
+    ]
+   },
+   "note": "Remington Steele standing on loft_nightstand_top (reused black_dildo_web.glb, not copied)."
+  },
+  {
+   "id": "elmo",
+   "type": "character",
+   "model": {
+    "path": "web/models/l2/elmo_meanwhile_perf.glb",
+    "exists": true,
+    "note": "Elmo, human bus-driver form (assets/characters/elmo/elmo_web.glb, not modified, same rig), re-slimmed with tools/webslim.sh. One baked clip 'perf' (0-33.81 s, 24 fps), poses are in CABIN-LOCAL space, so the actor sits at the cabin transform."
+   },
+   "animation": [
     {
-      "id": "s2a_four_hands_walks_in",
-      "start": 4.9,
-      "duration": 6.0,
-      "desc": "downstairs: Four Hands walks in through the hole the bus made, points at the shed, CDL line",
-      "camera": {
-        "space": "anchor",
-        "handheld": 0.0015,
-        "keys": [
-          {
-            "t": 0,
-            "pos": [
-              129.0214,
-              -61.52,
-              2414.4757
-            ],
-            "target": [
-              133.4933,
-              -62.12,
-              2412.725
-            ],
-            "fov": 58,
-            "ease": "easeInOutSine"
-          },
-          {
-            "t": 3.1,
-            "pos": [
-              129.0214,
-              -61.52,
-              2414.4757
-            ],
-            "target": [
-              132.7578,
-              -62.12,
-              2413.0398
-            ],
-            "fov": 58,
-            "ease": "easeInOutSine"
-          },
-          {
-            "t": 6.0,
-            "pos": [
-              129.3233,
-              -61.52,
-              2414.6728
-            ],
-            "target": [
-              131.8574,
-              -62.12,
-              2415.0023
-            ],
-            "fov": 60,
-            "ease": "easeInOutSine"
-          }
-        ]
-      },
-      "show": [
-        "cabin",
-        "cabin_interior",
-        "shed",
-        "bus",
-        "loft_bed_01",
-        "remington",
-        "elmo",
-        "four_hands"
-      ]
-    },
-    {
-      "id": "s2b_door_to_ladder",
-      "start": 10.9,
-      "duration": 2.5,
-      "desc": "ladder room: Four Hands comes through the doorway and heads for the ladder, second half of the CDL line",
-      "camera": {
-        "space": "anchor",
-        "handheld": 0.0015,
-        "keys": [
-          {
-            "t": 0,
-            "pos": [
-              132.3416,
-              -61.42,
-              2418.1671
-            ],
-            "target": [
-              131.5021,
-              -62.02,
-              2416.4597
-            ],
-            "fov": 64,
-            "ease": "easeInOutSine"
-          },
-          {
-            "t": 1.2,
-            "pos": [
-              132.4336,
-              -61.32,
-              2418.1277
-            ],
-            "target": [
-              131.0292,
-              -62.02,
-              2416.8796
-            ],
-            "fov": 64,
-            "ease": "easeInOutSine"
-          },
-          {
-            "t": 2.5,
-            "pos": [
-              132.4862,
-              -61.12,
-              2417.9964
-            ],
-            "target": [
-              130.517,
-              -62.12,
-              2417.2076
-            ],
-            "fov": 64,
-            "ease": "easeInOutSine"
-          }
-        ]
-      },
-      "show": [
-        "cabin",
-        "cabin_interior",
-        "shed",
-        "bus",
-        "loft_bed_01",
-        "remington",
-        "elmo",
-        "four_hands"
-      ]
-    },
-    {
-      "id": "s3_elmo_opens_eyes",
-      "start": 13.4,
-      "duration": 2.6,
-      "desc": "loft close from the south rail: Elmo stops petting, glares at the camera, 'Not this guy again.', rolls over and fakes sleep",
-      "camera": {
-        "space": "anchor",
-        "handheld": 0.0015,
-        "keys": [
-          {
-            "t": 0,
-            "pos": [
-              132.2508,
-              -58.72,
-              2415.9217
-            ],
-            "target": [
-              130.2559,
-              -59.82,
-              2414.0561
-            ],
-            "fov": 58,
-            "ease": "easeInOutSine"
-          },
-          {
-            "t": 2.6,
-            "pos": [
-              132.0935,
-              -58.72,
-              2415.5539
-            ],
-            "target": [
-              130.2166,
-              -59.82,
-              2413.9642
-            ],
-            "fov": 54,
-            "ease": "easeInOutSine"
-          }
-        ]
-      },
-      "show": [
-        "cabin",
-        "cabin_interior",
-        "shed",
-        "bus",
-        "loft_bed_01",
-        "remington",
-        "elmo",
-        "four_hands"
-      ]
-    },
-    {
-      "id": "s4_ladder",
-      "start": 16.0,
-      "duration": 3.1,
-      "desc": "ladder room: Four Hands, 'Man, I am beat. Let's call it a night.', climbs the wooden ladder to the loft",
-      "camera": {
-        "space": "anchor",
-        "handheld": 0.0015,
-        "keys": [
-          {
-            "t": 0,
-            "pos": [
-              129.9514,
-              -61.32,
-              2419.1901
-            ],
-            "target": [
-              130.0705,
-              -61.62,
-              2417.1811
-            ],
-            "fov": 64,
-            "ease": "easeInOutSine"
-          },
-          {
-            "t": 1.5,
-            "pos": [
-              129.9514,
-              -60.72,
-              2419.1901
-            ],
-            "target": [
-              130.2544,
-              -60.72,
-              2417.1024
-            ],
-            "fov": 64,
-            "ease": "easeInOutSine"
-          },
-          {
-            "t": 3.1,
-            "pos": [
-              129.9514,
-              -60.02,
-              2419.1901
-            ],
-            "target": [
-              130.5302,
-              -59.92,
-              2416.9844
-            ],
-            "fov": 64,
-            "ease": "easeInOutSine"
-          }
-        ]
-      },
-      "show": [
-        "cabin",
-        "cabin_interior",
-        "shed",
-        "bus",
-        "loft_bed_01",
-        "remington",
-        "elmo",
-        "four_hands"
-      ]
-    },
-    {
-      "id": "s5a_fh_bed",
-      "start": 19.1,
-      "duration": 3.1,
-      "desc": "loft from the north: Four Hands tops out, walks to the east bed, sits, lies down; Elmo lies still",
-      "camera": {
-        "space": "anchor",
-        "handheld": 0.0015,
-        "keys": [
-          {
-            "t": 0,
-            "pos": [
-              131.9953,
-              -58.82,
-              2414.9433
-            ],
-            "target": [
-              131.1998,
-              -59.62,
-              2417.0241
-            ],
-            "fov": 54,
-            "ease": "easeInOutSine"
-          },
-          {
-            "t": 1.4,
-            "pos": [
-              131.9953,
-              -58.82,
-              2414.9433
-            ],
-            "target": [
-              131.7117,
-              -59.72,
-              2417.4577
-            ],
-            "fov": 54,
-            "ease": "easeInOutSine"
-          },
-          {
-            "t": 3.1,
-            "pos": [
-              131.9953,
-              -58.82,
-              2414.9433
-            ],
-            "target": [
-              131.843,
-              -59.77,
-              2417.5103
-            ],
-            "fov": 54,
-            "ease": "easeInOutSine"
-          }
-        ]
-      },
-      "show": [
-        "cabin",
-        "cabin_interior",
-        "shed",
-        "bus",
-        "loft_bed_01",
-        "remington",
-        "elmo",
-        "four_hands"
-      ]
-    },
-    {
-      "id": "s5b_elmo_sneaks",
-      "start": 22.2,
-      "duration": 1.8,
-      "desc": "loft from the east end: Elmo gets up and sneaks around the foot of his bed",
-      "camera": {
-        "space": "anchor",
-        "handheld": 0.0015,
-        "keys": [
-          {
-            "t": 0,
-            "pos": [
-              131.3833,
-              -58.72,
-              2417.707
-            ],
-            "target": [
-              130.8332,
-              -59.62,
-              2414.8968
-            ],
-            "fov": 62,
-            "ease": "easeInOutSine"
-          },
-          {
-            "t": 1.8,
-            "pos": [
-              131.3833,
-              -58.72,
-              2417.707
-            ],
-            "target": [
-              130.5968,
-              -59.62,
-              2415.1068
-            ],
-            "fov": 62,
-            "ease": "easeInOutSine"
-          }
-        ]
-      },
-      "show": [
-        "cabin",
-        "cabin_interior",
-        "shed",
-        "bus",
-        "loft_bed_01",
-        "remington",
-        "elmo",
-        "four_hands"
-      ]
-    },
-    {
-      "id": "s5c_drag",
-      "start": 24.0,
-      "duration": 4.35,
-      "desc": "loft from the north-east: Elmo drags loft_bed_01 to the far wall, scrape SFX",
-      "camera": {
-        "space": "anchor",
-        "handheld": 0.0015,
-        "keys": [
-          {
-            "t": 0,
-            "pos": [
-              132.441,
-              -58.82,
-              2416.493
-            ],
-            "target": [
-              130.3475,
-              -59.72,
-              2414.7784
-            ],
-            "fov": 60,
-            "ease": "easeInOutSine"
-          },
-          {
-            "t": 4.35,
-            "pos": [
-              131.9688,
-              -58.82,
-              2415.3897
-            ],
-            "target": [
-              129.8753,
-              -59.72,
-              2413.6752
-            ],
-            "fov": 60,
-            "ease": "easeInOutSine"
-          }
-        ]
-      },
-      "show": [
-        "cabin",
-        "cabin_interior",
-        "shed",
-        "bus",
-        "loft_bed_01",
-        "remington",
-        "elmo",
-        "four_hands"
-      ]
-    },
-    {
-      "id": "s5d_back_to_bed",
-      "start": 28.35,
-      "duration": 5.462,
-      "desc": "loft from the north: Elmo sits on the bed, lies back against the far wall, mumbles, fade out",
-      "camera": {
-        "space": "anchor",
-        "handheld": 0.0015,
-        "keys": [
-          {
-            "t": 0,
-            "pos": [
-              131.7261,
-              -58.92,
-              2414.9498
-            ],
-            "target": [
-              129.836,
-              -59.82,
-              2413.5832
-            ],
-            "fov": 56,
-            "ease": "easeInOutSine"
-          },
-          {
-            "t": 1.85,
-            "pos": [
-              131.6014,
-              -58.92,
-              2414.7856
-            ],
-            "target": [
-              129.7573,
-              -59.82,
-              2413.3994
-            ],
-            "fov": 54,
-            "ease": "easeInOutSine"
-          },
-          {
-            "t": 5.462,
-            "pos": [
-              131.4374,
-              -58.92,
-              2414.5294
-            ],
-            "target": [
-              129.6392,
-              -59.82,
-              2413.1236
-            ],
-            "fov": 52,
-            "ease": "easeInOutSine"
-          }
-        ]
-      },
-      "show": [
-        "cabin",
-        "cabin_interior",
-        "shed",
-        "bus",
-        "loft_bed_01",
-        "remington",
-        "elmo",
-        "four_hands"
-      ]
+     "t": 0,
+     "clip": "perf",
+     "loop": false
     }
-  ],
-  "onEnd": {
-    "action": "return_to_gameplay",
-    "note": "Cutaway only. Back to Shelly (returning to George, story step 20). No inventory or objective change.",
-    "world": {
-      "loft_bed_01": {
-        "note": "In the game's own bill_cabin_interior loft, loft_bed_01 stays moved: add dx=-1.64 along cabin-local x to its original spot (cutscene start x=-0.90 to final x=-2.54; the original rests at x=-2.3, so the final spot is -2.54). Elmo is lying in it.",
-        "finalCenterLocal": [
-          -2.54,
-          3.02,
-          0.33
-        ],
-        "finalCenterWorld": [
-          129.5172,
-          -60.3,
-          2412.9147
-        ]
-      }
-    },
-    "npcs": [
-      {
-        "actor": "elmo",
-        "pos": [
-          130.82,
-          -63.32,
-          2415.12
-        ],
-        "yaw": -1.1664,
-        "pose": "last frame of elmo_meanwhile_perf 'perf': lying on his back in loft_bed_01 against the far wall; loop breathing or leave static"
-      },
-      {
-        "actor": "four_hands",
-        "pose": "last frame of four_hands_meanwhile_perf 'perf': lying on loft_bed_02 asleep"
-      }
+   ],
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       130.82,
+       -63.32,
+       2415.12
+      ],
+      "yaw": -1.1664
+     }
+    ]
+   },
+   "alwaysVisible": true
+  },
+  {
+   "id": "four_hands",
+   "type": "character",
+   "model": {
+    "path": "web/models/l2/four_hands_meanwhile_perf.glb",
+    "exists": true,
+    "note": "Uncle Four Hands (assets/level-2/characters/four_hands/four_hands_web.glb, not modified), re-slimmed with tools/webslim.sh. One baked clip 'perf' (0-33.81 s, 24 fps): walks in through the bus hole, points at the shed, climbs the wooden ladder, sits and lies on loft_bed_02. Cabin-local space, actor at the cabin transform."
+   },
+   "animation": [
+    {
+     "t": 0,
+     "clip": "perf",
+     "loop": false
+    }
+   ],
+   "track": {
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       130.82,
+       -63.32,
+       2415.12
+      ],
+      "yaw": -1.1664
+     }
+    ]
+   },
+   "alwaysVisible": true
+  }
+ ],
+ "nodeStates": [
+  {
+   "actor": "cabin",
+   "nodePattern": "^(grill_knocked|propane_tank_knocked|front_steps_broken|bill_cabin_door_section_smashed|bill_cabin_debris_\\d+)$",
+   "visible": [
+    [
+     0,
+     1000000000
+    ]
+   ]
+  },
+  {
+   "actor": "shed",
+   "node": "shed_broken",
+   "visible": [
+    [
+     0,
+     1000000000
+    ]
+   ]
+  },
+  {
+   "actor": "bus",
+   "node": "bus_body_crashed_LOD0",
+   "visible": [
+    [
+     0,
+     1000000000
+    ]
+   ]
+  },
+  {
+   "actor": "bus",
+   "node": "windshield_broken",
+   "visible": [
+    [
+     0,
+     1000000000
+    ]
+   ]
+  },
+  {
+   "actor": "cabin_interior",
+   "node": "loft_bed_01",
+   "visible": []
+  }
+ ],
+ "smoke": [],
+ "dialogue": [
+  {
+   "id": "fourhands_meanwhile_cdl",
+   "speaker": "UNCLE FOUR HANDS",
+   "t": 5,
+   "duration": 8.202,
+   "delivery": "walking in through the hole the bus made, points at the shed",
+   "voice": {
+    "path": "audio/voice/level-2/fourhands_meanwhile_cdl.mp3",
+    "exists": true,
+    "status": "recorded",
+    "seconds": 8.202
+   },
+   "subtitle": {
+    "text": "I'm no detective, but based on what's parked on top of your shed,",
+    "showFrom": 0,
+    "showTo": 4.3
+   }
+  },
+  {
+   "id": "fourhands_meanwhile_cdl_b",
+   "speaker": "UNCLE FOUR HANDS",
+   "t": 10.5,
+   "duration": 2.7,
+   "delivery": "second half of the same voice file (no separate audio)",
+   "voice": {
+    "path": null,
+    "exists": false,
+    "note": "same audio as fourhands_meanwhile_cdl, subtitle chunk only"
+   },
+   "subtitle": {
+    "text": "I'm going to guess you passed your CDL test.",
+    "showFrom": 0,
+    "showTo": 2.75
+   }
+  },
+  {
+   "id": "elmo_meanwhile_again",
+   "speaker": "ELMO",
+   "t": 13.65,
+   "duration": 1.933,
+   "delivery": "opens his eyes, under his breath, then pretends to sleep",
+   "voice": {
+    "path": "audio/voice/level-2/elmo_meanwhile_again.mp3",
+    "exists": true,
+    "status": "recorded",
+    "seconds": 1.933
+   },
+   "subtitle": {
+    "text": "Not this guy again.",
+    "showFrom": 0,
+    "showTo": 2.1
+   }
+  },
+  {
+   "id": "fourhands_meanwhile_beat",
+   "speaker": "UNCLE FOUR HANDS",
+   "t": 16.15,
+   "duration": 2.351,
+   "delivery": "heading for the loft ladder",
+   "voice": {
+    "path": "audio/voice/level-2/fourhands_meanwhile_beat.mp3",
+    "exists": true,
+    "status": "recorded",
+    "seconds": 2.351
+   },
+   "subtitle": {
+    "text": "Man, I am beat. Let's call it a night.",
+    "showFrom": 0,
+    "showTo": 2.5
+   }
+  },
+  {
+   "id": "elmo_meanwhile_mumble",
+   "speaker": "ELMO",
+   "t": 30.45,
+   "duration": 2.612,
+   "delivery": "back in bed against the far wall, grumpy tired mumbling",
+   "voice": {
+    "path": "audio/voice/level-2/elmo_meanwhile_mumble.mp3",
+    "exists": true,
+    "status": "recorded",
+    "seconds": 2.612
+   },
+   "subtitle": {
+    "text": "Ugh, god damn, just let me sleep.",
+    "showFrom": 0,
+    "showTo": 2.75
+   }
+  }
+ ],
+ "events": [
+  {
+   "t": 0,
+   "type": "fade",
+   "from": 1,
+   "to": 1,
+   "duration": 0.01,
+   "note": "start on black for the title card"
+  },
+  {
+   "t": 0,
+   "type": "title",
+   "text": "Meanwhile at Bill's Shit Hole...",
+   "fadeIn": 0.35,
+   "hold": 1.2,
+   "fadeOut": 0.35,
+   "aboveFade": true,
+   "style": {
+    "color": "#ffe9a8",
+    "font": "bold",
+    "sizePx": 30,
+    "align": "center",
+    "safeArea": "centered 9:16"
+   },
+   "note": "2.0 s title on black, drawn ABOVE the black fade layer (the game's title layer is currently below it)."
+  },
+  {
+   "t": 1.6,
+   "type": "fade",
+   "from": 1,
+   "to": 0,
+   "duration": 0.7,
+   "note": "black melts into the loft while the title finishes fading"
+  },
+  {
+   "t": 32.912,
+   "type": "fade",
+   "from": 0,
+   "to": 1,
+   "duration": 0.9,
+   "note": "fade out after the mumble"
+  }
+ ],
+ "audio": [
+  {
+   "id": "bed_frame_scrape",
+   "kind": "sfx",
+   "file": "audio/sfx/bed_frame_scrape.mp3",
+   "exists": true,
+   "start": 24,
+   "volume": 1,
+   "note": "4.65 s long, loud; the bed slides from the first creak to the last scrape (bed track runs 24.00 to 28.65)"
+  }
+ ],
+ "voice": [
+  {
+   "ref": "fourhands_meanwhile_cdl",
+   "file": "audio/voice/level-2/fourhands_meanwhile_cdl.mp3",
+   "exists": true,
+   "status": "recorded"
+  },
+  {
+   "ref": "elmo_meanwhile_again",
+   "file": "audio/voice/level-2/elmo_meanwhile_again.mp3",
+   "exists": true,
+   "status": "recorded"
+  },
+  {
+   "ref": "fourhands_meanwhile_beat",
+   "file": "audio/voice/level-2/fourhands_meanwhile_beat.mp3",
+   "exists": true,
+   "status": "recorded"
+  },
+  {
+   "ref": "elmo_meanwhile_mumble",
+   "file": "audio/voice/level-2/elmo_meanwhile_mumble.mp3",
+   "exists": true,
+   "status": "recorded"
+  }
+ ],
+ "music": {
+  "note": "no music: night, room tone only (the game's ambient can continue)"
+ },
+ "shots": [
+  {
+   "id": "s1_loft_open",
+   "start": 0,
+   "duration": 4.9,
+   "desc": "loft, camera above the north rail: Remington Steele on the nightstand in the foreground, Elmo behind it petting it, face clear; title on black melts in",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.0015,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       131.2,
+       -59.02,
+       2416.05
+      ],
+      "target": [
+       130.05,
+       -59.68,
+       2414.05
+      ],
+      "fov": 58,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 4.9,
+      "pos": [
+       131.12,
+       -59.02,
+       2415.85
+      ],
+      "target": [
+       130.02,
+       -59.68,
+       2414
+      ],
+      "fov": 56,
+      "ease": "easeInOutSine"
+     }
+    ]
+   },
+   "show": [
+    "cabin",
+    "cabin_interior",
+    "shed",
+    "bus",
+    "loft_bed_01",
+    "remington",
+    "elmo",
+    "four_hands"
+   ]
+  },
+  {
+   "id": "s2a_four_hands_walks_in",
+   "start": 4.9,
+   "duration": 6,
+   "desc": "downstairs: Four Hands walks in through the hole the bus made, points at the shed, CDL line",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.0015,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       129.0214,
+       -61.52,
+       2414.4757
+      ],
+      "target": [
+       133.4933,
+       -62.12,
+       2412.725
+      ],
+      "fov": 58,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 3.1,
+      "pos": [
+       129.0214,
+       -61.52,
+       2414.4757
+      ],
+      "target": [
+       132.7578,
+       -62.12,
+       2413.0398
+      ],
+      "fov": 58,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 6,
+      "pos": [
+       129.3233,
+       -61.52,
+       2414.6728
+      ],
+      "target": [
+       131.8574,
+       -62.12,
+       2415.0023
+      ],
+      "fov": 60,
+      "ease": "easeInOutSine"
+     }
+    ]
+   },
+   "show": [
+    "cabin",
+    "cabin_interior",
+    "shed",
+    "bus",
+    "loft_bed_01",
+    "remington",
+    "elmo",
+    "four_hands"
+   ]
+  },
+  {
+   "id": "s2b_door_to_ladder",
+   "start": 10.9,
+   "duration": 2.5,
+   "desc": "ladder room: Four Hands comes through the doorway and heads for the ladder, second half of the CDL line",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.0015,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       132.3416,
+       -61.42,
+       2418.1671
+      ],
+      "target": [
+       131.5021,
+       -62.02,
+       2416.4597
+      ],
+      "fov": 64,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 1.2,
+      "pos": [
+       132.4336,
+       -61.32,
+       2418.1277
+      ],
+      "target": [
+       131.0292,
+       -62.02,
+       2416.8796
+      ],
+      "fov": 64,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 2.5,
+      "pos": [
+       132.4862,
+       -61.12,
+       2417.9964
+      ],
+      "target": [
+       130.517,
+       -62.12,
+       2417.2076
+      ],
+      "fov": 64,
+      "ease": "easeInOutSine"
+     }
+    ]
+   },
+   "show": [
+    "cabin",
+    "cabin_interior",
+    "shed",
+    "bus",
+    "loft_bed_01",
+    "remington",
+    "elmo",
+    "four_hands"
+   ]
+  },
+  {
+   "id": "s3_elmo_opens_eyes",
+   "start": 13.4,
+   "duration": 2.6,
+   "desc": "loft close from the south rail: Elmo stops petting, glares at the camera, 'Not this guy again.', rolls over and fakes sleep",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.0015,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       131.08,
+       -59.05,
+       2415.85
+      ],
+      "target": [
+       130.02,
+       -59.68,
+       2414
+      ],
+      "fov": 58,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 2.6,
+      "pos": [
+       130.98,
+       -59.05,
+       2415.6
+      ],
+      "target": [
+       130,
+       -59.68,
+       2413.9
+      ],
+      "fov": 54,
+      "ease": "easeInOutSine"
+     }
+    ]
+   },
+   "show": [
+    "cabin",
+    "cabin_interior",
+    "shed",
+    "bus",
+    "loft_bed_01",
+    "remington",
+    "elmo",
+    "four_hands"
+   ]
+  },
+  {
+   "id": "s4_ladder",
+   "start": 16,
+   "duration": 3.1,
+   "desc": "ladder room: Four Hands, 'Man, I am beat. Let's call it a night.', climbs the wooden ladder to the loft",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.0015,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       129.9514,
+       -61.32,
+       2419.1901
+      ],
+      "target": [
+       130.0705,
+       -61.62,
+       2417.1811
+      ],
+      "fov": 64,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 1.5,
+      "pos": [
+       129.9514,
+       -60.72,
+       2419.1901
+      ],
+      "target": [
+       130.2544,
+       -60.72,
+       2417.1024
+      ],
+      "fov": 64,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 3.1,
+      "pos": [
+       129.9514,
+       -60.02,
+       2419.1901
+      ],
+      "target": [
+       130.5302,
+       -59.92,
+       2416.9844
+      ],
+      "fov": 64,
+      "ease": "easeInOutSine"
+     }
+    ]
+   },
+   "show": [
+    "cabin",
+    "cabin_interior",
+    "shed",
+    "bus",
+    "loft_bed_01",
+    "remington",
+    "elmo",
+    "four_hands"
+   ]
+  },
+  {
+   "id": "s5a_fh_bed",
+   "start": 19.1,
+   "duration": 3.1,
+   "desc": "loft from the north: Four Hands tops out, walks to the east bed, sits, lies down; Elmo lies still",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.0015,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       131.9953,
+       -58.82,
+       2414.9433
+      ],
+      "target": [
+       131.1998,
+       -59.62,
+       2417.0241
+      ],
+      "fov": 54,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 1.4,
+      "pos": [
+       131.9953,
+       -58.82,
+       2414.9433
+      ],
+      "target": [
+       131.7117,
+       -59.72,
+       2417.4577
+      ],
+      "fov": 54,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 3.1,
+      "pos": [
+       131.9953,
+       -58.82,
+       2414.9433
+      ],
+      "target": [
+       131.843,
+       -59.77,
+       2417.5103
+      ],
+      "fov": 54,
+      "ease": "easeInOutSine"
+     }
+    ]
+   },
+   "show": [
+    "cabin",
+    "cabin_interior",
+    "shed",
+    "bus",
+    "loft_bed_01",
+    "remington",
+    "elmo",
+    "four_hands"
+   ]
+  },
+  {
+   "id": "s5b_elmo_sneaks",
+   "start": 22.2,
+   "duration": 1.8,
+   "desc": "loft from the east end: Elmo gets up and sneaks around the foot of his bed",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.0015,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       131.3833,
+       -58.72,
+       2417.707
+      ],
+      "target": [
+       130.8332,
+       -59.62,
+       2414.8968
+      ],
+      "fov": 62,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 1.8,
+      "pos": [
+       131.3833,
+       -58.72,
+       2417.707
+      ],
+      "target": [
+       130.5968,
+       -59.62,
+       2415.1068
+      ],
+      "fov": 62,
+      "ease": "easeInOutSine"
+     }
+    ]
+   },
+   "show": [
+    "cabin",
+    "cabin_interior",
+    "shed",
+    "bus",
+    "loft_bed_01",
+    "remington",
+    "elmo",
+    "four_hands"
+   ]
+  },
+  {
+   "id": "s5c_drag",
+   "start": 24,
+   "duration": 4.35,
+   "desc": "loft from the north-east: Elmo drags loft_bed_01 to the far wall, scrape SFX",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.0015,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       132.441,
+       -58.82,
+       2416.493
+      ],
+      "target": [
+       130.3475,
+       -59.72,
+       2414.7784
+      ],
+      "fov": 60,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 4.35,
+      "pos": [
+       131.9688,
+       -58.82,
+       2415.3897
+      ],
+      "target": [
+       129.8753,
+       -59.72,
+       2413.6752
+      ],
+      "fov": 60,
+      "ease": "easeInOutSine"
+     }
+    ]
+   },
+   "show": [
+    "cabin",
+    "cabin_interior",
+    "shed",
+    "bus",
+    "loft_bed_01",
+    "remington",
+    "elmo",
+    "four_hands"
+   ]
+  },
+  {
+   "id": "s5d_back_to_bed",
+   "start": 28.35,
+   "duration": 5.462,
+   "desc": "loft from the north: Elmo sits on the bed, lies back against the far wall, mumbles, fade out",
+   "camera": {
+    "space": "anchor",
+    "handheld": 0.0015,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       130.8,
+       -59.05,
+       2414.65
+      ],
+      "target": [
+       129.45,
+       -59.72,
+       2412.75
+      ],
+      "fov": 58,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 1.85,
+      "pos": [
+       130.68,
+       -59.05,
+       2414.48
+      ],
+      "target": [
+       129.38,
+       -59.72,
+       2412.6
+      ],
+      "fov": 56,
+      "ease": "easeInOutSine"
+     },
+     {
+      "t": 5.462,
+      "pos": [
+       130.58,
+       -59.05,
+       2414.32
+      ],
+      "target": [
+       129.32,
+       -59.72,
+       2412.45
+      ],
+      "fov": 54,
+      "ease": "easeInOutSine"
+     }
+    ]
+   },
+   "show": [
+    "cabin",
+    "cabin_interior",
+    "shed",
+    "bus",
+    "loft_bed_01",
+    "remington",
+    "elmo",
+    "four_hands"
+   ]
+  }
+ ],
+ "onEnd": {
+  "action": "return_to_gameplay",
+  "note": "Cutaway only. Back to Shelly (returning to George, story step 20). No inventory or objective change.",
+  "world": {
+   "loft_bed_01": {
+    "note": "In the game's own bill_cabin_interior loft, loft_bed_01 stays moved: add dx=-1.64 along cabin-local x to its original spot (cutscene start x=-0.90 to final x=-2.54; the original rests at x=-2.3, so the final spot is -2.54). Elmo is lying in it.",
+    "finalCenterLocal": [
+     -2.54,
+     3.02,
+     0.33
     ],
-    "timeOfDay": {
-      "restore": "game's own"
-    }
+    "finalCenterWorld": [
+     129.5172,
+     -60.3,
+     2412.9147
+    ]
+   }
   },
-  "skipBehavior": {
-    "action": "jump_to_end_state",
-    "note": "Same end state as finishing: loft_bed_01 at its far-wall spot, Elmo and Four Hands in their beds."
-  },
-  "gameNote": "Wired into the game Dec 20 (GGC-74): models ship in web/models/l2/ (not l2p2), audio under web/audio/. Played by l2back.js after Alicia's camp scene."
+  "npcs": [
+   {
+    "actor": "elmo",
+    "pos": [
+     130.82,
+     -63.32,
+     2415.12
+    ],
+    "yaw": -1.1664,
+    "pose": "last frame of elmo_meanwhile_perf 'perf': lying on his back in loft_bed_01 against the far wall; loop breathing or leave static"
+   },
+   {
+    "actor": "four_hands",
+    "pose": "last frame of four_hands_meanwhile_perf 'perf': lying on loft_bed_02 asleep"
+   }
+  ],
+  "timeOfDay": {
+   "restore": "game's own"
+  }
+ },
+ "skipBehavior": {
+  "action": "jump_to_end_state",
+  "note": "Same end state as finishing: loft_bed_01 at its far-wall spot, Elmo and Four Hands in their beds."
+ },
+ "gameNote": "Wired into the game Dec 20 (GGC-74): models ship in web/models/l2/ (not l2p2), audio under web/audio/. Played by l2back.js after Alicia's camp scene."
 }

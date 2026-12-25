@@ -102,7 +102,7 @@ export function createChuck(ctx) {
 
   function startGame() {
     // Dec 20: straight-on shelf camera, perpendicular to the shelf front (shelf faces +Z local), so every item is clear to tap
-    K.cam = [...W(-3.3, 1.55, 4.74 + 7.2).toArray(), ...W(-3.3, 1.35, 4.74).toArray()];
+    K.cam = [...W(-3.32, 1.58, 4.74 + 2.05).toArray(), ...W(-3.32, 1.36, 4.74).toArray()];
     K.state = 'play'; K.t = TIME; K.found = {}; K.wrong = 0; ui.classList.add('show'); tapLayer.classList.add('show'); drawUI();
   }
   function penalty() { K.t -= PENALTY; penEl.textContent = '-' + PENALTY + 's'; clearTimeout(K.penT); K.penT = setTimeout(() => { penEl.textContent = ''; }, 900); }

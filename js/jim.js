@@ -27,7 +27,8 @@ export function createJim(ctx) {
   const onGround = (lx, lz) => new THREE.Vector3(wx(lx, lz), groundAt(wx(lx, lz), wz(lx, lz)), wz(lx, lz));
   const J = { state: 'far', loaded: false, loading: false, fire: 0, peak: 0, decayT: DECAY, logsThrown: 0, rageI: 0, gigaDone: false, yell: 0,
     hasAxe: false, carrying: null, trees: [], logs: [], q: [], qT: 0, seq: null, seqI: 0, seqT: 0, locked: false, hasToken: false, tries: 0, cam: null,
-    jim: null, jimMixer: null, jimActs: {}, jimCur: '', jimTarget: null, paul: null, paulMixer: null, paulActs: {} };
+    jim: null, jimMixer: null, jimActs: {}, jimCur: '', jimTarget: null, paceT: 1.4, paceI: 0, paul: null, paulMixer: null, paulActs: {} };
+  const JIM_PACE = [[1.6, 5.2], [0.2, 5.6], [-1.3, 5.4], [-1.6, 7.2], [0.8, 7.4], [2.4, 6.4]];
   // ---------- fire meter ----------
   const ui = document.createElement('div'); ui.id = 'jimFire';
   ui.innerHTML = '<small>FIRE</small><div class="bar"></div>';
@@ -231,11 +232,32 @@ export function createJim(ctx) {
     const near = d < 90;
     if (near) { J.jimMixer.update(dt); if (J.paul.visible) J.paulMixer.update(dt); }
     stepQueue(dt); stepSeq(dt);
-    // Jim walks between porch / hose / lawn
+    // Jim walks around gently during his mini game (and hurries to hose/lawn on fire/burn)
+    if ((J.state === 'play' || J.state === 'axe') && !J.jimTarget && !J.yellPause && !(J.lookT > 0)) {
+      J.paceT -= dt;
+      if (J.paceT <= 0) {
+        J.paceI = (J.paceI + 1) % JIM_PACE.length;
+        J.jimTarget = JIM_PACE[J.paceI];
+        J.paceT = 1.6 + Math.random() * 1.4;
+      }
+    }
     const tgt = J.jimTarget;
-    if (tgt) { const dx = tgt[0] - J.jimPos[0], dz = tgt[1] - J.jimPos[1], l = Math.hypot(dx, dz);
-      if (l < 0.08) { J.jimTarget = null; jimAnim('idle'); } else { const v = (J.state === 'burn' ? 3.2 : 2.2) * dt; J.jimPos[0] += dx / l * Math.min(v, l); J.jimPos[1] += dz / l * Math.min(v, l); J.jimYaw = Math.atan2(dx, dz); jimAnim(J.state === 'burn' ? 'run' : 'walk'); } }
-    else J.jimYaw = Math.atan2(PIT[0] - J.jimPos[0], PIT[1] - J.jimPos[1]);
+    if (tgt) {
+      const dx = tgt[0] - J.jimPos[0], dz = tgt[1] - J.jimPos[1], l = Math.hypot(dx, dz);
+      if (l < 0.1) { J.jimTarget = null; jimAnim('idle'); }
+      else {
+        const paceSpeed = J.state === 'burn' ? 3.2 : (J.state === 'play' || J.state === 'axe') ? 1.25 : 2.2;
+        const v = paceSpeed * dt;
+        J.jimPos[0] += dx / l * Math.min(v, l); J.jimPos[1] += dz / l * Math.min(v, l);
+        const wantYaw = Math.atan2(dx, dz);
+        let dyaw = wantYaw - (J.jimYaw || 0);
+        while (dyaw > Math.PI) dyaw -= 2 * Math.PI; while (dyaw < -Math.PI) dyaw += 2 * Math.PI;
+        J.jimYaw = (J.jimYaw || 0) + dyaw * Math.min(1, 6 * dt);
+        jimAnim(J.state === 'burn' ? 'run' : 'walk');
+      }
+    } else if (!(J.lookT > 0)) {
+      J.jimYaw = Math.atan2(PIT[0] - J.jimPos[0], PIT[1] - J.jimPos[1]);
+    }
     const py = porchY(J.jimPos[0], J.jimPos[1]);
     J.jim.position.set(wx(...J.jimPos), house.obj && house.obj.visible && py != null ? Math.max(py, groundAt(wx(...J.jimPos), wz(...J.jimPos))) : groundAt(wx(...J.jimPos), wz(...J.jimPos)), wz(...J.jimPos));
     J.jim.rotation.y = RY + J.jimYaw;

@@ -179,7 +179,7 @@ export function installClubEnemies(A) {
     a.play('drive');
     const wheels = ['wheel_fl', 'wheel_fr', 'wheel_rl', 'wheel_rr'].map((n) => cart.getObjectByName(n)).filter(Boolean);
     const home = at(17, 11);
-    const g = { kind: 'gary', cartGroup, gary, a, wheels, x: home.x, z: home.z, yaw: Math.atan2(-SIDE.x, -SIDE.z), home,
+    const g = { kind: 'gary', cartGroup, gary, a, wheels, seatPos: sp.clone(), x: home.x, z: home.z, yaw: Math.atan2(-SIDE.x, -SIDE.z), home,
       hp: 40, state: 'patrol', wp: 0, patrol: [at(17, 11), at(22, -6), at(14, -12), at(12, 6)], speed: 0,
       turnT: 0, turnPhase: 0, ramCD: 0, spotted: false, out: false, koT: 0, r: 1.3, hitSaid: false };
     E.gary = g;
@@ -313,9 +313,23 @@ export function installClubEnemies(A) {
     if (!g.out) garyOut(g);
     E.cartStolen = true; E.cartDriven = true;
     g.speed = 0;
+    // Seat Shelly visibly in the open-sided golf cart driver's seat
+    const sp = g.seatPos || new THREE.Vector3(0.27, 0.3, -0.28);
+    g.cartGroup.add(hero.group);
+    hero.group.visible = true;
+    hero.group.position.set(sp.x, sp.y - 0.12, sp.z);
+    hero.group.rotation.set(0, 0, 0);
+    hero.group.scale.set(0.88, 0.82, 0.88);
+    if (hero.look && hero.look.animate) hero.look.animate(0, 0, 0, 0);
     return g;
   };
-  E.leaveCart = () => { E.cartDriven = false; };
+  E.leaveCart = () => {
+    E.cartDriven = false;
+    if (hero.group.parent !== scene) scene.add(hero.group);
+    hero.group.scale.set(1, 1, 1);
+    hero.group.rotation.set(0, hero.yaw, 0);
+    hero.group.visible = true;
+  };
   E.cartPose = () => { const g = E.gary; return g ? { x: g.x, z: g.z, yaw: g.yaw } : null; };
   E.driveCart = (dt, inp, world) => {
     const g = E.gary; if (!g) return;
@@ -324,7 +338,9 @@ export function installClubEnemies(A) {
     if (inp.gas) g.speed += 6 * dt; else if (inp.brake) g.speed -= (g.speed > 0.2 ? 10 : 4) * dt; else g.speed *= Math.exp(-1.2 * dt);
     g.speed = Math.max(-maxR, Math.min(maxF, g.speed));
     const steer = inp.steer || 0;
-    g.yaw -= steer * 1.6 * dt * Math.max(-1, Math.min(1, g.speed / 2)) ;
+    g.yaw += steer * 1.6 * dt * Math.max(-1, Math.min(1, g.speed / 2));
+    hero.x = g.x; hero.z = g.z; hero.yaw = g.yaw;
+    if (hero.look && hero.look.animate) hero.look.animate(0, 0, dt, 0);
     const px = g.x, pz = g.z;
     g.x += Math.sin(g.yaw) * g.speed * dt; g.z += Math.cos(g.yaw) * g.speed * dt;
     const c = { x: g.x, z: g.z, r: 1.2 }; resolveCircle(c, world, world.cars);

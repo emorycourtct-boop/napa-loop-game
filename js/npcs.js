@@ -50,7 +50,10 @@ export class NPC {
     if (this.health <= 0) { this.dead = true; this.deadT = 0; this.state = 'dead'; return true; }
     // how does it react?
     const s = this.spec;
-    if (s.ai === 'neighbor') { this.state = Math.random() < s.fightBack ? 'fight' : 'flee'; this.stateT = s.ai === 'neighbor' ? 7 : 4; }
+    if (s.ai === 'neighbor') {
+      if (s.build === 'person') { this.state = 'fight'; this.stateT = 14; this.yaw = Math.atan2(fromX - this.x, fromZ - this.z); }
+      else { this.state = Math.random() < s.fightBack ? 'fight' : 'flee'; this.stateT = 7; }
+    }
     else this.state = 'chase';
     return false;
   }

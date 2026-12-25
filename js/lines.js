@@ -165,6 +165,8 @@ export const LINES = {
   shelly_m4_shower: { speaker: 'SHELLY', text: "Oh, that's the good pressure. That's rich-guy pressure.", file: 'audio/voice/level-2/shelly_m4_shower.mp3', audio: 'auto' },
 
   shelly_cp_my_day: { speaker: 'SHELLY', text: "It's my day.", file: 'audio/voice/shelly/shelly_cp_my_day.mp3', audio: 'auto' },
+  shelly_cp_this_and_this: { speaker: 'SHELLY', text: 'This and this.', file: 'audio/voice/shelly/shelly_cp_this_and_this.mp3', audio: 'auto' },
+  shelly_cp_this_and_this_02: { speaker: 'SHELLY', text: 'This and this.', file: 'audio/voice/shelly/shelly_cp_this_and_this_02.mp3', audio: 'auto' },
   shelly_cp_gas: { speaker: 'SHELLY', text: "If gas is killing you, you're doing something wrong.", file: 'audio/voice/shelly/shelly_cp_gas.mp3', audio: 'auto' },
   shelly_cp_comfortable: { speaker: 'SHELLY', text: "If you're comfortable, you're worthless.", file: 'audio/voice/shelly/shelly_cp_comfortable.mp3', audio: 'auto' },
   shelly_cp_backpack: { speaker: 'SHELLY', text: 'Backpack! Backpack!', file: 'audio/voice/shelly/shelly_cp_backpack.mp3', audio: 'auto' },
@@ -258,26 +260,83 @@ function voiceFile(file) {
 
 // Show a line as a subtitle (and play its audio when it exists). Returns the seconds it stays on screen.
 export function makeSay(el, sfx) {
-  let timer = 0, current = null;
+  let timer = 0, current = null, pending = false, seqId = 0;
+  const playAudio = (url, key, id, baseDur) => {
+    if (id !== seqId || el.dataset.key !== key) return;
+    const a = new Audio(url);
+    current = a;
+    pending = false;
+    const onDone = () => { if (current === a) current = null; };
+    a.addEventListener('ended', onDone);
+    a.addEventListener('error', onDone);
+    a.addEventListener('loadedmetadata', () => {
+      if (id === seqId && el.dataset.key === key && Number.isFinite(a.duration) && a.duration > baseDur) {
+        clearTimeout(timer);
+        timer = setTimeout(() => el.classList.remove('show'), (a.duration + 0.25) * 1000);
+      }
+    });
+    a.play().catch(onDone);
+  };
   const say = function (key, seconds) {
     const L = LINES[key];
     if (!L) { console.warn('No line for', key); return 0; }
     const dur = seconds || Math.max(1.8, L.text.split(' ').length * 0.38 + 0.6);
+    const id = ++seqId;
     el.innerHTML = '<b>' + L.speaker + ':</b> ' + L.text;
     el.dataset.key = key;
     el.classList.add('show');
     clearTimeout(timer);
     timer = setTimeout(() => el.classList.remove('show'), dur * 1000);
     if (current) { try { current.pause(); } catch (_) {} current = null; }
+    pending = false;
     if (L.audio === 'auto') {
       // play the recording if it has been added; otherwise the subtitle alone (a missing file is not an error)
-      if (!sfx || sfx.on) voiceFile(L.file).then((url) => { if (url && el.dataset.key === key) { current = new Audio(url); current.play().catch(() => {}); } });
-    } else if (L.audio && (!sfx || sfx.on)) { current = new Audio(L.file); current.play().catch(() => {}); }
+      if (!sfx || sfx.on) {
+        pending = true;
+        voiceFile(L.file).then((url) => {
+          if (id !== seqId) return;
+          if (url && el.dataset.key === key) playAudio(url, key, id, dur);
+          else pending = false;
+        });
+      }
+    } else if (L.audio && (!sfx || sfx.on)) { playAudio(L.file, key, id, dur); }
     return dur;
   };
   say.current = () => current;   // the Audio element of the line being spoken (null if subtitle-only), so callers can wait for it to finish
-  say.stop = () => { clearTimeout(timer); el.classList.remove('show'); if (current) { try { current.pause(); } catch (_) {} current = null; } };
+  say.playing = () => !!(pending || (current && !current.paused && !current.ended));
+  say.busy = () => say.playing() || el.classList.contains('show');
+  say.stop = () => { seqId++; pending = false; clearTimeout(timer); el.classList.remove('show'); if (current) { try { current.pause(); } catch (_) {} current = null; } };
   return say;
+}
+
+// Shelly's idle catchphrase ("This and this.") when standing still on foot for > 5 seconds.
+export function makeIdleChatter(trigger, opts = {}) {
+  const threshold = opts.threshold || 5.0;
+  const cooldownSec = opts.cooldown || 25.0;
+  let idleT = 0, cd = 0, lastX = null, lastZ = null, firedSinceMove = false, count = 0;
+  return {
+    reset() { idleT = 0; firedSinceMove = false; lastX = null; lastZ = null; },
+    step(dt, s) {
+      if (cd > 0) cd = Math.max(0, cd - dt);
+      if (!s || !s.active) { idleT = 0; lastX = s ? s.x : null; lastZ = s ? s.z : null; return false; }
+      const moved = s.moving || (lastX !== null && Math.hypot(s.x - lastX, s.z - lastZ) > 0.03);
+      lastX = s.x; lastZ = s.z;
+      if (moved) { idleT = 0; firedSinceMove = false; return false; }
+      if (s.busy) { idleT = 0; return false; }
+      idleT += dt;
+      if (idleT > threshold && !firedSinceMove && cd <= 0) {
+        firedSinceMove = true;
+        cd = cooldownSec;
+        idleT = 0;
+        count++;
+        const key = Math.random() < 0.5 ? 'shelly_cp_this_and_this' : 'shelly_cp_this_and_this_02';
+        trigger(key);
+        return true;
+      }
+      return false;
+    },
+    state() { return { idleT: +idleT.toFixed(2), cd: +cd.toFixed(2), firedSinceMove, count }; },
+  };
 }
 
 // Shelly's random catchphrases for combat/action quips (Dec 19). Destiny's ending line shelly_end_destiny_fine is kept separate.

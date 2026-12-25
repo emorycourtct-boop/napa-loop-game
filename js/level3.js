@@ -7,7 +7,7 @@ import { gltfLoader } from './gltf.js';
 import { Input } from './input.js';
 import { Character } from './character.js';
 import { Sfx } from './fx.js';
-import { LINES } from './lines.js';
+import { LINES, makeIdleChatter } from './lines.js';
 import { Walk } from './l3walk.js';
 import { playCredits } from './l3credits.js';
 import { playCutscene } from './cutscene.js';
@@ -246,6 +246,7 @@ async function main() {
 
   // ---------- words ----------
   let voiceAudio = null;
+  const idleChatter = makeIdleChatter((k) => speak(k));
   async function speak(key) {
     const L = LINES[key]; if (!L) return;
     const el = $('subtitle'); el.innerHTML = '<b>' + L.speaker + ':</b> ' + L.text; el.dataset.key = key; el.classList.add('show'); log.push(key);
@@ -467,6 +468,11 @@ async function main() {
       if (!locked && stage !== 'credits') mv = forced || input.move;
       moveHero(dt, mv);
       animateHero(dt);
+      idleChatter.step(dt, {
+        active: started && !locked && !cine && stage === 'tour',
+        x: P.x, z: P.z, moving: mv.len > 0.08,
+        busy: $('subtitle').classList.contains('show') || !!(voiceAudio && !voiceAudio.paused && !voiceAudio.ended),
+      });
       updateActor(gavin, dt); updateActor(destiny, dt);
       // token markers
       const tt = now / 1000;
@@ -520,6 +526,7 @@ async function main() {
   // ---------- test hook ----------
   const game = {
     level: 'level-3', scene, camera, renderer, hero, THREE,
+    idleChatter: () => idleChatter.state(),
     state: () => ({ stage, locked, started, tokens: placedCount(), done: TOKENS.map((t) => t.done), pos: [+P.x.toFixed(2), +P.y.toFixed(2), +P.z.toFixed(2)], yaw: +hero.yaw.toFixed(2), camYaw: +camYaw.toFixed(2), action: (currentAction() || {}).label || null, subtitle: $('subtitle').dataset.key || '', lines: log.slice(), finale: finaleKind, objective: $('objective').textContent, arrow: arrow.classList.contains('on') ? arrow.lastElementChild.textContent : null, door: doorPivot ? +doorPivot.rotation.y.toFixed(2) : null, gavin: [+gavin.root.position.x.toFixed(2), +gavin.root.position.z.toFixed(2), gavin.root.visible], destiny: [+destiny.root.position.x.toFixed(2), +destiny.root.position.z.toFixed(2), destiny.root.visible], credits: creditsRef ? creditsRef.state() : null, bgm: bgm.el ? { src: bgm.el.src.split('/').slice(-2).join('/'), paused: bgm.el.paused, currentTime: +bgm.el.currentTime.toFixed(2), loop: bgm.el.loop, muted: bgm.el.muted, volume: +bgm.el.volume.toFixed(3), ended: bgm.el.ended, locked: bgm.locked, pendingGesture: bgm.armed, preload: bgm.el.preload } : { created: false, locked: bgm.locked } }),
     force(x, y, run = false) { forced = (x === null || x === undefined) ? null : { x, y, len: Math.min(1, Math.hypot(x, y)) }; sprint.on = !!run; },
     debugCam: null,

@@ -12,7 +12,7 @@ import { Explosions } from './vehicles.js';
 import { Character, resolveCircle } from './character.js';
 import { Particles, Debris, setDebrisGround } from './effects.js';
 import { Sfx, Shake } from './fx.js';
-import { makeSay } from './lines.js';
+import { makeSay, makeIdleChatter } from './lines.js';
 import { wastedLineShow, wastedLineHide, deathVoice } from './death.js';
 import { createMary } from './mary.js';
 import { createJim } from './jim.js';
@@ -173,6 +173,7 @@ async function main() {
   const sfx = new Sfx(), shake = new Shake();
   input.onFirstInput = () => sfx.unlock();
   const say = makeSay($('subtitle'), sfx);
+  const idleChatter = makeIdleChatter((k) => say(k));
   let toastTimer = 0;
   const toast = (text, ms = 1300) => { $('toast').textContent = text; $('toast').classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('show'), ms); };
   const particles = new Particles(scene), debris = new Debris(scene);
@@ -1407,19 +1408,35 @@ async function main() {
     if (story.stage === 'talk' && simT > (story.talkReadyAt || 0) && mode === 'foot') {
       const d = Math.min(Math.hypot(hero.x - fourHands.x, hero.z - fourHands.z), Math.hypot(hero.x - alicia.x, hero.z - alicia.z));
       if (d < 6 && back && !back.topicDone()) return;   // Dec 19: the topic picker starts the peptides talk
-      if (d < 6) { story.stage = 'talking'; story.talkStep = 0; story.talkT = 0; say(TALK[0]); if (railsOn) setObjective(OBJ_M2); }
+      if (d < 6) {
+        story.stage = 'talking'; story.talkStep = 0;
+        const dur = say(TALK[0]);
+        story.talkWait = sfx.on ? 0.45 : dur + 0.45;
+        if (railsOn) setObjective(OBJ_M2);
+      }
     } else if (story.stage === 'talking') {
-      story.talkT += dt;
-      if (story.talkT > 4.6) {
-        story.talkT = 0; story.talkStep++;
-        if (story.talkStep < TALK.length) say(TALK[story.talkStep]);
-        else { story.stage = 'arguing'; story.argueT = 0; story.argueI = 0; }
+      if (say.playing()) { story.talkWait = Math.max(story.talkWait || 0, 0.45); }
+      else {
+        story.talkWait = (story.talkWait || 0) - dt;
+        if (story.talkWait <= 0) {
+          story.talkStep++;
+          if (story.talkStep < TALK.length) {
+            const dur = say(TALK[story.talkStep]);
+            story.talkWait = sfx.on ? 0.45 : dur + 0.45;
+          } else { story.stage = 'arguing'; story.argueT = 0.6; story.argueI = 0; }
+        }
       }
     }
     if (story.stage === 'arguing' && !interiorOn) {   // outside chatter pauses while Shelly searches the cabin
-      if (story.argueT < 3.2) story.argueT = 3.2;
-      story.argueT -= dt;
-      if (story.argueT <= 0) { say(ARGUE[story.argueI % ARGUE.length]); story.argueI++; story.argueT = 4.2; }
+      if (say.playing()) { story.argueT = Math.max(story.argueT, 0.45); }
+      else {
+        story.argueT -= dt;
+        if (story.argueT <= 0) {
+          const dur = say(ARGUE[story.argueI % ARGUE.length]);
+          story.argueI++;
+          story.argueT = sfx.on ? 0.45 : dur + 0.45;
+        }
+      }
     }
   }
 
@@ -2235,13 +2252,8 @@ async function main() {
       }
       if (boss.t >= ELMO.swingWind + 0.7) { boss.state = 'fight'; boss.cool = 2.2; }
     } else if (boss.state === 'transform') {
+      // Wait for level2_elmo_beef_transform cutscene's onBeefEnd() to advance to phase 2 and speak shelly_m4_beef_reaction once.
       boss.t += dt; turnTo(2);
-      if (boss.t < 2.2 && Math.random() < dt * 14) particles.bloodBurst(boss.x, groundAt(boss.x, boss.z) + 0.6 + Math.random() * 1.2, boss.z, 3);
-      if (boss.phase === 1 && boss.t > 1.0 && boss.meat) { boss.phase = 2; bossShow(); bossPlay('idle'); shake.add(0.3); sfx.crash(0.2); }
-      if (boss.t > boss.lineT && boss.line === 0) { boss.line = 1; boss.lineT = boss.t + say('shelly_m4_beef_reaction') + 0.3; }
-      else if (boss.line === 1 && boss.t > boss.lineT && boss.phase === 2) {
-        boss.checkpoint = 2; boss.invuln = 0; boss.state = 'fight'; boss.cool = 2.0; story.elmoCheckpoint = 2; bossObjective();
-      }
     } else if (boss.state === 'eating') {
       boss.t += dt; turnTo(1);
       if (boss.eatMesh) { const fx = Math.sin(boss.yaw), fz = Math.cos(boss.yaw); boss.eatMesh.position.set(boss.x + fx * 0.35, groundAt(boss.x, boss.z) + 1.35, boss.z + fz * 0.35); }
@@ -2635,6 +2647,13 @@ async function main() {
     }
     stepHermit(dt);
     stepPostElmo(dt);
+    const mv = input.move;
+    const minigameLocked = !!(mary.locked() || jim.locked() || chuck.locked() || mort.locked() || dom.locked() || (back && back.locked && back.locked()));
+    idleChatter.step(dt, {
+      active: started && mode === 'foot' && !cutscenePlaying() && !hero.dead && !minigameLocked && !(back && back.inScene()) && !story.ending,
+      x: hero.x, z: hero.z, moving: mv.len > 0.08,
+      busy: say.busy() || cutscenePlaying(),
+    });
     if (alicia.mixer) {
       alicia.mixer.update(dt);
       if (story.sunriseDone) {
@@ -2933,7 +2952,7 @@ async function main() {
     fire() { return cur && cur.turret ? fireTurret(cur) : false; },
     // run the game n steps with fixed controls: { gas, brake, steer, fire, move:{x,y,len}, look }
     debugSteps(n, controls = {}, dt = 1 / 30) { forced = { gas: false, brake: false, steer: 0, fire: false, ...controls }; paused = true; for (let i = 0; i < n; i++) step(dt); forced = null; paused = false; updateCamera(1); return game.state(); },
-    setCamYaw(y) { camYaw = y; }, mary: mary.debug, chuck: chuck.debug, mort: mort.debug, dom: dom.debug, hermit: () => ({ state: HERMIT.state, pos: HERMIT.obj ? HERMIT.obj.position.toArray() : null, rotY: HERMIT.obj ? HERMIT.obj.rotation.y : null, fire: HERMIT.obj ? (HERMIT.obj.getObjectByName('fire_light') || { getWorldPosition() {} }).getWorldPosition(new THREE.Vector3()).toArray().map((v) => +v.toFixed(3)) : null, light: [hermitFire.visible, +hermitFire.intensity.toFixed(1)] }), beef: () => ({ started: beef.started, done: beef.done, skipped: beef.result ? !!beef.result.skipped : null, keptMusic: cutsceneMusicKept(), gameMusic: boss.music ? { paused: boss.music.paused, vol: boss.music.volume } : null, tod: story.timeOfDay, bg: scene.background && scene.background.isColor ? '#' + scene.background.getHexString() : (scene.background ? 'texture' : null), phase: boss.phase, checkpoint: boss.checkpoint, elmoCheckpoint: story.elmoCheckpoint, boss: [+boss.x.toFixed(3), +boss.z.toFixed(3), +boss.yaw.toFixed(4)], meat: boss.meat ? { vis: boss.meat.visible, p: boss.meat.position.toArray().map((v) => +v.toFixed(3)), yaw: +boss.meat.rotation.y.toFixed(4) } : null, humanVis: !!(boss.human && boss.human.visible), state: boss.state, sub: ($('subtitle').dataset.key || '') + '|' + $('subtitle').textContent, stage: story.stage }), postElmo: () => ({ started: postElmo.started, done: postElmo.done, wait: postElmo.wait, skipped: postElmo.result ? !!postElmo.result.skipped : null, adopted: postElmo.result && postElmo.result.adopted ? Object.keys(postElmo.result.adopted) : null, key: !!story.hasBasementKey, objectiveId: story.objectiveId, objective: document.getElementById('objective').textContent, tod: story.timeOfDay, stage: story.stage, hero: [+hero.x.toFixed(3), +hero.group.position.y.toFixed(3), +hero.z.toFixed(3), +hero.yaw.toFixed(4)], cs: cutscenePlaying() }), jim: jim.debug, freeRoam() { railsOn = false; chase.ended = true; story.part2 = true; story.stage = 'free'; }, get tokens() { return { ...story.tokens }; },
+    setCamYaw(y) { camYaw = y; }, idleChatter: () => idleChatter.state(), mary: mary.debug, chuck: chuck.debug, mort: mort.debug, dom: dom.debug, hermit: () => ({ state: HERMIT.state, pos: HERMIT.obj ? HERMIT.obj.position.toArray() : null, rotY: HERMIT.obj ? HERMIT.obj.rotation.y : null, fire: HERMIT.obj ? (HERMIT.obj.getObjectByName('fire_light') || { getWorldPosition() {} }).getWorldPosition(new THREE.Vector3()).toArray().map((v) => +v.toFixed(3)) : null, light: [hermitFire.visible, +hermitFire.intensity.toFixed(1)] }), beef: () => ({ started: beef.started, done: beef.done, skipped: beef.result ? !!beef.result.skipped : null, keptMusic: cutsceneMusicKept(), gameMusic: boss.music ? { paused: boss.music.paused, vol: boss.music.volume } : null, tod: story.timeOfDay, bg: scene.background && scene.background.isColor ? '#' + scene.background.getHexString() : (scene.background ? 'texture' : null), phase: boss.phase, checkpoint: boss.checkpoint, elmoCheckpoint: story.elmoCheckpoint, boss: [+boss.x.toFixed(3), +boss.z.toFixed(3), +boss.yaw.toFixed(4)], meat: boss.meat ? { vis: boss.meat.visible, p: boss.meat.position.toArray().map((v) => +v.toFixed(3)), yaw: +boss.meat.rotation.y.toFixed(4) } : null, humanVis: !!(boss.human && boss.human.visible), state: boss.state, sub: ($('subtitle').dataset.key || '') + '|' + $('subtitle').textContent, stage: story.stage }), postElmo: () => ({ started: postElmo.started, done: postElmo.done, wait: postElmo.wait, skipped: postElmo.result ? !!postElmo.result.skipped : null, adopted: postElmo.result && postElmo.result.adopted ? Object.keys(postElmo.result.adopted) : null, key: !!story.hasBasementKey, objectiveId: story.objectiveId, objective: document.getElementById('objective').textContent, tod: story.timeOfDay, stage: story.stage, hero: [+hero.x.toFixed(3), +hero.group.position.y.toFixed(3), +hero.z.toFixed(3), +hero.yaw.toFixed(4)], cs: cutscenePlaying() }), jim: jim.debug, freeRoam() { railsOn = false; chase.ended = true; story.part2 = true; story.stage = 'free'; }, get tokens() { return { ...story.tokens }; },
     view(v) { camOverride = v; },
     turret() { const v = vehicles.find((w) => w.turret); const T = v.turret; return T && T.yaw ? { yaw: +T.yawA.toFixed(3), pitch: +T.pitchA.toFixed(3), shots: T.shots, target: T.target ? { x: +T.target.x.toFixed(1), z: +T.target.z.toFixed(1) } : null } : null; },
     georgeDogsDefeated: () => startTajStairsChase(),

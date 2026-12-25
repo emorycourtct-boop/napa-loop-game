@@ -200,7 +200,7 @@ export function createDom(ctx) {
   function intro() {
     D.state = 'intro'; D.locked = true; findTruck();
     const look = BANK; hero.yaw = Math.atan2(look[0] - hero.x, look[1] - hero.z); if (ctx.setCamYaw) ctx.setCamYaw(hero.yaw);
-    D.cam = [283.0, gy(283.0, 2634.0) + 3.4, 2634.0, 286.5, gy(...VAN) + 1.0, 2641.5];   // side-on: truck, cable and van in one shot
+    D.cam = [285.8, gy(285.8, 2641.4) + 1.95, 2641.4, DOM_SPOT[0], gy(...DOM_SPOT) + 1.2, DOM_SPOT[1]];   // framed directly on Dom so he is clearly visible on 390x844
     for (const k of ['dom_m4_whats_this', 'shelly_m4_dom_hi', 'dom_m4_cant_hear', 'shelly_m4_dom_snow', 'dom_m4_road_open']) queue(k);
     runSeq([() => (talking() ? (D.seqI--, 0.3) : 0.2), () => { startPlay(); return 0; }]);
   }
