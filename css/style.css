@@ -233,3 +233,12 @@ body.foot:not(.car) #speed { display: none !important; }
   /* Level 2: the compass arrow sits at 27% of the screen height; keep subtitles just below it */
   body.level2 #subtitle { top: calc(27% + 46px) !important; }
 }
+
+/* ---- iPhone / iOS Safari touch fix (Dec 25, 2026): on-foot controls always catch the touch, no double-tap zoom ---- */
+html, body, #game, #controls, #joyZone, #footPad, #footPad button, .pad, #btnAction, #btnDoor, #topButtons button {
+  touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+}
+#joyZone, #footPad, #footPad button, #btnAction, #btnDoor, .pad { pointer-events: auto; }
+#joyZone { z-index: 7; }
+#footPad, #btnDoor { z-index: 8; }
+#btnAction { z-index: 8; }

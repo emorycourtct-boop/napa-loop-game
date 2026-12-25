@@ -635,9 +635,9 @@ async function main() {
       partB.update(STEP);
       const mv = input.move;
       idleChatter.step(STEP, {
-        active: started && mode === 'foot' && !cutsceneActive && !hero.dead && !(game.life && game.life.dead) && !hero.swimming && !(partB && partB.blocked) && !(partB && partB.inCavern),
+        active: mode === 'foot' && !cutsceneActive && !hero.dead && !(game.life && game.life.dead) && !hero.swimming && !(partB && partB.blocked) && !(partB && partB.inCavern),
         x: hero.x, z: hero.z, moving: mv.len > 0.08,
-        busy: say.busy() || cutscenePlaying(),
+        busy: say.busy() || cutsceneActive,
       });
     }
     pallets.update(STEP, freeRoam && freeRoam.inCar ? freeRoam.cur.car : car);

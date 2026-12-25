@@ -1,5 +1,12 @@
 // Touch controls (multi-touch) + keyboard.
 // Driving: input.left / right / gas / brake.  On foot: input.move (joystick or keys), input.lookDelta (drag to turn the camera).
+//
+// Touch screens (iPhone Safari, Android Chrome) are driven by native Touch Events, tracked by touch.identifier, so a left
+// thumb on the joystick and a right thumb on SPRINT / ATTACK never steal each other. Mouse / pen keep using Pointer Events.
+// Pointer events that come from a touch are ignored here so nothing fires twice.
+
+const isTouchPointer = (e) => e.pointerType === 'touch';
+const findTouch = (list, id) => { for (const t of list) if (t.identifier === id) return t; return null; };
 
 export class Input {
   constructor() {
@@ -16,49 +23,102 @@ export class Input {
     document.addEventListener('touchmove', stop, { passive: false });
     document.addEventListener('touchstart', (e) => { if (e.touches.length > 1) stop(e); }, { passive: false });
     document.addEventListener('contextmenu', stop);
-    for (const t of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(t, stop);
+    for (const t of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(t, stop, { passive: false });
     let lastEnd = 0;
     document.addEventListener('touchend', (e) => { const n = Date.now(); if (n - lastEnd < 350) stop(e); lastEnd = n; }, { passive: false });
+    // iOS Safari double-tap "smart zoom" guard on the game controls: cancel the touch start on the joystick, the on-foot
+    // buttons, the driving buttons and the game screen. Real UI buttons (sound, reset, objective, SKIP, PLAY / TAP TO START)
+    // are not in this list, so their normal tap / click still works.
+    const GAME_CONTROLS = '#joyZone, #footPad, #footPad button, #controls .pad, #btnAction, #btnDoor, #game';
+    document.addEventListener('touchstart', (e) => {
+      const t = e.target;
+      if (t && t.closest && t.closest(GAME_CONTROLS)) stop(e);
+    }, { passive: false, capture: true });
 
-    // driving buttons
+    // driving buttons (+ ATTACK / DIVE / UP / FIRE, which share the .pad class)
     for (const btn of document.querySelectorAll('.pad')) {
       const set = this.touch[btn.dataset.key];
-      const down = (e) => { stop(e); set.add(e.pointerId); btn.classList.add('down'); try { btn.setPointerCapture(e.pointerId); } catch (_) {} this._first(); };
-      const up = (e) => { set.delete(e.pointerId); if (set.size === 0) btn.classList.remove('down'); };
+      if (!set) continue;
+      const refresh = () => btn.classList.toggle('down', set.size > 0);
+      const down = (e) => { if (isTouchPointer(e)) return; stop(e); set.add('p' + e.pointerId); refresh(); try { btn.setPointerCapture(e.pointerId); } catch (_) {} this._first(); };
+      const up = (e) => { if (isTouchPointer(e)) return; set.delete('p' + e.pointerId); refresh(); };
       btn.addEventListener('pointerdown', down);
       btn.addEventListener('pointerup', up);
       btn.addEventListener('pointercancel', up);
       btn.addEventListener('lostpointercapture', up);
+      btn.addEventListener('touchstart', (e) => {
+        stop(e);
+        for (const t of e.changedTouches) set.add('t' + t.identifier);
+        refresh(); this._first();
+      }, { passive: false });
+      const touchUp = (e) => { for (const t of e.changedTouches) set.delete('t' + t.identifier); refresh(); };
+      btn.addEventListener('touchend', touchUp);
+      btn.addEventListener('touchcancel', touchUp);
     }
 
     // walking joystick: put your thumb anywhere in the left-bottom area
     const zone = document.getElementById('joyZone'), base = document.getElementById('joyBase'), knob = document.getElementById('joyKnob');
     const R = 55;
     let cx = 0, cy = 0;
-    const show = (x, y) => { base.style.left = x + 'px'; base.style.top = y + 'px'; base.classList.add('on'); };
+    // #joyBase is positioned inside #joyZone (which starts part-way down the screen), so use coordinates relative to the zone
+    const show = (x, y) => { const r = zone.getBoundingClientRect(); base.style.left = (x - r.left) + 'px'; base.style.top = (y - r.top) + 'px'; base.classList.add('on'); };
     const moveKnob = (dx, dy) => { knob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)'; };
-    zone.addEventListener('pointerdown', (e) => {
-      stop(e); if (this.joy.id !== null) return;
-      this.joy.id = e.pointerId; cx = e.clientX; cy = e.clientY; show(cx, cy); moveKnob(0, 0);
-      try { zone.setPointerCapture(e.pointerId); } catch (_) {}
-      this._first();
-    });
-    zone.addEventListener('pointermove', (e) => {
-      if (e.pointerId !== this.joy.id) return;
-      let dx = e.clientX - cx, dy = e.clientY - cy; const l = Math.hypot(dx, dy);
+    const joyStart = (id, x, y) => { this.joy.id = id; cx = x; cy = y; show(x, y); moveKnob(0, 0); this.joy.x = 0; this.joy.y = 0; this._first(); };
+    const joyMove = (x, y) => {
+      let dx = x - cx, dy = y - cy; const l = Math.hypot(dx, dy);
       if (l > R) { dx *= R / l; dy *= R / l; }
       moveKnob(dx, dy);
       this.joy.x = dx / R; this.joy.y = -dy / R;
+    };
+    const joyEnd = () => { this.joy.id = null; this.joy.x = 0; this.joy.y = 0; base.classList.remove('on'); moveKnob(0, 0); };
+    zone.addEventListener('pointerdown', (e) => {
+      if (isTouchPointer(e)) return;
+      stop(e); if (this.joy.id !== null) return;
+      joyStart('p' + e.pointerId, e.clientX, e.clientY);
+      try { zone.setPointerCapture(e.pointerId); } catch (_) {}
     });
-    const joyUp = (e) => { if (e.pointerId !== this.joy.id) return; this.joy.id = null; this.joy.x = 0; this.joy.y = 0; base.classList.remove('on'); moveKnob(0, 0); };
+    zone.addEventListener('pointermove', (e) => { if (isTouchPointer(e) || this.joy.id !== 'p' + e.pointerId) return; joyMove(e.clientX, e.clientY); });
+    const joyUp = (e) => { if (isTouchPointer(e) || this.joy.id !== 'p' + e.pointerId) return; joyEnd(); };
     zone.addEventListener('pointerup', joyUp); zone.addEventListener('pointercancel', joyUp); zone.addEventListener('lostpointercapture', joyUp);
+    zone.addEventListener('touchstart', (e) => {
+      stop(e);
+      if (this.joy.id !== null) return;   // already steering with another finger
+      const t = e.changedTouches[0];
+      if (t) joyStart('t' + t.identifier, t.clientX, t.clientY);
+    }, { passive: false });
+    zone.addEventListener('touchmove', (e) => {
+      stop(e);
+      if (this.joy.id === null) return;
+      const t = findTouch(e.changedTouches, Number(String(this.joy.id).slice(1)));
+      if (t && String(this.joy.id)[0] === 't') joyMove(t.clientX, t.clientY);
+    }, { passive: false });
+    const joyTouchUp = (e) => {
+      if (this.joy.id === null || String(this.joy.id)[0] !== 't') return;
+      if (findTouch(e.changedTouches, Number(String(this.joy.id).slice(1)))) joyEnd();
+    };
+    zone.addEventListener('touchend', joyTouchUp);
+    zone.addEventListener('touchcancel', joyTouchUp);
 
     // drag on the open screen to turn the camera (on foot)
     const canvas = document.getElementById('game');
-    canvas.addEventListener('pointerdown', (e) => { if (this.lookId !== null) return; this.lookId = e.pointerId; this.lookLast = e.clientX; try { canvas.setPointerCapture(e.pointerId); } catch (_) {} this._first(); });
-    canvas.addEventListener('pointermove', (e) => { if (e.pointerId !== this.lookId) return; this.lookDx += e.clientX - this.lookLast; this.lookLast = e.clientX; });
-    const lookUp = (e) => { if (e.pointerId === this.lookId) this.lookId = null; };
+    canvas.addEventListener('pointerdown', (e) => { if (isTouchPointer(e) || this.lookId !== null) return; this.lookId = 'p' + e.pointerId; this.lookLast = e.clientX; try { canvas.setPointerCapture(e.pointerId); } catch (_) {} this._first(); });
+    canvas.addEventListener('pointermove', (e) => { if (isTouchPointer(e) || this.lookId !== 'p' + e.pointerId) return; this.lookDx += e.clientX - this.lookLast; this.lookLast = e.clientX; });
+    const lookUp = (e) => { if (!isTouchPointer(e) && this.lookId === 'p' + e.pointerId) this.lookId = null; };
     canvas.addEventListener('pointerup', lookUp); canvas.addEventListener('pointercancel', lookUp); canvas.addEventListener('lostpointercapture', lookUp);
+    canvas.addEventListener('touchstart', (e) => {
+      if (this.lookId !== null) return;
+      const t = e.changedTouches[0]; if (!t) return;
+      this.lookId = 't' + t.identifier; this.lookLast = t.clientX; this._first();
+    }, { passive: false });
+    canvas.addEventListener('touchmove', (e) => {
+      if (this.lookId === null || String(this.lookId)[0] !== 't') return;
+      const t = findTouch(e.changedTouches, Number(String(this.lookId).slice(1)));
+      if (!t) return;
+      this.lookDx += t.clientX - this.lookLast; this.lookLast = t.clientX;
+    }, { passive: false });
+    const lookTouchUp = (e) => { if (this.lookId !== null && String(this.lookId)[0] === 't' && findTouch(e.changedTouches, Number(String(this.lookId).slice(1)))) this.lookId = null; };
+    canvas.addEventListener('touchend', lookTouchUp);
+    canvas.addEventListener('touchcancel', lookTouchUp);
 
     const map = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'gas', KeyW: 'gas', ArrowDown: 'brake', KeyS: 'brake', KeyC: 'dive', KeyX: 'up', KeyK: 'fire' };
     window.addEventListener('keydown', (e) => {
