@@ -1,3 +1,4 @@
+import { getDifficulty, setDifficulty } from './replay.js';
 // Shared death screen + checkpoints + easy mode. Any level can use it:
 //   const life = createLife({ onRespawn(checkpoint) {...} });
 //   life.setCheckpoint({ id, ...anything });  life.die('tentacle');  life.easy
@@ -124,13 +125,13 @@ export function createLife({ onRespawn, storageKey = 'gta_easy_mode' } = {}) {
     btn = document.createElement('button'); btn.id = 'btnEasy'; btn.className = 'small'; btn.setAttribute('aria-label', 'Easy mode on/off');
     (document.getElementById('topButtons') || document.body).appendChild(btn);
   }
-  const paint = () => { btn.textContent = easy ? 'EASY' : 'NORMAL'; btn.classList.toggle('on', easy); };
+  const paint = () => { const d = getDifficulty(); btn.textContent = d.toUpperCase(); btn.classList.toggle('on', d === 'easy'); btn.classList.toggle('chaos', d === 'chaos'); };
   paint();
   const life = {
     checkpoint: null, dead: false, deaths: 0, lastKey: null, history: [],
-    get easy() { return easy; },
-    setEasy(v) { easy = !!v; try { localStorage.setItem(storageKey, easy ? '1' : '0'); } catch (_) {} paint(); },
-    damageScale() { return easy ? 0.5 : 1; },
+    get easy() { return getDifficulty() === 'easy'; },
+    setEasy(v) { easy = !!v; setDifficulty(easy ? 'easy' : 'normal'); paint(); },
+    damageScale() { return getDifficulty() === 'easy' ? 0.5 : 1; },
     setCheckpoint(cp) { life.checkpoint = cp; life.history.push(cp.id); },
     pickLine() {
       const keys = Object.keys(DEATH_LINES).filter((k) => k !== life.lastKey);
@@ -160,7 +161,7 @@ export function createLife({ onRespawn, storageKey = 'gta_easy_mode' } = {}) {
       return true;
     },
   };
-  btn.addEventListener('click', (e) => { e.stopPropagation(); life.setEasy(!easy); });
+  // Pass 2: replay.js owns the #btnEasy click (NORMAL -> EASY -> CHAOS -> NORMAL).
   el.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); life.respawn(); });
   return life;
 }

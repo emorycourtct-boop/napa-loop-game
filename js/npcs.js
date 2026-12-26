@@ -1,6 +1,10 @@
 import * as THREE from 'three';
+import { attachContactShadow } from './pbr.js';
+import { setTelegraph } from './vfx.js';
+import { triggerHitstop } from './polish.js';
 import { buildPerson, buildDog, buildRaccoon, buildSquirrel, buildBear, buildDeer } from './shapes.js';
 import { resolveCircle } from './character.js';
+import { chaosTune } from './replay.js';
 
 // Builders for each kind of stand-in character
 const SHIRTS = [0xe0533c, 0x3fa34d, 0xf0c419, 0x8e44ad, 0x1abc9c, 0xffffff, 0xe67e22, 0x34495e];
@@ -31,6 +35,7 @@ export class NPC {
     const sc = Math.max(0.5, spec.radius * 2.2);
     this.stump = new THREE.Mesh(stumpGeo, stumpMat); this.stump.visible = false;
     this.stump.scale.setScalar(q ? 0.1 : 0.09 + spec.radius * 0.12); this.stump.position.set(q ? 0.3 : 0, q ? 0.95 : 0.3, q ? 0 : 0.3 * sc); this.group.add(this.stump);
+    attachContactShadow(this.group, (spec.radius || 0.42) * 1.15, (spec.radius || 0.42) * 1.15, 0.03, 0.40);
     this.spawn(home);
   }
   spawn(p) {
@@ -43,11 +48,14 @@ export class NPC {
   // got hit by the player or a car or a blast
   hit(dmg, fromX, fromZ, knock = 3, lift = 0) {
     if (this.dead) return false;
-    this.health -= dmg; this.flashT = 0.15;
+    this.health -= dmg / chaosTune().hp; this.flashT = 0.15;   // CHAOS: tougher
     const dx = this.x - fromX, dz = this.z - fromZ, l = Math.hypot(dx, dz) || 1;
     this.kx += dx / l * knock; this.kz += dz / l * knock; this.vy = Math.max(this.vy, lift);
     if (this.onBlood) this.onBlood(this.x, 0.9, this.z, this.health <= 0 ? 10 : 3);
-    if (this.health <= 0) { this.dead = true; this.deadT = 0; this.state = 'dead'; return true; }
+    const gVfx = window.__game && window.__game.vfx;
+    if (gVfx) gVfx.hitBurst(this.x, 1.1, this.z, this.health <= 0 || dmg >= 15);
+    if (this.health <= 0 || dmg >= 18) triggerHitstop(this.health <= 0 ? 0.05 : 0.04);
+    if (this.health <= 0) { setTelegraph(this.group, false); this.dead = true; this.deadT = 0; this.state = 'dead'; return true; }
     // how does it react?
     const s = this.spec;
     if (s.ai === 'neighbor') {
@@ -88,9 +96,9 @@ export class NPC {
     let dirX = 0, dirZ = 0, want = 0;
     const aggressive = this.state === 'chase' || this.state === 'fight';
     if (aggressive) {
-      if (pd > s.reach * 0.8) { dirX = pdx / pd; dirZ = pdz / pd; want = s.run; }
+      if (pd > s.reach * 0.8) { dirX = pdx / pd; dirZ = pdz / pd; want = s.run * chaosTune().speed; }
       else { this.yaw = Math.atan2(pdx, pdz); }
-      if (pd < s.reach && this.attackCD <= 0 && this.swingT < 0) { this.swingT = 0; this.attackCD = s.attackEvery; this._bit = false; }
+      if (pd < s.reach && this.attackCD <= 0 && this.swingT < 0) { this.swingT = 0; this.attackCD = s.attackEvery * chaosTune().cd; this._bit = false; }
     } else if (this.state === 'flee') {
       dirX = -pdx / (pd || 1); dirZ = -pdz / (pd || 1); want = s.run;
     } else {
@@ -101,12 +109,13 @@ export class NPC {
       }
       if (this.target) { const dx = this.target.x - this.x, dz = this.target.z - this.z, l = Math.hypot(dx, dz) || 1; dirX = dx / l; dirZ = dz / l; want = s.walk; }
     }
-    // attack swing (punch / bite / chomp)
+    // attack swing (punch / bite / chomp) with brief wind-up telegraph before impact
     if (this.swingT >= 0) {
       this.swingT += dt / 0.5; want *= 0.3;
-      if (!this._bit && this.swingT > 0.5) { this._bit = true; if (canSee && pd < s.reach + 0.5 && player.hurt) player.hurt(s.damage, this.x, this.z, s.push || 3, this); }
-      if (this.swingT >= 1) this.swingT = -1;
-    }
+      setTelegraph(this.group, this.swingT < 0.5, Math.sin(Math.min(1, this.swingT / 0.5) * Math.PI));
+      if (!this._bit && this.swingT > 0.5) { this._bit = true; if (canSee && pd < s.reach + 0.5 && player.hurt) player.hurt(s.damage * chaosTune().dmg, this.x, this.z, s.push || 3, this); }
+      if (this.swingT >= 1) { this.swingT = -1; setTelegraph(this.group, false); }
+    } else if (this.group.userData.__teleOn) { setTelegraph(this.group, false); }
     if (want > 0) { const ty = Math.atan2(dirX, dirZ); let d = ty - this.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); this.yaw += d * Math.min(1, 8 * dt); }
     this.speed += (want - this.speed) * Math.min(1, 6 * dt);
     const fx = Math.sin(this.yaw), fz = Math.cos(this.yaw);

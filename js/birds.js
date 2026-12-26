@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { colored, vcMat } from './shapes.js';
+import { chaosTune } from './replay.js';
 
 // Cheap code-built birds: body, head, beak, tail and two wings that flap by rotating (no skeleton).
 const KINDS = {
@@ -96,7 +97,7 @@ export class Flock {
           b.swoopT += dt;
           if (!canSwoop || b.swoopT > 6) b.state = 'rise';
           else {
-            this._move(b, px, pz, 1.25, dt, 2.2, b.spec.speed * 1.5);
+            this._move(b, px, pz, 1.25, dt, 2.2, b.spec.speed * 1.5 * chaosTune().hazard);
             const d = Math.hypot(px - b.x, pz - b.z);
             if (!b.pecked && d < 1.3 && b.y < 2.2) { b.pecked = true; if (player.hurt) player.hurt(b.spec.damage, b.x, b.z, 2, b); b.state = 'rise'; }
             if (d < 0.6 && b.y < 1.6) b.state = 'rise';
@@ -104,7 +105,7 @@ export class Flock {
         } else if (b.state === 'rise') {
           b.a += b.dir * 0.3 * dt;
           this._move(b, b.cx + Math.cos(b.a) * b.r, b.cz + Math.sin(b.a) * b.r, b.h, dt, 2, b.spec.speed);
-          if (b.y > b.h - 0.6) { b.state = 'fly'; b.swoopCD = 18 + Math.random() * 18; }
+          if (b.y > b.h - 0.6) { b.state = 'fly'; b.swoopCD = (18 + Math.random() * 18) / chaosTune().hazard; }
         }
       }
       this._sync(b, dt);

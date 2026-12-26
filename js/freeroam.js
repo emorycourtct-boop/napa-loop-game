@@ -2,6 +2,9 @@
 // walk anywhere, fight people and animals, cause damage, pick up things, steal parked or traffic cars and drive them.
 // It reuses the sandbox systems (vehicles, crowd, birds, props, pickups, cages, house marks, explosions).
 import * as THREE from 'three';
+import { attachContactShadow } from './pbr.js';
+import { attachHeadlights } from './vfx.js';
+import { triggerHitstop } from './polish.js';
 import { CONFIG } from './config.js';
 import { NO_INPUT } from './input.js';
 import { Cages, HouseMarks } from './breakables.js';
@@ -210,12 +213,14 @@ export async function installFreeRoam(A) {
   const blockedInside = () => partB.inCavern || partB.inInterior || partB.inClub;
 
   for (const v of vehicles) {
+    attachContactShadow(v.car.group, (v.car.hx || 1.0) * 1.22, (v.car.hz || 2.2) * 1.18, 0.04, 0.46);
+    const hl = attachHeadlights(v.car.group, v.car.hx || 0.95, v.car.hz || 2.15, 0.65); if (hl) hl.visible = false;
     v.car.onCrash = (impact, hit, box, local) => {
       const mineNow = v === F.cur;
       if (mineNow || v.stolen || v.drivenByShelly) v.wreckedByShelly = true;
       if (mineNow && impact >= 8) fuckening('crash');   // big high-speed crash   // big high-speed crash
       const power = Math.min(1, impact / 16);
-      if (mineNow) { shake.add(0.25 + power * 0.75); if (impact > 7) flash('crashFlash', 120); if (impact > 10) toast('CRASH!'); }
+      if (mineNow) { shake.add(0.25 + power * 0.75); if (game && game.vfx) game.vfx.sparkBurst(v.car.x + local.x, 0.65, v.car.z + local.z, 10); if (impact > 7) { flash('crashFlash', 120); triggerHitstop(0.045); } if (impact > 10) toast('CRASH!'); }
       if (near(v.car.x, v.car.z, 40)) sfx.crash(power);
       v.damage.hit(new THREE.Vector3(local.x, 0.75, local.z), new THREE.Vector3(local.nx, 0, local.nz), impact, (impact - 2.5) * CONFIG.CAR_DAMAGE_PER_HIT);
       const other = box && vehicleOf(box);

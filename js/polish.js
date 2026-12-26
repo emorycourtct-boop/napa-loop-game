@@ -1,17 +1,121 @@
-// Polish pass (Dec 22, 2026): shared mobile-feel helpers for Levels 1, 2 and 3.
+// Polish pass (Dec 22–26, 2026): shared mobile-feel helpers, IBL RoomEnvironment, ACESFilmic tone mapping & hitstop for Levels 1, 2 and 3.
 // Loaded by boot.js before the level module. Nothing here changes story, dialogue or gameplay rules.
 import * as THREE from 'three';
 
-// ---------- 1. consistent tone mapping on every renderer ----------
-// Neutral tone mapping keeps the artists' colours and only rolls off the brightest spots (crisp, not washed out or muddy).
-try {
-  const proto = THREE.WebGLRenderer.prototype;
-  const render = proto.render;
-  proto.render = function (scene, camera) {
-    if (!this.__polished) { this.__polished = true; this.toneMapping = THREE.NeutralToneMapping; this.toneMappingExposure = 1.0; }
-    return render.call(this, scene, camera);
-  };
-} catch (_) {}
+// ---------- 1. ACESFilmic tone mapping + procedural RoomEnvironment IBL (zero network downloads) ----------
+const LEVEL_LOOK = {
+  level1:  { exposure: 1.08, envExt: 0.62, envInt: 0.24, sky: 0xffd2a8, ground: 0x5c5142, key: [5.5, 4.2, 2.8], fill: [1.3, 1.8, 2.4] },
+  sandbox: { exposure: 1.08, envExt: 0.62, envInt: 0.24, sky: 0xffd2a8, ground: 0x5c5142, key: [5.5, 4.2, 2.8], fill: [1.3, 1.8, 2.4] },
+  level2:  { exposure: 1.04, envExt: 0.56, envInt: 0.22, sky: 0xbfd0e4, ground: 0x3b4439, key: [4.2, 3.6, 3.0], fill: [1.5, 1.9, 2.6] },
+  level3:  { exposure: 1.06, envExt: 0.52, envInt: 0.32, sky: 0xfff0dc, ground: 0x7c6a54, key: [4.6, 4.0, 3.2], fill: [2.2, 2.0, 1.8] },
+};
+
+function buildRoomEnvironment(renderer, look) {
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  pmrem.compileEquirectangularShader();
+  const env = new THREE.Scene();
+
+  // Soft studio box matching Three.js RoomEnvironment philosophy, tinted to the level's mood
+  const boxGeo = new THREE.BoxGeometry(20, 12, 20);
+  const boxMat = new THREE.MeshBasicMaterial({ color: look.ground, side: THREE.BackSide });
+  env.add(new THREE.Mesh(boxGeo, boxMat));
+
+  // Ceiling sky bounce panel
+  const ceilGeo = new THREE.PlaneGeometry(18, 18);
+  const ceilMat = new THREE.MeshBasicMaterial({ color: look.sky, side: THREE.DoubleSide });
+  const ceil = new THREE.Mesh(ceilGeo, ceilMat);
+  ceil.position.set(0, 5.8, 0); ceil.rotation.x = Math.PI / 2;
+  env.add(ceil);
+
+  // Warm key light panel (creates crisp specular reflections on Tesla paint, glass, chrome, tinfoil)
+  const keyGeo = new THREE.PlaneGeometry(6.5, 4.2);
+  const keyMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(...look.key), side: THREE.DoubleSide });
+  const keyP = new THREE.Mesh(keyGeo, keyMat);
+  keyP.position.set(-6.5, 3.6, -7.2); keyP.lookAt(0, 0, 0);
+  env.add(keyP);
+
+  // Cool sky fill panel opposite key
+  const fillGeo = new THREE.PlaneGeometry(7.5, 4.5);
+  const fillMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(...look.fill), side: THREE.DoubleSide });
+  const fillP = new THREE.Mesh(fillGeo, fillMat);
+  fillP.position.set(7.2, 2.6, 6.2); fillP.lookAt(0, 0, 0);
+  env.add(fillP);
+
+  // Side rim strip for silhouette separation on characters & cars
+  const rimGeo = new THREE.PlaneGeometry(5.5, 2.4);
+  const rimMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(look.key[0] * 0.65, look.key[1] * 0.65, look.key[2] * 0.72), side: THREE.DoubleSide });
+  const rimP = new THREE.Mesh(rimGeo, rimMat);
+  rimP.position.set(0, 2.4, 8.8); rimP.lookAt(0, 0, 0);
+  env.add(rimP);
+
+  const rt = pmrem.fromScene(env, 0.04);
+  pmrem.dispose();
+  boxGeo.dispose(); boxMat.dispose();
+  ceilGeo.dispose(); ceilMat.dispose();
+  keyGeo.dispose(); keyMat.dispose();
+  fillGeo.dispose(); fillMat.dispose();
+  rimGeo.dispose(); rimMat.dispose();
+  return rt;
+}
+
+function isInteriorOrDark() {
+  const b = document.body.classList;
+  if (b.contains('interior') || b.contains('cavern')) return true;
+  try {
+    const g = window.__game;
+    if (g && typeof g.back === 'function' && g.back()) {
+      if (typeof g.back().inScene === 'function' && g.back().inScene()) return true;
+    }
+  } catch (_) {}
+  return false;
+}
+
+export function applyRendererPolish(renderer, scene, modeOverride) {
+  if (!renderer || !scene) return;
+  const mode = modeOverride || document.body.dataset.mode || 'level1';
+  const look = LEVEL_LOOK[mode] || LEVEL_LOOK.level1;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = look.exposure;
+  renderer.__look = look;
+  if (!renderer.__envRT) {
+    try { renderer.__envRT = buildRoomEnvironment(renderer, look); } catch (e) { console.warn('IBL init skipped', e); }
+  }
+  if (renderer.__envRT) {
+    scene.environment = renderer.__envRT.texture;
+    scene.environmentIntensity = isInteriorOrDark() ? look.envInt : look.envExt;
+    scene.__iblBound = true;
+  }
+  if (!renderer.__renderWrapped) {
+    renderer.__renderWrapped = true;
+    const origRender = renderer.render.bind(renderer);
+    renderer.render = function (sc, cam) {
+      if (sc && sc.__iblBound && this.__look) {
+        const want = isInteriorOrDark() ? this.__look.envInt : this.__look.envExt;
+        if (Math.abs((sc.environmentIntensity ?? want) - want) > 0.01) sc.environmentIntensity = want;
+      }
+      return origRender(sc, cam);
+    };
+  }
+}
+window.__applyRendererPolish = applyRendererPolish;
+
+// ---------- 1b. Global brief Hitstop (~40–55 ms freeze on heavy melee / crash) ----------
+let _hsRemain = 0;
+let _hsCooldown = 0;
+export function triggerHitstop(sec = 0.048) {
+  if (document.body.classList.contains('cutscene')) return;
+  const now = performance.now() / 1000;
+  if (now < _hsCooldown) return;
+  _hsRemain = Math.max(_hsRemain, Math.min(0.058, Math.max(0.02, sec)));
+  _hsCooldown = now + 0.22;
+}
+export function consumeHitstop(dt) {
+  if (_hsRemain <= 0) return false;
+  if (document.body.classList.contains('cutscene')) { _hsRemain = 0; return false; }
+  _hsRemain = Math.max(0, _hsRemain - Math.min(0.05, dt));
+  return _hsRemain > 0;
+}
+window.__hitstop = { trigger: triggerHitstop, consume: consumeHitstop };
 
 // ---------- 2. voice ducking: background music / ambience dips smoothly while a voice line plays ----------
 const DUCK = 0.35;          // background level while a voice plays
@@ -143,44 +247,3 @@ function tickDuck() {
   requestAnimationFrame(tickDuck);
 }
 requestAnimationFrame(tickDuck);
-
-// ---------- 3. short fade to black when entering / leaving an interior (covers the camera cut) ----------
-let fadeEl = null;
-function fadePulse() {
-  if (document.body.classList.contains('cutscene')) return;
-  if (!fadeEl) {
-    fadeEl = document.createElement('div'); fadeEl.id = 'polishFade';
-    fadeEl.style.cssText = 'position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:40;transition:opacity .22s ease';
-    document.body.appendChild(fadeEl);
-  }
-  fadeEl.style.transition = 'opacity .14s ease'; fadeEl.style.opacity = '0.92';
-  clearTimeout(fadeEl.__t);
-  fadeEl.__t = setTimeout(() => { fadeEl.style.transition = 'opacity .45s ease'; fadeEl.style.opacity = '0'; }, 160);
-}
-function watchInteriorSwitches() {
-  let prev = null;
-  setInterval(() => {
-    const g = window.__game;
-    let s = null;
-    try { if (g && typeof g.back === 'function' && g.back() && g.back().sceneState) s = g.back().sceneState(); } catch (_) {}
-    if (s == null) { const b = document.body.classList; s = (b.contains('interior') ? 'in' : 'out') + (b.contains('cavern') ? 'c' : ''); }
-    if (prev !== null && s !== prev && !document.body.classList.contains('cutscene')) fadePulse();
-    prev = s;
-  }, 90);
-}
-watchInteriorSwitches();
-
-// ---------- 4. player hit flash: red edge flash whenever Shelly loses health ----------
-function watchHealth() {
-  const fill = document.getElementById('pHealthFill'); const flash = document.getElementById('hurtFlash');
-  if (!fill || !flash) return;
-  let last = parseFloat(fill.style.width); if (isNaN(last)) last = 100;
-  new MutationObserver(() => {
-    const w = parseFloat(fill.style.width);
-    if (!isNaN(w) && w < last - 0.01 && !document.body.classList.contains('cutscene')) {
-      flash.classList.add('on'); clearTimeout(flash.__t); flash.__t = setTimeout(() => flash.classList.remove('on'), 150);
-    }
-    if (!isNaN(w)) last = w;
-  }).observe(fill, { attributes: true, attributeFilter: ['style'] });
-}
-if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', watchHealth); else watchHealth();

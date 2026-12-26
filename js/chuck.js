@@ -50,6 +50,9 @@ export function createChuck(ctx) {
     '#chuckTap.show { display: block; }',
     '#chuckFade { position: fixed; inset: 0; z-index: 20; background: #000; opacity: 0; pointer-events: none; transition: opacity .5s; }',
     '#chuckFade.on { opacity: 1; }',
+    /* mini-game close-up: keep Chuck's subtitle off the shelf items (Level 2 normally pins it at 27% height, right across the middle shelf) */
+    'body.chuckPlay #subtitle { top: auto !important; bottom: calc(max(18px, env(safe-area-inset-bottom)) + 92px) !important; font-size: 15px; padding: 5px 12px; max-width: min(84vw, 460px); }',
+    '@media (max-height: 500px) { body.chuckPlay #subtitle { top: auto !important; bottom: calc(max(8px, env(safe-area-inset-bottom)) + 62px) !important; font-size: 14px; } }',
   ].join('\n');
   document.head.appendChild(st);
   const timeEl = ui.querySelector('.time'), listEl = ui.querySelector('.list'), penEl = ui.querySelector('.pen');
@@ -180,7 +183,31 @@ export function createChuck(ctx) {
     runSeq([() => (busyTalking() ? (K.seqI--, 0.3) : 0.2), () => { startGame(); return 0; }]);
   }
 
+  // close-up cleanup: the blue tarp over the porch woodpile sits right in front of the shelf camera (bottom third of the
+  // play view), and foundation weeds poke up through the porch floorboards in front of the shelf. Hide both only while the
+  // shelf close-up is on screen, then put them back.
+  const hiddenForPlay = [];
+  function setCloseupClean(on) {
+    if (on && !hiddenForPlay.length) {
+      scene.traverse((o) => {
+        if (!o.isMesh || !o.visible) return;
+        const ms = Array.isArray(o.material) ? o.material : [o.material];
+        const tarp = ms.some((m) => m && m.name === 'tarp_blue');
+        if (!tarp && o.name !== 'foundation_weeds') return;
+        if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+        const bb = o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld);
+        if (bb.distanceToPoint(camera.position) > 7) return;   // only the porch woodpile / house tarp and weeds right by the shelf camera
+        o.visible = false; hiddenForPlay.push(o);
+      });
+    } else if (!on && hiddenForPlay.length) {
+      for (const o of hiddenForPlay) o.visible = true;
+      hiddenForPlay.length = 0;
+    }
+  }
   function step(dt) {
+    const closeup = K.locked && K.state === 'play';
+    setCloseupClean(closeup);
+    document.body.classList.toggle('chuckPlay', closeup);
     const d = Math.hypot(hero.x - PX, hero.z - PZ);
     if (!K.loaded) { if (d < LOAD_R && ctx.allowed()) load(); return; }
     if (d < 90) K.mixer.update(dt);

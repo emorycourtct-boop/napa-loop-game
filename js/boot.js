@@ -1,4 +1,5 @@
 import './polish.js';   // polish pass: tone mapping, voice ducking, hit flash, interior fades
+import './replay.js';   // Pass 2: run scorecard, chapter select, NORMAL/EASY/CHAOS
 // Picks what to run: Level 1 (default) or the free-roam sandbox (?mode=sandbox).
 const qs = new URLSearchParams(location.search);
 const lv = qs.get('level');

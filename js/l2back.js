@@ -1,7 +1,9 @@
 import * as THREE from 'three';
+import { enhanceWorldMaterials } from './pbr.js';
 import { playCutscene, cutsceneState } from './cutscene.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { makeBox } from './collision.js';
+import { chaosTune } from './replay.js';
 
 // Level 2 back half + Dec 19 extras (missions.md Mission 2 step 4, Mission 3 steps 2, 14-27; level2_part2_layout.json).
 // Lazy-loads Bill's basement, the Taj Ma"Paul" interior, the Supercharger and the moose leg only when needed,
@@ -201,7 +203,7 @@ export function createBackHalf(ctx) {
     try {
       if (!B.basement) {
         const [g, sc, key] = await Promise.all([load('bill_cabin_basement_web.glb'), load('supercharger_web.glb'), load('house_key_web.glb')]);
-        const m = g.scene; const t0 = bt(); scene.add(placeAt(m, [t0[0], t0[1], t0[2]], t0[3])); B.basement = m;
+        const m = g.scene; enhanceWorldMaterials(m, { forceKind: 'concrete' }); const t0 = bt(); scene.add(placeAt(m, [t0[0], t0[1], t0[2]], t0[3])); B.basement = m;
         const col = m.getObjectByName('bill_cabin_basement_col'); if (col) col.visible = false;
         for (const n of ['jar_shelf_01_broken']) { const o = m.getObjectByName(n); if (o) o.visible = false; }
         const s = sc.scene; const sp = bW(...SC_SPOT); s.position.copy(sp); s.rotation.y = bt()[3]; scene.add(s); B.sc = s;
@@ -249,7 +251,7 @@ export function createBackHalf(ctx) {
     T.loading = true;
     try {
       if (ctx.world) { const b = ctx.world.bounds; TAJ_OFF = new THREE.Vector3((b.minX + b.maxX) / 2, 400, (b.minZ + b.maxZ) / 2); if (!tajBoxes) { tajBoxes = ctx.world.boxes; ctx.world.boxes = []; } }
-      const g = await load('taj_ma_paul_interior_web.glb'); const m = g.scene; m.position.copy(TAJ_OFF); scene.add(m); T.obj = m;
+      const g = await load('taj_ma_paul_interior_web.glb'); const m = g.scene; enhanceWorldMaterials(m, { forceKind: 'wood' }); m.position.copy(TAJ_OFF); scene.add(m); T.obj = m;
       for (const n of ['taj_ma_paul_interior_col', 'exit_portal_trigger', 'hallway_end_reveal_trigger', 'exit_void', 'canyon_door_left_col', 'canyon_door_right_col']) { const o = m.getObjectByName(n); if (o) o.visible = false; }
       T.doorL = m.getObjectByName('canyon_door_left_hinge'); T.doorR = m.getObjectByName('canyon_door_right_hinge');
       T.doorL0 = T.doorL ? T.doorL.rotation.y : 0; T.doorR0 = T.doorR ? T.doorR.rotation.y : 0; T.doorsOpen = false; T.doorK = 0;
@@ -665,14 +667,14 @@ export function createBackHalf(ctx) {
       if (a.kind === 'george' && (GR.shot.state === 'aim' || GR.shot.state === 'recover')) continue;
       const dx = hero.x - a.x, dz = hero.z - a.z, d = Math.hypot(dx, dz);
       a.o.rotation.y = Math.atan2(dx, dz);
-      const reach = a.kind === 'dog' ? 1.35 : 2.1, sp = a.kind === 'dog' ? 2.2 : 1.5;
+      const reach = a.kind === 'dog' ? 1.35 : 2.1, sp = (a.kind === 'dog' ? 2.2 : 1.5) * chaosTune().speed;
       if (d > reach) { a.x += dx / d * sp * dt; a.z += dz / d * sp * dt; gAnim(a, 'run'); }
       else {
         gAnim(a, a.kind === 'dog' ? 'bark' : 'fire_shotgun');
         a.bite = (a.bite || 0) - dt;
         if (a.bite <= 0) {
-          a.bite = a.kind === 'dog' ? 1.9 : 2.4;
-          if (!hero.dead && GR.dodgeInvuln <= 0) { hero.hurt(a.kind === 'dog' ? 4 : 6, a.x, a.z, 2.6); sfx.hurt(); if (hero.health <= 0) ctx.killHero(); }
+          a.bite = (a.kind === 'dog' ? 1.9 : 2.4) * chaosTune().cd;
+          if (!hero.dead && GR.dodgeInvuln <= 0) { hero.hurt((a.kind === 'dog' ? 4 : 6) * chaosTune().dmg, a.x, a.z, 2.6); sfx.hurt(); if (hero.health <= 0) ctx.killHero(); }
         }
       }
       a.o.position.set(a.x, groundAt(a.x, a.z), a.z);
@@ -758,7 +760,7 @@ export function createBackHalf(ctx) {
       const facing = (dx * Math.sin(hero.yaw) + dz * Math.cos(hero.yaw)) / (d || 1);
       if (d < 2.7 && facing > 0.0) {
         const dmg = a.kind === 'dog' ? (hasLeg ? 36 : 22) : (hasLeg ? 28 : 16);
-        a.hp = Math.max(0, a.hp - dmg); hit = true; sfx.hit(0.7);
+        a.hp = Math.max(0, a.hp - dmg / chaosTune().hp); hit = true; sfx.hit(0.7);
         if (a.hp <= 0) { a.o.rotation.z = Math.PI / 2; if (a.kind === 'george') resetShotState(); }
       }
     }
@@ -872,9 +874,7 @@ export function createBackHalf(ctx) {
   function completeLevel() {
     if (tokenCount() < 5) { toast('THE PORTAL NEEDS ALL 5 TOKENS (' + tokenCount() + '/5)', 2200); return; }
     if (T.complete) return; T.complete = true; T.locked = true; story.stage = 'level2Complete'; doneEl.style.display = 'flex'; stopWater();
-    // go on to the Final Level by itself after about 7 s (not in automated tests, and not with ?noauto)
-    const qs = new URLSearchParams(location.search);
-    if (!navigator.webdriver && !qs.has('noauto')) T.autoL3 = setTimeout(() => { location.href = location.pathname + '?level=3'; }, 7000);
+    // no auto-advance: players read the Level 2 Run Scorecard and tap through to the Final Level when ready (same as Level 1)
   }
 
   // =====================================================================

@@ -7,6 +7,8 @@ import { gltfLoader } from './gltf.js';
 import { Input } from './input.js';
 import { Character } from './character.js';
 import { Sfx } from './fx.js';
+import { enhanceWorldMaterials, attachContactShadow } from './pbr.js';
+import { applyRendererPolish } from './polish.js';
 import { LINES, makeIdleChatter } from './lines.js';
 import { Walk } from './l3walk.js';
 import { playCredits } from './l3credits.js';
@@ -69,10 +71,11 @@ async function main() {
   const canvas = $('game');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, CONFIG.MAX_PIXEL_RATIO));
-  const SKY = 0xbfdcf0;
+  const SKY = 0xf2e4ce;
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(SKY);
-  scene.fog = new THREE.Fog(SKY, 60, 220);
+  scene.fog = new THREE.Fog(SKY, 42, 180);
+  applyRendererPolish(renderer, scene, 'level3');
   scene.add(new THREE.HemisphereLight(0xfff6ea, 0x8f8576, 1.9));
   const sun = new THREE.DirectionalLight(0xfff0d8, 1.5); sun.position.set(-30, 60, 10); scene.add(sun);
   const camera = new THREE.PerspectiveCamera(62, 1, 0.1, 400);
@@ -123,7 +126,10 @@ async function main() {
   const [palmT, palmC, shrubG, mailG] = await Promise.all(['fl_palm_tall_web.glb', 'fl_palm_cluster_web.glb', 'fl_manicured_shrub_web.glb', 'fl_mailbox_web.glb'].map((n) => glb(n)));
   await track(hero.load(), 'Shelly arrives');
 
+  enhanceWorldMaterials(interior.scene, { forceKind: 'wood' });
+  enhanceWorldMaterials(exterior.scene, { defaultGround: 'grass' });
   scene.add(exterior.scene, interior.scene);
+  attachContactShadow(hero.group, 0.46, 0.46, 0.025, 0.42);
   hero.group.traverse((o) => { o.frustumCulled = false; });
   scene.add(hero.group);
 
@@ -146,9 +152,9 @@ async function main() {
     scene.add(root); return { root, mixer, clips, cur: null, x, z, yaw, y: 0.05, path: null };
   };
   const play = (a, name, fade = 0.25) => { const n = a.clips[name]; if (!n || a.cur === n) return; n.reset().fadeIn(fade).play(); if (a.cur) a.cur.fadeOut(fade); a.cur = n; };
-  const gavin = makeActor(gavinG, GAVIN.x, GAVIN.z, GAVIN.yaw); play(gavin, 'sit_couch', 0);
+  const gavin = makeActor(gavinG, GAVIN.x, GAVIN.z, GAVIN.yaw); attachContactShadow(gavin.root, 0.48, 0.48, 0.025, 0.36); play(gavin, 'sit_couch', 0);
   const phone = phoneG.scene; phone.traverse((o) => { o.frustumCulled = false; }); gavin.root.add(phone);
-  const destiny = makeActor(destinyG, DESTINY.start[0], DESTINY.start[1], DESTINY.yaw); play(destiny, 'idle', 0); destiny.root.visible = false;
+  const destiny = makeActor(destinyG, DESTINY.start[0], DESTINY.start[1], DESTINY.yaw); attachContactShadow(destiny.root, 0.45, 0.45, 0.025, 0.38); play(destiny, 'idle', 0); destiny.root.visible = false;
   gavin.mixer.update(0.01); destiny.mixer.update(0.01);
 
   // ---------- token markers (glowing ring + a gold light beam) ----------
@@ -170,6 +176,7 @@ async function main() {
   const blockers = ['int_static_walls', 'int_static_floors', 'int_static_ceilings'].map((n) => interior.scene.getObjectByName(n)).filter(Boolean);
   const cineBlockers = ['int_static_walls', 'int_static_floors', 'int_static_ceilings'].map((n) => interior.scene.getObjectByName(n)).filter(Boolean);
   const ray = new THREE.Raycaster();
+  const UP = new THREE.Vector3(0, 1, 0);
   const doorPivot = exterior.scene.getObjectByName('front_door_20552_pivot');
   // the ending cutscene hides these five while it plays (the game shows them the rest of the time)
   const cutsceneHide = ['int_kitchen_coffee_maker', 'int_kitchen_toaster', 'int_living_sofa_throw', 'int_living_sofa_pillow_04', 'int_living_sofa_pillow_05'].map((n) => interior.scene.getObjectByName(n)).filter(Boolean);
@@ -451,7 +458,7 @@ async function main() {
     for (const off of [0, -0.18, 0.18]) {
       fromOff.copy(from).addScaledVector(sidev, off);
       ray.set(fromOff, dirv); ray.far = d + 0.35;
-      const hits = ray.intersectObjects(list, false);
+      const hits = ray.intersectObjects(list, true);   // blockers are Groups of wall/floor/ceiling meshes: test the children
       if (hits.length) d = Math.min(d, Math.max(0.35, hits[0].distance - 0.3));
     }
     if (useGrid) for (let s = 0.35; s < d; s += 0.06) if (gridBlocked(from.x + dirv.x * s, from.y + dirv.y * s, from.z + dirv.z * s)) { d = Math.max(0.3, s - 0.25); break; }
@@ -500,11 +507,24 @@ async function main() {
         const tx = P.x, ty = visY + 1.42, tz = P.z;
         const fx = Math.sin(camYaw), fz = Math.cos(camYaw), cp = Math.cos(camPitch), sp = Math.sin(camPitch);
         tmp.set(tx, ty, tz); tmp2.set(tx - fx * camDist * cp, ty + camDist * sp, tz - fz * camDist * cp);
-        const dd = pullIn(tmp, tmp2); const full = tmp.distanceTo(tmp2); const want = Math.min(dd, full);
+        const dd = pullIn(tmp, tmp2, false); const full = tmp.distanceTo(tmp2); let want = Math.min(dd, full);
         dirv.subVectors(tmp2, tmp).normalize();
+        // Upstairs bedroom (and other tight wall corners): if the wall straight behind Shelly would squash the camera
+        // to ~0.35 m, swing the camera around Shelly to the nearest angle that still has a readable distance and no wall clip.
+        if (want < 1.5) {
+          const base = dirv.clone();
+          for (const deg of [20, -20, 40, -40, 60, -60, 80, -80, 100, -100, 120, -120, 140, -140, 160, -160, 180]) {
+            const a = deg * Math.PI / 180;
+            const cand = base.clone().applyAxisAngle(UP, a);
+            tmp2.copy(tmp).addScaledVector(cand, full);
+            const cd = Math.min(pullIn(tmp, tmp2, false), full);
+            if (cd >= 1.6) { dirv.copy(cand); want = cd; break; }
+          }
+        }
         const cur = camera.userData.d === undefined ? want : camera.userData.d; const nd = want < cur ? want : cur + (want - cur) * Math.min(1, 3 * dt); camera.userData.d = nd;
         camera.position.copy(tmp).addScaledVector(dirv, nd); camera.lookAt(tx, ty - 0.05, tz); hero.group.visible = nd > 0.9;
-        if (camera.fov !== 62) { camera.fov = 62; camera.updateProjectionMatrix(); }
+        const wantFov = (sprint.on && mv.len > 0.2) ? 65.5 : 62;
+        if (Math.abs(camera.fov - wantFov) > 0.05) { camera.fov += (wantFov - camera.fov) * (1 - Math.exp(-4.5 * dt)); camera.updateProjectionMatrix(); }
       }
       // HUD
       hudT += dt;

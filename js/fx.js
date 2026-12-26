@@ -51,8 +51,20 @@ export class Sfx {
 }
 
 export class Shake {
-  constructor() { this.amount = 0; }
+  constructor() { this.amount = 0; this.phase = 0; }
   add(a) { this.amount = Math.min(1, Math.max(this.amount, a)); }
-  update(dt) { this.amount = Math.max(0, this.amount - dt * 2.2); }
-  offset(out) { const a = this.amount * this.amount * 0.7; out.set((Math.random() - .5) * a, (Math.random() - .5) * a, (Math.random() - .5) * a); }
+  update(dt) {
+    this.phase += dt * 34;
+    this.amount = Math.max(0, this.amount * Math.exp(-5.2 * dt) - dt * 0.18);
+  }
+  offset(out) {
+    if (this.amount <= 0.002) { out.set(0, 0, 0); return; }
+    const a = this.amount * this.amount * 0.42;
+    const p = this.phase;
+    out.set(
+      (Math.sin(p * 1.13) + 0.5 * Math.cos(p * 2.31)) * a * 0.72,
+      (Math.cos(p * 1.47) + 0.4 * Math.sin(p * 2.77)) * a * 0.55,
+      Math.sin(p * 0.89) * a * 0.35
+    );
+  }
 }

@@ -1,8 +1,12 @@
 import * as THREE from 'three';
+import { attachContactShadow } from './pbr.js';
+import { setTelegraph } from './vfx.js';
+import { triggerHitstop } from './polish.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { gltfLoader, keepLod0 } from './gltf.js';
 import { resolveCircle } from './character.js';
 import { CONFIG } from './config.js';
+import { chaosTune } from './replay.js';
 
 // LEVEL 1 clubhouse enemies (story/missions.md "Clubhouse enemies", confirmed by Lenny Dec 16, 2026):
 // Walker Walt, Juice Bro and Golf Cart Gary (driving his golf cart). They hang around the Verdana Village
@@ -28,6 +32,7 @@ export function installClubEnemies(A) {
   const shellySafe = () => inside() || hero.swimming || dead();   // nothing hurts Shelly while swimming; indoors is out of reach
 
   function hurtShelly(dmg, fx, fz, push) {
+    dmg *= chaosTune().dmg;   // CHAOS: enemies hit harder
     if (shellySafe() || inCar()) return;
     hero.hurt(dmg, fx, fz, push);
   }
@@ -88,6 +93,10 @@ export function installClubEnemies(A) {
   function syncGroup(e) { e.group.position.set(e.x, 0, e.z); e.group.rotation.y = e.yaw; }
 
   function knockOut(e) {
+    setTelegraph(e.group, false);
+    const gVfx = window.__game && window.__game.vfx;
+    if (gVfx) gVfx.hitBurst(e.x, 1.2, e.z, true);
+    triggerHitstop(0.052);
     e.state = 'ko'; e.koT = 0; e.atkT = -1;
     e.koCounted = true;
     e.a.play('hit_knockdown', true, 0.1);
@@ -111,6 +120,7 @@ export function installClubEnemies(A) {
 
   function updateMelee(e, dt) {
     const s = e.spec;
+    const CH = chaosTune();
     e.cd -= dt;
     const dHero = Math.hypot(hero.x - e.x, hero.z - e.z);
     if (e.state === 'ko') {
@@ -142,11 +152,13 @@ export function installClubEnemies(A) {
       e.atkT += dt;
       face(e, hero.x, hero.z, dt, 3);
       const D = dur(e.a, 'attack', 1.5);
-      if (!e.atkHit && e.atkT >= D * s.hitAt) {
-        e.atkHit = true;
+      const windEnd = D * s.hitAt;
+      setTelegraph(e.group, !e.atkHit && e.atkT < windEnd, Math.sin(Math.min(1, e.atkT / Math.max(0.05, windEnd)) * Math.PI));
+      if (!e.atkHit && e.atkT >= windEnd) {
+        e.atkHit = true; setTelegraph(e.group, false);
         if (Math.hypot(hero.x - e.x, hero.z - e.z) < s.reach + 0.4 && !shellySafe()) hurtShelly(s.dmg, e.x, e.z, 3);
       }
-      if (e.atkT >= D) { e.atkT = -1; e.cd = s.cd; e.a.play(e.state === 'chase' ? 'walk' : 'idle'); }
+      if (e.atkT >= D) { e.atkT = -1; e.cd = s.cd * CH.cd; setTelegraph(e.group, false); e.a.play(e.state === 'chase' ? 'walk' : 'idle'); }
       e.a.mixer.update(dt); syncGroup(e); return;
     }
 
@@ -156,7 +168,7 @@ export function installClubEnemies(A) {
       } else if (dHero < s.reach && e.cd <= 0) {
         e.atkT = 0; e.atkHit = false; e.a.play('attack', true, 0.12);
       } else if (dHero >= s.reach * 0.85) {
-        moveTo(e, hero.x, hero.z, s.speed, dt); e.a.play(e.kind === 'bro' && dHero > 7 ? 'run' : 'walk');
+        moveTo(e, hero.x, hero.z, s.speed * CH.speed, dt); e.a.play(e.kind === 'bro' && dHero > 7 ? 'run' : 'walk');
       } else { face(e, hero.x, hero.z, dt); e.a.play('idle'); }
     } else {
       const p = e.patrol[e.wp];
@@ -170,7 +182,7 @@ export function installClubEnemies(A) {
   // ---------- Golf Cart Gary ----------
   function makeGary(garyGltf, cartGltf) {
     const cart = cartGltf.scene.clone(true); keepLod0(cart);
-    const cartGroup = new THREE.Group(); cartGroup.name = 'gary_golf_cart'; cartGroup.add(cart); scene.add(cartGroup);
+    const cartGroup = new THREE.Group(); cartGroup.name = 'gary_golf_cart'; cartGroup.add(cart); attachContactShadow(cartGroup, 0.95, 1.55, 0.04, 0.46); scene.add(cartGroup);
     const gary = SkeletonUtils.clone(garyGltf.scene); keepLod0(gary);
     const a = makeActor(gary, garyGltf.animations);
     const seat = cart.getObjectByName('seat_driver');
@@ -278,7 +290,7 @@ export function installClubEnemies(A) {
     const dmg = Math.max(45, c.speed * 14);
     for (const e of E.list) {
       if (e.state === 'ko' || e.carHitT > E.time) continue;
-      if (Math.hypot(e.x - c.x, e.z - c.z) < e.r + Math.max(c.hx || 1, 1) + 0.6) { e.carHitT = E.time + 1.0; e.hp -= dmg; if (e.hp <= 0) knockOut(e); }
+      if (Math.hypot(e.x - c.x, e.z - c.z) < e.r + Math.max(c.hx || 1, 1) + 0.6) { e.carHitT = E.time + 1.0; e.hp -= dmg / chaosTune().hp; if (e.hp <= 0) knockOut(e); }
     }
     const g = E.gary;
     if (g && !g.out && Math.hypot(g.x - c.x, g.z - c.z) < 2.6 && !(g.carHitT > E.time)) { g.carHitT = E.time + 1.0; hitGaryCart(dmg); }
@@ -370,7 +382,7 @@ export function installClubEnemies(A) {
       if (e.state === 'ko') continue;
       const dx = e.x - hero.x, dz = e.z - hero.z, d = Math.hypot(dx, dz);
       if (d < w.reach + e.r + 0.3 && (dx * fx + dz * fz) / (d || 1) > (w.arc ?? 0.25) - 0.1) {
-        e.hp -= w.damage; particles.dust(e.x, 1.0, e.z, 4);
+        e.hp -= w.damage / chaosTune().hp; particles.dust(e.x, 1.0, e.z, 4);   // CHAOS: tougher
         const k = e.gary ? null : e;
         if (e.hp <= 0) knockOut(e);
         else {
@@ -467,7 +479,7 @@ export function installClubEnemies(A) {
     gary: E.gary ? { x: +E.gary.x.toFixed(1), z: +E.gary.z.toFixed(1), hp: E.gary.hp, state: E.gary.state, out: E.gary.out, speed: +E.gary.speed.toFixed(2) } : null,
     shots: E.shots.length, hero: { x: +hero.x.toFixed(1), z: +hero.z.toFixed(1), hp: Math.round(hero.health) },
   });
-  E.hit = (kind, dmg) => { const e = E.list.find((q) => q.kind === kind && q.state !== 'ko'); if (e) { e.hp -= dmg; if (e.hp <= 0) knockOut(e); } };
+  E.hit = (kind, dmg) => { const e = E.list.find((q) => q.kind === kind && q.state !== 'ko'); if (e) { e.hp -= dmg / chaosTune().hp; if (e.hp <= 0) knockOut(e); } };
 E.fireTick = (left) => {
     let el = document.getElementById('fireCountdown');
     if (left === null || left === undefined) { if (el && el.dataset.cart) { el.style.display = 'none'; delete el.dataset.cart; } return; }

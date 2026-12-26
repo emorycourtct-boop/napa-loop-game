@@ -27,6 +27,9 @@ import { buildHouseNumbers } from './housenumbers.js';
 import { buildPools } from './water.js';
 import { installCutscenes } from './cutscene.js';
 import { installClubEnemies } from './clubenemies.js';
+import { enhanceWorldMaterials, attachContactShadow } from './pbr.js';
+import { PooledVFX, attachHeadlights } from './vfx.js';
+import { triggerHitstop, consumeHitstop, applyRendererPolish } from './polish.js';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -89,7 +92,8 @@ async function main() {
   const SKY = 0xf6cba4;    // late-afternoon / dusk drive home
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(SKY);
-  scene.fog = new THREE.Fog(SKY, 80, 360);
+  scene.fog = new THREE.FogExp2(0xf4c49a, 0.0028);
+  applyRendererPolish(renderer, scene, 'level1');
   const hemi = new THREE.HemisphereLight(0xffe2c8, 0x5d5a4a, 1.5); scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xffc08a, 1.7); sun.position.set(-40, 60, -100); scene.add(sun);
   const camera = new THREE.PerspectiveCamera(62, 1, 0.3, 600);
@@ -124,7 +128,7 @@ async function main() {
 
   // ---------- load ----------
   setProgress('world', 0, 'Loading Verdana Village');
-  const particles = new Particles(scene), debris = new Debris(scene);
+  const particles = new Particles(scene), debris = new Debris(scene), vfx = new PooledVFX(scene, 160);
   const tesla = new Vehicle(L1, particles, { type: 'suv', color: 0x111111 });
   const hero = new Character(L1);
   const pallets = new Pallets(scene, L1, null);
@@ -148,6 +152,9 @@ async function main() {
   // Model space: local -Z = inbound, +X = right shoulder when entering. Placed rotated 180 deg about Y relative to the
   // inbound direction (placement.json), so local -Z points along the road toward the community.
   // Lined up with boulevard_end_joins_terrain_roads on the road centre line where the outside road meets the Napa Loop scene.
+  enhanceWorldMaterials(world.group, { defaultGround: 'grass' });
+  enhanceWorldMaterials(roadGltf.scene, { forceKind: 'asphalt' });
+  enhanceWorldMaterials(gateGltf.scene, { defaultGround: 'concrete' });
   const gateRoot = gateGltf.scene;
   gateRoot.rotation.y = HEAD + Math.PI;
   scene.add(gateRoot); gateRoot.updateMatrixWorld(true);
@@ -224,6 +231,7 @@ async function main() {
   });
   // ground outside the community (the Verdana Village ground stops at z = 221)
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(900, Z0 + 200 - 220.9), new THREE.MeshLambertMaterial({ color: 0x5e8a3c }));
+  enhanceWorldMaterials(ground, { forceKind: 'grass' });
   ground.rotation.x = -Math.PI / 2; ground.position.set(160, -0.02, (220.9 + Z0 + 200) / 2); scene.add(ground);
   // the outside road on the mini map
   { const a = P(ROAD_BACK_S, 3.65), b = P(ROAD_BACK_S, -3.65), c = P(BOULEVARD_START_S, 3.65), d = P(BOULEVARD_START_S, -3.65);
@@ -279,7 +287,7 @@ async function main() {
   pallets.spawn(palletList);
   pallets.items.forEach((it, i) => { it.id = palletList[i].id; });
   const scripted = pallets.items.find((it) => it.id === 'scripted_pallet');
-  pallets.onBreak = (it, speed) => { if (it === scripted) return; shake.add(0.3); sfx.woodBreak(); };
+  pallets.onBreak = (it, speed) => { if (it === scripted) return; shake.add(0.32); sfx.woodBreak(); vfx.woodBurst(it.x, 0.35, it.z, 12); triggerHitstop(0.042); };
   function hidePallet(id) { const it = pallets.items.find((p) => p.id === id); if (!it || it.hidden) return false; it.hidden = true; it.broken = true; pallets.group.remove(it.mesh); return true; }
   function showPallet(id) { const it = pallets.items.find((p) => p.id === id); if (!it || !it.hidden) return false; it.hidden = false; it.broken = false; pallets.group.add(it.mesh); return true; }
 
@@ -304,7 +312,7 @@ async function main() {
 
   let checkpoint = 0, sputterT = 6, sputterOn = 0, stopT = 0, gasSaid = false, myDaySaid = false;
   const game = { houseNumbers,
-    THREE, scene, camera, renderer, world, car, tesla, hero, pallets, input, config: L1, level: 'level-1', part: 'A',
+    THREE, scene, camera, renderer, world, car, tesla, hero, pallets, input, vfx, config: L1, level: 'level-1', part: 'A',
     get phase() { return phase; }, get mode() { return mode; }, get cutsceneActive() { return cutsceneActive; },
     freeCam: null, cutscenePlayer: null, triggersFired: [], lines: LINES, say,
     hidePallet, showPallet, roadPoint: P, roadS: sOf,
@@ -326,10 +334,13 @@ async function main() {
     car.vx = Math.sin(yaw) * speed; car.vz = Math.cos(yaw) * speed;
     camYaw = yaw; snapCamera = true;
   }
+  attachContactShadow(car.group, 1.28, 2.75, 0.04, 0.50);
+  attachHeadlights(car.group, 0.96, 2.35, 0.68);
+  attachContactShadow(hero.group, 0.48, 0.48, 0.03, 0.42);
   car.onCrash = (impact, hit, b, local) => {
     if (cutsceneActive) return;
     const power = Math.min(1, impact / 16);
-    shake.add(0.2 + power * 0.6); sfx.crash(power);
+    shake.add(0.2 + power * 0.6); sfx.crash(power); vfx.sparkBurst(car.x + local.x, 0.65, car.z + local.z, 10); if (impact > 7) triggerHitstop(0.046);
     if (tesla.damage) tesla.damage.stolenRule = false;   // the story Tesla keeps its own scripted breakdown
     if (impact > 3) tesla.damage.hit(new THREE.Vector3(local.x, 0.75, local.z), new THREE.Vector3(local.nx, 0, local.nz), impact, (impact - 3) * 0.8);
     tesla.damage.health = Math.max(phase === 'drive' ? 60 : 30, tesla.damage.health);   // the Tesla can't die before the gate
@@ -403,7 +414,7 @@ async function main() {
   function doScriptedHit() {
     if (!scripted.broken) pallets._break(scripted, car);
     game.stats.hits++;
-    shake.add(0.85); sfx.woodBreak(); sfx.crash(0.7);
+    shake.add(0.85); sfx.woodBreak(); sfx.crash(0.7); vfx.woodBurst(car.x, 0.5, car.z, 16); vfx.sparkBurst(car.x, 0.6, car.z, 14); triggerHitstop(0.052);
     $('crashFlash').classList.add('on'); setTimeout(() => $('crashFlash').classList.remove('on'), 140);
     for (let i = 0; i < 14; i++) particles.fire.emit(car.x + car.ax * 0.8 + car.bx * 2, 0.2, car.z + car.az * 0.8 + car.bz * 2, (Math.random() - 0.5) * 4, 1 + Math.random() * 2, (Math.random() - 0.5) * 4, 0.25, 1, 0.8, 0.3, 1);
     applyPalletDamage(true);   // the Tesla no longer slows down when it hits the pallet (Lenny, Dec 15)
@@ -596,7 +607,8 @@ async function main() {
     shake.offset(sh); camPos.add(sh);
     if (snapCamera) camera.position.copy(camPos); else camera.position.lerp(camPos, 1 - Math.exp(-9 * dt));
     camera.lookAt(lookAt);
-    const fov = 60 + Math.min(12, (mode === 'car' ? speed : 0) * 0.45);
+    const sprintKick = (mode === 'foot' && hero.sprinting && speed > 2.8) ? 4.5 : 0;
+    const fov = 60 + Math.min(12, (mode === 'car' ? speed : 0) * 0.45) + sprintKick;
     camFov += (fov - camFov) * (snapCamera ? 1 : 1 - Math.exp(-3 * dt));
     if (Math.abs(camera.fov - camFov) > 0.05) { camera.fov = camFov; camera.updateProjectionMatrix(); }
     snapCamera = false;
@@ -605,6 +617,7 @@ async function main() {
   // ---------- fixed-step simulation ----------
   const STEP = 1 / 60;
   const carIn = { gas: false, brake: false, steer: 0, left: false, right: false };
+  let dustT = 0, wasHeroSwim = false;
   function step() {
     if (cutsceneActive) return;
     for (const b of world.boxes) if (b.median) b.scriptPass = phase !== 'foot';   // scripted Tesla drive passes the boulevard medians
@@ -630,6 +643,10 @@ async function main() {
       if (!partB.inCavern && !partB.inInterior && !partB.inClub && !partB.blocked) {
         const diving = hero.swimming ? (input.dive ? 1 : 0) - (input.up ? 1 : 0) : 0;
         hero.step(STEP, input.move, camYaw, world, world.cars, diving);
+        if (hero.swimming && !wasHeroSwim) vfx.splashBurst(hero.x, (hero.waterY || 0) + 0.1, hero.z, 12);
+        wasHeroSwim = !!hero.swimming;
+        dustT -= STEP;
+        if (!hero.swimming && hero.sprinting && hero.speed > 3.2 && dustT <= 0) { dustT = 0.09; vfx.dustPuff(hero.x - Math.sin(hero.yaw) * 0.35, 0.1, hero.z - Math.cos(hero.yaw) * 0.35, 0, 0.55, 0, 0.65); }
         document.body.classList.toggle('swim', hero.swimming);
       }
       partB.update(STEP);
@@ -680,6 +697,16 @@ async function main() {
           car.vx = FX * LEAK_CREEP; car.vz = FZ * LEAK_CREEP;
         }
       }
+    if (mode === 'car') {
+      const dc = freeRoam && freeRoam.inCar ? freeRoam.cur.car : car;
+      dustT -= STEP;
+      if (dc.speed > 5 && (input.gas || Math.abs(input.steer) > 0.35) && dustT <= 0) {
+        dustT = 0.08;
+        const rx = dc.x - dc.bx * 1.9, rz = dc.z - dc.bz * 1.9;
+        vfx.dustPuff(rx + dc.ax * 0.85, 0.14, rz + dc.az * 0.85, -dc.bx * 1.2, 0.45, -dc.bz * 1.2, 0.85);
+        vfx.dustPuff(rx - dc.ax * 0.85, 0.14, rz - dc.az * 0.85, -dc.bx * 1.2, 0.45, -dc.bz * 1.2, 0.85);
+      }
+    }
     if (trailOn && phase !== 'foot' && car.speed < 0.3 && Math.random() < 0.02) dropTrail();
   }
 
@@ -692,10 +719,14 @@ async function main() {
     requestAnimationFrame(frame);
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     if (!game.paused) {
-      acc += dt;
-      while (acc >= STEP) { step(); acc -= STEP; }
-      tesla.update(dt); particles.update(dt); debris.update(dt); shake.update(dt);
-      if (freeRoam) freeRoam.update(dt);
+      const frozen = consumeHitstop(dt);
+      if (!frozen) {
+        acc += dt;
+        while (acc >= STEP) { step(); acc -= STEP; }
+        tesla.update(dt); particles.update(dt); debris.update(dt); vfx.update(dt);
+        if (freeRoam) freeRoam.update(dt);
+      }
+      shake.update(dt);
     }
     car.syncMesh();
     updateCamera(dt);
@@ -719,6 +750,7 @@ async function main() {
       setMode, setCamYaw: (y) => { camYaw = y; snapCamera = true; } });
   } catch (e) { console.error('free roam failed to load', e); }
   game.freeRoam = freeRoam;
+  game.pallets = pallets;   // Pass 2 scorecard: count smashed pallets
   game.freeRoamDriving = () => !!(freeRoam && freeRoam.inCar);
   game.freeRoamRespawn = () => { if (freeRoam) freeRoam.afterRespawn(); };
 

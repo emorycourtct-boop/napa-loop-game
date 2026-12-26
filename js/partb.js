@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { gltfLoader, keepLod0 } from './gltf.js';
 import { createLife } from './death.js';
+import { chaosTune } from './replay.js';
 import { resolveCircle } from './character.js';
 
 const $ = (id) => document.getElementById(id);
@@ -618,7 +619,7 @@ export function installPartB(A) {
   const bossHome = new THREE.Vector3(0, CAVERN_OFFSET.y - 55.5, -3);
   function hurtShelly(amount, cause) {
     if (!B.inCavern || life.dead || B.invuln > 0 || B.bossDefeated) return;   // only Christine, only in this pool
-    B.health = Math.max(0, B.health - amount * life.damageScale());
+    B.health = Math.max(0, B.health - amount * life.damageScale() * chaosTune().dmg);
     B.invuln = 1.2; $('hurtFlash').classList.add('on'); setTimeout(() => $('hurtFlash').classList.remove('on'), 160);
     A.shake && A.shake.add(0.5);
     if (B.health <= 0) life.die(cause);
@@ -827,7 +828,7 @@ export function installPartB(A) {
       christine.rotation.z = 0;
       // drift toward Shelly slowly, staying in the cavern
       const dx = hero.x - christine.position.x, dz = hero.z - christine.position.z, d = Math.hypot(dx, dz);
-      if (d > 5) { const sp = (life.easy ? 0.8 : 1.2) * dt; christine.position.x += dx / d * sp; christine.position.z += dz / d * sp; }
+      if (d > 5) { const sp = (life.easy ? 0.8 : 1.2) * chaosTune().speed * dt; christine.position.x += dx / d * sp; christine.position.z += dz / d * sp; }
       christine.position.y += ((CAVERN_OFFSET.y - 55.5) - christine.position.y) * Math.min(1, dt);
       christine.rotation.y = Math.atan2(hero.x - christine.position.x, hero.z - christine.position.z);
       const cr = Math.hypot(christine.position.x, christine.position.z); if (cr > 9) { christine.position.x *= 9 / cr; christine.position.z *= 9 / cr; }
@@ -853,7 +854,7 @@ export function installPartB(A) {
           }
         }
         if (atkClock >= 2.0) {
-          atkPhase = 'wait'; atkT = life.easy ? 4.5 : 3.2;
+          atkPhase = 'wait'; atkT = (life.easy ? 4.5 : 3.2) * chaosTune().cd;
           warnRing.material.opacity = 0; warnRing.visible = false;
           if (chrActs.tentacle_attack) chrActs.tentacle_attack.stop();
           if (chrActs.idle) chrActs.idle.reset().play();

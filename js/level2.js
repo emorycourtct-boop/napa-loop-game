@@ -12,6 +12,10 @@ import { Explosions } from './vehicles.js';
 import { Character, resolveCircle } from './character.js';
 import { Particles, Debris, setDebrisGround } from './effects.js';
 import { Sfx, Shake } from './fx.js';
+import { chaosTune } from './replay.js';
+import { enhanceWorldMaterials, attachContactShadow } from './pbr.js';
+import { PooledVFX, attachHeadlights, setTelegraph } from './vfx.js';
+import { triggerHitstop, consumeHitstop, applyRendererPolish } from './polish.js';
 import { makeSay, makeIdleChatter } from './lines.js';
 import { wastedLineShow, wastedLineHide, deathVoice } from './death.js';
 import { createMary } from './mary.js';
@@ -143,25 +147,11 @@ async function main() {
   const canvas = $('game');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, CONFIG.MAX_PIXEL_RATIO));
-  const SKY = 0xb7b9c4;   // Maine, dusk
+  const SKY = 0xb0bccb;   // Maine pine-mist dusk (IBL RoomEnvironment provided by polish.js)
   const scene = new THREE.Scene();
-  // Dec 20: lightweight procedural sky/ground environment so metal surfaces (George's tinfoil hat) reflect silver instead of black.
-  // No download; generated once from a tiny gradient sky dome + sun.
-  try {
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    const envScene = new THREE.Scene();
-    const skyGeo = new THREE.SphereGeometry(10, 16, 12);
-    const pos = skyGeo.attributes.position; const cols = []; const c = new THREE.Color();
-    for (let i = 0; i < pos.count; i++) { const h = pos.getY(i) / 10; c.set(h > 0 ? 0x9fc0ea : 0x6b5a42).lerp(new THREE.Color(h > 0 ? 0xe8eef6 : 0x8a7a60), Math.min(1, Math.abs(h))); cols.push(c.r, c.g, c.b); }
-    skyGeo.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
-    envScene.add(new THREE.Mesh(skyGeo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
-    const sun = new THREE.Mesh(new THREE.SphereGeometry(1.2, 12, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(6, 5.6, 4.8) })); sun.position.set(5, 4, 2); envScene.add(sun);
-    const rt = pmrem.fromScene(envScene, 0.04);
-    scene.environment = rt.texture; scene.environmentIntensity = 0.55;
-    pmrem.dispose(); skyGeo.dispose();
-  } catch (e) { console.warn('environment map failed', e); }
   scene.background = new THREE.Color(SKY);
-  scene.fog = new THREE.Fog(SKY, 45, 300);
+  scene.fog = new THREE.Fog(SKY, 38, 250);
+  applyRendererPolish(renderer, scene, 'level2');
   scene.add(new THREE.HemisphereLight(0xdfe4ee, 0x4a4a3a, 1.6));
   const sun = new THREE.DirectionalLight(0xffd2a8, 1.6); sun.position.set(-60, 80, 40); scene.add(sun);
   const camera = new THREE.PerspectiveCamera(62, 1, 0.3, 700);
@@ -176,7 +166,7 @@ async function main() {
   const idleChatter = makeIdleChatter((k) => say(k));
   let toastTimer = 0;
   const toast = (text, ms = 1300) => { $('toast').textContent = text; $('toast').classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('show'), ms); };
-  const particles = new Particles(scene), debris = new Debris(scene);
+  const particles = new Particles(scene), debris = new Debris(scene), vfx = new PooledVFX(scene, 160);
   const explosions = new Explosions(scene, particles, debris);
   setDebrisGround(groundAt);
   const loader = gltfLoader();
@@ -264,6 +254,7 @@ async function main() {
   }
   const scubaPile = place(scubaG.scene, W.scuba.position, W.scuba.rotY);
   scubaPile.visible = false; scene.add(scubaPile);
+  attachContactShadow(hero.group, 0.48, 0.48, 0.03, 0.42);
   scene.add(hero.group);
 
   // ---------- dishwasher moose (missions.md Mission 2 step 2), at the Forge moose_spawn in the moose glade ----------
@@ -287,6 +278,7 @@ async function main() {
     const box = new THREE.Box3().setFromObject(g), h = box.max.y - box.min.y;
     if (h < 1.4 || h > 2.4) g.scale.setScalar(1.85 / Math.max(0.01, h));
     const holder = new THREE.Group(); holder.add(g); scene.add(holder);
+    attachContactShadow(holder, 0.50, 0.50, 0.03, 0.42);
     fourHands.group = holder;
     // Lenny, Dec 16: Four Hands waits by the Adirondack chairs at his cabin (west side, by the fire pit), not at the portal tree.
     // His model has no chair-sit pose (clips: idle, walk, run, sit_in_car), so he stands idle beside the chairs, facing the fire pit (west).
@@ -388,8 +380,8 @@ async function main() {
     return e.bar;
   }
   function hitEnemy(e, ux, uz) {
-    e.hp = Math.max(0, e.hp - ENEMY.punch); e.hurtT = 0;
-    sfx.hit(0.7); particles.dust(e.x, groundAt(e.x, e.z) + 1.1, e.z, 4); shake.add(0.12);
+    e.hp = Math.max(0, e.hp - ENEMY.punch / chaosTune().hp); e.hurtT = 0;
+    sfx.hit(0.7); particles.dust(e.x, groundAt(e.x, e.z) + 1.1, e.z, 4); vfx.hitBurst(e.x, groundAt(e.x, e.z) + 1.15, e.z, e.hp <= 0); shake.add(e.hp <= 0 ? 0.24 : 0.14); triggerHitstop(e.hp <= 0 ? 0.05 : 0.038);
     e.x += ux * 0.45; e.z += uz * 0.45;
     if (e.hp <= 0) {
       e.state = 'dead'; e.deadT = 0; enemyPlay(e, 'idle', 0.15);
@@ -435,18 +427,19 @@ async function main() {
       } else if (e.state === 'chase') {
         if (!active || d > SIGHT + 6 || homeD > LEASH) e.state = 'home';   // he wanders off when Shelly gets away
         else if (d < ENEMY.reach && e.cool <= 0) { e.state = 'swing'; e.t = 0; e.hitDone = false; enemyPlay(e, 'attack_swing', 0.1); e.acts.attack_swing && e.acts.attack_swing.reset().play(); }
-        else if (d > ENEMY.reach * 0.85) { const sp = d > 4 ? ENEMY.run : ENEMY.walk; enemyPlay(e, d > 4 ? 'run' : 'walk'); face(dx, dz, 7); moveDir(dx / d, dz / d, Math.min(sp, (d - ENEMY.reach * 0.8) / dt)); }
+        else if (d > ENEMY.reach * 0.85) { const sp = (d > 4 ? ENEMY.run : ENEMY.walk) * chaosTune().speed; enemyPlay(e, d > 4 ? 'run' : 'walk'); face(dx, dz, 7); moveDir(dx / d, dz / d, Math.min(sp, (d - ENEMY.reach * 0.8) / dt)); }
         else { enemyPlay(e, 'idle'); face(dx, dz, 7); }
       } else if (e.state === 'swing') {
         e.t += dt; face(dx, dz, 3);
+        setTelegraph(e.group, !e.hitDone && e.t < 0.55, Math.sin(Math.min(1, e.t / 0.55) * Math.PI));
         if (!e.hitDone && e.t > 0.55) {
-          e.hitDone = true;
+          e.hitDone = true; setTelegraph(e.group, false);
           const facing = (dx * Math.sin(e.yaw) + dz * Math.cos(e.yaw)) / (d || 1);
-          if (active && d < ENEMY.hitR && facing > 0.3) { hero.hurt(ENEMY.dmg, e.x, e.z, 4); sfx.hurt(); shake.add(0.25); if (hero.health <= 0) killHero(); }
+          if (active && d < ENEMY.hitR && facing > 0.3) { hero.hurt(ENEMY.dmg * chaosTune().dmg, e.x, e.z, 4); sfx.hurt(); shake.add(0.25); if (hero.health <= 0) killHero(); }
           else sfx.whoosh();
         }
-        if (e.t > 1.15) { e.state = 'chase'; e.cool = ENEMY.cool; enemyPlay(e, 'idle', 0.15); }
-      }
+        if (e.t > 1.15) { e.state = 'chase'; e.cool = ENEMY.cool * chaosTune().cd; setTelegraph(e.group, false); enemyPlay(e, 'idle', 0.15); }
+      } else if (e.group.userData.__teleOn) { setTelegraph(e.group, false); }
       const lean = e.hurtT < 0.35 ? Math.sin(e.hurtT / 0.35 * Math.PI) * 0.35 : 0;   // stagger back when punched
       e.group.position.set(e.x, groundAt(e.x, e.z), e.z);
       e.group.rotation.set(-lean, e.yaw, 0, 'YXZ');
@@ -553,7 +546,7 @@ async function main() {
           fetch(BASE + 'tiles/' + t.name + '.trees').then((r) => r.arrayBuffer()),
         ]).then(([g, tb]) => {
           if (tileState.get(t.name) !== 'loading') { disposeTree(g.scene); return; }
-          keepLod0(g.scene); scene.add(g.scene); tileState.set(t.name, g.scene);
+          keepLod0(g.scene); enhanceWorldMaterials(g.scene, { defaultGround: 'forest' }); scene.add(g.scene); tileState.set(t.name, g.scene);
           t.treeData = new Float32Array(tb); trees.dirty = true;
         }).catch((e) => { console.warn('tile failed', t.name, e); tileState.delete(t.name); }));
       } else if (d > UNLOAD_R && st) {
@@ -642,7 +635,7 @@ async function main() {
     const y = groundAt(mb.x, mb.z), dx = mb.x - fromX, dz = mb.z - fromZ, l = Math.hypot(dx, dz) || 1;
     const cols = [new THREE.Color(0x6b4f33), new THREE.Color(0x3a3f46)];
     for (let i = 0; i < 9; i++) debris.chunks.spawn(mb.x, y + 0.5 + Math.random() * 0.7, mb.z, dx / l * power * (0.5 + Math.random()) + (Math.random() - .5) * 2, 2 + Math.random() * 3, dz / l * power * (0.5 + Math.random()) + (Math.random() - .5) * 2, 0.08 + Math.random() * 0.14, cols[i % 2]);
-    particles.dust(mb.x, y + 0.6, mb.z, 6);
+    particles.dust(mb.x, y + 0.6, mb.z, 6); vfx.woodBurst(mb.x, y + 0.6, mb.z, 10); triggerHitstop(0.038);
     sfx.crash(0.3);
   }
 
@@ -681,12 +674,14 @@ async function main() {
           v.turret.muzzle = model.getObjectByName('turret_muzzle');
           v.turret.yawA = 0; v.turret.pitchA = -0.05; v.turret.cool = 0; v.turret.manualT = 0; v.turret.manualYaw = 0; v.turret.shots = 0;
         }
+        attachContactShadow(group, (v.car.hx || 1.0) * 1.22, (v.car.hz || 2.2) * 1.18, 0.04, 0.46);
+        attachHeadlights(group, v.car.hx || 0.95, v.car.hz || 2.15, 0.68);
         scene.add(group);
         v.damage = new CarDamage(v.car, particles);
         v.damage.attach(body);
         v.car.onCrash = (impact, hit, other, local) => {
           sfx.crash(Math.min(1, impact / 15));
-          if (v === cur || impact > 6) shake.add(Math.min(0.8, impact / 20));
+          if (v === cur || impact > 6) { shake.add(Math.min(0.8, impact / 20)); vfx.sparkBurst(v.car.x + local.x, (v.car.groundY || 0) + 0.65, v.car.z + local.z, 10); if (v === cur && impact > 7) triggerHitstop(0.045); }
           v.damage.hit(new THREE.Vector3(local.x, 0.75, local.z), new THREE.Vector3(local.nx, 0, local.nz), impact, (impact - 2.5) * CONFIG.CAR_DAMAGE_PER_HIT);
           const o = other && other.ax !== undefined ? vehicles.find((w) => w.car === other) : null;
           if (o && o.damage) o.damage.hit(new THREE.Vector3(0, 0.75, 0), new THREE.Vector3(-hit.nx * other.ax - hit.nz * other.az, 0, -hit.nx * other.bx - hit.nz * other.bz), impact, (impact - 2.5) * CONFIG.CAR_DAMAGE_PER_HIT * 0.8);
@@ -2043,7 +2038,7 @@ async function main() {
   }
   function bossHurtHero(dmg, fx, fz, push) {
     if (hero.dead || boss.invuln > 0 || deadT >= 0) return false;
-    hero.hurt(dmg, fx, fz, push); sfx.hurt(); shake.add(0.3);
+    hero.hurt(dmg * chaosTune().dmg, fx, fz, push); sfx.hurt(); shake.add(0.3);
     if (hero.health <= 0) killHero();
     return true;
   }
@@ -2064,8 +2059,8 @@ async function main() {
     if (d > 2.5 || facing < 0.2) return false;
     boss.hurtT = 0; sfx.hit(0.8);
     const gy = groundAt(boss.x, boss.z);
-    if (boss.phase === 2) { particles.bloodBurst(boss.x, gy + 1.2, boss.z, 6); boss.hp = Math.max(ELMO.floor2, boss.hp - ELMO.punch2); }
-    else { particles.dust(boss.x, gy + 1.0, boss.z, 4); boss.hp = Math.max(0, boss.hp - ELMO.punch); }
+    if (boss.phase === 2) { particles.bloodBurst(boss.x, gy + 1.2, boss.z, 6); boss.hp = Math.max(ELMO.floor2, boss.hp - ELMO.punch2 / chaosTune().hp); }
+    else { particles.dust(boss.x, gy + 1.0, boss.z, 4); boss.hp = Math.max(0, boss.hp - ELMO.punch / chaosTune().hp); }
     boss.x += dx / (d || 1) * 0.35; boss.z += dz / (d || 1) * 0.35;
     if (boss.state === 'throw' && boss.t < ELMO.wind) { boss.state = 'fight'; boss.cool = 0.9; if (boss.ring) { dropMesh(boss.ring); boss.ring = null; } }   // a punch spoils the throw
     if (boss.phase === 1 && boss.hp <= ELMO.beefAt) { boss.hp = ELMO.beefAt; startTransform(); }
@@ -2218,7 +2213,7 @@ async function main() {
       turnTo(3); boss.cool -= dt;
       const sp = boss.phase === 2 ? ELMO.walk2 : ELMO.walk1, want = boss.phase === 2 ? 1.6 : ELMO.keep;
       let moving = false;
-      if (!hero.dead && d > want) { boss.x += dx / d * sp * dt; boss.z += dz / d * sp * dt; moving = true; }
+      if (!hero.dead && d > want) { const cs = sp * chaosTune().speed; boss.x += dx / d * cs * dt; boss.z += dz / d * cs * dt; moving = true; }
       bossPlay(moving ? 'walk' : 'idle', false, moving ? 0.8 : 1);
       if (boss.cool <= 0 && !hero.dead && deadT < 0 && d < 20) {
         boss.t = 0;
@@ -2239,18 +2234,21 @@ async function main() {
         boss.bottles.push({ mesh: makeBottle(), ring: boss.ring, sx: boss.x + Math.sin(boss.yaw) * 0.4, sz: boss.z + Math.cos(boss.yaw) * 0.4, sy: gy + 1.9, tx: T.x, tz: T.z, ty: groundAt(T.x, T.z) + 0.05, T: ELMO.fly, t: 0 });
         boss.ring = null; sfx.whoosh();
       }
-      if (boss.t >= ELMO.wind + 0.4) { boss.state = 'fight'; boss.cool = boss.phase === 2 ? ELMO.throw2 : ELMO.throw1; }
+      if (boss.t >= ELMO.wind + 0.4) { boss.state = 'fight'; boss.cool = (boss.phase === 2 ? ELMO.throw2 : ELMO.throw1) * chaosTune().cd; }
     } else if (boss.state === 'swing') {
       boss.t += dt;
+      const bObj = boss.phase === 2 ? boss.meat : boss.human;
+      setTelegraph(bObj, !!boss.ring && boss.t < ELMO.swingWind, Math.sin(Math.min(1, boss.t / Math.max(0.1, ELMO.swingWind)) * Math.PI));
       if (boss.t < ELMO.swingWind * 0.7) turnTo(2);   // he commits to the swing before it lands
       const fx = Math.sin(boss.yaw), fz = Math.cos(boss.yaw);
       if (boss.ring) { boss.ring.position.set(boss.x + fx * 1.2, groundAt(boss.x + fx * 1.2, boss.z + fz * 1.2) + 0.06, boss.z + fz * 1.2); boss.ring.material.opacity = 0.35 + 0.35 * Math.min(1, boss.t / ELMO.swingWind); }
       if (boss.t >= ELMO.swingWind && boss.ring) {
-        dropMesh(boss.ring); boss.ring = null; shake.add(0.2); sfx.hit(0.5);
+        setTelegraph(bObj, false);
+        dropMesh(boss.ring); boss.ring = null; shake.add(0.25); sfx.hit(0.5);
         const facing = (dx * fx + dz * fz) / (d || 1);
         if (d < ELMO.swingR && facing > 0.2) bossHurtHero(ELMO.swingDmg, boss.x, boss.z, 5);
       }
-      if (boss.t >= ELMO.swingWind + 0.7) { boss.state = 'fight'; boss.cool = 2.2; }
+      if (boss.t >= ELMO.swingWind + 0.7) { setTelegraph(bObj, false); boss.state = 'fight'; boss.cool = 2.2 * chaosTune().cd; }
     } else if (boss.state === 'transform') {
       // Wait for level2_elmo_beef_transform cutscene's onBeefEnd() to advance to phase 2 and speak shelly_m4_beef_reaction once.
       boss.t += dt; turnTo(2);
@@ -2802,7 +2800,9 @@ async function main() {
     updateArrow(dt);
     stepStory(dt);
     if (story.fightOn || story.stage === 'moose') mooseBar.firstChild.style.width = story.mooseHP + '%';
-    particles.update(dt); debris.update(dt); explosions.update(dt); shake.update(dt);
+    particles.update(dt); debris.update(dt); explosions.update(dt); vfx.update(dt);
+    if (mode === 'foot' && !interiorOn && hero.sprinting && hero.speed > 3.2 && Math.random() < dt * 11) vfx.dustPuff(hero.x - Math.sin(hero.yaw) * 0.35, (hero.groundY || 0) + 0.1, hero.z - Math.cos(hero.yaw) * 0.35, 0, 0.5, 0, 0.65, true);
+    if (mode === 'car' && cur && cur.car.speed > 5 && (input.gas || Math.abs(input.steer) > 0.35) && Math.random() < dt * 13) { const c = cur.car; vfx.dustPuff(c.x - c.bx * 1.9, (c.groundY || 0) + 0.15, c.z - c.bz * 1.9, -c.bx, 0.45, -c.bz, 0.85, true); }
     // streaming (every half second)
     streamT += dt;
     if (streamT > 0.5) {
@@ -2903,6 +2903,8 @@ async function main() {
     shake.offset(shakeOff);
     camera.position.copy(camPos).add(shakeOff);
     camera.lookAt(camLook);
+    const wantFov = inCabin ? 62 : mode === 'car' && cur ? 62 + Math.min(6, cur.car.speed * 0.25) : (hero.sprinting && hero.speed > 3.0 ? 66 : 62);
+    if (Math.abs(camera.fov - wantFov) > 0.05) { camera.fov += (wantFov - camera.fov) * (1 - Math.exp(-4.5 * dt)); camera.updateProjectionMatrix(); }
   }
   const speedEl = $('speedNum'), healthEl = $('healthFill'), pHealthEl = $('pHealthFill'), actionEl = $('btnAction');
   let shownAction = '';
@@ -2919,7 +2921,7 @@ async function main() {
   let last = performance.now(), frames = 0, fpsT = 0, fps = 0;
   function frame(now) {
     const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000)); last = now;
-    if (!paused && !cutscenePlaying()) step(dt);   // the game waits while a cutscene plays
+    if (!paused && !cutscenePlaying()) { if (!consumeHitstop(dt)) step(dt); shake.update(dt); }   // the game waits while a cutscene plays
     updateCamera(dt); hud();
     mmT += dt; if (mmT > 0.1) { mmT = 0; drawMinimap(); }
     renderer.render(scene, camera);
@@ -2930,7 +2932,7 @@ async function main() {
 
   // ---------- debug hooks (testing) ----------
   const game = {
-    level: 2, W, world, vehicles, hero, fourHands, moose, sfx, cabinRot: () => CABIN_ROT, mailboxes, hits, renderer, scene, camera,
+    level: 2, W, world, vehicles, hero, fourHands, moose, sfx, vfx, cabinRot: () => CABIN_ROT, mailboxes, hits, renderer, scene, camera,
     get mode() { return mode; }, get cur() { return cur ? cur.id : null; }, get fps() { return fps; },
     get started() { return started; },
     start: startGame,
